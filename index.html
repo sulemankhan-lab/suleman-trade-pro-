@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -19,101 +20,300 @@ main{max-width:1180px;margin:auto;padding:23px 18px 55px}.intro{margin-bottom:19
 footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
 @media(max-width:720px){.stats{grid-template-columns:repeat(2,1fr)}.formgrid{grid-template-columns:1fr 1fr}.targets{grid-template-columns:repeat(2,1fr)}.intro h2{font-size:22px}header{padding:13px 16px}}
 @media(max-width:420px){.formgrid{grid-template-columns:1fr}.trade-top{display:block}}
-</style></head>
+</style>
+</head>
 <body>
-<header><div class="brand"><div class="logo">ST</div><div><h1>Suleman Trade Pro</h1><small>Plan • Track • Review</small></div></div><div class="status" id="accountStatus">FIREBASE CONNECTED BUILD</div></header>
+<header><div class="brand"><div class="logo">ST</div><div><h1>Suleman Trade Pro</h1><small>Plan • Track • Review</small></div></div><div class="status" id="accountStatus">FIREBASE CONNECTED</div></header>
+
 <section id="authGate" style="max-width:480px;margin:28px auto;padding:20px;background:#121e30;border:1px solid #2a3c55;border-radius:16px">
 <h2 style="margin-top:0">Suleman Trade Pro Login</h2><p class="muted">Create an account or sign in. New accounts remain pending until the admin approves access.</p>
 <label>Email</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com">
 <label>Password</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="At least 6 characters">
-<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="signInBtn">Sign In</button><button class="btn secondary" id="signUpBtn">Create Account</button></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="signInBtn">Sign In</button><button class="btn secondary" id="signUpBtn">Create Account</button><button class="btn secondary" id="pendingSignOutBtn">Sign Out</button></div>
 <p id="authMessage" class="muted" aria-live="polite"></p></section>
+
 <div id="appShell" class="hidden"><main>
 <section class="intro"><h2>Trading Dashboard</h2><p>Manage your trade plans, targets and recorded outcomes.</p></section>
 <nav class="tabs">
- <button class="tab active" data-tab="overview">Dashboard</button>
- <button class="tab" data-tab="add">Add Trade</button>
- <button class="tab" data-tab="wins">Winning Trades</button>
- <button class="tab" data-tab="losses">Losing Trades</button>
- <button class="tab" data-tab="all">All Trades</button>
+<button class="tab active" data-tab="overview">Dashboard</button>
+<button class="tab" data-tab="add" id="addTab">Add Trade</button>
+<button class="tab" data-tab="wins">Winning Trades</button>
+<button class="tab" data-tab="losses">Losing Trades</button>
+<button class="tab" data-tab="all">All Trades</button>
+<button class="tab hidden" data-tab="members" id="membersTab">Members</button>
 </nav>
+
 <section id="overview" class="panel">
- <div class="stats">
-  <div class="stat"><small>Total Trades</small><strong id="total">0</strong><div class="sub">All recorded trades</div></div>
-  <div class="stat"><small>Win Trades</small><strong id="winCount" class="buy">0</strong><div class="sub">Trades closed at a TP</div></div>
-  <div class="stat"><small>Loss Trades</small><strong id="lossCount" class="sell">0</strong><div class="sub">Trades closed at SL</div></div>
-  <div class="stat"><small>Open Trades</small><strong id="openCount">0</strong><div class="sub">Waiting for outcome</div></div>
- </div>
- <div class="card" style="margin-top:14px"><div class="sectionhead"><h3>Performance summary</h3><span class="chip">AUTO CALCULATED</span></div><div class="stats" style="grid-template-columns:repeat(2,1fr)">
-  <div><small class="muted">Win rate</small><div id="winRate" style="font-size:23px;font-weight:750">—</div></div>
-  <div><small class="muted">Average recorded R:R</small><div id="avgRR" style="font-size:23px;font-weight:750">—</div></div>
- </div><p class="muted">Win rate uses closed trades only. Open trades are not counted as wins or losses.</p></div>
- <div class="card" style="margin-top:14px"><div class="sectionhead"><h3>Recent trades</h3><span class="chip">LATEST</span></div><div id="recent"></div></div>
+<div class="stats">
+<div class="stat"><small>Total Trades</small><strong id="total">0</strong><div class="sub">All recorded trades</div></div>
+<div class="stat"><small>Win Trades</small><strong id="winCount" class="buy">0</strong><div class="sub">Trades closed at a TP</div></div>
+<div class="stat"><small>Loss Trades</small><strong id="lossCount" class="sell">0</strong><div class="sub">Trades closed at SL</div></div>
+<div class="stat" id="openStat"><small>Open Trades</small><strong id="openCount">0</strong><div class="sub">Waiting for outcome</div></div>
+</div>
+<div class="card" style="margin-top:14px"><div class="sectionhead"><h3>Performance summary</h3><span class="chip">AUTO CALCULATED</span></div><div class="stats" style="grid-template-columns:repeat(2,1fr)">
+<div><small class="muted">Win rate</small><div id="winRate" style="font-size:23px;font-weight:750">—</div></div>
+<div id="avgRRBox"><small class="muted">Average recorded R:R</small><div id="avgRR" style="font-size:23px;font-weight:750">—</div></div>
+</div><p class="muted">Win rate uses closed trades only. Open trades are not counted as wins or losses.</p></div>
+<div class="card" style="margin-top:14px"><div class="sectionhead"><h3>Recent trades</h3><span class="chip">LATEST</span></div><div id="recent"></div></div>
 </section>
-<section id="add" class="panel hidden">
- <div class="card">
-  <div class="sectionhead"><h3>Add a trade</h3><span class="chip">TRADE PLAN</span></div>
-  <form id="tradeForm">
-   <div class="formgrid">
-    <div><label>Market</label><select id="market"><option>XAUUSD</option><option>EURUSD</option><option>GBPUSD</option><option>BTCUSD</option><option>Other</option></select></div>
-    <div><label>Direction</label><select id="direction"><option>BUY</option><option>SELL</option></select></div>
-    <div><label>Entry Price</label><input id="entry" type="number" step="any" placeholder="Enter entry price" required></div>
-    <div><label>Stop Loss (SL)</label><input id="sl" type="number" step="any" placeholder="Enter SL price" required></div>
-   </div>
-   <label>Take Profit levels — enter your own prices</label>
-   <div class="targets">
-    <div><label>Take Profit (TP1)</label><input id="tp1" type="number" step="any" placeholder="TP1"></div>
-    <div><label>Take Profit (TP2)</label><input id="tp2" type="number" step="any" placeholder="TP2"></div>
-    <div><label>Take Profit (TP3)</label><input id="tp3" type="number" step="any" placeholder="TP3"></div>
-    <div><label>Take Profit (TP4)</label><input id="tp4" type="number" step="any" placeholder="TP4"></div>
-   </div>
-   <label>Trade notes (optional)</label><textarea id="notes" placeholder="Add a short explanation or setup notes..."></textarea>
-   <button class="btn" type="submit">Save Trade</button>
-   <p class="muted">Enter prices carefully. The app checks whether SL and targets are on the expected side of entry.</p>
-  </form>
- </div>
-</section>
+
+<section id="add" class="panel hidden"><div class="card">
+<div class="sectionhead"><h3>Add a trade</h3><span class="chip">TRADE PLAN</span></div>
+<form id="tradeForm"><div class="formgrid">
+<div><label>Market</label><select id="market"><option>XAUUSD</option><option>EURUSD</option><option>GBPUSD</option><option>BTCUSD</option><option>Other</option></select></div>
+<div><label>Direction</label><select id="direction"><option>BUY</option><option>SELL</option></select></div>
+<div><label>Entry Price</label><input id="entry" type="number" step="any" required></div>
+<div><label>Stop Loss (SL)</label><input id="sl" type="number" step="any" required></div>
+</div>
+<label>Take Profit levels</label><div class="targets">
+<div><label>TP1</label><input id="tp1" type="number" step="any"></div><div><label>TP2</label><input id="tp2" type="number" step="any"></div><div><label>TP3</label><input id="tp3" type="number" step="any"></div><div><label>TP4</label><input id="tp4" type="number" step="any"></div>
+</div>
+<label>Trade notes (optional)</label><textarea id="notes" placeholder="Setup notes..."></textarea>
+<button class="btn" type="submit">Save Trade</button>
+</form></div></section>
+
 <section id="wins" class="panel hidden"><div class="card"><div class="sectionhead"><h3>Winning Trades</h3><span class="chip">TP HIT</span></div><div id="winsList"></div></div></section>
 <section id="losses" class="panel hidden"><div class="card"><div class="sectionhead"><h3>Losing Trades</h3><span class="chip">SL HIT</span></div><div id="lossesList"></div></div></section>
 <section id="all" class="panel hidden"><div class="card"><div class="sectionhead"><h3>All Trades</h3><button class="btn danger small" id="clearAll" style="margin:0">Clear all</button></div><div id="allList"></div></div></section>
-<div class="notice"><strong>Important:</strong> This version records trades manually. When a target or SL is reached, you must press the matching result button. It does not monitor live prices or automatically detect hits. Data is saved in this browser on this device; it is not yet synced between users or devices.</div>
-<div class="notice" style="margin-top:12px"><button class="btn secondary small" id="signOutBtn">Sign Out</button> <span id="roleLabel" class="muted"></span></div></main></div>
-<footer>© Suleman Trade Pro · Version 0.2 · Trade journal and manual outcome tracker</footer>
+
+<section id="members" class="panel hidden"><div class="card"><div class="sectionhead"><h3>Member management</h3><span class="chip">ADMIN ONLY</span></div><p class="muted">Approve members to show complete trade details. Blocked members cannot access trade data.</p><div id="membersList"></div></div></section>
+
+<div class="notice"><strong>Important:</strong> Trades are entered and outcomes are marked manually. This app does not monitor live prices or automatically detect TP/SL hits. <span id="dataNotice">Your account view is protected by Firestore rules.</span></div>
+<div class="notice"><button class="btn secondary small" id="signOutBtn">Sign Out</button> <span id="roleLabel" class="muted"></span></div>
+</main></div>
+<footer>© Suleman Trade Pro · Version 0.3 · Trade journal and manual outcome tracker</footer>
+
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-import { getFirestore, doc, setDoc, getDoc, collection, addDoc, getDocs, updateDoc, deleteDoc, query, orderBy, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import { getFirestore, doc, setDoc, getDoc, collection, addDoc, getDocs, updateDoc, deleteDoc, query, orderBy, serverTimestamp, writeBatch } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 
 const firebaseConfig = {
-  apiKey: "AIzaSyBLt7HMyturEXKa2weU4ifOtRFcucKeYU8",
-  authDomain: "suleman-trader-pro-d4134.firebaseapp.com",
-  projectId: "suleman-trader-pro-d4134",
-  storageBucket: "suleman-trader-pro-d4134.firebasestorage.app",
-  messagingSenderId: "783719131716",
-  appId: "1:783719131716:web:b3000a68da04e187026a11",
-  measurementId: "G-T848ZBYNYG"
+apiKey: "AIzaSyBLt7HMyturEXKa2weU4ifOtRFcucKeYU8",
+authDomain: "suleman-trader-pro-d4134.firebaseapp.com",
+projectId: "suleman-trader-pro-d4134",
+storageBucket: "suleman-trader-pro-d4134.firebasestorage.app",
+messagingSenderId: "783719131716",
+appId: "1:783719131716:web:b3000a68da04e187026a11",
+measurementId: "G-T848ZBYNYG"
 };
-// After the first admin account is created, copy its UID from Firebase Authentication
-// and replace this placeholder. Apply the same UID in firestore.rules.
 const ADMIN_UID = "phC8MI9VcFamZOVIumyNpbxYKG73";
 const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
-const $=id=>document.getElementById(id); let trades=[], currentUser=null, isAdmin=false;
-function msg(t){$('authMessage').textContent=t}
-$('signUpBtn').addEventListener('click',async()=>{try{const c=await createUserWithEmailAndPassword(auth,$('authEmail').value.trim(),$('authPassword').value);await setDoc(doc(db,'users',c.user.uid),{email:c.user.email,approved:false,role:'user',createdAt:serverTimestamp()});msg('Account created. Please wait for admin approval.')}catch(e){msg(e.message)}});
-$('signInBtn').addEventListener('click',async()=>{try{await signInWithEmailAndPassword(auth,$('authEmail').value.trim(),$('authPassword').value);msg('Signed in. Checking access...')}catch(e){msg(e.message)}});
-$('signOutBtn').addEventListener('click',()=>signOut(auth));
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function num(v){return v===null||v===undefined||v===''?null:Number(v)}
-function fmt(v){return v===null?'—':Number(v).toLocaleString(undefined,{maximumFractionDigits:5})}
-function rrFor(t,tp){const risk=Math.abs(t.entry-t.sl),reward=Math.abs(tp-t.entry);return risk>0?reward/risk:null}
-function switchTab(tab){document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('hidden',p.id!==tab));document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab))}
+const $ = id => document.getElementById(id);
+let trades = [], members = [], currentUser = null, isAdmin = false, isApproved = false;
+
+function msg(t){ $('authMessage').textContent = t; }
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function num(v){ return v===null || v===undefined || v==='' ? null : Number(v); }
+function fmt(v){ return v===null || v===undefined ? '—' : Number(v).toLocaleString(undefined,{maximumFractionDigits:5}); }
+function rrFor(t,tp){ const risk=Math.abs(t.entry-t.sl), reward=Math.abs(tp-t.entry); return risk>0 ? reward/risk : null; }
+
+function switchTab(tab){
+if(tab==='add' && !isAdmin) return;
+if(tab==='members' && !isAdmin) return;
+document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('hidden',p.id!==tab));
+document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+}
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
-function tradeMarkup(t){const side=t.direction==='BUY'?'buy':'sell', sc=t.status==='WIN'?'win':t.status==='LOSS'?'loss':'open', st=t.status==='OPEN'?'OPEN':t.status==='WIN'?'WIN · '+t.outcome:'LOSS · '+(t.outcome||'SL');const levels=[['Entry',t.entry],['SL',t.sl],['TP1',t.tp1],['TP2',t.tp2],['TP3',t.tp3],['TP4',t.tp4]].filter(x=>x[1]!==null).map(x=>`<span class="level">${x[0]}: ${fmt(x[1])}</span>`).join('');const rr=t.outcome&&t.outcome.startsWith('TP')?rrFor(t,t[t.outcome.toLowerCase()]):null;let actions='';if(isAdmin&&t.status==='OPEN'){for(let i=1;i<=4;i++)if(t['tp'+i]!==null)actions+=`<button class="btn small" data-action="tp" data-id="${t.id}" data-tp="${i}">Mark TP${i} hit</button>`;actions+=`<button class="btn danger small" data-action="sl" data-id="${t.id}">Mark SL hit</button><button class="btn secondary small" data-action="close" data-id="${t.id}">Close manually</button>`}return `<article class="trade"><div class="trade-top"><div><div class="trade-title">${esc(t.market)} · <span class="${side}">${t.direction}</span></div><div class="muted">${t.created?.toDate? t.created.toDate().toLocaleString():new Date(t.created||Date.now()).toLocaleString()}</div></div><span class="badge ${sc}">${st}</span></div><div class="levels">${levels}</div>${rr!==null?`<div class="muted">Recorded reward/risk: 1:${rr.toFixed(2)}</div>`:''}${t.notes?`<p class="muted">${esc(t.notes)}</p>`:''}<div class="actions">${actions}</div></article>`}
-function listInto(id,arr){$(id).innerHTML=arr.length?arr.slice().reverse().map(tradeMarkup).join(''):'<div class="empty">No trades here yet.</div>'}
-function render(){const wins=trades.filter(t=>t.status==='WIN'),losses=trades.filter(t=>t.status==='LOSS'),open=trades.filter(t=>t.status==='OPEN'),closed=wins.length+losses.length;$('total').textContent=trades.length;$('winCount').textContent=wins.length;$('lossCount').textContent=losses.length;$('openCount').textContent=open.length;$('winRate').textContent=closed?Math.round(wins.length/closed*100)+'%':'—';const rrs=wins.map(t=>t.outcome?rrFor(t,t[t.outcome.toLowerCase()]):null).filter(v=>v!==null&&isFinite(v));$('avgRR').textContent=rrs.length?'1:'+(rrs.reduce((a,b)=>a+b,0)/rrs.length).toFixed(2):'—';listInto('recent',trades.slice(-5));listInto('winsList',wins);listInto('lossesList',losses);listInto('allList',trades);$('roleLabel').textContent=isAdmin?'Admin access':'Approved member · View only';$('accountStatus').textContent=isAdmin?'ADMIN':'MEMBER';$('add').classList.toggle('hidden',!isAdmin && $('add').classList.contains('hidden')===false);document.querySelector('[data-tab="add"]').classList.toggle('hidden',!isAdmin);$('clearAll').classList.toggle('hidden',!isAdmin)}
-async function loadTrades(){const snap=await getDocs(query(collection(db,'trades'),orderBy('created','asc')));trades=snap.docs.map(d=>({id:d.id,...d.data()}));render()}
-onAuthStateChanged(auth,async user=>{currentUser=user;if(!user){$('authGate').classList.remove('hidden');$('appShell').classList.add('hidden');return}try{isAdmin=user.uid===ADMIN_UID;const uref=doc(db,'users',user.uid), usnap=await getDoc(uref);if(!usnap.exists()&&!isAdmin){await setDoc(uref,{email:user.email,approved:false,role:'user',createdAt:serverTimestamp()})}const ud=usnap.exists()?usnap.data():{approved:false};if(!isAdmin&&!ud.approved){$('authGate').classList.remove('hidden');$('appShell').classList.add('hidden');msg('Your account is awaiting admin approval.');return}$('authGate').classList.add('hidden');$('appShell').classList.remove('hidden');if(isAdmin){$('add').classList.remove('hidden');document.querySelector('[data-tab="add"]').classList.remove('hidden')}await loadTrades()}catch(e){$('authGate').classList.remove('hidden');$('appShell').classList.add('hidden');msg('Access/setup issue: '+e.message)}});
-$('tradeForm').addEventListener('submit',async e=>{e.preventDefault();if(!isAdmin){alert('Admin only');return}const direction=$('direction').value,entry=num($('entry').value),sl=num($('sl').value),tps=[1,2,3,4].map(i=>num($('tp'+i).value));if(direction==='BUY'&&sl>=entry){alert('For a BUY trade, SL should be below Entry.');return}if(direction==='SELL'&&sl<=entry){alert('For a SELL trade, SL should be above Entry.');return}for(let i=0;i<4;i++)if(tps[i]!==null&&((direction==='BUY'&&tps[i]<=entry)||(direction==='SELL'&&tps[i]>=entry))){alert('For '+direction+', each TP must be beyond Entry.');return}const t={market:$('market').value,direction,entry,sl,tp1:tps[0],tp2:tps[1],tp3:tps[2],tp4:tps[3],notes:$('notes').value.trim(),status:'OPEN',outcome:null,created:serverTimestamp(),createdBy:currentUser.uid};try{await addDoc(collection(db,'trades'),t);e.target.reset();await loadTrades();switchTab('all')}catch(err){alert('Could not save trade: '+err.message)}});
-document.addEventListener('click',async e=>{const b=e.target.closest('button[data-action]');if(!b||!isAdmin)return;const t=trades.find(x=>x.id===b.dataset.id);if(!t||t.status!=='OPEN')return;const patch={};if(b.dataset.action==='tp'){patch.status='WIN';patch.outcome='TP'+b.dataset.tp}if(b.dataset.action==='sl'){patch.status='LOSS';patch.outcome='SL'}if(b.dataset.action==='close'){const r=prompt('Enter final result: WIN or LOSS');if(!r)return;const v=r.trim().toUpperCase();if(!['WIN','LOSS'].includes(v)){alert('Enter WIN or LOSS');return}patch.status=v;patch.outcome='Manual close'}try{await updateDoc(doc(db,'trades',t.id),patch);await loadTrades()}catch(err){alert('Update failed: '+err.message)}});
-$('clearAll').addEventListener('click',async()=>{if(!isAdmin||!confirm('Delete every trade? This cannot be undone.'))return;try{for(const t of trades)await deleteDoc(doc(db,'trades',t.id));await loadTrades()}catch(e){alert(e.message)}});
-</script></body></html>
+
+function tradeMarkup(t){
+const side=t.direction==='BUY'?'buy':'sell', sc=t.status==='WIN'?'win':t.status==='LOSS'?'loss':'open';
+const st=t.status==='OPEN'?'OPEN':t.status==='WIN'?'WIN · '+t.outcome:'LOSS · '+(t.outcome||'SL');
+const levels=[['Entry',t.entry],['SL',t.sl],['TP1',t.tp1],['TP2',t.tp2],['TP3',t.tp3],['TP4',t.tp4]]
+.filter(x=>x[1]!==null && x[1]!==undefined).map(x=>`<span class="level">${x[0]}: ${fmt(x[1])}</span>`).join('');
+const rr=t.outcome && t.outcome.startsWith('TP') ? rrFor(t,t[t.outcome.toLowerCase()]) : null;
+let actions='';
+if(isAdmin){
+if(t.status==='OPEN'){
+for(let i=1;i<=4;i++) if(t['tp'+i]!==null && t['tp'+i]!==undefined) actions+=`<button class="btn small" data-action="tp" data-id="${esc(t.id)}" data-tp="${i}">Mark TP${i} hit</button>`;
+actions+=`<button class="btn danger small" data-action="sl" data-id="${esc(t.id)}">Mark SL hit</button><button class="btn secondary small" data-action="close" data-id="${esc(t.id)}">Close manually</button>`;
+}
+actions+=`<button class="btn danger small" data-action="delete" data-id="${esc(t.id)}">Delete trade</button>`;
+}
+return `<article class="trade"><div class="trade-top"><div><div class="trade-title">${esc(t.market)} · <span class="${side}">${esc(t.direction)}</span></div><div class="muted">${t.created?.toDate ? t.created.toDate().toLocaleString() : new Date(t.created||Date.now()).toLocaleString()}</div></div><span class="badge ${sc}">${esc(st)}</span></div><div class="levels">${levels}</div>${rr!==null && Number.isFinite(rr)?`<div class="muted">Recorded reward/risk: 1:${rr.toFixed(2)}</div>`:''}${t.notes?`<p class="muted">${esc(t.notes)}</p>`:''}<div class="actions">${actions}</div></article>`;
+}
+function listInto(id,arr){ $(id).innerHTML=arr.length ? arr.slice().reverse().map(tradeMarkup).join('') : '<div class="empty">No trades here yet.</div>'; }
+
+function calcStats(arr){
+const wins=arr.filter(t=>t.status==='WIN'), losses=arr.filter(t=>t.status==='LOSS'), closed=wins.length+losses.length;
+return {total:arr.length,wins:wins.length,losses:losses.length,winRate:closed ? Math.round(wins.length/closed*100) : 0};
+}
+async function publishPublicStats(){
+if(!isAdmin) return;
+const s=calcStats(trades);
+await setDoc(doc(db,'publicStats','summary'),{total:s.total,wins:s.wins,losses:s.losses,winRate:s.winRate,updatedAt:serverTimestamp()});
+}
+function render(){
+const s=calcStats(trades);
+$('total').textContent=s.total; $('winCount').textContent=s.wins; $('lossCount').textContent=s.losses;
+$('winRate').textContent=(s.wins+s.losses) ? s.winRate+'%' : '—';
+$('openCount').textContent=isAdmin?trades.filter(t=>t.status==='OPEN').length:'—';
+$('openStat').classList.toggle('hidden',!isAdmin);
+const rrs=trades.filter(t=>t.status==='WIN' && t.outcome && t.outcome.startsWith('TP')).map(t=>rrFor(t,t[t.outcome.toLowerCase()])).filter(v=>v!==null&&Number.isFinite(v));
+$('avgRR').textContent=rrs.length?'1:'+(rrs.reduce((a,b)=>a+b,0)/rrs.length).toFixed(2):'—';
+$('avgRRBox').classList.toggle('hidden',!isAdmin);
+listInto('recent',isAdmin?trades.slice(-5):[]);
+listInto('winsList',trades.filter(t=>t.status==='WIN'));
+listInto('lossesList',trades.filter(t=>t.status==='LOSS'));
+listInto('allList',trades);
+$('roleLabel').textContent=isAdmin?'Admin access':(isApproved?'Approved member · Full signals':'Pending member');
+$('accountStatus').textContent=isAdmin?'ADMIN':(isApproved?'APPROVED MEMBER':'PENDING');
+$('addTab').classList.toggle('hidden',!isAdmin);
+$('membersTab').classList.toggle('hidden',!isAdmin);
+$('clearAll').classList.toggle('hidden',!isAdmin);
+if(!isAdmin){
+$('recent').innerHTML='<div class="empty">Trade details are available to approved members.</div>';
+$('winsList').innerHTML='<div class="empty">Detailed trade history is available after approval.</div>';
+$('lossesList').innerHTML='<div class="empty">Detailed trade history is available after approval.</div>';
+$('allList').innerHTML='<div class="empty">Detailed trade history is available after approval.</div>';
+}
+}
+async function loadTrades(){
+if(!isAdmin && !isApproved){trades=[];return;}
+const snap=await getDocs(query(collection(db,'trades'),orderBy('created','asc')));
+trades=snap.docs.map(d=>({id:d.id,...d.data()}));
+render();
+}
+async function loadPublicStats(){
+const snap=await getDoc(doc(db,'publicStats','summary'));
+const s=snap.exists()?snap.data():{total:0,wins:0,losses:0,winRate:0};
+$('total').textContent=Number(s.total||0);
+$('winCount').textContent=Number(s.wins||0);
+$('lossCount').textContent=Number(s.losses||0);
+$('winRate').textContent=Number(s.total||0)>0?Number(s.winRate||0)+'%':'—';
+$('openStat').classList.add('hidden'); $('avgRRBox').classList.add('hidden');
+$('recent').innerHTML='<div class="empty">Approve access to view complete trade details.</div>';
+$('winsList').innerHTML='<div class="empty">Available after approval.</div>';
+$('lossesList').innerHTML='<div class="empty">Available after approval.</div>';
+$('allList').innerHTML='<div class="empty">Available after approval.</div>';
+$('roleLabel').textContent='Pending approval · Statistics only';
+$('accountStatus').textContent='PENDING';
+$('addTab').classList.add('hidden'); $('membersTab').classList.add('hidden');
+$('clearAll').classList.add('hidden');
+}
+async function loadMembers(){
+if(!isAdmin)return;
+const snap=await getDocs(collection(db,'users'));
+members=snap.docs.map(d=>({uid:d.id,...d.data()}));
+const host=$('membersList');
+if(!members.length){host.innerHTML='<div class="empty">No member accounts found.</div>';return;}
+host.innerHTML=members.map(m=>{
+const approved=m.approved===true, blocked=m.blocked===true;
+const state=blocked?'BLOCKED':approved?'APPROVED':'PENDING';
+return `<article class="trade"><div class="trade-top"><div><strong>${esc(m.email||'No email')}</strong><div class="muted">UID: ${esc(m.uid)}</div></div><span class="badge ${blocked?'loss':approved?'win':'open'}">${state}</span></div><div class="actions">${!approved||blocked?`<button class="btn small" data-member-action="approve" data-uid="${esc(m.uid)}">Approve</button>`:''}${approved&&!blocked?`<button class="btn secondary small" data-member-action="pending" data-uid="${esc(m.uid)}">Revoke access</button>`:''}${!blocked?`<button class="btn danger small" data-member-action="block" data-uid="${esc(m.uid)}">Block</button>`:`<button class="btn small" data-member-action="unblock" data-uid="${esc(m.uid)}">Unblock</button>`}</div></article>`;
+}).join('');
+}
+async function refreshAdmin(){
+await loadTrades();
+await publishPublicStats();
+await loadMembers();
+}
+
+$('signUpBtn').addEventListener('click',async()=>{
+try{
+const c=await createUserWithEmailAndPassword(auth,$('authEmail').value.trim(),$('authPassword').value);
+await setDoc(doc(db,'users',c.user.uid),{email:c.user.email,approved:false,blocked:false,role:'user',createdAt:serverTimestamp()});
+msg('Account created. It is pending admin approval. Sign out, then sign in with the admin account to approve it.');
+}catch(e){msg(e.message);}
+});
+$('signInBtn').addEventListener('click',async()=>{
+try{await signInWithEmailAndPassword(auth,$('authEmail').value.trim(),$('authPassword').value);msg('Signed in. Checking access...');}
+catch(e){msg(e.message);}
+});
+$('signOutBtn').addEventListener('click',()=>signOut(auth));
+$('pendingSignOutBtn').addEventListener('click',()=>signOut(auth));
+
+onAuthStateChanged(auth,async user=>{
+currentUser=user; trades=[]; members=[]; isAdmin=false; isApproved=false;
+if(!user){$('authGate').classList.remove('hidden');$('appShell').classList.add('hidden');msg('');return;}
+try{
+isAdmin=user.uid===ADMIN_UID;
+const uref=doc(db,'users',user.uid);
+let usnap=await getDoc(uref);
+if(!usnap.exists()&&!isAdmin){
+await setDoc(uref,{email:user.email,approved:false,blocked:false,role:'user',createdAt:serverTimestamp()});
+usnap=await getDoc(uref);
+}
+const ud=usnap.exists()?usnap.data():{};
+isApproved=isAdmin || (ud.approved===true && ud.blocked!==true);
+if(!isAdmin && ud.blocked===true){
+$('authGate').classList.remove('hidden');$('appShell').classList.add('hidden');
+msg('This account is blocked. Please contact the administrator.');return;
+}
+$('authGate').classList.add('hidden');$('appShell').classList.remove('hidden');
+if(isAdmin){
+switchTab('overview');
+await refreshAdmin();
+}else if(isApproved){
+switchTab('overview');
+await loadTrades();
+render();
+}else{
+switchTab('overview');
+await loadPublicStats();
+}
+}catch(e){
+$('authGate').classList.remove('hidden');$('appShell').classList.add('hidden');
+msg('Access/setup issue: '+e.message);
+}
+});
+
+$('tradeForm').addEventListener('submit',async e=>{
+e.preventDefault();if(!isAdmin){alert('Admin only');return;}
+const direction=$('direction').value,entry=num($('entry').value),sl=num($('sl').value),tps=[1,2,3,4].map(i=>num($('tp'+i).value));
+if(entry===null||sl===null||!Number.isFinite(entry)||!Number.isFinite(sl)){alert('Enter valid Entry and SL prices.');return;}
+if(direction==='BUY'&&sl>=entry){alert('For a BUY trade, SL should be below Entry.');return;}
+if(direction==='SELL'&&sl<=entry){alert('For a SELL trade, SL should be above Entry.');return;}
+for(let i=0;i<4;i++)if(tps[i]!==null&&(!Number.isFinite(tps[i])||(direction==='BUY'&&tps[i]<=entry)||(direction==='SELL'&&tps[i]>=entry))){alert('Check TP'+(i+1)+' price for this direction.');return;}
+const t={market:$('market').value,direction,entry,sl,tp1:tps[0],tp2:tps[1],tp3:tps[2],tp4:tps[3],notes:$('notes').value.trim(),status:'OPEN',outcome:null,created:serverTimestamp(),createdBy:currentUser.uid};
+try{await addDoc(collection(db,'trades'),t);e.target.reset();await refreshAdmin();switchTab('all');}
+catch(err){alert('Could not save trade: '+err.message);}
+});
+
+document.addEventListener('click',async e=>{
+const mb=e.target.closest('button[data-member-action]');
+if(mb&&isAdmin){
+const uid=mb.dataset.uid, action=mb.dataset.memberAction;
+const patch={updatedAt:serverTimestamp()};
+if(action==='approve')Object.assign(patch,{approved:true,blocked:false});
+if(action==='pending')Object.assign(patch,{approved:false});
+if(action==='block')Object.assign(patch,{blocked:true});
+if(action==='unblock')Object.assign(patch,{blocked:false});
+try{await updateDoc(doc(db,'users',uid),patch);await loadMembers();}
+catch(err){alert('Member update failed: '+err.message);}
+return;
+}
+const b=e.target.closest('button[data-action]');
+if(!b||!isAdmin)return;
+const t=trades.find(x=>x.id===b.dataset.id);if(!t)return;
+try{
+if(b.dataset.action==='delete'){
+if(!confirm('Delete this trade permanently?'))return;
+await deleteDoc(doc(db,'trades',t.id));
+}else{
+if(t.status!=='OPEN')return;
+const patch={};
+if(b.dataset.action==='tp'){patch.status='WIN';patch.outcome='TP'+b.dataset.tp;}
+if(b.dataset.action==='sl'){patch.status='LOSS';patch.outcome='SL';}
+if(b.dataset.action==='close'){
+const r=prompt('Enter final result: WIN or LOSS');if(!r)return;
+const v=r.trim().toUpperCase();if(!['WIN','LOSS'].includes(v)){alert('Enter WIN or LOSS');return;}
+patch.status=v;patch.outcome='Manual close';
+}
+await updateDoc(doc(db,'trades',t.id),patch);
+}
+await refreshAdmin();
+}catch(err){alert('Trade update failed: '+err.message);}
+});
+
+$('clearAll').addEventListener('click',async()=>{
+if(!isAdmin||!confirm('Delete every trade? This cannot be undone.'))return;
+try{
+const batch=writeBatch(db);
+trades.forEach(t=>batch.delete(doc(db,'trades',t.id)));
+await batch.commit();await refreshAdmin();
+}catch(e){alert('Could not clear trades: '+e.message);}
+});
+</script>
+</body>
+</html>
