@@ -38,10 +38,11 @@ main{max-width:1180px;margin:auto;padding:23px 18px 55px}.intro{margin-bottom:19
  <button class="tab" data-tab="wins">Winning Trades</button>
  <button class="tab" data-tab="losses">Losing Trades</button>
  <button class="tab" data-tab="all">All Trades</button>
- <button class="tab hidden" data-tab="members" id="membersTab">Members</button>
+ <button class="tab hidden" data-tab="members" id="membersTab">Members <span id="pendingBadge" class="badge open" style="margin-left:5px">0</span></button>
 </nav>
 
 <section id="overview" class="panel">
+ <div id="adminRegistrationAlert" class="card hidden" style="margin-bottom:14px;border-color:#80672e;background:linear-gradient(145deg,#302817,#171f2b)"><div class="sectionhead"><div><h3>New Registration Alerts</h3><p class="muted" style="margin:4px 0 0">New accounts waiting for your approval.</p></div><span id="pendingCount" class="badge open">0 pending</span></div><p id="pendingSummary" class="muted">No pending registrations.</p><button class="btn" id="reviewRegistrationsBtn" type="button">Review New Users</button><button class="btn secondary" id="refreshRegistrationsBtn" type="button">Refresh</button></div>
  <div class="stats">
   <div class="stat" id="totalStat"><small>Total Trades</small><strong id="total">0</strong><div class="sub">All recorded trades</div></div>
   <div class="stat"><small>Win Trades</small><strong id="winCount" class="buy">0</strong><div class="sub">Trades closed at a TP</div></div>
@@ -74,12 +75,12 @@ main{max-width:1180px;margin:auto;padding:23px 18px 55px}.intro{margin-bottom:19
 <section id="losses" class="panel hidden"><div class="card"><div class="sectionhead"><h3>Losing Trades</h3><span class="chip">SL HIT</span></div><div id="lossesList"></div></div></section>
 <section id="all" class="panel hidden"><div class="card"><div class="sectionhead"><h3>All Trades</h3><button class="btn danger small" id="clearAll" style="margin:0">Clear all</button></div><div id="allList"></div></div></section>
 
-<section id="members" class="panel hidden"><div class="card"><div class="sectionhead"><h3>Member management</h3><span class="chip">ADMIN ONLY</span></div><p class="muted">Approve members to show complete trade details. Blocked members cannot access trade data.</p><div id="membersList"></div></div></section>
+<section id="members" class="panel hidden"><div class="card"><div class="sectionhead"><h3>Member management</h3><span class="chip">ADMIN ONLY</span></div><p class="muted">New registrations appear here as PENDING. Approve members to show complete trade details. Blocked members cannot access trade data.</p><button class="btn secondary small" id="refreshMembersBtn" type="button">Refresh registrations</button><div id="membersList"></div></div></section>
 
 <div class="notice"><strong>Important:</strong> Trades are entered and outcomes are marked manually. This app does not monitor live prices or automatically detect TP/SL hits. <span id="dataNotice">Your account view is protected by Firestore rules.</span></div>
 <div class="notice"><button class="btn secondary small" id="signOutBtn">Sign Out</button> <span id="roleLabel" class="muted"></span></div>
 </main></div>
-<footer>© Suleman Trade Pro · Version 0.4 · Trade journal and manual outcome tracker</footer>
+<footer>© Suleman Trade Pro · Version 0.5 · Trade journal and manual outcome tracker</footer>
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
@@ -157,6 +158,7 @@ function render(){
   $('accountStatus').textContent=isAdmin?'ADMIN':(isApproved?'APPROVED MEMBER':'PENDING');
   $('totalStat').classList.toggle('hidden',!isAdmin&&!isApproved); document.querySelectorAll('.tab[data-tab=\"wins\"],.tab[data-tab=\"losses\"],.tab[data-tab=\"all\"]').forEach(b=>b.classList.toggle('hidden',!isAdmin&&!isApproved)); $('addTab').classList.toggle('hidden',!isAdmin);
   $('membersTab').classList.toggle('hidden',!isAdmin);
+  $('adminRegistrationAlert').classList.toggle('hidden',!isAdmin);
   $('clearAll').classList.toggle('hidden',!isAdmin);
 }
 async function loadTrades(){
@@ -185,13 +187,18 @@ async function loadPublicStats(){
 async function loadMembers(){
   if(!isAdmin) return;
   const snap=await getDocs(collection(db,'users'));
-  members=snap.docs.map(d=>({uid:d.id,...d.data()}));
+  members=snap.docs.map(d=>({uid:d.id,...d.data()})).filter(m=>m.uid!==ADMIN_UID);
+  const pending=members.filter(m=>m.approved!==true && m.blocked!==true);
+  $('pendingBadge').textContent=String(pending.length);
+  $('pendingCount').textContent=pending.length+' pending';
+  $('adminRegistrationAlert').classList.remove('hidden');
+  $('pendingSummary').textContent=pending.length ? pending.length+' new account(s) are waiting for your review.' : 'No pending registrations. All caught up.';
   const host=$('membersList');
   if(!members.length){host.innerHTML='<div class="empty">No member accounts found.</div>';return;}
-  host.innerHTML=members.map(m=>{
+  host.innerHTML=members.slice().sort((a,b)=>{const av=a.createdAt?.toMillis?a.createdAt.toMillis():0,bv=b.createdAt?.toMillis?b.createdAt.toMillis():0;return bv-av;}).map(m=>{
     const approved=m.approved===true, blocked=m.blocked===true;
     const state=blocked?'BLOCKED':approved?'APPROVED':'PENDING';
-    return `<article class="trade"><div class="trade-top"><div><strong>${esc(m.fullName||'Name not provided')}</strong><div class="muted">${esc(m.email||'No email')}</div><div class="muted">Country: ${esc(m.country||'—')} · Nationality: ${esc(m.nationality||'—')}</div><div class="muted">WhatsApp: ${esc(m.whatsappCountryCode||'')} ${esc(m.whatsappNumber||'—')}</div><div class="muted">UID: ${esc(m.uid)}</div></div><span class="badge ${blocked?'loss':approved?'win':'open'}">${state}</span></div><div class="actions">${!approved||blocked?`<button class="btn small" data-member-action="approve" data-uid="${esc(m.uid)}">Approve</button>`:''}${approved&&!blocked?`<button class="btn secondary small" data-member-action="pending" data-uid="${esc(m.uid)}">Revoke access</button>`:''}${!blocked?`<button class="btn danger small" data-member-action="block" data-uid="${esc(m.uid)}">Block</button>`:`<button class="btn small" data-member-action="unblock" data-uid="${esc(m.uid)}">Unblock</button>`}</div></article>`;
+    return `<article class="trade"><div class="trade-top"><div><strong>${esc(m.fullName||'Name not provided')}</strong><div class="muted">${esc(m.email||'No email')}</div><div class="muted">Country: ${esc(m.country||'—')} · Nationality: ${esc(m.nationality||'—')}</div><div class="muted">WhatsApp: ${esc(m.whatsappCountryCode||'')} ${esc(m.whatsappNumber||'—')}</div><div class="muted">Registered: ${m.createdAt?.toDate ? esc(m.createdAt.toDate().toLocaleString()) : 'Time unavailable'}</div><div class="muted">UID: ${esc(m.uid)}</div></div><span class="badge ${blocked?'loss':approved?'win':'open'}">${state}</span></div><div class="actions">${!approved||blocked?`<button class="btn small" data-member-action="approve" data-uid="${esc(m.uid)}">Approve</button>`:''}${approved&&!blocked?`<button class="btn secondary small" data-member-action="pending" data-uid="${esc(m.uid)}">Revoke access</button>`:''}${!blocked?`<button class="btn danger small" data-member-action="block" data-uid="${esc(m.uid)}">Block</button>`:`<button class="btn small" data-member-action="unblock" data-uid="${esc(m.uid)}">Unblock</button>`}</div></article>`;
   }).join('');
 }
 async function refreshAdmin(){
@@ -199,6 +206,9 @@ async function refreshAdmin(){
   await publishPublicStats();
   await loadMembers();
 }
+$('reviewRegistrationsBtn').addEventListener('click',()=>switchTab('members'));
+$('refreshRegistrationsBtn').addEventListener('click',async()=>{try{await loadMembers();}catch(e){alert('Could not refresh registrations: '+e.message);}});
+$('refreshMembersBtn').addEventListener('click',async()=>{try{await loadMembers();}catch(e){alert('Could not refresh registrations: '+e.message);}});
 
 const countryData=[
 ['Pakistan','+92','Pakistani'],['India','+91','Indian'],['United States','+1','American'],['United Kingdom','+44','British'],['United Arab Emirates','+971','Emirati'],['Saudi Arabia','+966','Saudi'],['Afghanistan','+93','Afghan'],['Bangladesh','+880','Bangladeshi'],['Canada','+1','Canadian'],['Australia','+61','Australian'],['Turkey','+90','Turkish'],['Qatar','+974','Qatari'],['Kuwait','+965','Kuwaiti'],['Oman','+968','Omani'],['Bahrain','+973','Bahraini'],['Malaysia','+60','Malaysian'],['Indonesia','+62','Indonesian'],['South Africa','+27','South African'],['Germany','+49','German'],['France','+33','French'],['Italy','+39','Italian'],['Spain','+34','Spanish'],['China','+86','Chinese'],['Japan','+81','Japanese'],['Nigeria','+234','Nigerian'],['Egypt','+20','Egyptian'],['Nepal','+977','Nepalese'],['Sri Lanka','+94','Sri Lankan'],['New Zealand','+64','New Zealander'],['Brazil','+55','Brazilian'],['Russia','+7','Russian']
