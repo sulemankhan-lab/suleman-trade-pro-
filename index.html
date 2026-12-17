@@ -24,8 +24,9 @@ main{max-width:1180px;margin:auto;padding:23px 18px 55px}.intro{margin-bottom:19
 <header><div class="brand"><div class="logo">ST</div><div><h1>Suleman Trade Pro</h1><small>Plan • Track • Review</small></div></div><div class="status" id="accountStatus">FIREBASE CONNECTED</div></header>
 
 <section id="authGate" style="max-width:520px;margin:28px auto;padding:20px;background:#121e30;border:1px solid #2a3c55;border-radius:16px;position:relative;z-index:2">
-<h2 style="margin-top:0">Suleman Trade Pro Login</h2><p class="muted">Sign in, or complete the registration form to request member access.</p>
-<div id="loginFields"><label>Email</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com"><label>Password</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="At least 6 characters"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="signInBtn" type="button">Sign In</button><button class="btn secondary" id="showRegistrationBtn" type="button">Create Account</button><button class="btn secondary" id="pendingSignOutBtn" type="button">Sign Out</button></div></div>
+<h2 style="margin-top:0">Welcome to Suleman Trade Pro</h2><p class="muted">Choose an option to continue.</p>
+<div id="authChoices" style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="showLoginBtn" type="button">Login</button><button class="btn secondary" id="showRegistrationBtn" type="button">Create Account</button></div>
+<div id="loginFields" class="hidden"><label>Email</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com"><label>Password</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Your password"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="signInBtn" type="button">Login</button><button class="btn secondary" id="backToChoicesBtn" type="button">Back</button></div></div>
 <form id="registrationForm" class="hidden"><div class="formgrid"><div><label>Full Name *</label><input id="regName" required maxlength="80" autocomplete="name"></div><div><label>Email *</label><input id="regEmail" type="email" required autocomplete="email"></div><div><label>Password *</label><input id="regPassword" type="password" minlength="6" required autocomplete="new-password"></div><div><label>Country *</label><select id="regCountry" required><option value="">Select country</option></select></div><div><label>WhatsApp Country Code *</label><input id="regCode" required readonly></div><div><label>WhatsApp Number *</label><input id="regWhatsapp" type="tel" required inputmode="tel" placeholder="Without country code"></div><div style="grid-column:1/-1"><label>Nationality *</label><input id="regNationality" required maxlength="60" placeholder="Auto-filled from country; editable"></div></div><p class="muted">Your account will be created only after you submit this completed form. Admin approval is required before viewing trade signals.</p><button class="btn" type="submit">Continue / Create Account</button><button class="btn secondary" id="cancelRegistrationBtn" type="button">Back to Login</button></form>
 <p id="authMessage" class="muted" aria-live="polite"></p></section>
 
@@ -204,13 +205,15 @@ const countryData=[
 ];
 countryData.forEach(([country,code,nationality])=>{const o=document.createElement('option');o.value=country;o.textContent=country;$('regCountry').appendChild(o);});
 $('regCountry').addEventListener('change',()=>{const c=countryData.find(x=>x[0]===$('regCountry').value);$('regCode').value=c?c[1]:'';$('regNationality').value=c?c[2]:'';});
-$('showRegistrationBtn').addEventListener('click',()=>{$('loginFields').classList.add('hidden');$('registrationForm').classList.remove('hidden');msg('');});
-$('cancelRegistrationBtn').addEventListener('click',()=>{$('registrationForm').classList.add('hidden');$('loginFields').classList.remove('hidden');msg('');});
+$('showLoginBtn').addEventListener('click',()=>{$('authChoices').classList.add('hidden');$('loginFields').classList.remove('hidden');msg('');});
+$('backToChoicesBtn').addEventListener('click',()=>{$('loginFields').classList.add('hidden');$('authChoices').classList.remove('hidden');msg('');});
+$('showRegistrationBtn').addEventListener('click',()=>{$('authChoices').classList.add('hidden');$('registrationForm').classList.remove('hidden');msg('');});
+$('cancelRegistrationBtn').addEventListener('click',()=>{$('registrationForm').classList.add('hidden');$('authChoices').classList.remove('hidden');msg('');});
 $('registrationForm').addEventListener('submit',async e=>{
  e.preventDefault();const name=$('regName').value.trim(),email=$('regEmail').value.trim(),password=$('regPassword').value,country=$('regCountry').value,code=$('regCode').value,whatsapp=$('regWhatsapp').value.trim(),nationality=$('regNationality').value.trim();
  if(!name||!email||password.length<6||!country||!code||!whatsapp||!nationality){msg('Please complete every required field.');return;}
  if(!/^[0-9+()\-\s]{6,20}$/.test(whatsapp)){msg('Enter a valid WhatsApp number.');return;}
- try{const c=await createUserWithEmailAndPassword(auth,email,password);await setDoc(doc(db,'users',c.user.uid),{fullName:name,email,country,whatsappCountryCode:code,whatsappNumber:whatsapp,nationality,approved:false,blocked:false,role:'user',createdAt:serverTimestamp()});msg('Account created successfully. Your access is pending admin approval.');$('registrationForm').classList.add('hidden');$('loginFields').classList.remove('hidden');}
+ try{const c=await createUserWithEmailAndPassword(auth,email,password);await setDoc(doc(db,'users',c.user.uid),{fullName:name,email,country,whatsappCountryCode:code,whatsappNumber:whatsapp,nationality,approved:false,blocked:false,role:'user',createdAt:serverTimestamp()});msg('Account created successfully. Your access is pending admin approval.');$('registrationForm').classList.add('hidden');$('authChoices').classList.remove('hidden');}
  catch(err){msg(err.message);}
 });
 $('signInBtn').addEventListener('click',async()=>{
@@ -218,7 +221,6 @@ $('signInBtn').addEventListener('click',async()=>{
   catch(e){msg(e.message);}
 });
 $('signOutBtn').addEventListener('click',()=>signOut(auth));
-$('pendingSignOutBtn').addEventListener('click',()=>signOut(auth));
 
 onAuthStateChanged(auth,async user=>{
   currentUser=user; trades=[]; members=[]; isAdmin=false; isApproved=false;
