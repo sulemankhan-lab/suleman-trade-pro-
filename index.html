@@ -2,19 +2,31 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b1220">
 <title>Suleman Trade Pro</title>
 <style>
 :root{--bg:#0b1220;--panel:#121e30;--panel2:#18283e;--line:#2a3c55;--txt:#eef4ff;--muted:#9aacc3;--gold:#efc45f;--green:#38c995;--red:#f1767d;--blue:#69aaff}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#14243a,#09111d 65%);color:var(--txt);font:15px/1.5 Inter,Segoe UI,Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#14243a,#09111d 65%);color:var(--txt);font:15px/1.5 Inter,Segoe UI,Arial,sans-serif}
 header{border-bottom:1px solid var(--line);padding:17px max(18px,calc((100% - 1180px)/2));display:flex;align-items:center;justify-content:space-between;gap:14px;background:#0b1422}
 .brand{display:flex;align-items:center;gap:11px}.logo{width:43px;height:43px;border-radius:13px;background:linear-gradient(135deg,#ffe08a,#c18b27);display:grid;place-items:center;color:#18202d;font-weight:900;font-size:19px}.brand h1{font-size:18px;margin:0}.brand small{color:var(--muted)}.status{border:1px solid #66542d;color:var(--gold);padding:5px 10px;border-radius:30px;font-size:11px}
 main{max-width:1180px;margin:auto;padding:23px 18px 55px}.intro{margin-bottom:19px}.intro h2{margin:0 0 4px;font-size:26px}.intro p{margin:0;color:var(--muted)}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:17px 0}.tab{border:1px solid var(--line);background:#132136;color:var(--muted);border-radius:10px;padding:10px 14px;cursor:pointer;font-weight:650}.tab.active{background:#e9bd58;color:#17202c;border-color:#e9bd58}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.card,.stat{background:linear-gradient(145deg,#15243a,#101a2a);border:1px solid var(--line);border-radius:16px;padding:16px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:26px;margin-top:5px}.stat .sub{font-size:11px;color:var(--muted)}
 .columns{display:grid;grid-template-columns:1fr;gap:14px;margin-top:15px}.sectionhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.sectionhead h3{margin:0;font-size:17px}.chip{border:1px solid #68562f;color:var(--gold);border-radius:20px;padding:3px 8px;font-size:11px}
-.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}label{display:block;font-size:12px;color:var(--muted);margin:9px 0 5px}input,select,textarea{width:100%;background:#0b1524;color:var(--txt);border:1px solid var(--line);border-radius:9px;padding:11px;font:inherit;min-width:0}input:focus,select:focus,textarea:focus{outline:1px solid var(--gold);border-color:var(--gold)}textarea{min-height:70px;resize:vertical}.targets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.btn{border:0;border-radius:10px;padding:11px 15px;background:var(--gold);color:#17202b;font-weight:750;cursor:pointer;margin-top:13px}.btn.secondary{background:#1b2b42;color:var(--txt);border:1px solid var(--line)}.btn.danger{background:#48242b;color:#ffd9dc;border:1px solid #7a3c45}.btn.small{font-size:11px;padding:7px 9px;margin:4px 3px 0 0}.muted{color:var(--muted);font-size:12px}.hidden{display:none!important}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+label{display:block;font-size:12px;color:var(--muted);margin:9px 0 5px}
+input,select,textarea{width:100%;background:#0b1524;color:var(--txt);border:1px solid var(--line);border-radius:9px;padding:11px;font:inherit;min-width:0}
+input:focus,select:focus,textarea:focus{outline:1px solid var(--gold);border-color:var(--gold)}
+textarea{min-height:70px;resize:vertical}
+.targets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.btn{border:0;border-radius:10px;padding:11px 15px;background:var(--gold);color:#17202b;font-weight:750;cursor:pointer;margin-top:13px}
+.btn.secondary{background:#1b2b42;color:var(--txt);border:1px solid var(--line)}
+.btn.danger{background:#48242b;color:#ffd9dc;border:1px solid #7a3c45}
+.btn.small{font-size:11px;padding:7px 9px;margin:4px 3px 0 0}
+.muted{color:var(--muted);font-size:12px}.hidden{display:none!important}
 .trade{border-top:1px solid var(--line);padding:14px 0}.trade:first-child{border-top:0}.trade-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.trade-title{font-weight:750}.buy{color:var(--green)}.sell{color:var(--red)}.badge{font-size:11px;padding:3px 8px;border-radius:20px;background:#22344c;color:#dce9fb}.badge.win{background:#123c32;color:#79e0bd}.badge.loss{background:#48252c;color:#ffb0b5}.badge.open{background:#3c3420;color:#f4d47d}.levels{display:flex;flex-wrap:wrap;gap:7px;margin:9px 0}.level{background:#0b1524;border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:11px;color:#c9d7e9}.actions{margin-top:5px}.empty{text-align:center;color:var(--muted);padding:25px 8px}.notice{padding:11px 13px;background:#17283c;border:1px solid #2c4563;border-radius:10px;color:#c6d8ef;font-size:12px;margin-top:12px}.notice strong{color:var(--gold)}
 .tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:520px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);font-weight:600}
 footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
@@ -23,14 +35,35 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
 </style>
 </head>
 <body>
-<header><div class="brand"><div class="logo">ST</div><div><h1>Suleman Trade Pro</h1><small>Plan • Track • Review</small></div></div><div class="status" id="accountStatus">FIREBASE CONNECTED</div></header>
+<header>
+<div class="brand"><div class="logo">ST</div><div><h1>Suleman Trade Pro</h1><small>Plan • Track • Review</small></div></div>
+<div class="status" id="accountStatus">FIREBASE CONNECTED</div>
+</header>
 
 <section id="authGate" style="max-width:480px;margin:28px auto;padding:20px;background:#121e30;border:1px solid #2a3c55;border-radius:16px">
-<h2 style="margin-top:0">Suleman Trade Pro Login</h2><p class="muted">Create an account or sign in. New accounts remain pending until the admin approves access.</p>
+<h2 style="margin-top:0">Suleman Trade Pro Login</h2>
+<p class="muted">Create an account or sign in. New accounts remain pending until the admin approves access.</p>
 <label>Email</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com">
 <label>Password</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="At least 6 characters">
-<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="signInBtn">Sign In</button><button class="btn secondary" id="signUpBtn">Create Account</button><button class="btn secondary" id="pendingSignOutBtn">Sign Out</button></div>
-<p id="authMessage" class="muted" aria-live="polite"></p></section>
+
+<div id="signupFields" class="hidden">
+<label>Country</label><select id="signupCountry"><option value="">Select your country</option></select>
+<label>Nationality</label><input id="signupNationality" type="text" placeholder="Your nationality">
+<label>WhatsApp Number</label>
+<div class="formgrid">
+<div><input id="signupDial" type="text" readonly placeholder="Country code"></div>
+<div><input id="signupPhone" type="tel" placeholder="WhatsApp number"></div>
+</div>
+<p class="muted">Enter your WhatsApp number without the country calling code.</p>
+</div>
+
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<button class="btn" id="signInBtn">Sign In</button>
+<button class="btn secondary" id="signUpBtn">Create Account</button>
+<button class="btn secondary" id="pendingSignOutBtn">Sign Out</button>
+</div>
+<p id="authMessage" class="muted" aria-live="polite"></p>
+</section>
 
 <div id="appShell" class="hidden"><main>
 <section class="intro"><h2>Trading Dashboard</h2><p>Manage your trade plans, targets and recorded outcomes.</p></section>
@@ -41,6 +74,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
 <button class="tab" data-tab="losses">Losing Trades</button>
 <button class="tab" data-tab="all">All Trades</button>
 <button class="tab hidden" data-tab="members" id="membersTab">Members</button>
+<button class="tab" data-tab="settings">Settings</button>
 </nav>
 
 <section id="overview" class="panel">
@@ -50,10 +84,14 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
 <div class="stat"><small>Loss Trades</small><strong id="lossCount" class="sell">0</strong><div class="sub">Trades closed at SL</div></div>
 <div class="stat" id="openStat"><small>Open Trades</small><strong id="openCount">0</strong><div class="sub">Waiting for outcome</div></div>
 </div>
-<div class="card" style="margin-top:14px"><div class="sectionhead"><h3>Performance summary</h3><span class="chip">AUTO CALCULATED</span></div><div class="stats" style="grid-template-columns:repeat(2,1fr)">
+<div class="card" style="margin-top:14px">
+<div class="sectionhead"><h3>Performance summary</h3><span class="chip">AUTO CALCULATED</span></div>
+<div class="stats" style="grid-template-columns:repeat(2,1fr)">
 <div><small class="muted">Win rate</small><div id="winRate" style="font-size:23px;font-weight:750">—</div></div>
 <div id="avgRRBox"><small class="muted">Average recorded R:R</small><div id="avgRR" style="font-size:23px;font-weight:750">—</div></div>
-</div><p class="muted">Win rate uses closed trades only. Open trades are not counted as wins or losses.</p></div>
+</div>
+<p class="muted">Win rate uses closed trades only. Open trades are not counted as wins or losses.</p>
+</div>
 <div class="card" style="margin-top:14px"><div class="sectionhead"><h3>Recent trades</h3><span class="chip">LATEST</span></div><div id="recent"></div></div>
 </section>
 
@@ -66,7 +104,10 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
 <div><label>Stop Loss (SL)</label><input id="sl" type="number" step="any" required></div>
 </div>
 <label>Take Profit levels</label><div class="targets">
-<div><label>TP1</label><input id="tp1" type="number" step="any"></div><div><label>TP2</label><input id="tp2" type="number" step="any"></div><div><label>TP3</label><input id="tp3" type="number" step="any"></div><div><label>TP4</label><input id="tp4" type="number" step="any"></div>
+<div><label>TP1</label><input id="tp1" type="number" step="any"></div>
+<div><label>TP2</label><input id="tp2" type="number" step="any"></div>
+<div><label>TP3</label><input id="tp3" type="number" step="any"></div>
+<div><label>TP4</label><input id="tp4" type="number" step="any"></div>
 </div>
 <label>Trade notes (optional)</label><textarea id="notes" placeholder="Setup notes..."></textarea>
 <button class="btn" type="submit">Save Trade</button>
@@ -76,80 +117,145 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
 <section id="losses" class="panel hidden"><div class="card"><div class="sectionhead"><h3>Losing Trades</h3><span class="chip">SL HIT</span></div><div id="lossesList"></div></div></section>
 <section id="all" class="panel hidden"><div class="card"><div class="sectionhead"><h3>All Trades</h3><button class="btn danger small" id="clearAll" style="margin:0">Clear all</button></div><div id="allList"></div></div></section>
 
-<section id="members" class="panel hidden"><div class="card"><div class="sectionhead"><h3>Member management</h3><span class="chip">ADMIN ONLY</span></div><p class="muted">Approve members to show complete trade details. Blocked members cannot access trade data.</p><div id="membersList"></div></div></section>
+<section id="members" class="panel hidden"><div class="card">
+<div class="sectionhead"><h3>Member management</h3><span class="chip">ADMIN ONLY</span></div>
+<p class="muted">Approve members to show complete trade details. Blocked members cannot access trade data.</p>
+<div id="membersList"></div>
+</div></section>
+
+<section id="settings" class="panel hidden">
+<div class="card">
+<div class="sectionhead"><h3>Account Settings</h3><span class="chip">SECURITY</span></div>
+<p class="muted">To change your password, enter your current password first.</p>
+<form id="passwordForm">
+<label>Current Password</label><input id="currentPassword" type="password" autocomplete="current-password" required>
+<label>New Password</label><input id="newPassword" type="password" autocomplete="new-password" minlength="6" required>
+<label>Confirm New Password</label><input id="confirmPassword" type="password" autocomplete="new-password" minlength="6" required>
+<button class="btn" id="changePasswordBtn" type="submit">Change Password</button>
+<p id="passwordMessage" class="muted" aria-live="polite"></p>
+</form>
+</div>
+</section>
 
 <div class="notice"><strong>Important:</strong> Trades are entered and outcomes are marked manually. This app does not monitor live prices or automatically detect TP/SL hits. <span id="dataNotice">Your account view is protected by Firestore rules.</span></div>
 <div class="notice"><button class="btn secondary small" id="signOutBtn">Sign Out</button> <span id="roleLabel" class="muted"></span></div>
 </main></div>
-<footer>© Suleman Trade Pro · Version 0.3 · Trade journal and manual outcome tracker</footer>
+<footer>© Suleman Trade Pro · Version 0.4 · Trade journal and manual outcome tracker</footer>
 
 <script type="module">
-import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-import { getFirestore, doc, setDoc, getDoc, collection, addDoc, getDocs, updateDoc, deleteDoc, query, orderBy, serverTimestamp, writeBatch } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+import {
+ getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,
+ onAuthStateChanged,signOut,EmailAuthProvider,
+ reauthenticateWithCredential,updatePassword
+} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+import {
+ getFirestore,doc,setDoc,getDoc,collection,addDoc,getDocs,
+ updateDoc,deleteDoc,query,orderBy,serverTimestamp,writeBatch
+} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 
-const firebaseConfig = {
-apiKey: "AIzaSyBLt7HMyturEXKa2weU4ifOtRFcucKeYU8",
-authDomain: "suleman-trader-pro-d4134.firebaseapp.com",
-projectId: "suleman-trader-pro-d4134",
-storageBucket: "suleman-trader-pro-d4134.firebasestorage.app",
-messagingSenderId: "783719131716",
-appId: "1:783719131716:web:b3000a68da04e187026a11",
-measurementId: "G-T848ZBYNYG"
+const firebaseConfig={
+apiKey:"AIzaSyBLt7HMyturEXKa2weU4ifOtRFcucKeYU8",
+authDomain:"suleman-trader-pro-d4134.firebaseapp.com",
+projectId:"suleman-trader-pro-d4134",
+storageBucket:"suleman-trader-pro-d4134.firebasestorage.app",
+messagingSenderId:"783719131716",
+appId:"1:783719131716:web:b3000a68da04e187026a11",
+measurementId:"G-T848ZBYNYG"
 };
-const ADMIN_UID = "phC8MI9VcFamZOVIumyNpbxYKG73";
-const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
-const $ = id => document.getElementById(id);
-let trades = [], members = [], currentUser = null, isAdmin = false, isApproved = false;
 
-function msg(t){ $('authMessage').textContent = t; }
-function esc(s){ return String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function num(v){ return v===null || v===undefined || v==='' ? null : Number(v); }
-function fmt(v){ return v===null || v===undefined ? '—' : Number(v).toLocaleString(undefined,{maximumFractionDigits:5}); }
-function rrFor(t,tp){ const risk=Math.abs(t.entry-t.sl), reward=Math.abs(tp-t.entry); return risk>0 ? reward/risk : null; }
+const ADMIN_UID="phC8MI9VcFamZOVIumyNpbxYKG73";
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+const $=id=>document.getElementById(id);
+let trades=[],members=[],currentUser=null,isAdmin=false,isApproved=false;
+let signupMode=false;
+
+/* Country, calling code and nationality data */
+const countries=[
+["Afghanistan","+93","Afghan"],["Albania","+355","Albanian"],["Algeria","+213","Algerian"],["Andorra","+376","Andorran"],["Angola","+244","Angolan"],["Antigua and Barbuda","+1","Antiguan"],["Argentina","+54","Argentinian"],["Armenia","+374","Armenian"],["Australia","+61","Australian"],["Austria","+43","Austrian"],["Azerbaijan","+994","Azerbaijani"],
+["Bahamas","+1","Bahamian"],["Bahrain","+973","Bahraini"],["Bangladesh","+880","Bangladeshi"],["Barbados","+1","Barbadian"],["Belarus","+375","Belarusian"],["Belgium","+32","Belgian"],["Belize","+501","Belizean"],["Benin","+229","Beninese"],["Bhutan","+975","Bhutanese"],["Bolivia","+591","Bolivian"],["Bosnia and Herzegovina","+387","Bosnian"],["Botswana","+267","Botswanan"],["Brazil","+55","Brazilian"],["Brunei","+673","Bruneian"],["Bulgaria","+359","Bulgarian"],["Burkina Faso","+226","Burkinabe"],["Burundi","+257","Burundian"],
+["Cambodia","+855","Cambodian"],["Cameroon","+237","Cameroonian"],["Canada","+1","Canadian"],["Cape Verde","+238","Cape Verdean"],["Central African Republic","+236","Central African"],["Chad","+235","Chadian"],["Chile","+56","Chilean"],["China","+86","Chinese"],["Colombia","+57","Colombian"],["Comoros","+269","Comorian"],["Congo","+242","Congolese"],["Costa Rica","+506","Costa Rican"],["Croatia","+385","Croatian"],["Cuba","+53","Cuban"],["Cyprus","+357","Cypriot"],["Czechia","+420","Czech"],
+["Denmark","+45","Danish"],["Djibouti","+253","Djiboutian"],["Dominica","+1","Dominican"],["Dominican Republic","+1","Dominican"],
+["Ecuador","+593","Ecuadorian"],["Egypt","+20","Egyptian"],["El Salvador","+503","Salvadoran"],["Equatorial Guinea","+240","Equatorial Guinean"],["Eritrea","+291","Eritrean"],["Estonia","+372","Estonian"],["Eswatini","+268","Swazi"],["Ethiopia","+251","Ethiopian"],
+["Fiji","+679","Fijian"],["Finland","+358","Finnish"],["France","+33","French"],
+["Gabon","+241","Gabonese"],["Gambia","+220","Gambian"],["Georgia","+995","Georgian"],["Germany","+49","German"],["Ghana","+233","Ghanaian"],["Greece","+30","Greek"],["Grenada","+1","Grenadian"],["Guatemala","+502","Guatemalan"],["Guinea","+224","Guinean"],["Guinea-Bissau","+245","Bissau-Guinean"],["Guyana","+592","Guyanese"],
+["Haiti","+509","Haitian"],["Honduras","+504","Honduran"],["Hungary","+36","Hungarian"],
+["Iceland","+354","Icelandic"],["India","+91","Indian"],["Indonesia","+62","Indonesian"],["Iran","+98","Iranian"],["Iraq","+964","Iraqi"],["Ireland","+353","Irish"],["Israel","+972","Israeli"],["Italy","+39","Italian"],
+["Jamaica","+1","Jamaican"],["Japan","+81","Japanese"],["Jordan","+962","Jordanian"],
+["Kazakhstan","+7","Kazakh"],["Kenya","+254","Kenyan"],["Kiribati","+686","I-Kiribati"],["Kuwait","+965","Kuwaiti"],["Kyrgyzstan","+996","Kyrgyz"],
+["Laos","+856","Lao"],["Latvia","+371","Latvian"],["Lebanon","+961","Lebanese"],["Lesotho","+266","Basotho"],["Liberia","+231","Liberian"],["Libya","+218","Libyan"],["Liechtenstein","+423","Liechtensteiner"],["Lithuania","+370","Lithuanian"],["Luxembourg","+352","Luxembourgish"],
+["Madagascar","+261","Malagasy"],["Malawi","+265","Malawian"],["Malaysia","+60","Malaysian"],["Maldives","+960","Maldivian"],["Mali","+223","Malian"],["Malta","+356","Maltese"],["Marshall Islands","+692","Marshallese"],["Mauritania","+222","Mauritanian"],["Mauritius","+230","Mauritian"],["Mexico","+52","Mexican"],["Micronesia","+691","Micronesian"],["Moldova","+373","Moldovan"],["Monaco","+377","Monegasque"],["Mongolia","+976","Mongolian"],["Montenegro","+382","Montenegrin"],["Morocco","+212","Moroccan"],["Mozambique","+258","Mozambican"],["Myanmar","+95","Burmese"],
+["Namibia","+264","Namibian"],["Nauru","+674","Nauruan"],["Nepal","+977","Nepali"],["Netherlands","+31","Dutch"],["New Zealand","+64","New Zealander"],["Nicaragua","+505","Nicaraguan"],["Niger","+227","Nigerien"],["Nigeria","+234","Nigerian"],["North Korea","+850","North Korean"],["North Macedonia","+389","Macedonian"],["Norway","+47","Norwegian"],
+["Oman","+968","Omani"],
+["Pakistan","+92","Pakistani"],["Palau","+680","Palauan"],["Palestine","+970","Palestinian"],["Panama","+507","Panamanian"],["Papua New Guinea","+675","Papua New Guinean"],["Paraguay","+595","Paraguayan"],["Peru","+51","Peruvian"],["Philippines","+63","Filipino"],["Poland","+48","Polish"],["Portugal","+351","Portuguese"],
+["Qatar","+974","Qatari"],
+["Romania","+40","Romanian"],["Russia","+7","Russian"],["Rwanda","+250","Rwandan"],
+["Saint Kitts and Nevis","+1","Kittitian"],["Saint Lucia","+1","Saint Lucian"],["Saint Vincent and the Grenadines","+1","Vincentian"],["Samoa","+685","Samoan"],["San Marino","+378","Sammarinese"],["Sao Tome and Principe","+239","Sao Tomean"],["Saudi Arabia","+966","Saudi"],["Senegal","+221","Senegalese"],["Serbia","+381","Serbian"],["Seychelles","+248","Seychellois"],["Sierra Leone","+232","Sierra Leonean"],["Singapore","+65","Singaporean"],["Slovakia","+421","Slovak"],["Slovenia","+386","Slovenian"],["Solomon Islands","+677","Solomon Islander"],["Somalia","+252","Somali"],["South Africa","+27","South African"],["South Korea","+82","South Korean"],["South Sudan","+211","South Sudanese"],["Spain","+34","Spanish"],["Sri Lanka","+94","Sri Lankan"],["Sudan","+249","Sudanese"],["Suriname","+597","Surinamese"],["Sweden","+46","Swedish"],["Switzerland","+41","Swiss"],["Syria","+963","Syrian"],
+["Taiwan","+886","Taiwanese"],["Tajikistan","+992","Tajik"],["Tanzania","+255","Tanzanian"],["Thailand","+66","Thai"],["Timor-Leste","+670","Timorese"],["Togo","+228","Togolese"],["Tonga","+676","Tongan"],["Trinidad and Tobago","+1","Trinidadian"],["Tunisia","+216","Tunisian"],["Turkey","+90","Turkish"],["Turkmenistan","+993","Turkmen"],["Tuvalu","+688","Tuvaluan"],
+["Uganda","+256","Ugandan"],["Ukraine","+380","Ukrainian"],["United Arab Emirates","+971","Emirati"],["United Kingdom","+44","British"],["United States","+1","American"],["Uruguay","+598","Uruguayan"],["Uzbekistan","+998","Uzbek"],
+["Vanuatu","+678","Ni-Vanuatu"],["Vatican City","+39","Vatican"],["Venezuela","+58","Venezuelan"],["Vietnam","+84","Vietnamese"],
+["Yemen","+967","Yemeni"],
+["Zambia","+260","Zambian"],["Zimbabwe","+263","Zimbabwean"]
+];
+
+function msg(t){$('authMessage').textContent=t;}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function num(v){return v===null||v===undefined||v===''?null:Number(v);}
+function fmt(v){return v===null||v===undefined?'—':Number(v).toLocaleString(undefined,{maximumFractionDigits:5});}
+function rrFor(t,tp){const risk=Math.abs(t.entry-t.sl),reward=Math.abs(tp-t.entry);return risk>0?reward/risk:null;}
+
+function fillCountries(){
+$('signupCountry').innerHTML='<option value="">Select your country</option>'+countries.map((c,i)=>`<option value="${i}">${esc(c[0])} (${esc(c[1])})</option>`).join('');
+}
+fillCountries();
+
+$('signupCountry').addEventListener('change',()=>{
+const c=countries[Number($('signupCountry').value)];
+if(!c){$('signupDial').value='';$('signupNationality').value='';return;}
+$('signupDial').value=c[1];
+$('signupNationality').value=c[2];
+});
 
 function switchTab(tab){
-if(tab==='add' && !isAdmin) return;
-if(tab==='members' && !isAdmin) return;
+if(tab==='add'&&!isAdmin)return;
+if(tab==='members'&&!isAdmin)return;
 document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('hidden',p.id!==tab));
 document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
 }
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
 
 function tradeMarkup(t){
-const side=t.direction==='BUY'?'buy':'sell', sc=t.status==='WIN'?'win':t.status==='LOSS'?'loss':'open';
+const side=t.direction==='BUY'?'buy':'sell',sc=t.status==='WIN'?'win':t.status==='LOSS'?'loss':'open';
 const st=t.status==='OPEN'?'OPEN':t.status==='WIN'?'WIN · '+t.outcome:'LOSS · '+(t.outcome||'SL');
-const levels=[['Entry',t.entry],['SL',t.sl],['TP1',t.tp1],['TP2',t.tp2],['TP3',t.tp3],['TP4',t.tp4]]
-.filter(x=>x[1]!==null && x[1]!==undefined).map(x=>`<span class="level">${x[0]}: ${fmt(x[1])}</span>`).join('');
-const rr=t.outcome && t.outcome.startsWith('TP') ? rrFor(t,t[t.outcome.toLowerCase()]) : null;
+const levels=[['Entry',t.entry],['SL',t.sl],['TP1',t.tp1],['TP2',t.tp2],['TP3',t.tp3],['TP4',t.tp4]].filter(x=>x[1]!==null&&x[1]!==undefined).map(x=>`<span class="level">${x[0]}: ${fmt(x[1])}</span>`).join('');
+const rr=t.outcome&&t.outcome.startsWith('TP')?rrFor(t,t[t.outcome.toLowerCase()]):null;
 let actions='';
 if(isAdmin){
 if(t.status==='OPEN'){
-for(let i=1;i<=4;i++) if(t['tp'+i]!==null && t['tp'+i]!==undefined) actions+=`<button class="btn small" data-action="tp" data-id="${esc(t.id)}" data-tp="${i}">Mark TP${i} hit</button>`;
+for(let i=1;i<=4;i++)if(t['tp'+i]!==null&&t['tp'+i]!==undefined)actions+=`<button class="btn small" data-action="tp" data-id="${esc(t.id)}" data-tp="${i}">Mark TP${i} hit</button>`;
 actions+=`<button class="btn danger small" data-action="sl" data-id="${esc(t.id)}">Mark SL hit</button><button class="btn secondary small" data-action="close" data-id="${esc(t.id)}">Close manually</button>`;
 }
 actions+=`<button class="btn danger small" data-action="delete" data-id="${esc(t.id)}">Delete trade</button>`;
 }
-return `<article class="trade"><div class="trade-top"><div><div class="trade-title">${esc(t.market)} · <span class="${side}">${esc(t.direction)}</span></div><div class="muted">${t.created?.toDate ? t.created.toDate().toLocaleString() : new Date(t.created||Date.now()).toLocaleString()}</div></div><span class="badge ${sc}">${esc(st)}</span></div><div class="levels">${levels}</div>${rr!==null && Number.isFinite(rr)?`<div class="muted">Recorded reward/risk: 1:${rr.toFixed(2)}</div>`:''}${t.notes?`<p class="muted">${esc(t.notes)}</p>`:''}<div class="actions">${actions}</div></article>`;
+return `<article class="trade"><div class="trade-top"><div><div class="trade-title">${esc(t.market)} · <span class="${side}">${esc(t.direction)}</span></div><div class="muted">${t.created?.toDate?t.created.toDate().toLocaleString():new Date(t.created||Date.now()).toLocaleString()}</div></div><span class="badge ${sc}">${esc(st)}</span></div><div class="levels">${levels}</div>${rr!==null&&Number.isFinite(rr)?`<div class="muted">Recorded reward/risk: 1:${rr.toFixed(2)}</div>`:''}${t.notes?`<p class="muted">${esc(t.notes)}</p>`:''}<div class="actions">${actions}</div></article>`;
 }
-function listInto(id,arr){ $(id).innerHTML=arr.length ? arr.slice().reverse().map(tradeMarkup).join('') : '<div class="empty">No trades here yet.</div>'; }
-
+function listInto(id,arr){$(id).innerHTML=arr.length?arr.slice().reverse().map(tradeMarkup).join(''):'<div class="empty">No trades here yet.</div>';}
 function calcStats(arr){
-const wins=arr.filter(t=>t.status==='WIN'), losses=arr.filter(t=>t.status==='LOSS'), closed=wins.length+losses.length;
-return {total:arr.length,wins:wins.length,losses:losses.length,winRate:closed ? Math.round(wins.length/closed*100) : 0};
+const wins=arr.filter(t=>t.status==='WIN'),losses=arr.filter(t=>t.status==='LOSS'),closed=wins.length+losses.length;
+return{total:arr.length,wins:wins.length,losses:losses.length,winRate:closed?Math.round(wins.length/closed*100):0};
 }
 async function publishPublicStats(){
-if(!isAdmin) return;
+if(!isAdmin)return;
 const s=calcStats(trades);
 await setDoc(doc(db,'publicStats','summary'),{total:s.total,wins:s.wins,losses:s.losses,winRate:s.winRate,updatedAt:serverTimestamp()});
 }
 function render(){
 const s=calcStats(trades);
-$('total').textContent=s.total; $('winCount').textContent=s.wins; $('lossCount').textContent=s.losses;
-$('winRate').textContent=(s.wins+s.losses) ? s.winRate+'%' : '—';
+$('total').textContent=s.total;$('winCount').textContent=s.wins;$('lossCount').textContent=s.losses;
+$('winRate').textContent=(s.wins+s.losses)?s.winRate+'%':'—';
 $('openCount').textContent=isAdmin?trades.filter(t=>t.status==='OPEN').length:'—';
 $('openStat').classList.toggle('hidden',!isAdmin);
-const rrs=trades.filter(t=>t.status==='WIN' && t.outcome && t.outcome.startsWith('TP')).map(t=>rrFor(t,t[t.outcome.toLowerCase()])).filter(v=>v!==null&&Number.isFinite(v));
+const rrs=trades.filter(t=>t.status==='WIN'&&t.outcome&&t.outcome.startsWith('TP')).map(t=>rrFor(t,t[t.outcome.toLowerCase()])).filter(v=>v!==null&&Number.isFinite(v));
 $('avgRR').textContent=rrs.length?'1:'+(rrs.reduce((a,b)=>a+b,0)/rrs.length).toFixed(2):'—';
 $('avgRRBox').classList.toggle('hidden',!isAdmin);
 listInto('recent',isAdmin?trades.slice(-5):[]);
@@ -169,28 +275,24 @@ $('allList').innerHTML='<div class="empty">Detailed trade history is available a
 }
 }
 async function loadTrades(){
-if(!isAdmin && !isApproved){trades=[];return;}
+if(!isAdmin&&!isApproved){trades=[];return;}
 const snap=await getDocs(query(collection(db,'trades'),orderBy('created','asc')));
-trades=snap.docs.map(d=>({id:d.id,...d.data()}));
-render();
+trades=snap.docs.map(d=>({id:d.id,...d.data()}));render();
 }
 async function loadPublicStats(){
 const snap=await getDoc(doc(db,'publicStats','summary'));
 const s=snap.exists()?snap.data():{total:0,wins:0,losses:0,winRate:0};
-$('total').textContent=Number(s.total||0);
-$('winCount').textContent=Number(s.wins||0);
-$('lossCount').textContent=Number(s.losses||0);
+$('total').textContent=Number(s.total||0);$('winCount').textContent=Number(s.wins||0);$('lossCount').textContent=Number(s.losses||0);
 $('winRate').textContent=Number(s.total||0)>0?Number(s.winRate||0)+'%':'—';
-$('openStat').classList.add('hidden'); $('avgRRBox').classList.add('hidden');
+$('openStat').classList.add('hidden');$('avgRRBox').classList.add('hidden');
 $('recent').innerHTML='<div class="empty">Approve access to view complete trade details.</div>';
 $('winsList').innerHTML='<div class="empty">Available after approval.</div>';
 $('lossesList').innerHTML='<div class="empty">Available after approval.</div>';
 $('allList').innerHTML='<div class="empty">Available after approval.</div>';
-$('roleLabel').textContent='Pending approval · Statistics only';
-$('accountStatus').textContent='PENDING';
-$('addTab').classList.add('hidden'); $('membersTab').classList.add('hidden');
-$('clearAll').classList.add('hidden');
+$('roleLabel').textContent='Pending approval · Statistics only';$('accountStatus').textContent='PENDING';
+$('addTab').classList.add('hidden');$('membersTab').classList.add('hidden');$('clearAll').classList.add('hidden');
 }
+
 async function loadMembers(){
 if(!isAdmin)return;
 const snap=await getDocs(collection(db,'users'));
@@ -198,34 +300,105 @@ members=snap.docs.map(d=>({uid:d.id,...d.data()}));
 const host=$('membersList');
 if(!members.length){host.innerHTML='<div class="empty">No member accounts found.</div>';return;}
 host.innerHTML=members.map(m=>{
-const approved=m.approved===true, blocked=m.blocked===true;
+const approved=m.approved===true,blocked=m.blocked===true;
 const state=blocked?'BLOCKED':approved?'APPROVED':'PENDING';
-return `<article class="trade"><div class="trade-top"><div><strong>${esc(m.email||'No email')}</strong><div class="muted">UID: ${esc(m.uid)}</div></div><span class="badge ${blocked?'loss':approved?'win':'open'}">${state}</span></div><div class="actions">${!approved||blocked?`<button class="btn small" data-member-action="approve" data-uid="${esc(m.uid)}">Approve</button>`:''}${approved&&!blocked?`<button class="btn secondary small" data-member-action="pending" data-uid="${esc(m.uid)}">Revoke access</button>`:''}${!blocked?`<button class="btn danger small" data-member-action="block" data-uid="${esc(m.uid)}">Block</button>`:`<button class="btn small" data-member-action="unblock" data-uid="${esc(m.uid)}">Unblock</button>`}</div></article>`;
+const phone=m.whatsappNumber?`${m.countryCode||''} ${m.whatsappNumber}`:'Not provided';
+return `<article class="trade">
+<div class="trade-top"><div><strong>${esc(m.email||'No email')}</strong><div class="muted">UID: ${esc(m.uid)}</div></div><span class="badge ${blocked?'loss':approved?'win':'open'}">${state}</span></div>
+<div class="muted" style="margin-top:9px">
+<div>Country: ${esc(m.country||'Not provided')}</div>
+<div>Nationality: ${esc(m.nationality||'Not provided')}</div>
+<div>WhatsApp: ${esc(phone)}</div>
+</div>
+<div class="actions">
+${!approved||blocked?`<button class="btn small" data-member-action="approve" data-uid="${esc(m.uid)}">Approve</button>`:''}
+${approved&&!blocked?`<button class="btn secondary small" data-member-action="pending" data-uid="${esc(m.uid)}">Revoke access</button>`:''}
+${!blocked?`<button class="btn danger small" data-member-action="block" data-uid="${esc(m.uid)}">Block</button>`:`<button class="btn small" data-member-action="unblock" data-uid="${esc(m.uid)}">Unblock</button>`}
+</div></article>`;
 }).join('');
 }
-async function refreshAdmin(){
-await loadTrades();
-await publishPublicStats();
-await loadMembers();
-}
+async function refreshAdmin(){await loadTrades();await publishPublicStats();await loadMembers();}
 
+/* Signup mode: first click reveals the additional fields */
 $('signUpBtn').addEventListener('click',async()=>{
+if(!signupMode){
+signupMode=true;
+$('signupFields').classList.remove('hidden');
+$('signUpBtn').textContent='Create Account';
+msg('Complete your country, nationality and WhatsApp details, then tap Create Account again.');
+return;
+}
+const countryIndex=$('signupCountry').value;
+const country=countries[Number(countryIndex)];
+const phone=$('signupPhone').value.trim();
+const nationality=$('signupNationality').value.trim();
+if(!country||!phone||!nationality){msg('Please complete Country, Nationality and WhatsApp Number.');return;}
+if(!/^[0-9\s()-]{6,20}$/.test(phone)){msg('Enter a valid WhatsApp number using digits.');return;}
 try{
 const c=await createUserWithEmailAndPassword(auth,$('authEmail').value.trim(),$('authPassword').value);
-await setDoc(doc(db,'users',c.user.uid),{email:c.user.email,approved:false,blocked:false,role:'user',createdAt:serverTimestamp()});
-msg('Account created. It is pending admin approval. Sign out, then sign in with the admin account to approve it.');
+await setDoc(doc(db,'users',c.user.uid),{
+email:c.user.email,
+country:country[0],
+countryCode:country[1],
+nationality,
+whatsappNumber:phone,
+approved:false,
+blocked:false,
+role:'user',
+createdAt:serverTimestamp()
+});
+msg('Account created. It is pending admin approval.');
 }catch(e){msg(e.message);}
 });
 $('signInBtn').addEventListener('click',async()=>{
-try{await signInWithEmailAndPassword(auth,$('authEmail').value.trim(),$('authPassword').value);msg('Signed in. Checking access...');}
-catch(e){msg(e.message);}
+try{
+await signInWithEmailAndPassword(auth,$('authEmail').value.trim(),$('authPassword').value);
+msg('Signed in. Checking access...');
+}catch(e){msg(e.message);}
 });
 $('signOutBtn').addEventListener('click',()=>signOut(auth));
 $('pendingSignOutBtn').addEventListener('click',()=>signOut(auth));
 
+/* Change password: verify current password before updating */
+$('passwordForm').addEventListener('submit',async e=>{
+e.preventDefault();
+const current=$('currentPassword').value;
+const next=$('newPassword').value;
+const confirmNext=$('confirmPassword').value;
+const output=$('passwordMessage');
+const button=$('changePasswordBtn');
+if(!current||!next||!confirmNext){output.textContent='Complete all password fields.';return;}
+if(next.length<6){output.textContent='New password must contain at least 6 characters.';return;}
+if(next!==confirmNext){output.textContent='New passwords do not match.';return;}
+if(current===next){output.textContent='Your new password must be different from your current password.';return;}
+if(!currentUser){output.textContent='Please sign in again.';return;}
+try{
+button.disabled=true;button.textContent='Verifying...';
+const credential=EmailAuthProvider.credential(currentUser.email,current);
+await reauthenticateWithCredential(currentUser,credential);
+await updatePassword(currentUser,next);
+output.textContent='Password changed successfully.';
+$('passwordForm').reset();
+}catch(err){
+if(err.code==='auth/wrong-password'||err.code==='auth/invalid-credential'){
+output.textContent='Current password is incorrect.';
+}else if(err.code==='auth/requires-recent-login'){
+output.textContent='Please sign out and sign in again, then retry.';
+}else{
+output.textContent='Password change failed: '+err.message;
+}
+}finally{
+button.disabled=false;button.textContent='Change Password';
+}
+});
+
 onAuthStateChanged(auth,async user=>{
-currentUser=user; trades=[]; members=[]; isAdmin=false; isApproved=false;
-if(!user){$('authGate').classList.remove('hidden');$('appShell').classList.add('hidden');msg('');return;}
+currentUser=user;trades=[];members=[];isAdmin=false;isApproved=false;
+if(!user){
+$('authGate').classList.remove('hidden');$('appShell').classList.add('hidden');
+signupMode=false;$('signupFields').classList.add('hidden');$('signUpBtn').textContent='Create Account';
+msg('');return;
+}
 try{
 isAdmin=user.uid===ADMIN_UID;
 const uref=doc(db,'users',user.uid);
@@ -235,23 +408,15 @@ await setDoc(uref,{email:user.email,approved:false,blocked:false,role:'user',cre
 usnap=await getDoc(uref);
 }
 const ud=usnap.exists()?usnap.data():{};
-isApproved=isAdmin || (ud.approved===true && ud.blocked!==true);
-if(!isAdmin && ud.blocked===true){
+isApproved=isAdmin||(ud.approved===true&&ud.blocked!==true);
+if(!isAdmin&&ud.blocked===true){
 $('authGate').classList.remove('hidden');$('appShell').classList.add('hidden');
 msg('This account is blocked. Please contact the administrator.');return;
 }
 $('authGate').classList.add('hidden');$('appShell').classList.remove('hidden');
-if(isAdmin){
-switchTab('overview');
-await refreshAdmin();
-}else if(isApproved){
-switchTab('overview');
-await loadTrades();
-render();
-}else{
-switchTab('overview');
-await loadPublicStats();
-}
+if(isAdmin){switchTab('overview');await refreshAdmin();}
+else if(isApproved){switchTab('overview');await loadTrades();render();}
+else{switchTab('overview');await loadPublicStats();}
 }catch(e){
 $('authGate').classList.remove('hidden');$('appShell').classList.add('hidden');
 msg('Access/setup issue: '+e.message);
@@ -273,7 +438,7 @@ catch(err){alert('Could not save trade: '+err.message);}
 document.addEventListener('click',async e=>{
 const mb=e.target.closest('button[data-member-action]');
 if(mb&&isAdmin){
-const uid=mb.dataset.uid, action=mb.dataset.memberAction;
+const uid=mb.dataset.uid,action=mb.dataset.memberAction;
 const patch={updatedAt:serverTimestamp()};
 if(action==='approve')Object.assign(patch,{approved:true,blocked:false});
 if(action==='pending')Object.assign(patch,{approved:false});
