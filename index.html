@@ -27,7 +27,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
 <label>Email</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com">
 <label>Password</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="At least 6 characters">
 <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="signInBtn">Sign In</button><button class="btn secondary" id="signUpBtn">Create Account</button></div>
-<p id="authMessage" class="muted" aria-live="polite"></p></section>
+<p id="authMessage" class="muted" aria-live="polite"></p><button class="btn secondary hidden" id="pendingSignOut" type="button">Sign Out</button></section>
 <div id="appShell" class="hidden"><main>
 <section class="intro"><h2>Trading Dashboard</h2><p>Manage your trade plans, targets and recorded outcomes.</p></section>
 <nav class="tabs">
@@ -36,6 +36,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
  <button class="tab" data-tab="wins">Winning Trades</button>
  <button class="tab" data-tab="losses">Losing Trades</button>
  <button class="tab" data-tab="all">All Trades</button>
+ <button class="tab hidden" data-tab="users" id="usersTab">User Approval</button>
 </nav>
 <section id="overview" class="panel">
  <div class="stats">
@@ -76,7 +77,11 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
 <section id="wins" class="panel hidden"><div class="card"><div class="sectionhead"><h3>Winning Trades</h3><span class="chip">TP HIT</span></div><div id="winsList"></div></div></section>
 <section id="losses" class="panel hidden"><div class="card"><div class="sectionhead"><h3>Losing Trades</h3><span class="chip">SL HIT</span></div><div id="lossesList"></div></div></section>
 <section id="all" class="panel hidden"><div class="card"><div class="sectionhead"><h3>All Trades</h3><button class="btn danger small" id="clearAll" style="margin:0">Clear all</button></div><div id="allList"></div></div></section>
-<div class="notice"><strong>Important:</strong> This version records trades manually. When a target or SL is reached, you must press the matching result button. It does not monitor live prices or automatically detect hits. Data is saved in this browser on this device; it is not yet synced between users or devices.</div>
+<section id="users" class="panel hidden">
+ <div class="card"><div class="sectionhead"><h3>Pending Users</h3><button class="btn secondary small" id="refreshUsers" style="margin:0">Refresh</button></div><div id="pendingUsers"><div class="empty">Loading users...</div></div></div>
+ <div class="card" style="margin-top:14px"><div class="sectionhead"><h3>Approved / Blocked Users</h3></div><div id="otherUsers"></div></div>
+</section>
+<div class="notice"><strong>Important:</strong> Trades are entered and updated manually by the admin and stored in Firebase Firestore for approved members to view. This website does not monitor live prices or automatically detect target/SL hits.</div>
 <div class="notice" style="margin-top:12px"><button class="btn secondary small" id="signOutBtn">Sign Out</button> <span id="roleLabel" class="muted"></span></div></main></div>
 <footer>© Suleman Trade Pro · Version 0.2 · Trade journal and manual outcome tracker</footer>
 <script type="module">
@@ -102,6 +107,7 @@ function msg(t){$('authMessage').textContent=t}
 $('signUpBtn').addEventListener('click',async()=>{try{const c=await createUserWithEmailAndPassword(auth,$('authEmail').value.trim(),$('authPassword').value);await setDoc(doc(db,'users',c.user.uid),{email:c.user.email,approved:false,role:'user',createdAt:serverTimestamp()});msg('Account created. Please wait for admin approval.')}catch(e){msg(e.message)}});
 $('signInBtn').addEventListener('click',async()=>{try{await signInWithEmailAndPassword(auth,$('authEmail').value.trim(),$('authPassword').value);msg('Signed in. Checking access...')}catch(e){msg(e.message)}});
 $('signOutBtn').addEventListener('click',()=>signOut(auth));
+$('pendingSignOut').addEventListener('click',()=>signOut(auth));
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function num(v){return v===null||v===undefined||v===''?null:Number(v)}
 function fmt(v){return v===null?'—':Number(v).toLocaleString(undefined,{maximumFractionDigits:5})}
@@ -110,10 +116,40 @@ function switchTab(tab){document.querySelectorAll('.panel').forEach(p=>p.classLi
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
 function tradeMarkup(t){const side=t.direction==='BUY'?'buy':'sell', sc=t.status==='WIN'?'win':t.status==='LOSS'?'loss':'open', st=t.status==='OPEN'?'OPEN':t.status==='WIN'?'WIN · '+t.outcome:'LOSS · '+(t.outcome||'SL');const levels=[['Entry',t.entry],['SL',t.sl],['TP1',t.tp1],['TP2',t.tp2],['TP3',t.tp3],['TP4',t.tp4]].filter(x=>x[1]!==null).map(x=>`<span class="level">${x[0]}: ${fmt(x[1])}</span>`).join('');const rr=t.outcome&&t.outcome.startsWith('TP')?rrFor(t,t[t.outcome.toLowerCase()]):null;let actions='';if(isAdmin&&t.status==='OPEN'){for(let i=1;i<=4;i++)if(t['tp'+i]!==null)actions+=`<button class="btn small" data-action="tp" data-id="${t.id}" data-tp="${i}">Mark TP${i} hit</button>`;actions+=`<button class="btn danger small" data-action="sl" data-id="${t.id}">Mark SL hit</button><button class="btn secondary small" data-action="close" data-id="${t.id}">Close manually</button>`}return `<article class="trade"><div class="trade-top"><div><div class="trade-title">${esc(t.market)} · <span class="${side}">${t.direction}</span></div><div class="muted">${t.created?.toDate? t.created.toDate().toLocaleString():new Date(t.created||Date.now()).toLocaleString()}</div></div><span class="badge ${sc}">${st}</span></div><div class="levels">${levels}</div>${rr!==null?`<div class="muted">Recorded reward/risk: 1:${rr.toFixed(2)}</div>`:''}${t.notes?`<p class="muted">${esc(t.notes)}</p>`:''}<div class="actions">${actions}</div></article>`}
 function listInto(id,arr){$(id).innerHTML=arr.length?arr.slice().reverse().map(tradeMarkup).join(''):'<div class="empty">No trades here yet.</div>'}
-function render(){const wins=trades.filter(t=>t.status==='WIN'),losses=trades.filter(t=>t.status==='LOSS'),open=trades.filter(t=>t.status==='OPEN'),closed=wins.length+losses.length;$('total').textContent=trades.length;$('winCount').textContent=wins.length;$('lossCount').textContent=losses.length;$('openCount').textContent=open.length;$('winRate').textContent=closed?Math.round(wins.length/closed*100)+'%':'—';const rrs=wins.map(t=>t.outcome?rrFor(t,t[t.outcome.toLowerCase()]):null).filter(v=>v!==null&&isFinite(v));$('avgRR').textContent=rrs.length?'1:'+(rrs.reduce((a,b)=>a+b,0)/rrs.length).toFixed(2):'—';listInto('recent',trades.slice(-5));listInto('winsList',wins);listInto('lossesList',losses);listInto('allList',trades);$('roleLabel').textContent=isAdmin?'Admin access':'Approved member · View only';$('accountStatus').textContent=isAdmin?'ADMIN':'MEMBER';$('add').classList.toggle('hidden',!isAdmin && $('add').classList.contains('hidden')===false);document.querySelector('[data-tab="add"]').classList.toggle('hidden',!isAdmin);$('clearAll').classList.toggle('hidden',!isAdmin)}
+function render(){const wins=trades.filter(t=>t.status==='WIN'),losses=trades.filter(t=>t.status==='LOSS'),open=trades.filter(t=>t.status==='OPEN'),closed=wins.length+losses.length;$('total').textContent=trades.length;$('winCount').textContent=wins.length;$('lossCount').textContent=losses.length;$('openCount').textContent=open.length;$('winRate').textContent=closed?Math.round(wins.length/closed*100)+'%':'—';const rrs=wins.map(t=>t.outcome?rrFor(t,t[t.outcome.toLowerCase()]):null).filter(v=>v!==null&&isFinite(v));$('avgRR').textContent=rrs.length?'1:'+(rrs.reduce((a,b)=>a+b,0)/rrs.length).toFixed(2):'—';listInto('recent',trades.slice(-5));listInto('winsList',wins);listInto('lossesList',losses);listInto('allList',trades);$('roleLabel').textContent=isAdmin?'Admin access':'Approved member · View only';$('accountStatus').textContent=isAdmin?'ADMIN':'MEMBER';$('add').classList.toggle('hidden',!isAdmin && $('add').classList.contains('hidden')===false);document.querySelector('[data-tab="add"]').classList.toggle('hidden',!isAdmin);$('clearAll').classList.toggle('hidden',!isAdmin);$('usersTab').classList.toggle('hidden',!isAdmin)}
 async function loadTrades(){const snap=await getDocs(query(collection(db,'trades'),orderBy('created','asc')));trades=snap.docs.map(d=>({id:d.id,...d.data()}));render()}
-onAuthStateChanged(auth,async user=>{currentUser=user;if(!user){$('authGate').classList.remove('hidden');$('appShell').classList.add('hidden');return}try{isAdmin=user.uid===ADMIN_UID;const uref=doc(db,'users',user.uid), usnap=await getDoc(uref);if(!usnap.exists()&&!isAdmin){await setDoc(uref,{email:user.email,approved:false,role:'user',createdAt:serverTimestamp()})}const ud=usnap.exists()?usnap.data():{approved:false};if(!isAdmin&&!ud.approved){$('authGate').classList.remove('hidden');$('appShell').classList.add('hidden');msg('Your account is awaiting admin approval.');return}$('authGate').classList.add('hidden');$('appShell').classList.remove('hidden');if(isAdmin){$('add').classList.remove('hidden');document.querySelector('[data-tab="add"]').classList.remove('hidden')}await loadTrades()}catch(e){$('authGate').classList.remove('hidden');$('appShell').classList.add('hidden');msg('Access/setup issue: '+e.message)}});
+onAuthStateChanged(auth,async user=>{currentUser=user;if(!user){isAdmin=false;$('pendingSignOut').classList.add('hidden');$('authGate').classList.remove('hidden');$('appShell').classList.add('hidden');return}try{isAdmin=user.uid===ADMIN_UID;const uref=doc(db,'users',user.uid),usnap=await getDoc(uref);if(!usnap.exists()&&!isAdmin){await setDoc(uref,{email:user.email,approved:false,blocked:false,role:'user',createdAt:serverTimestamp()})}const ud=usnap.exists()?usnap.data():{approved:false,blocked:false};if(!isAdmin&&(!ud.approved||ud.blocked)){$('authGate').classList.remove('hidden');$('appShell').classList.add('hidden');$('pendingSignOut').classList.remove('hidden');msg(ud.blocked?'Your account access is blocked. Contact the administrator.':'Your account is awaiting admin approval.');return}$('pendingSignOut').classList.add('hidden');$('authGate').classList.add('hidden');$('appShell').classList.remove('hidden');if(isAdmin){$('add').classList.remove('hidden');document.querySelector('[data-tab="add"]').classList.remove('hidden');await loadUsers()}await loadTrades()}catch(e){$('authGate').classList.remove('hidden');$('appShell').classList.add('hidden');msg('Access/setup issue: '+e.message)}});
+
+async function loadUsers(){
+ if(!isAdmin)return;
+ $('pendingUsers').innerHTML='<div class="empty">Loading...</div>';
+ $('otherUsers').innerHTML='<div class="empty">Loading...</div>';
+ try{
+  const snap=await getDocs(collection(db,'users'));
+  const users=snap.docs.map(d=>({id:d.id,...d.data()})).filter(u=>u.id!==ADMIN_UID);
+  const pending=users.filter(u=>!u.approved&&!u.blocked);
+  const other=users.filter(u=>u.approved||u.blocked);
+  const card=u=>`<article class="trade"><div class="trade-top"><div><div class="trade-title">${esc(u.email||'No email')}</div><div class="muted">UID: ${esc(u.id)}</div></div><span class="badge ${u.blocked?'loss':u.approved?'win':'open'}">${u.blocked?'BLOCKED':u.approved?'APPROVED':'PENDING'}</span></div><div class="actions">${!u.approved||u.blocked?`<button class="btn small" data-user-action="approve" data-user-id="${u.id}">Approve</button>`:''}${!u.blocked?`<button class="btn danger small" data-user-action="block" data-user-id="${u.id}">Block</button>`:`<button class="btn secondary small" data-user-action="unblock" data-user-id="${u.id}">Unblock</button>`}</div></article>`;
+  $('pendingUsers').innerHTML=pending.length?pending.map(card).join(''):'<div class="empty">No pending users.</div>';
+  $('otherUsers').innerHTML=other.length?other.map(card).join(''):'<div class="empty">No approved or blocked users.</div>';
+ }catch(e){$('pendingUsers').innerHTML='<div class="empty">Could not load users: '+esc(e.message)+'</div>';$('otherUsers').innerHTML=''}
+}
+$('refreshUsers').addEventListener('click',loadUsers);
+document.querySelector('[data-tab="users"]').addEventListener('click',loadUsers);
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('button[data-user-action]');
+ if(!b||!isAdmin)return;
+ const uid=b.dataset.userId,action=b.dataset.userAction;
+ if(!uid||uid===ADMIN_UID)return;
+ const patch=action==='approve'?{approved:true,blocked:false,role:'user'}:action==='block'?{approved:false,blocked:true,role:'user'}:{approved:false,blocked:false,role:'user'};
+ try{await updateDoc(doc(db,'users',uid),patch);await loadUsers()}
+ catch(err){alert('User update failed: '+err.message)}
+});
+
 $('tradeForm').addEventListener('submit',async e=>{e.preventDefault();if(!isAdmin){alert('Admin only');return}const direction=$('direction').value,entry=num($('entry').value),sl=num($('sl').value),tps=[1,2,3,4].map(i=>num($('tp'+i).value));if(direction==='BUY'&&sl>=entry){alert('For a BUY trade, SL should be below Entry.');return}if(direction==='SELL'&&sl<=entry){alert('For a SELL trade, SL should be above Entry.');return}for(let i=0;i<4;i++)if(tps[i]!==null&&((direction==='BUY'&&tps[i]<=entry)||(direction==='SELL'&&tps[i]>=entry))){alert('For '+direction+', each TP must be beyond Entry.');return}const t={market:$('market').value,direction,entry,sl,tp1:tps[0],tp2:tps[1],tp3:tps[2],tp4:tps[3],notes:$('notes').value.trim(),status:'OPEN',outcome:null,created:serverTimestamp(),createdBy:currentUser.uid};try{await addDoc(collection(db,'trades'),t);e.target.reset();await loadTrades();switchTab('all')}catch(err){alert('Could not save trade: '+err.message)}});
 document.addEventListener('click',async e=>{const b=e.target.closest('button[data-action]');if(!b||!isAdmin)return;const t=trades.find(x=>x.id===b.dataset.id);if(!t||t.status!=='OPEN')return;const patch={};if(b.dataset.action==='tp'){patch.status='WIN';patch.outcome='TP'+b.dataset.tp}if(b.dataset.action==='sl'){patch.status='LOSS';patch.outcome='SL'}if(b.dataset.action==='close'){const r=prompt('Enter final result: WIN or LOSS');if(!r)return;const v=r.trim().toUpperCase();if(!['WIN','LOSS'].includes(v)){alert('Enter WIN or LOSS');return}patch.status=v;patch.outcome='Manual close'}try{await updateDoc(doc(db,'trades',t.id),patch);await loadTrades()}catch(err){alert('Update failed: '+err.message)}});
 $('clearAll').addEventListener('click',async()=>{if(!isAdmin||!confirm('Delete every trade? This cannot be undone.'))return;try{for(const t of trades)await deleteDoc(doc(db,'trades',t.id));await loadTrades()}catch(e){alert(e.message)}});
 </script></body></html>
+
+
+
