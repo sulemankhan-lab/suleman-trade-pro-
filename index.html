@@ -857,8 +857,8 @@ async function fetchForex(){
   }catch(e){}
 }
 fetchMetals();fetchCrypto();fetchForex();
-setInterval(fetchMetals,20000);
-setInterval(fetchCrypto,30000);
+setInterval(fetchMetals,10000);
+setInterval(fetchCrypto,15000);
 setInterval(fetchForex,300000);
 
 /* ---------- Live chart (TradingView) ---------- */
@@ -1064,6 +1064,22 @@ function liquiditySweep(candles,dir){
   }
   return false;
 }
+function sweepExtreme(candles,dir){
+  if(!candles||candles.length<25)return null;
+  const n=candles.length,prior=candles.slice(0,n-10),recent=candles.slice(-10);
+  const {highs,lows}=smcSwings(prior);
+  if(dir==='BUY'&&lows.length){
+    const lvl=lows[lows.length-1].p;
+    const hits=recent.filter(k=>k.l<lvl&&k.c>lvl);
+    return hits.length?Math.min(...hits.map(k=>k.l)):null;
+  }
+  if(dir==='SELL'&&highs.length){
+    const lvl=highs[highs.length-1].p;
+    const hits=recent.filter(k=>k.h>lvl&&k.c<lvl);
+    return hits.length?Math.max(...hits.map(k=>k.h)):null;
+  }
+  return null;
+}
 function equalLevels(candles,dir,price){
   if(!candles||candles.length<20)return false;
   const {highs,lows}=smcSwings(candles),tol=price*0.0006;
@@ -1233,22 +1249,53 @@ function analyseSmc(data,market){
     if(Math.abs(price-edge)/price<0.0005)entry=edge;
   }
   const isGold=market==='XAUUSD';
-  const minSl=isGold?4:price*0.0015,maxSl=isGold?8:price*0.0025;
-  let slDist=isGold?5:price*0.002;
-  if(best.zone){
-    const invalidation=Math.abs(entry-(buy?best.zone.lo:best.zone.hi))+(isGold?0.5:price*0.0003);
-    slDist=Math.min(maxSl,Math.max(minSl,invalidation));
-    if(isGold&&slDist>6&&invalidation<=8)slDist=Math.min(6,slDist);
+  // Structure-based SL: as small as honestly possible, but never inside the
+  // invalidation point the setup deserves (jitna SL ka haq banta hai, utna).
+  const buffer=isGold?0.5:price*0.0002;              // Gold ~5 pips beyond invalidation
+  const minSl=isGold?2.5:price*0.0008;               // floor: Gold 25 pips / BTC 0.08%
+  const wideSl=isGold?12:price*0.0035;               // warn beyond: Gold 120 pips / BTC 0.35%
+  const candidates=[],swingCandidates=[];
+  const addCandidate=(level,label,swing)=>{
+    if(level===null||level===undefined||!Number.isFinite(level))return;
+    const list=swing?swingCandidates:candidates;
+    if(buy&&level<entry)list.push({dist:(entry-level)+buffer,label});
+    if(!buy&&level>entry)list.push({dist:(level-entry)+buffer,label});
+  };
+  if(best.zone)addCandidate(buy?best.zone.lo:best.zone.hi,(buy?'bullish ':'bearish ')+best.zone.type+' invalidation');
+  addCandidate(sweepExtreme(m15,direction),'liquidity sweep wick extreme');
+  addCandidate(sweepExtreme(data.h1||[],direction),'H1 liquidity sweep wick extreme');
+  addCandidate(sweepExtreme(data.m1||[],direction),'M1 liquidity sweep wick extreme');
+  const m1Sw=smcSwings(data.m1||[]),m15Sw=smcSwings(m15);
+  const m1Swing=buy?m1Sw.lows[m1Sw.lows.length-1]:m1Sw.highs[m1Sw.highs.length-1];
+  const m15Swing=buy?m15Sw.lows[m15Sw.lows.length-1]:m15Sw.highs[m15Sw.highs.length-1];
+  if(m1Swing)addCandidate(m1Swing.p,'M1 swing '+(buy?'low':'high'),true);
+  if(m15Swing)addCandidate(m15Swing.p,'M15 swing '+(buy?'low':'high'),true);
+  // Zone/sweep invalidation first; plain swings only if no zone or sweep exists.
+  const pool=candidates.length?candidates:swingCandidates;
+  pool.sort((a,b)=>a.dist-b.dist);
+  let slDist,slLabel,slTooWide=false;
+  if(pool.length){
+    const chosen=pool[0];                           // nearest valid invalidation = smallest honest SL
+    slDist=Math.max(minSl,chosen.dist);              // floor only widens, never cuts inside invalidation
+    slLabel=chosen.label;
+    if(chosen.dist>wideSl)slTooWide=true;
+  }else{
+    slDist=isGold?5:price*0.002;
+    slLabel='standard distance (no clear invalidation zone found)';
   }
+  const slPips=isGold?Math.round(slDist*10):null;
+  const slReason='SL placed beyond the '+slLabel+(isGold?' ('+slPips+' pips)':' ('+(slDist/price*100).toFixed(2)+'% of price)')+'.'
+    +(slTooWide?' Warning: SL too wide for this setup — setup is weak/skip-worthy, auto-publish will not publish it.':'');
+  if(slTooWide)best.score=Math.min(best.score,5.9);  // below auto-publish threshold
   const tpDist=isGold?[10,15,20,40]:[0.0025,0.00375,0.005,0.01].map(x=>price*x);
   const sign=buy?1:-1,dec=isGold?2:0,round=v=>Number(v.toFixed(dec));
   return {
     market,direction,entry:round(entry),sl:round(entry-sign*slDist),
     tp1:round(entry+sign*tpDist[0]),tp2:round(entry+sign*tpDist[1]),
     tp3:round(entry+sign*tpDist[2]),tp4:round(entry+sign*tpDist[3]),
-    dec,slPips:isGold?Math.round(slDist*10):null,
+    dec,slPips,slReason,slTooWide,
     score:best.score,htfTap:best.htfTap,m1Mss:best.mss,liquiditySweep:best.sweep,choch:best.choch,pressure:pressureSummary(data),
-    reason:(buy?'Bullish':'Bearish')+' SMC setup (score '+best.score+'/10): '+(best.reasons.length?best.reasons.join(', '):'no strong confluence yet')+'.'
+    reason:(buy?'Bullish':'Bearish')+' SMC setup (score '+best.score+'/10): '+(best.reasons.length?best.reasons.join(', '):'no strong confluence yet')+'. '+slReason
   };
 }
 async function generateSmcSignal(resume){
@@ -1324,6 +1371,7 @@ async function generateSmcSignal(resume){
         +(sig.pressure.bidPct!==null?' · Order book bids '+Math.round(sig.pressure.bidPct)+'% / asks '+Math.round(sig.pressure.askPct)+'%':'')
         +(sig.pressure.longPct!==null?' · Long accounts '+Math.round(sig.pressure.longPct)+'% / short '+Math.round(sig.pressure.shortPct)+'%':'')
         +'</p>':'')
+      +(sig.slReason?'<p class="muted" style="margin:0 0 8px"><strong>SL:</strong> '+esc(sig.slReason)+'</p>':'')
       +'<p class="muted" style="margin:0"><strong>SMC reason:</strong> '+esc(sig.reason)+'</p>'
       +(resumedNote?'<p class="muted" style="margin:6px 0 0"><strong>'+esc(resumedNote)+'</strong></p>':'')
       +'<p class="muted" style="margin:6px 0 0">Source: '+esc(source)+' · Generated '+new Date().toLocaleTimeString()
