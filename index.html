@@ -1452,7 +1452,7 @@ function analyseSmc(data,market){
   if(!hasTriggerConfirm)missing.push('no M1 MSS/CHoCH or CRT reversal confirmation yet');
   if(slTooWide)missing.push('honest SL is too wide for this setup');
   const noTrade=missing.length>0;
-  const tpDist=isGold?[10,15,20,40]:[0.0025,0.00375,0.005,0.01].map(x=>price*x);
+  const tpDist=isGold?[6,10,15,25]:[0.0015,0.0025,0.00375,0.00625].map(x=>price*x); // Gold TP1 60, TP2 100, TP3 150, TP4 250 pips
   const sign=buy?1:-1,dec=isGold?2:0,round=v=>Number(v.toFixed(dec));
   return {
     market,direction,entry:round(entry),sl:round(entry-sign*slDist),
