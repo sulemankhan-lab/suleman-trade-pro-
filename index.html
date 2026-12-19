@@ -2,36 +2,224 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b1220">
+<meta name="theme-color" content="#070d18">
 <title>Suleman Trade Pro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0b1220;--panel:#121e30;--panel2:#18283e;--line:#2a3c55;--txt:#eef4ff;--muted:#9aacc3;--gold:#efc45f;--green:#38c995;--red:#f1767d;--blue:#69aaff}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#14243a,#09111d 65%);color:var(--txt);font:15px/1.5 Inter,Segoe UI,Arial,sans-serif}
-header{border-bottom:1px solid var(--line);padding:17px max(18px,calc((100% - 1180px)/2));display:flex;align-items:center;justify-content:space-between;gap:14px;background:#0b1422}
-.brand{display:flex;align-items:center;gap:11px}.logo{width:43px;height:43px;border-radius:13px;background:linear-gradient(135deg,#ffe08a,#c18b27);display:grid;place-items:center;color:#18202d;font-weight:900;font-size:19px}.brand h1{font-size:18px;margin:0}.brand small{color:var(--muted)}.status{border:1px solid #66542d;color:var(--gold);padding:5px 10px;border-radius:30px;font-size:11px}
-main{max-width:1180px;margin:auto;padding:23px 18px 55px}.intro{margin-bottom:19px}.intro h2{margin:0 0 4px;font-size:26px}.intro p{margin:0;color:var(--muted)}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:17px 0}.tab{border:1px solid var(--line);background:#132136;color:var(--muted);border-radius:10px;padding:10px 14px;cursor:pointer;font-weight:650}.tab.active{background:#e9bd58;color:#17202c;border-color:#e9bd58}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.card,.stat{background:linear-gradient(145deg,#15243a,#101a2a);border:1px solid var(--line);border-radius:16px;padding:16px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:26px;margin-top:5px}.stat .sub{font-size:11px;color:var(--muted)}
-.columns{display:grid;grid-template-columns:1fr;gap:14px;margin-top:15px}.sectionhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.sectionhead h3{margin:0;font-size:17px}.chip{border:1px solid #68562f;color:var(--gold);border-radius:20px;padding:3px 8px;font-size:11px}
-.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}label{display:block;font-size:12px;color:var(--muted);margin:9px 0 5px}input,select,textarea{width:100%;background:#0b1524;color:var(--txt);border:1px solid var(--line);border-radius:9px;padding:11px;font:inherit;min-width:0}input:focus,select:focus,textarea:focus{outline:1px solid var(--gold);border-color:var(--gold)}textarea{min-height:70px;resize:vertical}.targets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.btn{border:0;border-radius:10px;padding:11px 15px;background:var(--gold);color:#17202b;font-weight:750;cursor:pointer;margin-top:13px}.btn.secondary{background:#1b2b42;color:var(--txt);border:1px solid var(--line)}.btn.danger{background:#48242b;color:#ffd9dc;border:1px solid #7a3c45}.btn.small{font-size:11px;padding:7px 9px;margin:4px 3px 0 0}.muted{color:var(--muted);font-size:12px}.hidden{display:none!important}
-.trade{border-top:1px solid var(--line);padding:14px 0}.trade:first-child{border-top:0}.trade-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.trade-title{font-weight:750}.buy{color:var(--green)}.sell{color:var(--red)}.badge{font-size:11px;padding:3px 8px;border-radius:20px;background:#22344c;color:#dce9fb}.badge.win{background:#123c32;color:#79e0bd}.badge.loss{background:#48252c;color:#ffb0b5}.badge.open{background:#3c3420;color:#f4d47d}.levels{display:flex;flex-wrap:wrap;gap:7px;margin:9px 0}.level{background:#0b1524;border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:11px;color:#c9d7e9}.actions{margin-top:5px}.empty{text-align:center;color:var(--muted);padding:25px 8px}.notice{padding:11px 13px;background:#17283c;border:1px solid #2c4563;border-radius:10px;color:#c6d8ef;font-size:12px;margin-top:12px}.notice strong{color:var(--gold)}
-.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:520px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);font-weight:600}
-.candles{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;opacity:.20}.candle-group{position:absolute;display:flex;align-items:flex-end;gap:9px;height:190px}.candle{position:relative;width:9px;border-radius:2px}.candle:before{content:"";position:absolute;width:2px;height:calc(100% + 18px);left:3.5px;top:-9px;background:currentColor;opacity:.8}.candle.up{background:#38c995;color:#38c995}.candle.down{background:#f1767d;color:#f1767d}.cg1{left:2%;top:18%}.cg2{right:2%;top:58%;transform:scale(.85)}.cg3{right:5%;top:5%;transform:scale(.65)}header,main,#authGate,footer{position:relative;z-index:1}footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
-@media(max-width:720px){.stats{grid-template-columns:repeat(2,1fr)}.formgrid{grid-template-columns:1fr 1fr}.targets{grid-template-columns:repeat(2,1fr)}.intro h2{font-size:22px}header{padding:13px 16px}}
-@media(max-width:420px){.formgrid{grid-template-columns:1fr}.trade-top{display:block}}
-</style></head>
-<body><div class="candles" aria-hidden="true"><div class="candle-group cg1"><i class="candle up" style="height:55px"></i><i class="candle down" style="height:82px"></i><i class="candle up" style="height:105px"></i><i class="candle up" style="height:70px"></i><i class="candle down" style="height:92px"></i></div><div class="candle-group cg2"><i class="candle down" style="height:75px"></i><i class="candle up" style="height:110px"></i><i class="candle down" style="height:58px"></i><i class="candle up" style="height:88px"></i><i class="candle down" style="height:120px"></i></div><div class="candle-group cg3"><i class="candle up" style="height:62px"></i><i class="candle down" style="height:96px"></i><i class="candle up" style="height:78px"></i></div></div>
-<header><div class="brand"><div class="logo">ST</div><div><h1>Suleman Trade Pro</h1><small>Plan • Track • Review</small></div></div><div class="status" id="accountStatus">FIREBASE CONNECTED</div></header>
+:root{
+  --bg:#070d18;--bg2:#0b1424;--panel:#101c2f;--panel2:#16263e;--line:#263a56;--line2:#324a6d;
+  --txt:#f2f6ff;--muted:#9fb0c9;--faint:#7186a3;
+  --gold:#f0c75e;--gold2:#c99a35;--gold-soft:rgba(240,199,94,.12);
+  --green:#2fd69a;--green-soft:rgba(47,214,154,.12);
+  --red:#fb7a86;--red-soft:rgba(251,122,134,.12);
+  --blue:#6fb0ff;
+  --radius:18px;--radius-sm:12px;
+  --shadow:0 18px 45px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.045);
+  --shadow-sm:0 8px 24px rgba(0,0,0,.28);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--txt);font:15px/1.55 Inter,"Segoe UI",system-ui,Arial,sans-serif;
+  background:
+    radial-gradient(900px 480px at 15% -8%,rgba(240,199,94,.13),transparent 60%),
+    radial-gradient(900px 560px at 92% 0%,rgba(64,120,210,.17),transparent 62%),
+    radial-gradient(700px 500px at 50% 115%,rgba(47,214,154,.07),transparent 60%),
+    linear-gradient(180deg,#0a1322,#060c16 70%);
+  min-height:100vh;-webkit-font-smoothing:antialiased}
+::selection{background:rgba(240,199,94,.35)}
+h1,h2,h3{font-family:Manrope,Inter,"Segoe UI",system-ui,sans-serif;letter-spacing:-.02em}
 
-<section id="authGate" style="max-width:520px;margin:28px auto;padding:20px;background:#121e30;border:1px solid #2a3c55;border-radius:16px;position:relative;z-index:2">
-<h2 style="margin-top:0">Welcome to Suleman Trade Pro</h2><p class="muted">Choose an option to continue.</p>
-<div id="authChoices" style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="showLoginBtn" type="button">Login</button><button class="btn secondary" id="showRegistrationBtn" type="button">Create Account</button></div>
+/* ---------- Header ---------- */
+header{position:sticky;top:0;z-index:20;border-bottom:1px solid rgba(240,199,94,.28);
+  padding:14px max(18px,calc((100% - 1180px)/2));display:flex;align-items:center;justify-content:space-between;gap:14px;
+  background:linear-gradient(90deg,rgba(10,17,30,.94),rgba(16,28,47,.90) 55%,rgba(10,17,30,.94));
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  box-shadow:0 12px 34px rgba(0,0,0,.38),inset 0 -1px 0 rgba(255,233,168,.10)}
+header::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;
+  background:linear-gradient(90deg,transparent,#f0c75e 22%,#ffe9a8 50%,#f0c75e 78%,transparent);opacity:.85}
+.brand{display:flex;align-items:center;gap:13px;min-width:0}
+.logo{position:relative;width:56px;height:56px;flex:0 0 56px;border-radius:17px;display:grid;place-items:center;overflow:hidden;
+  background:radial-gradient(circle at 28% 18%,#fff3c4,#f0c75e 42%,#c9932f 78%,#9a6d1d);color:#162033;
+  border:1px solid rgba(255,233,168,.75);
+  box-shadow:0 14px 32px rgba(240,199,94,.34),0 0 0 5px rgba(240,199,94,.10),inset 0 1px 0 rgba(255,255,255,.75),inset 0 -10px 18px rgba(122,82,10,.28)}
+.logo::before{content:"";position:absolute;inset:5px;border:1px solid rgba(22,32,51,.22);border-radius:12px;pointer-events:none}
+.logo-s{font-family:Manrope,Inter,system-ui,sans-serif;font-size:27px;font-weight:900;line-height:1;letter-spacing:-.04em;
+  text-shadow:0 1px 0 rgba(255,255,255,.55);transform:translateY(-3px)}
+.logo-candles{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);display:flex;align-items:flex-end;gap:3px;height:13px}
+.logo-candles i{position:relative;display:block;width:4px;border-radius:2px;background:#162033}
+.logo-candles i::before{content:"";position:absolute;left:1.5px;top:-3px;width:1px;height:calc(100% + 6px);background:#162033;opacity:.75}
+.logo-candles i:nth-child(1){height:7px;background:#0f7a55}.logo-candles i:nth-child(1)::before{background:#0f7a55}.logo-candles i:nth-child(2){height:12px;background:#0f7a55}.logo-candles i:nth-child(2)::before{background:#0f7a55}.logo-candles i:nth-child(3){height:9px;background:#c0392b}.logo-candles i:nth-child(3)::before{background:#c0392b}
+.brand h1{font-family:Manrope,Inter,system-ui,sans-serif;font-size:22px;font-weight:900;margin:0;line-height:1.08;white-space:nowrap;letter-spacing:.015em;text-transform:uppercase}
+.brand h1 span{background:linear-gradient(92deg,#ffe9a8,#f0c75e 55%,#c9932f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand small{display:flex;align-items:center;gap:8px;margin-top:4px;color:#b9c8dc;font-size:10.5px;font-weight:700;letter-spacing:.24em;text-transform:uppercase}
+.brand small::before{content:"";width:22px;height:1px;background:linear-gradient(90deg,#f0c75e,transparent)}
+.status{border:1px solid rgba(240,199,94,.45);color:var(--gold);background:var(--gold-soft);
+  padding:6px 13px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.12em;white-space:nowrap;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+
+main{max-width:1180px;margin:auto;padding:28px 18px 60px}
+.intro{margin-bottom:20px;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.intro h2{margin:0 0 5px;font-size:30px;font-weight:800}
+.intro h2 span{background:linear-gradient(90deg,#ffe9a8,var(--gold),#c99a35);-webkit-background-clip:text;background-clip:text;color:transparent}
+.intro p{margin:0;color:var(--muted);max-width:560px}
+.eyebrow{color:var(--gold);font-size:11px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;margin-bottom:7px}
+
+/* ---------- Tabs ---------- */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 20px;padding:6px;border:1px solid rgba(50,74,109,.6);
+  background:rgba(13,23,40,.72);border-radius:16px;box-shadow:var(--shadow-sm);width:fit-content;max-width:100%}
+.tab{border:1px solid transparent;background:transparent;color:var(--muted);border-radius:11px;
+  padding:10px 16px;cursor:pointer;font:inherit;font-weight:700;font-size:14px;transition:.18s}
+.tab:hover{color:var(--txt);background:rgba(255,255,255,.05)}
+.tab.active{background:linear-gradient(140deg,#ffe08a,var(--gold) 55%,#d9ab45);color:#1a2233;border-color:rgba(255,224,138,.7);
+  box-shadow:0 8px 20px rgba(240,199,94,.28)}
+.tab:focus-visible,.btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+/* ---------- Cards & stats ---------- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.card,.stat{background:linear-gradient(155deg,rgba(28,44,70,.92),rgba(14,24,42,.96));
+  border:1px solid rgba(50,74,109,.75);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+.stat{position:relative;overflow:hidden;padding:18px 20px}
+.stat:before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.75}
+.stat small{color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.stat strong{display:block;font-size:34px;line-height:1.1;margin-top:7px;font-family:Manrope,Inter,sans-serif;font-weight:800}
+.stat .sub{font-size:12px;color:var(--faint);margin-top:3px}
+.columns{display:grid;grid-template-columns:1fr;gap:14px;margin-top:15px}
+.sectionhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.sectionhead h3{margin:0;font-size:18px;font-weight:800}
+.sectionhead .muted{margin:3px 0 0}
+.chip{border:1px solid rgba(240,199,94,.4);color:var(--gold);background:var(--gold-soft);
+  border-radius:999px;padding:4px 10px;font-size:10.5px;font-weight:800;letter-spacing:.12em;white-space:nowrap}
+
+/* ---------- Forms ---------- */
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px}
+label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin:12px 0 6px}
+input,select,textarea{width:100%;background:rgba(6,12,22,.78);color:var(--txt);
+  border:1px solid var(--line);border-radius:var(--radius-sm);padding:12px 13px;font:inherit;min-width:0;transition:.16s}
+input::placeholder,textarea::placeholder{color:var(--faint)}
+input:hover,select:hover,textarea:hover{border-color:var(--line2)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);
+  box-shadow:0 0 0 3px rgba(240,199,94,.18);background:rgba(8,15,27,.95)}
+textarea{min-height:76px;resize:vertical}
+.targets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.targets label{color:var(--gold)}
+
+/* ---------- Buttons ---------- */
+.btn{border:0;border-radius:12px;padding:12px 18px;font:inherit;font-weight:800;cursor:pointer;margin-top:16px;
+  background:linear-gradient(140deg,#ffe08a,var(--gold) 55%,#d9ab45);color:#1a2233;
+  box-shadow:0 10px 24px rgba(240,199,94,.26),inset 0 1px 0 rgba(255,255,255,.6);transition:.16s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 14px 30px rgba(240,199,94,.34),inset 0 1px 0 rgba(255,255,255,.6)}
+.btn:active{transform:translateY(0)}
+.btn.secondary{background:rgba(27,43,66,.9);color:var(--txt);border:1px solid var(--line2);box-shadow:var(--shadow-sm)}
+.btn.secondary:hover{border-color:rgba(240,199,94,.5)}
+.btn.danger{background:linear-gradient(150deg,#5a2731,#431e27);color:#ffd9dc;border:1px solid #8a4250;box-shadow:var(--shadow-sm)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}.btn.small{font-size:12px;padding:8px 12px;margin:5px 5px 0 0;border-radius:10px}
+.muted{color:var(--muted);font-size:13px}
+.hidden{display:none!important}
+
+/* ---------- Trades ---------- */
+.trade{border:1px solid rgba(50,74,109,.55);background:rgba(8,15,27,.55);border-radius:15px;padding:16px 18px;margin-bottom:12px;transition:.16s}
+.trade:hover{border-color:rgba(240,199,94,.38);background:rgba(10,18,32,.75)}
+.trade:last-child{margin-bottom:0}
+.trade-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.trade-title{font-weight:800;font-size:16.5px;font-family:Manrope,Inter,sans-serif}
+.buy{color:var(--green)}.sell{color:var(--red)}
+.badge{font-size:11px;font-weight:800;letter-spacing:.06em;padding:4px 11px;border-radius:999px;
+  background:rgba(111,176,255,.14);color:#cfe2ff;border:1px solid rgba(111,176,255,.3);white-space:nowrap}
+.badge.win{background:var(--green-soft);color:#7decc4;border-color:rgba(47,214,154,.4)}
+.badge.loss{background:var(--red-soft);color:#ffb3ba;border-color:rgba(251,122,134,.4)}
+.badge.open{background:var(--gold-soft);color:#f7d98a;border-color:rgba(240,199,94,.42)}
+.levels{display:flex;flex-wrap:wrap;gap:7px;margin:11px 0}
+.level{background:rgba(6,12,22,.8);border:1px solid var(--line);border-radius:9px;padding:5px 10px;
+  font-size:12px;color:#d3e0f2;font-variant-numeric:tabular-nums}
+.actions{margin-top:4px}
+.empty{text-align:center;color:var(--muted);padding:34px 10px;border:1px dashed rgba(50,74,109,.7);border-radius:15px;background:rgba(8,15,27,.4)}
+.notice{padding:14px 16px;background:rgba(19,32,52,.82);border:1px solid rgba(50,74,109,.75);
+  border-radius:14px;color:#c9daf2;font-size:13px;margin-top:14px;box-shadow:var(--shadow-sm)}
+.notice strong{color:var(--gold)}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:520px}
+th,td{text-align:left;padding:11px;border-bottom:1px solid var(--line);font-size:13.5px}
+th{color:var(--muted);font-weight:700;letter-spacing:.05em;text-transform:uppercase;font-size:11.5px}
+
+/* ---------- Auth ---------- */
+#authGate{max-width:560px;margin:44px auto 30px;padding:34px 32px 28px;position:relative;z-index:2;
+  background:linear-gradient(160deg,rgba(28,44,70,.95),rgba(12,21,38,.97));
+  border:1px solid rgba(240,199,94,.28);border-radius:24px;box-shadow:0 30px 70px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.06)}
+#authGate:before{content:"";position:absolute;inset:0 0 auto 0;height:4px;border-radius:24px 24px 0 0;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+#authGate h2{margin:0 0 6px;font-size:27px;font-weight:800}
+#authGate h2 span{color:var(--gold)}
+.auth-logo{width:60px;height:60px;border-radius:18px;display:grid;place-items:center;margin-bottom:18px;
+  background:linear-gradient(140deg,#ffe9a8,#f0c75e 45%,#b9832a);color:#1a2233;font-weight:900;font-size:23px;
+  box-shadow:0 14px 32px rgba(240,199,94,.32),inset 0 1px 0 rgba(255,255,255,.65)}
+#authChoices{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
+#authChoices .btn{flex:1 1 180px;margin-top:0;padding:14px 18px;font-size:15.5px}
+#authMessage{min-height:20px;margin:16px 0 0;color:#f7d98a}
+.auth-points{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:24px}
+.auth-point{border:1px solid rgba(50,74,109,.65);background:rgba(8,15,27,.55);border-radius:13px;padding:12px;text-align:center}
+.auth-point b{display:block;font-size:13px}
+.auth-point small{color:var(--faint);font-size:11.5px;line-height:1.4;display:block;margin-top:2px}
+
+/* ---------- Background candles (subtle) ---------- */
+.candles{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;opacity:.13}
+.candle-group{position:absolute;display:flex;align-items:flex-end;gap:9px;height:190px}
+.candle{position:relative;width:9px;border-radius:2px}
+.candle:before{content:"";position:absolute;width:2px;height:calc(100% + 18px);left:3.5px;top:-9px;background:currentColor;opacity:.8}
+.candle.up{background:var(--green);color:var(--green)}
+.candle.down{background:var(--red);color:var(--red)}
+.cg1{left:2%;top:18%}.cg2{right:2%;top:58%;transform:scale(.85)}.cg3{right:5%;top:5%;transform:scale(.65)}
+header,main,#authGate,footer{position:relative;z-index:1}
+header{z-index:20}
+footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
+
+@media(max-width:820px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .intro h2{font-size:25px}
+}
+@media(max-width:640px){
+  main{padding:20px 13px 48px}
+  header{padding:12px 14px}
+  .brand small{display:none}
+  .brand h1{font-size:16.5px}
+  .logo{width:48px;height:48px;flex-basis:48px;border-radius:14px}
+  .logo-s{font-size:23px}
+  .brand h1{font-size:18px}
+  .status{font-size:10px;padding:5px 10px}
+  .tabs{width:100%;overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch}
+  .tab{white-space:nowrap;padding:9px 13px}
+  .formgrid{grid-template-columns:1fr 1fr}
+  .targets{grid-template-columns:repeat(2,1fr)}
+  .card,.stat{padding:16px}
+  .stat strong{font-size:28px}
+  #authGate{margin:22px 13px;padding:26px 20px 22px}
+  .auth-points{grid-template-columns:1fr 1fr 1fr;gap:7px}
+  .auth-point{padding:9px 6px}
+}
+@media(max-width:430px){
+  .formgrid{grid-template-columns:1fr}
+  .trade-top{flex-direction:column}
+  .auth-points{grid-template-columns:1fr}
+  .stats{gap:10px}
+}
+</style></head>
+<body><div class="candles" aria-hidden="true"><div class="candle-group cg1"><i class="candle up" style="height:55px"></i><i class="candle up" style="height:82px"></i><i class="candle down" style="height:105px"></i><i class="candle up" style="height:70px"></i><i class="candle up" style="height:92px"></i></div><div class="candle-group cg2"><i class="candle up" style="height:75px"></i><i class="candle up" style="height:110px"></i><i class="candle down" style="height:58px"></i><i class="candle up" style="height:88px"></i><i class="candle up" style="height:120px"></i></div><div class="candle-group cg3"><i class="candle up" style="height:62px"></i><i class="candle up" style="height:96px"></i><i class="candle down" style="height:78px"></i></div></div>
+<header><div class="brand"><div class="logo"><span class="logo-s">SK</span><span class="logo-candles" aria-hidden="true"><i></i><i></i><i></i></span></div><div><h1>Suleman <span>Trade&nbsp;Pro</span></h1><small>Plan • Track • Review</small></div></div><div class="status" id="accountStatus">FIREBASE CONNECTED</div></header>
+
+<section id="authGate">
+<div class="auth-logo logo"><span class="logo-s">SK</span><span class="logo-candles" aria-hidden="true"><i></i><i></i><i></i></span></div>
+<div class="eyebrow">Welcome</div>
+<h2>Suleman <span>Trade Pro</span></h2><p class="muted" style="margin:0">Professional trade plans, clear targets and honest results — all in one place. Choose an option to continue.</p>
+<div id="authChoices"><button class="btn" id="showLoginBtn" type="button">Login</button><button class="btn secondary" id="showRegistrationBtn" type="button">Create Account</button></div>
 <div id="loginFields" class="hidden"><label>Email</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com"><label>Password</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Your password"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="signInBtn" type="button">Login</button><button class="btn secondary" id="backToChoicesBtn" type="button">Back</button></div></div>
 <form id="registrationForm" class="hidden"><div class="formgrid"><div><label>Full Name *</label><input id="regName" required maxlength="80" autocomplete="name"></div><div><label>Email *</label><input id="regEmail" type="email" required autocomplete="email"></div><div><label>Password *</label><input id="regPassword" type="password" minlength="6" required autocomplete="new-password"></div><div><label>Country *</label><select id="regCountry" required><option value="">Select country</option></select></div><div><label>WhatsApp Country Code *</label><input id="regCode" required readonly></div><div><label>WhatsApp Number *</label><input id="regWhatsapp" type="tel" required inputmode="tel" placeholder="Without country code"></div><div style="grid-column:1/-1"><label>Nationality *</label><input id="regNationality" required maxlength="60" placeholder="Auto-filled from country; editable"></div></div><p class="muted">Your account will be created only after you submit this completed form. Admin approval is required before viewing trade signals.</p><button class="btn" type="submit">Continue / Create Account</button><button class="btn secondary" id="cancelRegistrationBtn" type="button">Back to Login</button></form>
-<p id="authMessage" class="muted" aria-live="polite"></p></section>
+<p id="authMessage" class="muted" aria-live="polite"></p>
+<div class="auth-points"><div class="auth-point"><b>Clear Plans</b><small>Entry, SL &amp; TP levels</small></div><div class="auth-point"><b>Honest Results</b><small>Wins &amp; losses recorded</small></div><div class="auth-point"><b>Member Access</b><small>Admin-approved signals</small></div></div>
+</section>
 
 <div id="appShell" class="hidden"><main>
-<section class="intro"><h2>Trading Dashboard</h2><p>Manage your trade plans, targets and recorded outcomes.</p></section>
+<section class="intro"><div><div class="eyebrow">Suleman Trade Pro</div><h2>Trading <span>Dashboard</span></h2><p>Manage your trade plans, targets and recorded outcomes.</p></div></section>
 <nav class="tabs">
  <button class="tab active" data-tab="overview">Dashboard</button>
  <button class="tab" data-tab="add" id="addTab">Add Trade</button>
@@ -42,7 +230,7 @@ main{max-width:1180px;margin:auto;padding:23px 18px 55px}.intro{margin-bottom:19
 </nav>
 
 <section id="overview" class="panel">
- <div id="adminRegistrationAlert" class="card hidden" style="margin-bottom:14px;border-color:#80672e;background:linear-gradient(145deg,#302817,#171f2b)"><div class="sectionhead"><div><h3>New Registration Alerts</h3><p class="muted" style="margin:4px 0 0">New accounts waiting for your approval.</p></div><span id="pendingCount" class="badge open">0 pending</span></div><p id="pendingSummary" class="muted">No pending registrations.</p><button class="btn" id="reviewRegistrationsBtn" type="button">Review New Users</button><button class="btn secondary" id="refreshRegistrationsBtn" type="button">Refresh</button></div>
+ <div id="adminRegistrationAlert" class="card hidden" style="margin-bottom:14px;border-color:rgba(240,199,94,.45);background:linear-gradient(150deg,rgba(74,58,24,.55),rgba(18,27,44,.96))"><div class="sectionhead"><div><h3>New Registration Alerts</h3><p class="muted">New accounts waiting for your approval.</p></div><span id="pendingCount" class="badge open">0 pending</span></div><p id="pendingSummary" class="muted">No pending registrations.</p><button class="btn" id="reviewRegistrationsBtn" type="button">Review New Users</button><button class="btn secondary" id="refreshRegistrationsBtn" type="button">Refresh</button></div>
  <div class="stats">
   <div class="stat" id="totalStat"><small>Total Trades</small><strong id="total">0</strong><div class="sub">All recorded trades</div></div>
   <div class="stat"><small>Win Trades</small><strong id="winCount" class="buy">0</strong><div class="sub">Trades closed at a TP</div></div>
@@ -50,14 +238,14 @@ main{max-width:1180px;margin:auto;padding:23px 18px 55px}.intro{margin-bottom:19
   <div class="stat" id="openStat"><small>Open Trades</small><strong id="openCount">0</strong><div class="sub">Waiting for outcome</div></div>
  </div>
  <div class="card" style="margin-top:14px"><div class="sectionhead"><h3>Performance summary</h3><span class="chip">AUTO CALCULATED</span></div><div class="stats" style="grid-template-columns:repeat(2,1fr)">
-  <div><small class="muted">Win rate</small><div id="winRate" style="font-size:23px;font-weight:750">—</div></div>
-  <div id="avgRRBox"><small class="muted">Average recorded R:R</small><div id="avgRR" style="font-size:23px;font-weight:750">—</div></div>
+  <div><small class="muted">Win rate</small><div id="winRate" style="font-size:26px;font-weight:800;font-family:Manrope,Inter,sans-serif">—</div></div>
+  <div id="avgRRBox"><small class="muted">Average recorded R:R</small><div id="avgRR" style="font-size:26px;font-weight:800;font-family:Manrope,Inter,sans-serif">—</div></div>
  </div><p class="muted">Win rate uses closed trades only. Open trades are not counted as wins or losses.</p></div>
  <div class="card" style="margin-top:14px"><div class="sectionhead"><h3>Recent trades</h3><span class="chip">LATEST</span></div><div id="recent"></div></div>
 </section>
 
 <section id="add" class="panel hidden"><div class="card">
-  <div class="sectionhead"><h3>Add a trade</h3><span class="chip">TRADE PLAN</span></div>
+  <div class="sectionhead"><div><h3>Add a trade</h3><p class="muted">Enter the plan before the market moves — entry, stop loss and targets.</p></div><span class="chip">TRADE PLAN</span></div>
   <form id="tradeForm"><div class="formgrid">
     <div><label>Market</label><select id="market"><option>XAUUSD</option><option>EURUSD</option><option>GBPUSD</option><option>BTCUSD</option><option>Other</option></select></div>
     <div><label>Direction</label><select id="direction"><option>BUY</option><option>SELL</option></select></div>
@@ -114,16 +302,28 @@ function switchTab(tab){
 }
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
 
+function tpHitsOf(t){
+  if(Array.isArray(t.tpHits)) return t.tpHits.map(Number).filter(n=>n>=1&&n<=4).sort((a,b)=>a-b);
+  if(t.outcome && /^TP[1-4]$/.test(t.outcome)){ const n=Number(t.outcome.slice(2)); return Array.from({length:n},(_,i)=>i+1); }
+  return [];
+}
 function tradeMarkup(t){
-  const side=t.direction==='BUY'?'buy':'sell', sc=t.status==='WIN'?'win':t.status==='LOSS'?'loss':'open';
-  const st=t.status==='OPEN'?'OPEN':t.status==='WIN'?'WIN · '+t.outcome:'LOSS · '+(t.outcome||'SL');
+  const hits=tpHitsOf(t), hitText=hits.map(n=>'TP'+n+' HIT').join(' · ');
+  const side=t.direction==='BUY'?'buy':'sell', sc=t.status==='LOSS'?'loss':(t.status==='WIN'||hits.length)?'win':'open';
+  const st=t.status==='OPEN'?(hits.length?'OPEN · '+hitText:'OPEN'):t.status==='WIN'?'WIN · '+(hitText||t.outcome):'LOSS · '+(t.outcome||'SL');
   const levels=[['Entry',t.entry],['SL',t.sl],['TP1',t.tp1],['TP2',t.tp2],['TP3',t.tp3],['TP4',t.tp4]]
-    .filter(x=>x[1]!==null && x[1]!==undefined).map(x=>`<span class="level">${x[0]}: ${fmt(x[1])}</span>`).join('');
+    .filter(x=>x[1]!==null && x[1]!==undefined).map(x=>{const n=x[0].startsWith('TP')?Number(x[0].slice(2)):0;return `<span class="level">${x[0]}: ${fmt(x[1])}${hits.includes(n)?' ✓ HIT':''}</span>`;}).join('');
   const rr=t.outcome && t.outcome.startsWith('TP') ? rrFor(t,t[t.outcome.toLowerCase()]) : null;
   let actions='';
   if(isAdmin){
     if(t.status==='OPEN'){
-      for(let i=1;i<=4;i++) if(t['tp'+i]!==null && t['tp'+i]!==undefined) actions+=`<button class="btn small" data-action="tp" data-id="${esc(t.id)}" data-tp="${i}">Mark TP${i} hit</button>`;
+      const available=[1,2,3,4].filter(i=>t['tp'+i]!==null && t['tp'+i]!==undefined);
+      const nextTp=available.find(i=>!hits.includes(i));
+      for(const i of available){
+        if(hits.includes(i)) actions+=`<button class="btn small" disabled>TP${i} ✓ Hit</button>`;
+        else if(i===nextTp) actions+=`<button class="btn small" data-action="tp" data-id="${esc(t.id)}" data-tp="${i}">Mark TP${i} hit</button>`;
+        else actions+=`<button class="btn small" disabled>Mark TP${i} hit</button>`;
+      }
       actions+=`<button class="btn danger small" data-action="sl" data-id="${esc(t.id)}">Mark SL hit</button><button class="btn secondary small" data-action="close" data-id="${esc(t.id)}">Close manually</button>`;
     }
     actions+=`<button class="btn danger small" data-action="delete" data-id="${esc(t.id)}">Delete trade</button>`;
@@ -133,7 +333,7 @@ function tradeMarkup(t){
 function listInto(id,arr){ $(id).innerHTML=arr.length ? arr.slice().reverse().map(tradeMarkup).join('') : '<div class="empty">No trades here yet.</div>'; }
 
 function calcStats(arr){
-  const wins=arr.filter(t=>t.status==='WIN'), losses=arr.filter(t=>t.status==='LOSS'), closed=wins.length+losses.length;
+  const wins=arr.filter(t=>t.status!=='LOSS'&&(t.status==='WIN'||tpHitsOf(t).length>0)), losses=arr.filter(t=>t.status==='LOSS'), closed=wins.length+losses.length;
   return {total:arr.length,wins:wins.length,losses:losses.length,winRate:closed ? Math.round(wins.length/closed*100) : 0};
 }
 async function publishPublicStats(){
@@ -145,18 +345,18 @@ function render(){
   const s=calcStats(trades), open=trades.filter(t=>t.status==='OPEN');
   $('total').textContent=s.total; $('winCount').textContent=s.wins; $('lossCount').textContent=s.losses;
   $('winRate').textContent=s.total ? s.winRate+'%' : '—';
-  $('openCount').textContent=isAdmin?s.total-s.wins-s.losses:'—';
+  $('openCount').textContent=isAdmin?open.length:'—';
   $('openStat').classList.toggle('hidden',!isAdmin);
-  const rrs=trades.filter(t=>t.status==='WIN' && t.outcome && t.outcome.startsWith('TP')).map(t=>rrFor(t,t[t.outcome.toLowerCase()])).filter(v=>v!==null&&Number.isFinite(v));
+  const rrs=trades.filter(t=>t.status!=='LOSS' && t.outcome && t.outcome.startsWith('TP')).map(t=>rrFor(t,t[t.outcome.toLowerCase()])).filter(v=>v!==null&&Number.isFinite(v));
   $('avgRR').textContent=rrs.length?'1:'+(rrs.reduce((a,b)=>a+b,0)/rrs.length).toFixed(2):'—';
   $('avgRRBox').classList.toggle('hidden',!isAdmin);
   listInto('recent',trades.slice(-5));
-  listInto('winsList',trades.filter(t=>t.status==='WIN'));
+  listInto('winsList',trades.filter(t=>t.status!=='LOSS'&&(t.status==='WIN'||tpHitsOf(t).length>0)));
   listInto('lossesList',trades.filter(t=>t.status==='LOSS'));
   listInto('allList',trades);
   $('roleLabel').textContent=isAdmin?'Admin access':(isApproved?'Approved member · Full signals':'Pending member');
   $('accountStatus').textContent=isAdmin?'ADMIN':(isApproved?'APPROVED MEMBER':'PENDING');
-  $('totalStat').classList.toggle('hidden',!isAdmin&&!isApproved); document.querySelectorAll('.tab[data-tab=\"wins\"],.tab[data-tab=\"losses\"],.tab[data-tab=\"all\"]').forEach(b=>b.classList.toggle('hidden',!isAdmin&&!isApproved)); $('addTab').classList.toggle('hidden',!isAdmin);
+  $('totalStat').classList.toggle('hidden',!isAdmin&&!isApproved); document.querySelectorAll('.tab[data-tab="wins"],.tab[data-tab="losses"],.tab[data-tab="all"]').forEach(b=>b.classList.toggle('hidden',!isAdmin&&!isApproved)); $('addTab').classList.toggle('hidden',!isAdmin);
   $('membersTab').classList.toggle('hidden',!isAdmin);
   $('adminRegistrationAlert').classList.toggle('hidden',!isAdmin);
   $('clearAll').classList.toggle('hidden',!isAdmin);
@@ -181,7 +381,7 @@ async function loadPublicStats(){
   $('allList').innerHTML='<div class="empty">Available after approval.</div>';
   $('roleLabel').textContent='Pending approval · Statistics only';
   $('accountStatus').textContent='PENDING';
-  $('addTab').classList.add('hidden'); $('membersTab').classList.add('hidden'); document.querySelectorAll('.tab[data-tab=\"wins\"],.tab[data-tab=\"losses\"],.tab[data-tab=\"all\"]').forEach(b=>b.classList.add('hidden')); document.querySelectorAll('.tab[data-tab=\"overview\"]').forEach(b=>b.classList.remove('hidden')); $('totalStat').classList.add('hidden');
+  $('addTab').classList.add('hidden'); $('membersTab').classList.add('hidden'); document.querySelectorAll('.tab[data-tab="wins"],.tab[data-tab="losses"],.tab[data-tab="all"]').forEach(b=>b.classList.add('hidden')); document.querySelectorAll('.tab[data-tab="overview"]').forEach(b=>b.classList.remove('hidden')); $('totalStat').classList.add('hidden');
   $('clearAll').classList.add('hidden');
 }
 async function loadMembers(){
@@ -198,7 +398,7 @@ async function loadMembers(){
   host.innerHTML=members.slice().sort((a,b)=>{const av=a.createdAt?.toMillis?a.createdAt.toMillis():0,bv=b.createdAt?.toMillis?b.createdAt.toMillis():0;return bv-av;}).map(m=>{
     const approved=m.approved===true, blocked=m.blocked===true;
     const state=blocked?'BLOCKED':approved?'APPROVED':'PENDING';
-    return `<article class="trade"><div class="trade-top"><div><strong>${esc(m.fullName||'Name not provided')}</strong><div class="muted">${esc(m.email||'No email')}</div><div class="muted">Country: ${esc(m.country||'—')} · Nationality: ${esc(m.nationality||'—')}</div><div class="muted">WhatsApp: ${esc(m.whatsappCountryCode||'')} ${esc(m.whatsappNumber||'—')}</div><div class="muted">Registered: ${m.createdAt?.toDate ? esc(m.createdAt.toDate().toLocaleString()) : 'Time unavailable'}</div><div class="muted">UID: ${esc(m.uid)}</div></div><span class="badge ${blocked?'loss':approved?'win':'open'}">${state}</span></div><div class="actions">${!approved||blocked?`<button class="btn small" data-member-action="approve" data-uid="${esc(m.uid)}">Approve</button>`:''}${approved&&!blocked?`<button class="btn secondary small" data-member-action="pending" data-uid="${esc(m.uid)}">Revoke access</button>`:''}${!blocked?`<button class="btn danger small" data-member-action="block" data-uid="${esc(m.uid)}">Block</button>`:`<button class="btn small" data-member-action="unblock" data-uid="${esc(m.uid)}">Unblock</button>`}</div></article>`;
+    return `<article class="trade"><div class="trade-top"><div><strong>${esc(m.fullName||'Name not provided')}</strong><div class="muted">${esc(m.email||'No email')}</div><div class="muted">Country: ${esc(m.country||'—')} · Nationality: ${esc(m.nationality||'—')}</div><div class="muted">WhatsApp: ${esc(m.whatsappCountryCode||'')} ${esc(m.whatsappNumber||'—')}</div><div class="muted">Registered: ${m.createdAt?.toDate ? esc(m.createdAt.toDate().toLocaleString()) : 'Time unavailable'}</div><div class="muted">UID: ${esc(m.uid)}</div></div><span class="badge ${blocked?'loss':approved?'win':'open'}">${state}</span></div><div class="actions">${!approved||blocked?`<button class="btn small" data-member-action="approve" data-uid="${esc(m.uid)}">Approve</button>`:''}${approved&&!blocked?`<button class="btn secondary small" data-member-action="pending" data-uid="${esc(m.uid)}">Revoke access</button>`:''}${!blocked?`<button class="btn danger small" data-member-action="block" data-uid="${esc(m.uid)}">Block</button>`:`<button class="btn small" data-member-action="unblock" data-uid="${esc(m.uid)}">Unblock</button>`}<button class="btn danger small" data-member-action="delete" data-uid="${esc(m.uid)}">Delete member</button></div></article>`;
   }).join('');
 }
 async function refreshAdmin(){
@@ -274,7 +474,7 @@ $('tradeForm').addEventListener('submit',async e=>{
   if(direction==='BUY'&&sl>=entry){alert('For a BUY trade, SL should be below Entry.');return;}
   if(direction==='SELL'&&sl<=entry){alert('For a SELL trade, SL should be above Entry.');return;}
   for(let i=0;i<4;i++)if(tps[i]!==null&&(!Number.isFinite(tps[i])||(direction==='BUY'&&tps[i]<=entry)||(direction==='SELL'&&tps[i]>=entry))){alert('Check TP'+(i+1)+' price for this direction.');return;}
-  const t={market:$('market').value,direction,entry,sl,tp1:tps[0],tp2:tps[1],tp3:tps[2],tp4:tps[3],notes:$('notes').value.trim(),status:'OPEN',outcome:null,created:serverTimestamp(),createdBy:currentUser.uid};
+  const t={market:$('market').value,direction,entry,sl,tp1:tps[0],tp2:tps[1],tp3:tps[2],tp4:tps[3],notes:$('notes').value.trim(),status:'OPEN',outcome:null,tpHits:[],created:serverTimestamp(),createdBy:currentUser.uid};
   try{await addDoc(collection(db,'trades'),t);e.target.reset();await refreshAdmin();switchTab('all');}
   catch(err){alert('Could not save trade: '+err.message);}
 });
@@ -283,6 +483,12 @@ document.addEventListener('click',async e=>{
   const mb=e.target.closest('button[data-member-action]');
   if(mb&&isAdmin){
     const uid=mb.dataset.uid, action=mb.dataset.memberAction;
+    if(action==='delete'){
+      if(!confirm('Delete this member permanently?'))return;
+      try{await deleteDoc(doc(db,'users',uid));await loadMembers();}
+      catch(err){alert('Member delete failed: '+err.message);}
+      return;
+    }
     const patch={updatedAt:serverTimestamp()};
     if(action==='approve')Object.assign(patch,{approved:true,blocked:false});
     if(action==='pending')Object.assign(patch,{approved:false});
@@ -302,12 +508,18 @@ document.addEventListener('click',async e=>{
     }else{
       if(t.status!=='OPEN')return;
       const patch={};
-      if(b.dataset.action==='tp'){patch.status='WIN';patch.outcome='TP'+b.dataset.tp;}
+      if(b.dataset.action==='tp'){
+        const hits=tpHitsOf(t), available=[1,2,3,4].filter(i=>t['tp'+i]!==null && t['tp'+i]!==undefined);
+        const nextTp=available.find(i=>!hits.includes(i)), tp=Number(b.dataset.tp);
+        if(tp!==nextTp){alert('Please mark TP'+nextTp+' hit first.');return;}
+        patch.tpHits=[...hits,tp];patch.outcome='TP'+tp;
+        patch.status=tp===available[available.length-1]?'WIN':'OPEN';
+      }
       if(b.dataset.action==='sl'){patch.status='LOSS';patch.outcome='SL';}
       if(b.dataset.action==='close'){
         const r=prompt('Enter final result: WIN or LOSS');if(!r)return;
         const v=r.trim().toUpperCase();if(!['WIN','LOSS'].includes(v)){alert('Enter WIN or LOSS');return;}
-        patch.status=v;patch.outcome='Manual close';
+        patch.status=v;patch.outcome=(v==='WIN'&&tpHitsOf(t).length)?'TP'+Math.max(...tpHitsOf(t)):'Manual close';
       }
       await updateDoc(doc(db,'trades',t.id),patch);
     }
