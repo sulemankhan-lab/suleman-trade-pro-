@@ -331,7 +331,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
   <button type="button" class="btn secondary" id="autoSignalToggle" style="margin-top:0" disabled>Auto Signals: OFF</button>
  </div>
  <p class="muted" id="smcWaitNote" style="margin:0 0 11px;display:none"></p>
- <div class="smc-result" id="smcResult"><p class="muted" style="margin:0">Press “Generate SMC Signal” for a full multi-timeframe SMC analysis. Manual analysis takes about 2 minutes, step by step, with fresh prices checked again at the end before the signal is given — not only order blocks: liquidity sweep/stop hunt, equal highs/lows, inducement, premium/discount, order block, FVG/IFVG, BPR, QM, breaker &amp; mitigation blocks, rejection block, BOS/CHoCH, M1 MSS with displacement, CISD, SMT, session high/low, kill-zone timing, CRT (Candle Range Theory), ICT concepts (OTE, Judas swing, Silver Bullet, PO3/AMD, NWOG/NDOG, liquidity void), price action (engulfing, pin bar, inside bar, S/R flip, double top/bottom, trendline break) and buyers vs sellers pressure (taker volume, order-book bids/asks, long/short ratio where available). Every concept found is listed in the signal reason. If the setup is weak, it will say NO TRADE instead of forcing a signal. Admin can also turn <strong>Auto Signals ON</strong>: while the admin page stays open it checks Gold, then BTC, every 60 seconds in the background (separate from the 2-minute manual analysis) and publishes automatically only high-quality setups (score 7/10 or more, with HTF zone tap or liquidity sweep + M1 MSS/CHoCH), maximum 20 per day.</p></div>
+ <div class="smc-result" id="smcResult"><p class="muted" style="margin:0">Press “Generate SMC Signal” for a full multi-timeframe SMC analysis. Manual analysis takes about 2 minutes, step by step, with fresh prices checked again at the end before the signal is given — not only order blocks: liquidity sweep/stop hunt, equal highs/lows, inducement, premium/discount, order block, FVG/IFVG, BPR, QM, breaker &amp; mitigation blocks, rejection block, BOS/CHoCH, M1 MSS with displacement, CISD, SMT, session high/low, kill-zone timing, CRT (Candle Range Theory), ICT concepts (OTE, Judas swing, Silver Bullet, PO3/AMD, NWOG/NDOG, liquidity void), price action (engulfing, pin bar, inside bar, S/R flip, double top/bottom, trendline break) and buyers vs sellers pressure (taker volume, order-book bids/asks, long/short ratio where available). Every concept found is listed in the signal reason. If the setup is weak, it will say NO TRADE instead of forcing a signal. Admin can also turn <strong>Auto Signals ON</strong>: while the admin page stays open it checks Gold, then BTC, every 60 seconds in the background (separate from the 2-minute manual analysis) and publishes automatically only high-quality setups (score 8/10 or more, meaning at least 80% confirmed, with HTF zone tap or liquidity sweep + M1 MSS/CHoCH), maximum 20 per day.</p></div>
  <p class="muted" id="autoSignalStatus" style="margin:10px 0 0">Auto Signals are OFF.</p>
  <p class="muted" style="margin:10px 0 0">Gold analysis uses a gold-linked proxy price (PAXG), so always confirm the levels on your own broker chart before trading. This is analysis, not a guarantee — trading carries risk.</p></div>
  <div id="adminRegistrationAlert" class="card hidden" style="margin-bottom:14px;border-color:rgba(240,199,94,.45);background:linear-gradient(150deg,rgba(74,58,24,.55),rgba(18,27,44,.96))"><div class="sectionhead"><div><h3>New Registration Alerts</h3><p class="muted">New accounts waiting for your approval.</p></div><span id="pendingCount" class="badge open">0 pending</span></div><p id="pendingSummary" class="muted">No pending registrations.</p><button class="btn" id="reviewRegistrationsBtn" type="button">Review New Users</button><button class="btn secondary" id="refreshRegistrationsBtn" type="button">Refresh</button></div>
@@ -1384,11 +1384,24 @@ function analyseSmc(data,market){
     const alignedPct=buy?pres.buyPct:pres.sellPct;
     const presDetail='buyers '+Math.round(pres.buyPct)+'% · sellers '+Math.round(pres.sellPct)+'%'
       +(pres.bidPct!==null?', bids '+Math.round(pres.bidPct)+'%':'')
-      +(pres.longPct!==null?', long accounts '+Math.round(pres.longPct)+'%':'');
-    if(alignedPct>=55)add(0.5,(buy?'buyer':'seller')+' pressure stronger ('+presDetail+')');
-    else if(alignedPct>=52)add(0.25,(buy?'buyer':'seller')+' pressure slightly stronger ('+presDetail+')');
-    else if(alignedPct<=40)reasons.push('caution: '+(buy?'seller':'buyer')+' pressure stronger against this direction ('+presDetail+')');
-    return {dir,score:Math.min(10,Math.round(score*10)/10),reasons,htfTap,mss:mss===dir,
+      +(pres.longPct!==null?', long accounts '+Math.round(pres.longPct)+'% / short '+Math.round(pres.shortPct)+'%':'');
+    // Opposite buyer/seller pressure must truly penalise: a signal against
+    // the stronger side can never look perfect (no more 10/10 against pressure).
+    let scoreCap=9.5; // 10/10 is practically unreachable
+    if(alignedPct>=55)add(0.5,(buy?'buyer':'seller')+' pressure stronger ('+presDetail+') — pressure supports this '+(buy?'BUY':'SELL'));
+    else if(alignedPct>=52)add(0.25,(buy?'buyer':'seller')+' pressure slightly stronger ('+presDetail+') — pressure supports this '+(buy?'BUY':'SELL'));
+    else if(alignedPct<50){
+      const lsAgainst=buy?pres.shortPct:pres.longPct; // accounts positioned against this direction
+      const strong=alignedPct<45||(lsAgainst!==null&&lsAgainst>65);
+      const penalty=strong?2:1.5;
+      scoreCap=strong?8:8.5;
+      score=Math.max(0,score-penalty);
+      reasons.push('Caution: '+(buy?'sellers':'buyers')+' are stronger than '+(buy?'buyers':'sellers')
+        +' ('+presDetail+'), so this '+(buy?'BUY':'SELL')+' is against '+(buy?'seller':'buyer')
+        +' pressure — score reduced by '+penalty+' and capped at '+scoreCap+'/10');
+    }
+    else reasons.push('buyer/seller pressure is balanced ('+presDetail+') for this '+(buy?'BUY':'SELL'));
+    return {dir,score:Math.min(scoreCap,Math.round(score*10)/10),reasons,htfTap,mss:mss===dir,
       sweep,choch:!!(bc&&bc.type==='CHoCH'),crt:!!crt,zone:h1Tap||m15Tap||null};
   }
   const buyS=scoreDir('BUY'),sellS=scoreDir('SELL');
@@ -1447,7 +1460,7 @@ function analyseSmc(data,market){
   const hasZoneConfirm=best.htfTap||best.sweep||best.crt;
   const hasTriggerConfirm=best.mss||best.choch||best.crt;
   const missing=[];
-  if(best.score<5.5)missing.push('overall score is low ('+best.score+'/10, need at least 5.5/10)');
+  if(best.score<8)missing.push('setup is not 80% confirmed (score '+best.score+'/10, need at least 8/10)');
   if(!hasZoneConfirm)missing.push('no HTF zone tap, liquidity sweep or CRT range reversal yet');
   if(!hasTriggerConfirm)missing.push('no M1 MSS/CHoCH or CRT reversal confirmation yet');
   if(slTooWide)missing.push('honest SL is too wide for this setup');
@@ -1677,7 +1690,7 @@ async function runAutoSignals(){
         const data=await fetchSmcData(market);
         const sig=analyseSmc(data,market);
         checked.push(market+' '+(sig.noTrade?'NO TRADE':sig.direction)+' score '+sig.score+'/10');
-        const quality=!sig.noTrade&&sig.score>=7&&(sig.htfTap||sig.liquiditySweep||sig.crt)&&(sig.m1Mss||sig.choch||sig.crt);
+        const quality=!sig.noTrade&&sig.score>=8&&(sig.htfTap||sig.liquiditySweep||sig.crt)&&(sig.m1Mss||sig.choch||sig.crt);
         if(!quality)continue;
         const duplicate=trades.some(t=>t.market===sig.market&&t.direction===sig.direction
           &&Math.abs(Number(t.entry)-sig.entry)/sig.entry<0.001
