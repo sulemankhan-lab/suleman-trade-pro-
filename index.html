@@ -182,6 +182,9 @@ textarea{min-height:76px;resize:vertical}
 .badge.win{background:var(--green-soft);color:#7decc4;border-color:rgba(47,214,154,.4)}
 .badge.loss{background:var(--red-soft);color:#ffb3ba;border-color:rgba(251,122,134,.4)}
 .badge.open{background:var(--gold-soft);color:#f7d98a;border-color:rgba(240,199,94,.42)}
+.trade-live{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:9px 0;padding:8px 11px;border:1px solid var(--line);border-radius:10px;background:#0b1524;font-size:12.5px}
+.trade-live b{font-family:Manrope,Inter,sans-serif;font-size:15px}
+.trade-live .tl-up{color:#38c995}.trade-live .tl-down{color:#f1767d}
 .levels{display:flex;flex-wrap:wrap;gap:7px;margin:11px 0}
 .level{background:rgba(6,12,22,.8);border:1px solid var(--line);border-radius:9px;padding:5px 10px;
   font-size:12px;color:#d3e0f2;font-variant-numeric:tabular-nums}
@@ -319,7 +322,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
   <button type="button" class="chartbtn" data-symbol="OANDA:GBPUSD">GBPUSD</button>
  </div>
  <div class="chartwrap" id="chartWrap"><iframe id="tvChart" title="Live chart" loading="lazy" allowfullscreen></iframe></div></div>
- <div class="card smcbar hidden" id="smcCard"><div class="livehead"><h3 style="margin:0;font-size:16px">Auto SMC Signal</h3></div><div class="smc-concepts"><span>H1</span><span>M15</span><span>M1</span><span>OB</span><span>FVG</span><span>IFVG</span><span>BPR</span><span>QM</span><span>MSS</span><span>SMT</span><span>Liquidity Sweep</span><span>BOS/CHoCH</span><span>Premium/Discount</span><span>Breaker/Mitigation</span><span>Inducement</span><span>CISD</span><span>Buyers vs Sellers</span></div>
+ <div class="card smcbar hidden" id="smcCard"><div class="livehead"><h3 style="margin:0;font-size:16px">Auto SMC Signal</h3></div><div class="smc-concepts"><span>H1</span><span>M15</span><span>M1</span><span>OB</span><span>FVG</span><span>IFVG</span><span>BPR</span><span>QM</span><span>MSS</span><span>SMT</span><span>Liquidity Sweep</span><span>BOS/CHoCH</span><span>Premium/Discount</span><span>Breaker/Mitigation</span><span>Inducement</span><span>CISD</span><span>CRT</span><span>ICT</span><span>Price Action</span><span>Buyers vs Sellers</span></div>
  <div class="smc-controls">
   <select id="smcSymbol"><option value="XAUUSD">Gold (XAUUSD)</option><option value="BTCUSD">BTC (BTCUSD)</option></select>
   <button type="button" class="btn" id="smcGenerateBtn" style="margin-top:0">Generate SMC Signal</button>
@@ -328,7 +331,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
   <button type="button" class="btn secondary" id="autoSignalToggle" style="margin-top:0" disabled>Auto Signals: OFF</button>
  </div>
  <p class="muted" id="smcWaitNote" style="margin:0 0 11px;display:none"></p>
- <div class="smc-result" id="smcResult"><p class="muted" style="margin:0">Press “Generate SMC Signal” for a full multi-timeframe SMC analysis. Manual analysis takes about 5 minutes, step by step, with fresh prices checked again at the end before the signal is given — not only order blocks: liquidity sweep/stop hunt, equal highs/lows, inducement, premium/discount, order block, FVG/IFVG, BPR, QM, breaker &amp; mitigation blocks, rejection block, BOS/CHoCH, M1 MSS with displacement, CISD, SMT, session high/low, kill-zone timing and buyers vs sellers pressure (taker volume, order-book bids/asks, long/short ratio where available). Every concept found is listed in the signal reason. Admin can also turn <strong>Auto Signals ON</strong>: while the admin page stays open it checks Gold, then BTC, every 60 seconds in the background (separate from the 5-minute manual analysis) and publishes automatically only high-quality setups (score 7/10 or more, with HTF zone tap or liquidity sweep + M1 MSS/CHoCH), maximum 20 per day.</p></div>
+ <div class="smc-result" id="smcResult"><p class="muted" style="margin:0">Press “Generate SMC Signal” for a full multi-timeframe SMC analysis. Manual analysis takes about 2 minutes, step by step, with fresh prices checked again at the end before the signal is given — not only order blocks: liquidity sweep/stop hunt, equal highs/lows, inducement, premium/discount, order block, FVG/IFVG, BPR, QM, breaker &amp; mitigation blocks, rejection block, BOS/CHoCH, M1 MSS with displacement, CISD, SMT, session high/low, kill-zone timing, CRT (Candle Range Theory), ICT concepts (OTE, Judas swing, Silver Bullet, PO3/AMD, NWOG/NDOG, liquidity void), price action (engulfing, pin bar, inside bar, S/R flip, double top/bottom, trendline break) and buyers vs sellers pressure (taker volume, order-book bids/asks, long/short ratio where available). Every concept found is listed in the signal reason. If the setup is weak, it will say NO TRADE instead of forcing a signal. Admin can also turn <strong>Auto Signals ON</strong>: while the admin page stays open it checks Gold, then BTC, every 60 seconds in the background (separate from the 2-minute manual analysis) and publishes automatically only high-quality setups (score 7/10 or more, with HTF zone tap or liquidity sweep + M1 MSS/CHoCH), maximum 20 per day.</p></div>
  <p class="muted" id="autoSignalStatus" style="margin:10px 0 0">Auto Signals are OFF.</p>
  <p class="muted" style="margin:10px 0 0">Gold analysis uses a gold-linked proxy price (PAXG), so always confirm the levels on your own broker chart before trading. This is analysis, not a guarantee — trading carries risk.</p></div>
  <div id="adminRegistrationAlert" class="card hidden" style="margin-bottom:14px;border-color:rgba(240,199,94,.45);background:linear-gradient(150deg,rgba(74,58,24,.55),rgba(18,27,44,.96))"><div class="sectionhead"><div><h3>New Registration Alerts</h3><p class="muted">New accounts waiting for your approval.</p></div><span id="pendingCount" class="badge open">0 pending</span></div><p id="pendingSummary" class="muted">No pending registrations.</p><button class="btn" id="reviewRegistrationsBtn" type="button">Review New Users</button><button class="btn secondary" id="refreshRegistrationsBtn" type="button">Refresh</button></div>
@@ -443,7 +446,10 @@ function tradeMarkup(t){
     }
     actions+=`<button class="btn danger small" data-action="delete" data-id="${esc(t.id)}">Delete trade</button>`;
   }
-  return `<article class="trade"><div class="trade-top"><div><div class="trade-title">${esc(t.market)} · <span class="${side}">${esc(t.direction)}</span></div><div class="muted">${t.created?.toDate ? t.created.toDate().toLocaleString() : new Date(t.created||Date.now()).toLocaleString()}</div></div><span class="badge ${sc}">${esc(st)}</span></div><div class="levels">${levels}</div>${rr!==null && Number.isFinite(rr)?`<div class="muted">Recorded reward/risk: 1:${rr.toFixed(2)}</div>`:''}${t.notes?`<p class="muted">${esc(t.notes)}</p>`:''}${t.image?`<div style="margin-top:10px"><img src="${esc(t.image)}" alt="Trade picture" loading="lazy" style="max-width:100%;max-height:420px;border-radius:12px;border:1px solid var(--line);cursor:pointer" onclick="window.open(this.src,'_blank')"></div>`:''}<div class="actions">${actions}</div></article>`;
+  const liveHtml=liveItems.some(x=>x.key===t.market)
+    ?`<div class="trade-live" data-live-market="${esc(t.market)}" data-entry="${t.entry}" data-direction="${esc(t.direction)}" data-sl="${t.sl}" data-tp1="${t.tp1??''}"><span class="muted">Live ${esc(t.market)}:</span> <b class="tl-price">—</b> <span class="tl-detail muted">waiting for live price…</span></div>`
+    :'';
+  return `<article class="trade"><div class="trade-top"><div><div class="trade-title">${esc(t.market)} · <span class="${side}">${esc(t.direction)}</span></div><div class="muted">${t.created?.toDate ? t.created.toDate().toLocaleString() : new Date(t.created||Date.now()).toLocaleString()}</div></div><span class="badge ${sc}">${esc(st)}</span></div>${liveHtml}<div class="levels">${levels}</div>${rr!==null && Number.isFinite(rr)?`<div class="muted">Recorded reward/risk: 1:${rr.toFixed(2)}</div>`:''}${t.notes?`<p class="muted">${esc(t.notes)}</p>`:''}${t.image?`<div style="margin-top:10px"><img src="${esc(t.image)}" alt="Trade picture" loading="lazy" style="max-width:100%;max-height:420px;border-radius:12px;border:1px solid var(--line);cursor:pointer" onclick="window.open(this.src,'_blank')"></div>`:''}<div class="actions">${actions}</div></article>`;
 }
 function listInto(id,arr){ $(id).innerHTML=arr.length ? arr.slice().reverse().map(tradeMarkup).join('') : '<div class="empty">No trades here yet.</div>'; }
 
@@ -469,6 +475,7 @@ function render(){
   listInto('winsList',trades.filter(t=>t.status!=='LOSS'&&(t.status==='WIN'||tpHitsOf(t).length>0)));
   listInto('lossesList',trades.filter(t=>t.status==='LOSS'));
   listInto('allList',trades);
+  if(typeof updateTradeLivePrices==='function')updateTradeLivePrices();
   $('roleLabel').textContent=isAdmin?'Admin access':(isApproved?'Approved member · Full signals':'Pending member');
   $('accountStatus').textContent=isAdmin?'ADMIN':(isApproved?'APPROVED MEMBER':'PENDING');
   $('totalStat').classList.toggle('hidden',!isAdmin&&!isApproved); document.querySelectorAll('.tab[data-tab="wins"],.tab[data-tab="losses"],.tab[data-tab="all"]').forEach(b=>b.classList.toggle('hidden',!isAdmin&&!isApproved)); $('addTab').classList.toggle('hidden',!isAdmin); $('smcCard').classList.toggle('hidden',!isAdmin);
@@ -803,8 +810,30 @@ function setLivePrice(key,price,changePct){
     ch.className='livechange '+(pct>=0?'up':'down');
   }else{ch.textContent='Live';ch.className='livechange';}
   liveState[key]={price};
+  updateTradeLivePrices(key);
   $('liveUpdated').textContent='Updated '+new Date().toLocaleTimeString()+' · Prices update automatically';
   checkAutoHits(key,price);
+}
+function updateTradeLivePrices(onlyKey){
+  document.querySelectorAll('.trade-live').forEach(el=>{
+    const market=el.dataset.liveMarket;
+    if(onlyKey&&market!==onlyKey)return;
+    const st=liveState[market];if(!st)return;
+    const price=st.price,entry=Number(el.dataset.entry),buy=el.dataset.direction==='BUY';
+    const it=liveItems.find(x=>x.key===market),dec=it?it.dec:2;
+    const priceEl=el.querySelector('.tl-price'),detail=el.querySelector('.tl-detail');
+    priceEl.textContent=price.toLocaleString(undefined,{minimumFractionDigits:dec,maximumFractionDigits:dec});
+    const diff=buy?price-entry:entry-price;
+    priceEl.className='tl-price '+(diff>0?'tl-up':diff<0?'tl-down':'');
+    const unit=market==='XAUUSD'?0.1:(market==='XAGUSD'?0.01:(market==='EURUSD'||market==='GBPUSD')?0.0001:1);
+    const unitName=market==='XAUUSD'||market==='XAGUSD'||market==='EURUSD'||market==='GBPUSD'?'pips':'points';
+    const fmtDist=v=>Math.abs(Math.round(v/unit))+' '+unitName;
+    let txt=(diff>=0?'+':'−')+fmtDist(diff)+' from entry';
+    const tp1=Number(el.dataset.tp1),sl=Number(el.dataset.sl);
+    if(Number.isFinite(tp1)&&tp1)txt+=' · TP1 '+fmtDist(tp1-price)+' away';
+    if(Number.isFinite(sl)&&sl)txt+=' · SL '+fmtDist(price-sl)+' away';
+    detail.textContent=txt;
+  });
 }
 const autoHitBusy=new Set();
 async function checkAutoHits(symbol,price){
@@ -955,15 +984,15 @@ async function fetchLongShort(market){
 async function fetchSmcData(market){
   const main=market==='XAUUSD'?'PAXGUSDT':'BTCUSDT';
   const corr=market==='XAUUSD'?'BTCUSDT':'ETHUSDT';
-  const [h1,m15,m1,corrM15,book,ls]=await Promise.all([
+  const [h1,m15,m1,corrM15,book,ls,d1]=await Promise.all([
     fetchKlines(main,'1h',120),fetchKlines(main,'15m',120),
     fetchKlines(main,'1m',180),fetchKlines(corr,'15m',120),
-    fetchOrderBook(main),fetchLongShort(market)
+    fetchOrderBook(main),fetchLongShort(market),fetchKlines(main,'1d',30)
   ]);
   const pressure={bidPct:book?book.bidPct:null,askPct:book?book.askPct:null,
     longPct:ls?ls.longPct:null,shortPct:ls?ls.shortPct:null,lsSymbol:ls?ls.lsSymbol:null};
   if(h1&&m15&&m1)
-    return {h1,m15,m1,corrM15,pressure,source:(market==='XAUUSD'?'gold-linked proxy (PAXG)':'BTC')+' H1/M15/M1 candles'};
+    return {h1,m15,m1,corrM15,d1,pressure,source:(market==='XAUUSD'?'gold-linked proxy (PAXG)':'BTC')+' H1/M15/M1 candles'};
   if(market==='BTCUSD'){
     try{
       const r=await fetch('https://api.coingecko.com/api/v3/coins/bitcoin/ohlc?vs_currency=usd&days=1');
@@ -1180,6 +1209,105 @@ function pressureSummary(data){
   return {buyPct:r1(buyPct),sellPct:r1(100-buyPct),m15BuyPct:r1(m15Buy),m1BuyPct:r1(m1Buy),
     bidPct:r1(p.bidPct),askPct:r1(p.askPct),longPct:r1(p.longPct),shortPct:r1(p.shortPct),lsSymbol:p.lsSymbol||null};
 }
+
+/* --- CRT (Candle Range Theory) + ICT + Price Action detectors --- */
+function crtReversal(h1,m15,m1,dir,price){
+  // Previous H1/M15 candle range: sweep beyond range high/low, then reversal back inside (CRT model).
+  const buy=dir==='BUY';
+  for(const [tf,candles] of [['H1',h1],['M15',m15]]){
+    if(!candles||candles.length<4)continue;
+    const prev=candles[candles.length-2]; // last completed range candle
+    const recent=[...(m1||[]).slice(-20),...candles.slice(-3)];
+    const swept=buy?recent.some(k=>k.l<prev.l&&k.c>prev.l):recent.some(k=>k.h>prev.h&&k.c<prev.h);
+    const inside=price>=prev.l&&price<=prev.h;
+    if(swept&&inside)return {tf,rangeHi:prev.h,rangeLo:prev.l};
+  }
+  return null;
+}
+function oteZone(candles,dir,price){
+  const pd=premiumDiscount(candles,price);if(!pd)return false;
+  // OTE = 62-79% retracement: buy deep in discount, sell deep in premium.
+  return dir==='BUY'?(pd.pos>=0.18&&pd.pos<=0.40):(pd.pos>=0.60&&pd.pos<=0.82);
+}
+function judasSwing(m15,m1,dir){
+  // False move (sweep opposite) then reversal in signal direction near session hours.
+  const h=new Date(Date.now()+5*3600*1000).getUTCHours();
+  const sessionOpen=(h>=11&&h<15)||(h>=17&&h<21);
+  if(!sessionOpen)return false;
+  return liquiditySweep(m15,dir)||liquiditySweep(m1||[],dir);
+}
+function silverBulletWindow(){
+  const now=new Date(Date.now()+5*3600*1000),h=now.getUTCHours();
+  // Approx PKT windows (ICT Silver Bullet 3-4am / 10-11am / 2-3pm ET, DST shifts these).
+  if(h===12||h===19||h===23)return 'ICT Silver Bullet time window';
+  return null;
+}
+function po3Phase(m15,dir){
+  // AMD/PO3 approximation: Asia accumulation range swept (manipulation) + displacement (distribution).
+  return sessionSweep(m15,dir,0)&&cisd(m15.slice(-60),dir);
+}
+function nwogNdop(d1,price){
+  if(!d1||d1.length<3)return null;
+  for(let i=d1.length-1;i>=Math.max(1,d1.length-4);i--){
+    const gapLo=Math.min(d1[i-1].c,d1[i].o),gapHi=Math.max(d1[i-1].c,d1[i].o);
+    if(gapHi-gapLo>price*0.0005&&price>=gapLo-price*0.001&&price<=gapHi+price*0.001)
+      return i===d1.length-1?'NDOG (new day opening gap)':'NWOG (new week opening gap)';
+  }
+  return null;
+}
+function liquidityVoid(candles,dir,price){
+  if(!candles||candles.length<20)return false;
+  const avg=smcAvgBody(candles);
+  return candles.slice(-25).some(k=>{
+    const range=k.h-k.l,body=Math.abs(k.c-k.o);
+    if(range<2.2*avg||body<0.75*range)return false;
+    const inVoid=price>k.l&&price<k.h;
+    return inVoid&&(dir==='BUY'?k.c>k.o:k.c<k.o);
+  });
+}
+function engulfing(candles,dir){
+  if(!candles||candles.length<3)return false;
+  const a=candles[candles.length-2],b=candles[candles.length-1];
+  if(dir==='BUY')return a.c<a.o&&b.c>b.o&&b.c>=a.o&&b.o<=a.c;
+  return a.c>a.o&&b.c<b.o&&b.c<=a.o&&b.o>=a.c;
+}
+function insideBarBreakout(candles,dir){
+  if(!candles||candles.length<4)return false;
+  const mother=candles[candles.length-3],inside=candles[candles.length-2],last=candles[candles.length-1];
+  if(!(inside.h<=mother.h&&inside.l>=mother.l))return false;
+  return dir==='BUY'?last.c>mother.h:last.c<mother.l;
+}
+function srFlip(candles,dir,price){
+  if(!candles||candles.length<30)return false;
+  const {highs,lows}=smcSwings(candles.slice(0,-3)),tol=price*0.0012;
+  if(dir==='BUY')return highs.some(x=>Math.abs(price-x.p)<=tol&&price>=x.p-tol);
+  return lows.some(x=>Math.abs(price-x.p)<=tol&&price<=x.p+tol);
+}
+function roundNumber(price,market){
+  const step=market==='XAUUSD'?10:market==='BTCUSD'?1000:0;
+  if(!step)return false;
+  const nearest=Math.round(price/step)*step;
+  return Math.abs(price-nearest)<=step*0.06;
+}
+function doubleTopBottom(candles,dir,price){
+  if(!candles||candles.length<30)return false;
+  const {highs,lows}=smcSwings(candles),tol=price*0.001;
+  const pts=(dir==='BUY'?lows:highs).slice(-3).map(x=>x.p);
+  if(pts.length<2)return false;
+  const a=pts[pts.length-2],b=pts[pts.length-1];
+  return Math.abs(a-b)<=tol&&Math.abs(price-b)/price<0.004;
+}
+function trendlineBreak(candles,dir){
+  if(!candles||candles.length<30)return false;
+  const {highs,lows}=smcSwings(candles.slice(0,-2));
+  const pts=dir==='BUY'?highs.slice(-2):lows.slice(-2);
+  if(pts.length<2)return false;
+  const [p1,p2]=pts,last=candles[candles.length-1],lastIdx=candles.length-1;
+  if(p2.i===p1.i)return false;
+  const lineAt=p1.p+(p2.p-p1.p)/(p2.i-p1.i)*(lastIdx-p1.i);
+  return dir==='BUY'?last.c>lineAt:last.c<lineAt;
+}
+
 function analyseSmc(data,market){
   const m15=data.m15,price=m15[m15.length-1].c;
   const h1Bias=smcBias(data.h1),m15Bias=smcBias(m15);
@@ -1229,6 +1357,29 @@ function analyseSmc(data,market){
     if(poi&&Math.abs(price-(poi.lo+poi.hi)/2)/price<0.005)
       add(0.25,'nearest POI: '+(buy?'bullish':'bearish')+' '+poi.type+' zone');
     if(kz)add(0.25,kz+' timing');
+    // CRT (Candle Range Theory)
+    const crt=crtReversal(data.h1||[],m15,data.m1||[],dir,price);
+    if(crt)add(1,'CRT '+crt.tf+' range '+(buy?'low':'high')+' swept + reversal back inside range (CRT model)');
+    // ICT confluences (capped)
+    let ictPts=0;const ictReasons=[];
+    if(oteZone(data.h1&&data.h1.length?data.h1:m15,dir,price)){ictPts+=0.5;ictReasons.push('ICT OTE zone (62–79% retracement)');}
+    if(judasSwing(m15,data.m1||[],dir)){ictPts+=0.5;ictReasons.push('ICT Judas swing (false move then reversal)');}
+    const sb=silverBulletWindow();
+    if(sb){ictPts+=0.25;ictReasons.push(sb);}
+    if(po3Phase(m15,dir)){ictPts+=0.5;ictReasons.push('ICT PO3/AMD: accumulation range swept, distribution displacement');}
+    const gap=nwogNdop(data.d1,price);
+    if(gap){ictPts+=0.25;ictReasons.push('price at '+gap);}
+    if(liquidityVoid(m15,dir,price)||liquidityVoid(data.h1||[],dir,price)){ictPts+=0.25;ictReasons.push('ICT liquidity void retracement');}
+    score+=Math.min(1,ictPts);reasons.push(...ictReasons);
+    // Price Action confluences (capped)
+    let paPts=0;const paReasons=[];
+    if(engulfing(m15,dir)||engulfing(data.m1||[],dir)){paPts+=0.5;paReasons.push('price action: '+(buy?'bullish':'bearish')+' engulfing candle');}
+    if(insideBarBreakout(m15,dir)||insideBarBreakout(data.m1||[],dir)){paPts+=0.25;paReasons.push('price action: inside bar breakout '+(buy?'up':'down'));}
+    if(srFlip(m15,dir,price)||srFlip(data.h1||[],dir,price)){paPts+=0.25;paReasons.push('price action: support/resistance flip');}
+    if(doubleTopBottom(m15,dir,price)){paPts+=0.25;paReasons.push('price action: double '+(buy?'bottom':'top'));}
+    if(trendlineBreak(m15,dir)){paPts+=0.25;paReasons.push('price action: trendline break '+(buy?'up':'down'));}
+    if(roundNumber(price,market)){paPts+=0.25;paReasons.push('price action: round-number level');}
+    score+=Math.min(0.75,paPts);reasons.push(...paReasons);
     const pres=pressureSummary(data);
     const alignedPct=buy?pres.buyPct:pres.sellPct;
     const presDetail='buyers '+Math.round(pres.buyPct)+'% · sellers '+Math.round(pres.sellPct)+'%'
@@ -1238,7 +1389,7 @@ function analyseSmc(data,market){
     else if(alignedPct>=52)add(0.25,(buy?'buyer':'seller')+' pressure slightly stronger ('+presDetail+')');
     else if(alignedPct<=40)reasons.push('caution: '+(buy?'seller':'buyer')+' pressure stronger against this direction ('+presDetail+')');
     return {dir,score:Math.min(10,Math.round(score*10)/10),reasons,htfTap,mss:mss===dir,
-      sweep,choch:!!(bc&&bc.type==='CHoCH'),zone:h1Tap||m15Tap||null};
+      sweep,choch:!!(bc&&bc.type==='CHoCH'),crt:!!crt,zone:h1Tap||m15Tap||null};
   }
   const buyS=scoreDir('BUY'),sellS=scoreDir('SELL');
   const best=buyS.score>=sellS.score?buyS:sellS;
@@ -1253,7 +1404,7 @@ function analyseSmc(data,market){
   // invalidation point the setup deserves (jitna SL ka haq banta hai, utna).
   const buffer=isGold?0.5:price*0.0002;              // Gold ~5 pips beyond invalidation
   const minSl=isGold?2.5:price*0.0008;               // floor: Gold 25 pips / BTC 0.08%
-  const wideSl=isGold?12:price*0.0035;               // warn beyond: Gold 120 pips / BTC 0.35%
+  const wideSl=isGold?15:price*0.0045;               // too wide beyond: Gold 150 pips / BTC 0.45%
   const candidates=[],swingCandidates=[];
   const addCandidate=(level,label,swing)=>{
     if(level===null||level===undefined||!Number.isFinite(level))return;
@@ -1284,9 +1435,23 @@ function analyseSmc(data,market){
     slLabel='standard distance (no clear invalidation zone found)';
   }
   const slPips=isGold?Math.round(slDist*10):null;
+  const slWideWarn=isGold&&slPips>100&&!slTooWide;
   const slReason='SL placed beyond the '+slLabel+(isGold?' ('+slPips+' pips)':' ('+(slDist/price*100).toFixed(2)+'% of price)')+'.'
-    +(slTooWide?' Warning: SL too wide for this setup — setup is weak/skip-worthy, auto-publish will not publish it.':'');
+    +(slTooWide?' Warning: SL too wide for this setup — setup is weak/skip-worthy, auto-publish will not publish it.':slWideWarn?' Note: SL is above the preferred 40–100 pips, so score was reduced.':'');
+  if(slWideWarn){
+    // Honest SL beyond 100 pips: keep it (haq, up to 150), but penalise — prefer 40-100 pip setups.
+    best.score=Math.max(0,Math.round((best.score-1)*10)/10);
+  }
   if(slTooWide)best.score=Math.min(best.score,5.9);  // below auto-publish threshold
+  // QUALITY GATE: never force a weak setup into a signal.
+  const hasZoneConfirm=best.htfTap||best.sweep||best.crt;
+  const hasTriggerConfirm=best.mss||best.choch||best.crt;
+  const missing=[];
+  if(best.score<5.5)missing.push('overall score is low ('+best.score+'/10, need at least 5.5/10)');
+  if(!hasZoneConfirm)missing.push('no HTF zone tap, liquidity sweep or CRT range reversal yet');
+  if(!hasTriggerConfirm)missing.push('no M1 MSS/CHoCH or CRT reversal confirmation yet');
+  if(slTooWide)missing.push('honest SL is too wide for this setup');
+  const noTrade=missing.length>0;
   const tpDist=isGold?[10,15,20,40]:[0.0025,0.00375,0.005,0.01].map(x=>price*x);
   const sign=buy?1:-1,dec=isGold?2:0,round=v=>Number(v.toFixed(dec));
   return {
@@ -1294,8 +1459,9 @@ function analyseSmc(data,market){
     tp1:round(entry+sign*tpDist[0]),tp2:round(entry+sign*tpDist[1]),
     tp3:round(entry+sign*tpDist[2]),tp4:round(entry+sign*tpDist[3]),
     dec,slPips,slReason,slTooWide,
-    score:best.score,htfTap:best.htfTap,m1Mss:best.mss,liquiditySweep:best.sweep,choch:best.choch,pressure:pressureSummary(data),
-    reason:(buy?'Bullish':'Bearish')+' SMC setup (score '+best.score+'/10): '+(best.reasons.length?best.reasons.join(', '):'no strong confluence yet')+'. '+slReason
+    score:best.score,htfTap:best.htfTap,m1Mss:best.mss,liquiditySweep:best.sweep,choch:best.choch,crt:best.crt,
+    noTrade,missing,pressure:pressureSummary(data),
+    reason:(noTrade?'NO TRADE — weak setup. ':'')+(buy?'Bullish':'Bearish')+' SMC/CRT/ICT setup (score '+best.score+'/10): '+(best.reasons.length?best.reasons.join(', '):'no strong confluence yet')+'. '+slReason
   };
 }
 async function generateSmcSignal(resume){
@@ -1307,7 +1473,7 @@ async function generateSmcSignal(resume){
   const market=(resume&&resume.symbol)?resume.symbol:$('smcSymbol').value;
   if(resume&&resume.symbol)$('smcSymbol').value=resume.symbol;
   const elapsedAlready=resume?Math.max(0,Math.floor((Date.now()-resume.startedAt)/1000)):0;
-  const resumedNote=resume?(elapsedAlready>=300
+  const resumedNote=resume?(elapsedAlready>=120
     ?'Analysis completed while you were away — fresh prices were checked again now before giving this signal. '
     :'Analysis resumed from where it left off — the countdown continued, it did not restart. '):'';
   const steps=[
@@ -1315,11 +1481,12 @@ async function generateSmcSignal(resume){
     'Checking liquidity sweep, equal highs/lows, inducement & session high/low…',
     'Checking premium/discount, POI, BPR & QM levels…',
     'Checking M1 MSS, BOS/CHoCH, displacement & CISD…',
+    'Checking CRT range sweep/reversal, ICT OTE/Judas/PO3/Silver Bullet & price action…',
     'Checking SMT divergence & kill-zone timing…',
     'Checking buyers vs sellers pressure (taker volume, order-book bids/asks, long/short ratio)…',
     'Re-checking fresh live price and confirming entry, SL and TP levels…'
   ];
-  const TOTAL_SEC=300; // about 5 minutes of step-by-step analysis
+  const TOTAL_SEC=120; // about 2 minutes of step-by-step analysis
   const stepSec=TOTAL_SEC/steps.length;
   const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   if(!resume)saveSmcRequest(market);
@@ -1337,13 +1504,13 @@ async function generateSmcSignal(resume){
       box.innerHTML='<p class="muted" style="margin:0"><strong>Analysing '+esc(market)+' — please wait · '+smcCountdownText(smcRemainingSec)+' remaining</strong></p>'
         +'<div class="smc-progress"><div class="smc-progress-fill" style="width:'+pct+'%"></div></div>'
         +steps.map((st,j)=>'<p class="muted" style="margin:6px 0 0">'+(j<i?'✓ ':j===i?'⏳ ':'· ')+esc(st)+'</p>').join('')
-        +'<p class="muted" style="margin:8px 0 0">Full analysis takes about 5 minutes. Fresh prices are checked again at the end, so entry, SL and TP are not stale. You can cancel with the Cancel analysis button. If you close this page and come back, the analysis continues from the remaining time when you return.</p>';
+        +'<p class="muted" style="margin:8px 0 0">Full analysis takes about 2 minutes. Fresh prices are checked again at the end, so entry, SL and TP are not stale. You can cancel with the Cancel analysis button. If you close this page and come back, the analysis continues from the remaining time when you return.</p>';
       updateSmcGenerateBtn();
       await sleep(1000);
     }
     if(smcCancelRequested){
       lastSmcSignal=null;
-      box.innerHTML='<p class="muted" style="margin:0">Analysis cancelled. Press “Generate SMC Signal” to start a fresh 5-minute analysis.</p>';
+      box.innerHTML='<p class="muted" style="margin:0">Analysis cancelled. Press “Generate SMC Signal” to start a fresh 2-minute analysis.</p>';
       return;
     }
     smcRemainingSec=0;updateSmcGenerateBtn();
@@ -1351,8 +1518,19 @@ async function generateSmcSignal(resume){
     try{data=await (freshPromise||initialPromise);}
     catch(e){data=await initialPromise;}
     const sig=analyseSmc(data,market);const source=data.source;
-    lastSmcSignal=sig;
+    lastSmcSignal=sig.noTrade?null:sig;
     const dirClass=sig.direction==='BUY'?'buy':'sell';
+    if(sig.noTrade){
+      box.innerHTML=
+        '<div class="smc-dir" style="color:var(--gold)">'+sig.market+' · NO TRADE <span class="chip">Score '+sig.score+'/10</span></div>'
+        +'<p class="muted" style="margin:8px 0"><strong>Setup is weak — wait for a better setup.</strong> No signal is given, because forcing a trade here is how SL gets hit. Best direction seen was '+sig.direction+', but confirmation is missing:</p>'
+        +sig.missing.map(m=>'<p class="muted" style="margin:4px 0">• '+esc(m)+'</p>').join('')
+        +'<p class="muted" style="margin:8px 0 0"><strong>What was found:</strong> '+esc(sig.reason)+'</p>'
+        +(resumedNote?'<p class="muted" style="margin:6px 0 0"><strong>'+esc(resumedNote)+'</strong></p>':'')
+        +'<p class="muted" style="margin:6px 0 0">Source: '+esc(source)+' · Checked '+new Date().toLocaleTimeString()+' · Try again later when price taps a zone and confirms. Analysis only, not a guarantee.</p>';
+      updateSmcPublishBtn();
+      return;
+    }
     box.innerHTML=
       '<div class="smc-dir '+dirClass+'">'+sig.market+' · '+sig.direction+' <span class="chip">Score '+sig.score+'/10</span></div>'
       +'<div class="smc-grid">'
@@ -1385,7 +1563,7 @@ async function generateSmcSignal(resume){
 $('smcGenerateBtn').addEventListener('click',()=>generateSmcSignal());
 $('smcCancelBtn').addEventListener('click',()=>{if(smcBusy)smcCancelRequested=true;});
 $('smcPublishBtn').addEventListener('click',async()=>{
-  if(!isAdmin||!currentUser||!lastSmcSignal){alert('Admin only');return;}
+  if(!isAdmin||!currentUser||!lastSmcSignal||lastSmcSignal.noTrade){alert('No publishable signal — weak setups are not published.');return;}
   const s2=lastSmcSignal;
   if(!confirm('Publish this '+s2.market+' '+s2.direction+' signal for members?'))return;
   try{
@@ -1458,7 +1636,7 @@ function updateAutoToggle(){
   b.textContent='Auto Signals: '+(autoSignalsOn?'ON':'OFF')+(isAdmin?'':' (admin only)');
   b.className='btn '+(autoSignalsOn?'':'secondary');
   b.style.marginTop='0';
-  if(!autoSignalsOn)$('autoSignalStatus').textContent='Auto Signals are OFF. Turn ON to auto-check Gold, then BTC, every 60 seconds in the background (manual Generate separately takes about 5 minutes) and auto-publish only high-quality setups (score 7/10+, HTF tap or liquidity sweep + M1 MSS/CHoCH), max 20/day.';
+  if(!autoSignalsOn)$('autoSignalStatus').textContent='Auto Signals are OFF. Turn ON to auto-check Gold, then BTC, every 60 seconds in the background (manual Generate separately takes about 2 minutes) and auto-publish only high-quality setups (score 7/10+, HTF tap or liquidity sweep + M1 MSS/CHoCH), max 20/day.';
 }
 $('autoSignalToggle').addEventListener('click',()=>{
   if(!isAdmin||!currentUser){alert('Admin only');return;}
@@ -1498,8 +1676,8 @@ async function runAutoSignals(){
       try{
         const data=await fetchSmcData(market);
         const sig=analyseSmc(data,market);
-        checked.push(market+' '+sig.direction+' score '+sig.score+'/10');
-        const quality=sig.score>=7&&(sig.htfTap||sig.liquiditySweep)&&(sig.m1Mss||sig.choch);
+        checked.push(market+' '+(sig.noTrade?'NO TRADE':sig.direction)+' score '+sig.score+'/10');
+        const quality=!sig.noTrade&&sig.score>=7&&(sig.htfTap||sig.liquiditySweep||sig.crt)&&(sig.m1Mss||sig.choch||sig.crt);
         if(!quality)continue;
         const duplicate=trades.some(t=>t.market===sig.market&&t.direction===sig.direction
           &&Math.abs(Number(t.entry)-sig.entry)/sig.entry<0.001
