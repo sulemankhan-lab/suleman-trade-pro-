@@ -3,6 +3,12 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#070d18">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Trade Pro">
 <title>Suleman Trade Pro</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -57,6 +63,9 @@ h1,h2,h3{font-family:Manrope,Inter,"Segoe UI",system-ui,sans-serif;letter-spacin
 .chartwrap{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#0b1524}
 .chartwrap iframe{display:block;width:100%;height:480px;border:0}
 @media(max-width:720px){.chartwrap iframe{height:420px}}
+.btn-blurred{filter:blur(1px);opacity:.45;cursor:not-allowed!important}
+.smc-progress{height:10px;border-radius:999px;background:#0b1524;border:1px solid var(--line);overflow:hidden;margin:10px 0 4px}
+.smc-progress-fill{height:100%;background:linear-gradient(90deg,#c9932f,#f0c75e,#ffe9a8);border-radius:999px;transition:width 1s linear}
 .smc-controls{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-bottom:11px}
 .smc-controls select{width:auto;min-width:150px}
 .smc-result{border:1px solid var(--line);border-radius:14px;padding:14px;background:linear-gradient(150deg,#16263e,#0e1828)}
@@ -65,6 +74,9 @@ h1,h2,h3{font-family:Manrope,Inter,"Segoe UI",system-ui,sans-serif;letter-spacin
 .smc-grid div{background:#0b1524;border:1px solid var(--line);border-radius:10px;padding:9px 11px}
 .smc-grid small{display:block;color:var(--muted);font-size:10.5px;font-weight:800;letter-spacing:.1em}
 .smc-grid strong{font-size:16px}
+.pressurebar{display:flex;height:22px;border-radius:8px;overflow:hidden;margin:8px 0 6px;border:1px solid var(--line)}
+.pressurebar .pb-buy{background:linear-gradient(90deg,#1d9e75,#38c995);color:#06251a;font-size:11px;font-weight:800;display:flex;align-items:center;padding-left:8px;white-space:nowrap;overflow:hidden}
+.pressurebar .pb-sell{background:linear-gradient(90deg,#d95f68,#f1767d);color:#2b0a0d;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;white-space:nowrap;overflow:hidden}
 @media(max-width:720px){.smc-grid{grid-template-columns:repeat(2,1fr)}}
 /* ---------- Header ---------- */
 header{position:sticky;top:0;z-index:20;border-bottom:1px solid rgba(240,199,94,.28);
@@ -238,9 +250,28 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
   .auth-points{grid-template-columns:1fr}
   .stats{gap:10px}
 }
+.install-btn{border:0;border-radius:999px;padding:11px 18px;background:linear-gradient(140deg,#ffe9a8,#f0c75e 55%,#c9932f);color:#17202b;font-weight:900;font-size:13.5px;cursor:pointer;white-space:nowrap;box-shadow:0 10px 26px rgba(240,199,94,.32)}
+.install-btn:hover{filter:brightness(1.06)}
+.install-modal{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(3,7,14,.72);padding:18px}
+.install-box{max-width:430px;width:100%;background:linear-gradient(150deg,#16263e,#0d1728);border:1px solid rgba(240,199,94,.45);border-radius:18px;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.install-box h3{margin:0 0 8px;font-size:19px}
+.install-box ol{margin:10px 0;padding-left:20px;color:#d7e3f4}
+.install-box li{margin:7px 0}
+@media(max-width:560px){.install-btn{padding:9px 12px;font-size:12px}}
 </style></head>
 <body><div class="candles" aria-hidden="true"><div class="candle-group cg1"><i class="candle up" style="height:55px"></i><i class="candle up" style="height:82px"></i><i class="candle down" style="height:105px"></i><i class="candle up" style="height:70px"></i><i class="candle up" style="height:92px"></i></div><div class="candle-group cg2"><i class="candle up" style="height:75px"></i><i class="candle up" style="height:110px"></i><i class="candle down" style="height:58px"></i><i class="candle up" style="height:88px"></i><i class="candle up" style="height:120px"></i></div><div class="candle-group cg3"><i class="candle up" style="height:62px"></i><i class="candle up" style="height:96px"></i><i class="candle down" style="height:78px"></i></div></div>
-<header><div class="brand"><div class="logo"><span class="logo-s">SK</span><span class="logo-candles" aria-hidden="true"><i></i><i></i><i></i></span></div><div><h1>Suleman <span>Trade&nbsp;Pro</span></h1><small>Plan • Track • Review</small></div></div><div class="status hidden" id="accountStatus" style="display:none"></div></header>
+<header><div class="brand"><div class="logo"><span class="logo-s">SK</span><span class="logo-candles" aria-hidden="true"><i></i><i></i><i></i></span></div><div><h1>Suleman <span>Trade&nbsp;Pro</span></h1><small>Plan • Track • Review</small></div></div><div style="display:flex;gap:9px;align-items:center"><button type="button" class="install-btn" id="installAppBtn">⬇ Download App</button><div class="status hidden" id="accountStatus" style="display:none"></div></div></header>
+<div class="install-modal hidden" id="installHelp" role="dialog" aria-modal="true">
+ <div class="install-box">
+  <h3>Download Suleman Trade Pro App</h3>
+  <p class="muted" style="margin:0">Install this website as an app on your phone. It will open full-screen from your home screen, like a real app.</p>
+  <p style="margin:14px 0 4px"><strong>iPhone (Safari)</strong></p>
+  <ol><li>Tap the <strong>Share</strong> button at the bottom.</li><li>Tap <strong>Add to Home Screen</strong>.</li><li>Tap <strong>Add</strong>. The Trade Pro app icon will appear on your home screen.</li></ol>
+  <p style="margin:12px 0 4px"><strong>Android (Chrome)</strong></p>
+  <ol><li>Tap the <strong>⋮</strong> menu at the top.</li><li>Tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.</li><li>Tap <strong>Install</strong>.</li></ol>
+  <button type="button" class="btn" id="installHelpClose" style="width:100%">OK</button>
+ </div>
+</div>
 
 <section id="authGate">
 <div class="auth-logo logo"><span class="logo-s">SK</span><span class="logo-candles" aria-hidden="true"><i></i><i></i><i></i></span></div>
@@ -265,7 +296,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
 </nav>
 
 <section id="overview" class="panel">
- <div class="card notifbar"><div><strong>Signal Notifications</strong><div class="muted">Get an alert here when a new trade/signal is published. Notifications work while this website is open in your browser.</div></div>
+ <div class="card notifbar"><div><strong>Signal Notifications</strong><div class="muted">Get an alert here when a new trade/signal is published. Notifications work while this website is open in your browser.</div><div class="muted" id="pushNote"></div></div>
  <div style="display:flex;gap:9px;align-items:center"><span class="chip" id="notifState">Off</span><button type="button" class="btn" id="notifBtn" style="margin-top:0">Enable Notifications</button></div></div>
  <div class="card livebar"><div class="livehead"><h3 style="margin:0;font-size:16px">Live Prices</h3><span class="livedot">LIVE</span></div>
  <div class="livegrid" id="liveGrid"></div>
@@ -282,14 +313,16 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
   <button type="button" class="chartbtn" data-symbol="OANDA:GBPUSD">GBPUSD</button>
  </div>
  <div class="chartwrap"><iframe id="tvChart" title="Live chart" loading="lazy" allowfullscreen></iframe></div></div>
- <div class="card smcbar"><div class="livehead"><h3 style="margin:0;font-size:16px">Auto SMC Signal</h3><span class="chip">H1 · M15 · M1 · OB · FVG · BPR · QM · MSS · SMT</span></div>
+ <div class="card smcbar hidden" id="smcCard"><div class="livehead"><h3 style="margin:0;font-size:16px">Auto SMC Signal</h3><span class="chip">H1 · M15 · M1 · OB · FVG · IFVG · BPR · QM · MSS · SMT · Liquidity Sweep · BOS/CHoCH · Premium/Discount · Breaker/Mitigation · Inducement · CISD · Buyers vs Sellers</span></div>
  <div class="smc-controls">
   <select id="smcSymbol"><option value="XAUUSD">Gold (XAUUSD)</option><option value="BTCUSD">BTC (BTCUSD)</option></select>
   <button type="button" class="btn" id="smcGenerateBtn" style="margin-top:0">Generate SMC Signal</button>
+  <button type="button" class="btn danger" id="smcCancelBtn" style="margin-top:0;display:none">Cancel analysis</button>
   <button type="button" class="btn secondary" id="smcPublishBtn" style="margin-top:0" disabled>Publish this signal</button>
   <button type="button" class="btn secondary" id="autoSignalToggle" style="margin-top:0" disabled>Auto Signals: OFF</button>
  </div>
- <div class="smc-result" id="smcResult"><p class="muted" style="margin:0">Press “Generate SMC Signal” for a multi-timeframe SMC analysis (H1 + M15 order blocks/FVG/BPR/QM, price tap into the zone, then M1 MSS with displacement and SMT check). Admin can also turn <strong>Auto Signals ON</strong>: while the admin page stays open it checks Gold, then BTC, every 60 seconds and publishes automatically only high-quality setups (score 7/10 or more, with HTF zone tap + M1 MSS), maximum 20 per day.</p></div>
+ <p class="muted" id="smcWaitNote" style="margin:0 0 11px;display:none"></p>
+ <div class="smc-result" id="smcResult"><p class="muted" style="margin:0">Press “Generate SMC Signal” for a full multi-timeframe SMC analysis. Manual analysis takes about 5 minutes, step by step, with fresh prices checked again at the end before the signal is given — not only order blocks: liquidity sweep/stop hunt, equal highs/lows, inducement, premium/discount, order block, FVG/IFVG, BPR, QM, breaker &amp; mitigation blocks, rejection block, BOS/CHoCH, M1 MSS with displacement, CISD, SMT, session high/low, kill-zone timing and buyers vs sellers pressure (taker volume, order-book bids/asks, long/short ratio where available). Every concept found is listed in the signal reason. Admin can also turn <strong>Auto Signals ON</strong>: while the admin page stays open it checks Gold, then BTC, every 60 seconds in the background (separate from the 5-minute manual analysis) and publishes automatically only high-quality setups (score 7/10 or more, with HTF zone tap or liquidity sweep + M1 MSS/CHoCH), maximum 20 per day.</p></div>
  <p class="muted" id="autoSignalStatus" style="margin:10px 0 0">Auto Signals are OFF.</p>
  <p class="muted" style="margin:10px 0 0">Gold analysis uses a gold-linked proxy price (PAXG), so always confirm the levels on your own broker chart before trading. This is analysis, not a guarantee — trading carries risk.</p></div>
  <div id="adminRegistrationAlert" class="card hidden" style="margin-bottom:14px;border-color:rgba(240,199,94,.45);background:linear-gradient(150deg,rgba(74,58,24,.55),rgba(18,27,44,.96))"><div class="sectionhead"><div><h3>New Registration Alerts</h3><p class="muted">New accounts waiting for your approval.</p></div><span id="pendingCount" class="badge open">0 pending</span></div><p id="pendingSummary" class="muted">No pending registrations.</p><button class="btn" id="reviewRegistrationsBtn" type="button">Review New Users</button><button class="btn secondary" id="refreshRegistrationsBtn" type="button">Refresh</button></div>
@@ -337,7 +370,8 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-import { getFirestore, doc, setDoc, getDoc, collection, addDoc, getDocs, updateDoc, deleteDoc, query, orderBy, serverTimestamp, writeBatch, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import { getFirestore, doc, setDoc, getDoc, collection, addDoc, getDocs, updateDoc, deleteDoc, query, orderBy, serverTimestamp, writeBatch, onSnapshot, arrayUnion } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import { getMessaging, getToken, onMessage } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js';
 
 const firebaseConfig = {
   apiKey: "AIzaSyBLt7HMyturEXKa2weU4ifOtRFcucKeYU8",
@@ -349,6 +383,10 @@ const firebaseConfig = {
   measurementId: "G-T848ZBYNYG"
 };
 const ADMIN_UID = "phC8MI9VcFamZOVIumyNpbxYKG73";
+// === PUSH NOTIFICATIONS ===
+// Paste the Web Push (VAPID) public key from Firebase Console here:
+// Project settings > Cloud Messaging > Web Push certificates > Generate key pair.
+const FCM_VAPID_KEY = "PASTE_YOUR_WEB_PUSH_VAPID_KEY_HERE";
 const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
 // Stay logged in on this device until the user presses Sign Out.
 setPersistence(auth, browserLocalPersistence).catch(()=>{});
@@ -422,10 +460,11 @@ function render(){
   listInto('allList',trades);
   $('roleLabel').textContent=isAdmin?'Admin access':(isApproved?'Approved member · Full signals':'Pending member');
   $('accountStatus').textContent=isAdmin?'ADMIN':(isApproved?'APPROVED MEMBER':'PENDING');
-  $('totalStat').classList.toggle('hidden',!isAdmin&&!isApproved); document.querySelectorAll('.tab[data-tab="wins"],.tab[data-tab="losses"],.tab[data-tab="all"]').forEach(b=>b.classList.toggle('hidden',!isAdmin&&!isApproved)); $('addTab').classList.toggle('hidden',!isAdmin);
+  $('totalStat').classList.toggle('hidden',!isAdmin&&!isApproved); document.querySelectorAll('.tab[data-tab="wins"],.tab[data-tab="losses"],.tab[data-tab="all"]').forEach(b=>b.classList.toggle('hidden',!isAdmin&&!isApproved)); $('addTab').classList.toggle('hidden',!isAdmin); $('smcCard').classList.toggle('hidden',!isAdmin);
   $('membersTab').classList.toggle('hidden',!isAdmin);
   $('adminRegistrationAlert').classList.toggle('hidden',!isAdmin);
   $('clearAll').classList.toggle('hidden',!isAdmin);
+  if(typeof updateSmcGenerateBtn==='function')updateSmcGenerateBtn();
 }
 async function loadTrades(){
   if(!isAdmin && !isApproved){ trades=[]; return; }
@@ -441,8 +480,8 @@ function updateNotifBtn(){
   if(!('Notification' in window)){state.textContent='Not supported';btn.disabled=true;btn.textContent='Notifications not supported';return;}
   const perm=Notification.permission;
   state.textContent=perm==='granted'?'On':perm==='denied'?'Blocked':'Off';
-  btn.disabled=perm==='granted'||perm==='denied';
-  btn.textContent=perm==='granted'?'Notifications On':perm==='denied'?'Notifications Blocked in Browser':'Enable Notifications';
+  btn.disabled=perm==='denied';
+  btn.textContent=perm==='granted'?'Notifications On — Tap to Register Push':perm==='denied'?'Notifications Blocked in Browser':'Enable Notifications';
 }
 function showTradeToast(t){
   let host=$('toastHost');
@@ -505,7 +544,7 @@ async function loadPublicStats(){
   $('allList').innerHTML='<div class="empty">Available after approval.</div>';
   $('roleLabel').textContent='Pending approval · Statistics only';
   $('accountStatus').textContent='PENDING';
-  $('addTab').classList.add('hidden'); $('membersTab').classList.add('hidden'); document.querySelectorAll('.tab[data-tab="wins"],.tab[data-tab="losses"],.tab[data-tab="all"]').forEach(b=>b.classList.add('hidden')); document.querySelectorAll('.tab[data-tab="overview"]').forEach(b=>b.classList.remove('hidden')); $('totalStat').classList.add('hidden');
+  $('addTab').classList.add('hidden'); $('smcCard').classList.add('hidden'); $('membersTab').classList.add('hidden'); document.querySelectorAll('.tab[data-tab="wins"],.tab[data-tab="losses"],.tab[data-tab="all"]').forEach(b=>b.classList.add('hidden')); document.querySelectorAll('.tab[data-tab="overview"]').forEach(b=>b.classList.remove('hidden')); $('totalStat').classList.add('hidden');
   $('clearAll').classList.add('hidden');
 }
 async function loadMembers(){
@@ -774,11 +813,37 @@ document.querySelectorAll('#chartBtns .chartbtn').forEach(b=>b.addEventListener(
 setChartSymbol('OANDA:XAUUSD');
 
 /* ---------- Auto SMC signal (Gold / BTC) ---------- */
-let lastSmcSignal=null, smcBusy=false;
+let lastSmcSignal=null, smcBusy=false, smcCancelRequested=false, smcRemainingSec=0;
 function smcFmt(v,dec){return Number(v).toLocaleString(undefined,{minimumFractionDigits:dec,maximumFractionDigits:dec});}
+function isSmcTrade(t){
+  const n=String(t.notes||'');
+  return n.startsWith('Auto SMC:')||n.startsWith('SMC')||n.includes('SMC setup');
+}
+function activeUnresolvedSmcSignal(){
+  return trades.find(t=>t.status==='OPEN'&&isSmcTrade(t)&&tpHitsOf(t).length===0)||null;
+}
+function smcBlockMessage(t){
+  return 'Waiting for previous signal TP/SL: '+t.market+' '+t.direction+' @ '+fmt(t.entry)
+    +' — no new SMC signal will be generated until this signal hits TP1 or SL.';
+}
+function smcCountdownText(sec){const m=Math.floor(sec/60),r=sec%60;return m+':'+String(r).padStart(2,'0');}
+function updateSmcGenerateBtn(){
+  const b=$('smcGenerateBtn'),note=$('smcWaitNote'),cancel=$('smcCancelBtn');if(!b)return;
+  const active=isAdmin?activeUnresolvedSmcSignal():null;
+  b.classList.toggle('btn-blurred',!!active&&!smcBusy);
+  if(cancel)cancel.style.display=smcBusy?'':'none';
+  if(smcBusy){b.disabled=true;b.textContent='Analysing… '+smcCountdownText(smcRemainingSec)+' remaining';}
+  else if(active){b.disabled=true;b.textContent='Waiting for previous TP/SL';}
+  else{b.disabled=!isAdmin;b.textContent='Generate SMC Signal';}
+  if(note){
+    note.style.display=active?'block':'none';
+    note.textContent=active?smcBlockMessage(active):'';
+  }
+  updateSmcPublishBtn();
+}
 function updateSmcPublishBtn(){
   const b=$('smcPublishBtn');if(!b)return;
-  b.disabled=!(isAdmin&&currentUser&&lastSmcSignal);
+  b.disabled=!(isAdmin&&currentUser&&lastSmcSignal&&!activeUnresolvedSmcSignal());
   b.textContent=isAdmin?'Publish this signal':'Publish (admin only)';
 }
 async function fetchKlines(symbol,interval,limit){
@@ -786,7 +851,33 @@ async function fetchKlines(symbol,interval,limit){
     try{
       const r=await fetch(host+'/api/v3/klines?symbol='+symbol+'&interval='+interval+'&limit='+limit);
       const d=await r.json();
-      if(Array.isArray(d)&&d.length>20)return d.map(k=>({o:+k[1],h:+k[2],l:+k[3],c:+k[4]}));
+      if(Array.isArray(d)&&d.length>20)return d.map(k=>({t:+k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5],tb:+k[9]}));
+    }catch(e){}
+  }
+  return null;
+}
+async function fetchOrderBook(symbol){
+  for(const host of ['https://data-api.binance.vision','https://api.binance.com']){
+    try{
+      const r=await fetch(host+'/api/v3/depth?symbol='+symbol+'&limit=100');
+      const d=await r.json();
+      if(d&&Array.isArray(d.bids)&&Array.isArray(d.asks)&&d.bids.length&&d.asks.length){
+        const bidQty=d.bids.reduce((a,x)=>a+Number(x[1]),0);
+        const askQty=d.asks.reduce((a,x)=>a+Number(x[1]),0);
+        if(bidQty+askQty>0)return {bidPct:bidQty/(bidQty+askQty)*100,askPct:askQty/(bidQty+askQty)*100};
+      }
+    }catch(e){}
+  }
+  return null;
+}
+async function fetchLongShort(market){
+  const symbols=market==='XAUUSD'?['XAUUSDT','PAXGUSDT']:['BTCUSDT'];
+  for(const sym of symbols){
+    try{
+      const r=await fetch('https://fapi.binance.com/futures/data/globalLongShortAccountRatio?symbol='+sym+'&period=15m&limit=1');
+      const d=await r.json();
+      if(Array.isArray(d)&&d.length&&Number.isFinite(Number(d[0].longAccount)))
+        return {longPct:Number(d[0].longAccount)*100,shortPct:Number(d[0].shortAccount)*100,lsSymbol:sym};
     }catch(e){}
   }
   return null;
@@ -794,19 +885,22 @@ async function fetchKlines(symbol,interval,limit){
 async function fetchSmcData(market){
   const main=market==='XAUUSD'?'PAXGUSDT':'BTCUSDT';
   const corr=market==='XAUUSD'?'BTCUSDT':'ETHUSDT';
-  const [h1,m15,m1,corrM15]=await Promise.all([
+  const [h1,m15,m1,corrM15,book,ls]=await Promise.all([
     fetchKlines(main,'1h',120),fetchKlines(main,'15m',120),
-    fetchKlines(main,'1m',180),fetchKlines(corr,'15m',120)
+    fetchKlines(main,'1m',180),fetchKlines(corr,'15m',120),
+    fetchOrderBook(main),fetchLongShort(market)
   ]);
+  const pressure={bidPct:book?book.bidPct:null,askPct:book?book.askPct:null,
+    longPct:ls?ls.longPct:null,shortPct:ls?ls.shortPct:null,lsSymbol:ls?ls.lsSymbol:null};
   if(h1&&m15&&m1)
-    return {h1,m15,m1,corrM15,source:(market==='XAUUSD'?'gold-linked proxy (PAXG)':'BTC')+' H1/M15/M1 candles'};
+    return {h1,m15,m1,corrM15,pressure,source:(market==='XAUUSD'?'gold-linked proxy (PAXG)':'BTC')+' H1/M15/M1 candles'};
   if(market==='BTCUSD'){
     try{
       const r=await fetch('https://api.coingecko.com/api/v3/coins/bitcoin/ohlc?vs_currency=usd&days=1');
       const d=await r.json();
       if(Array.isArray(d)&&d.length>20){
-        const c=d.map(k=>({o:k[1],h:k[2],l:k[3],c:k[4]}));
-        return {h1:[],m15:c,m1:[],corrM15:null,source:'BTC 30m candles (CoinGecko fallback, limited analysis)'};
+        const c=d.map(k=>({t:k[0],o:k[1],h:k[2],l:k[3],c:k[4]}));
+        return {h1:[],m15:c,m1:[],corrM15:null,pressure,source:'BTC 30m candles (CoinGecko fallback, limited analysis)'};
       }
     }catch(e){}
   }
@@ -883,28 +977,182 @@ function smtCheck(main,corr){
   if(al.length===2&&bl.length===2&&al[1].p<al[0].p&&bl[1].p>bl[0].p)return 'BUY';
   return null;
 }
+
+/* --- Wider SMC concept detectors (transparent heuristics) --- */
+function smcAvgBody(c){return c&&c.length?c.reduce((a,k)=>a+Math.abs(k.c-k.o),0)/c.length:0;}
+function liquiditySweep(candles,dir){
+  if(!candles||candles.length<25)return false;
+  const n=candles.length,prior=candles.slice(0,n-10),recent=candles.slice(-10);
+  const {highs,lows}=smcSwings(prior);
+  if(dir==='BUY'&&lows.length){
+    const lvl=lows[lows.length-1].p;
+    return recent.some(k=>k.l<lvl&&k.c>lvl&&(Math.min(k.o,k.c)-k.l)>0.4*Math.abs(k.c-k.o));
+  }
+  if(dir==='SELL'&&highs.length){
+    const lvl=highs[highs.length-1].p;
+    return recent.some(k=>k.h>lvl&&k.c<lvl&&(k.h-Math.max(k.o,k.c))>0.4*Math.abs(k.c-k.o));
+  }
+  return false;
+}
+function equalLevels(candles,dir,price){
+  if(!candles||candles.length<20)return false;
+  const {highs,lows}=smcSwings(candles),tol=price*0.0006;
+  const pts=(dir==='BUY'?lows:highs).map(x=>x.p);
+  for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++)
+    if(Math.abs(pts[i]-pts[j])<=tol&&Math.abs(price-pts[i])/price<0.005)return true;
+  return false;
+}
+function bosChoch(candles){
+  if(!candles||candles.length<30)return null;
+  const n=candles.length,bias=smcBias(candles.slice(0,n-5));
+  const {highs,lows}=smcSwings(candles.slice(0,n-3));
+  const lh=highs[highs.length-1],ll=lows[lows.length-1],last=candles[n-1];
+  if(lh&&last.c>lh.p)return {dir:'BUY',type:bias==='SELL'?'CHoCH':'BOS'};
+  if(ll&&last.c<ll.p)return {dir:'SELL',type:bias==='BUY'?'CHoCH':'BOS'};
+  return null;
+}
+function premiumDiscount(candles,price){
+  if(!candles||candles.length<30)return null;
+  const seg=candles.slice(-80),hi=Math.max(...seg.map(k=>k.h)),lo=Math.min(...seg.map(k=>k.l));
+  if(!(hi>lo))return null;
+  const pos=(price-lo)/(hi-lo);
+  return {pos,zone:pos<0.45?'discount':pos>0.55?'premium':'equilibrium'};
+}
+function breakerBlock(candles,dir,price,recent){
+  if(!candles||candles.length<30)return false;
+  const n=candles.length,avg=smcAvgBody(candles);
+  for(let i=n-4;i>Math.max(0,n-50);i--){
+    const k=candles[i],next=candles[i+1];
+    if(dir==='BUY'&&k.c>k.o&&next.c<next.o&&Math.abs(next.c-next.o)>1.5*avg){
+      const later=candles.slice(i+2);
+      if(later.some(x=>x.c>k.h)&&zoneTapped({lo:k.l,hi:k.h},price,recent))return true;
+    }
+    if(dir==='SELL'&&k.c<k.o&&next.c>next.o&&Math.abs(next.c-next.o)>1.5*avg){
+      const later=candles.slice(i+2);
+      if(later.some(x=>x.c<k.l)&&zoneTapped({lo:k.l,hi:k.h},price,recent))return true;
+    }
+  }
+  return false;
+}
+function rejectionBlock(candles,dir){
+  if(!candles||candles.length<10)return false;
+  return candles.slice(-8).some(k=>{
+    const body=Math.max(Math.abs(k.c-k.o),1e-9);
+    return dir==='BUY'?(Math.min(k.o,k.c)-k.l)>2*body&&(k.h-k.l)>2.5*body
+                      :(k.h-Math.max(k.o,k.c))>2*body&&(k.h-k.l)>2.5*body;
+  });
+}
+function invertedFvg(zones,dir,price,recent){
+  const list=dir==='BUY'?zones.bearFvg:zones.bullFvg;
+  return (list||[]).slice(-4).some(z=>{
+    const flipped=dir==='BUY'?price>z.hi:price<z.lo;
+    return flipped&&zoneTapped(z,price,recent);
+  });
+}
+function cisd(candles,dir){
+  if(!candles||candles.length<15)return false;
+  const seg=candles.slice(-4),avg=smcAvgBody(candles.slice(-40));
+  const net=seg[seg.length-1].c-seg[0].o;
+  const engulf=dir==='BUY'
+    ? seg[seg.length-1].c>Math.max(...seg.slice(0,-1).map(k=>k.h))
+    : seg[seg.length-1].c<Math.min(...seg.slice(0,-1).map(k=>k.l));
+  return engulf&&Math.abs(net)>2*avg&&(dir==='BUY'?net>0:net<0);
+}
+function sessionSweep(candles,dir,price){
+  if(!candles||!candles.length||!candles[0].t)return false;
+  const pktHour=t=>new Date(t+5*3600*1000).getUTCHours();
+  const asia=candles.filter(k=>{const h=pktHour(k.t);return h>=5&&h<12;});
+  if(asia.length<4)return false;
+  const hi=Math.max(...asia.map(k=>k.h)),lo=Math.min(...asia.map(k=>k.l));
+  const recent=candles.slice(-8);
+  if(dir==='BUY')return recent.some(k=>k.l<lo&&k.c>lo);
+  return recent.some(k=>k.h>hi&&k.c<hi);
+}
+function killZone(){
+  const h=new Date(Date.now()+5*3600*1000).getUTCHours();
+  if(h>=12&&h<15)return 'London kill zone';
+  if(h>=17&&h<20)return 'New York kill zone';
+  return null;
+}
+function takerBuyPct(candles,n){
+  if(!candles||!candles.length)return null;
+  const seg=candles.slice(-n);
+  let vol=0,tb=0;
+  for(const k of seg){if(Number.isFinite(k.v)&&Number.isFinite(k.tb)){vol+=k.v;tb+=k.tb;}}
+  return vol>0?tb/vol*100:null;
+}
+function pressureSummary(data){
+  const m15Buy=takerBuyPct(data.m15,20),m1Buy=takerBuyPct(data.m1,30);
+  const p=data.pressure||{};
+  const parts=[m15Buy,m1Buy].filter(v=>v!==null);
+  let buyPct=parts.length?parts.reduce((a,b)=>a+b,0)/parts.length:null;
+  if(buyPct===null){
+    const alt=[p.bidPct,p.longPct].filter(v=>v!==null&&v!==undefined);
+    buyPct=alt.length?alt.reduce((a,b)=>a+b,0)/alt.length:50;
+  }
+  const r1=v=>v===null||v===undefined?null:Math.round(v*10)/10;
+  return {buyPct:r1(buyPct),sellPct:r1(100-buyPct),m15BuyPct:r1(m15Buy),m1BuyPct:r1(m1Buy),
+    bidPct:r1(p.bidPct),askPct:r1(p.askPct),longPct:r1(p.longPct),shortPct:r1(p.shortPct),lsSymbol:p.lsSymbol||null};
+}
 function analyseSmc(data,market){
   const m15=data.m15,price=m15[m15.length-1].c;
   const h1Bias=smcBias(data.h1),m15Bias=smcBias(m15);
   const h1z=smcZones(data.h1||[]),m15z=smcZones(m15);
   const recent=[...(data.m1||[]).slice(-30),...m15.slice(-8)];
   const mss=m1Mss(data.m1),smt=smtCheck(m15,data.corrM15);
+  const pd=premiumDiscount(data.h1&&data.h1.length?data.h1:m15,price);
+  const kz=killZone();
+  const bcM15=bosChoch(m15),bcM1=bosChoch(data.m1||[]);
   function scoreDir(dir){
     const buy=dir==='BUY';let score=0;const reasons=[];let htfTap=false;
-    if(h1Bias===dir){score+=1;reasons.push('H1 structure '+(buy?'bullish (HH/HL)':'bearish (LH/LL)'));}
-    if(m15Bias===dir){score+=1;reasons.push('M15 structure aligned');}
+    const add=(pts,text)=>{score+=pts;reasons.push(text);};
+    if(h1Bias===dir)add(0.75,'H1 structure '+(buy?'bullish (HH/HL)':'bearish (LH/LL)'));
+    if(m15Bias===dir)add(0.75,'M15 structure aligned');
     const h1Zones=buy?[h1z.bullOb,...h1z.bullFvg.slice(-3)]:[h1z.bearOb,...h1z.bearFvg.slice(-3)];
     const m15Zones=buy?[m15z.bullOb,...m15z.bullFvg.slice(-3)]:[m15z.bearOb,...m15z.bearFvg.slice(-3)];
     const h1Tap=h1Zones.find(z=>zoneTapped(z,price,recent));
     const m15Tap=m15Zones.find(z=>zoneTapped(z,price,recent));
-    if(h1Tap){score+=2;htfTap=true;reasons.push('price tapped H1 '+(buy?'bullish':'bearish')+' '+h1Tap.type);}
-    if(m15Tap){score+=1;htfTap=true;reasons.push('price tapped M15 '+(buy?'bullish':'bearish')+' '+m15Tap.type);}
-    if(mss===dir){score+=3;reasons.push('M1 MSS with displacement '+(buy?'up':'down'));}
-    if(smt===dir){score+=1;reasons.push('SMT divergence supports '+(buy?'buy':'sell'));}
+    if(h1Tap){htfTap=true;add(1.5,'price tapped H1 '+(buy?'bullish':'bearish')+' '+h1Tap.type);}
+    if(m15Tap){htfTap=true;add(0.75,'price tapped M15 '+(buy?'bullish':'bearish')+' '+m15Tap.type);}
+    const sweep=liquiditySweep(m15,dir)||liquiditySweep(data.h1||[],dir)||liquiditySweep(data.m1||[],dir);
+    if(sweep)add(1,'liquidity sweep / stop hunt '+(buy?'below swing low':'above swing high'));
+    if(equalLevels(m15,dir,price)||equalLevels(data.h1||[],dir,price))
+      add(0.5,(buy?'equal lows':'equal highs')+' liquidity pool near price');
+    if(sweep&&htfTap)add(0.5,'inducement taken before HTF zone');
+    if(pd&&((buy&&pd.zone==='discount')||(!buy&&pd.zone==='premium')))
+      add(0.5,'price in '+pd.zone+' of dealing range');
+    else if(pd&&pd.zone==='equilibrium')reasons.push('price near equilibrium (50% of range)');
+    const bc=(bcM1&&bcM1.dir===dir)?{...bcM1,tf:'M1'}:(bcM15&&bcM15.dir===dir)?{...bcM15,tf:'M15'}:null;
+    if(bc)add(0.75,bc.tf+' '+bc.type+' '+(buy?'up':'down'));
+    if(mss===dir)add(2,'M1 MSS with displacement '+(buy?'up':'down'));
+    if(cisd(data.m1||[],dir))add(0.5,'CISD (change in state of delivery) '+(buy?'bullish':'bearish'));
+    if(smt===dir)add(0.5,'SMT divergence supports '+(buy?'buy':'sell'));
     const bpr=(h1z.bpr&&zoneTapped(h1z.bpr,price,recent))||(m15z.bpr&&zoneTapped(m15z.bpr,price,recent));
     const qm=(h1z.qm&&h1z.qm.dir===dir&&Math.abs(price-h1z.qm.level)/price<0.003)||(m15z.qm&&m15z.qm.dir===dir&&Math.abs(price-m15z.qm.level)/price<0.003);
-    if(bpr||qm){score+=1;reasons.push((bpr?'BPR zone confluence':'')+(bpr&&qm?' + ':'')+(qm?'QM level retest':''));}
-    return {dir,score:Math.min(10,score),reasons,htfTap,mss:mss===dir,zone:h1Tap||m15Tap||null};
+    if(bpr)add(0.5,'BPR zone confluence');
+    if(qm)add(0.5,'QM level retest');
+    let blockPts=0;
+    if(breakerBlock(m15,dir,price,recent)||breakerBlock(data.h1||[],dir,price,recent)){blockPts+=0.5;reasons.push('breaker block retest');}
+    if((h1Tap&&h1Tap.type==='order block')||(m15Tap&&m15Tap.type==='order block')){blockPts+=0.5;reasons.push('mitigation block retest');}
+    if(rejectionBlock(data.m1||[],dir)||rejectionBlock(m15,dir)){blockPts+=0.5;reasons.push('rejection block (long wick rejection)');}
+    if(invertedFvg(h1z,dir,price,recent)||invertedFvg(m15z,dir,price,recent)){blockPts+=0.5;reasons.push('IFVG (inverted fair value gap) retest');}
+    score+=Math.min(1,blockPts);
+    if(sessionSweep(m15,dir,price))add(0.5,'Asia session '+(buy?'low':'high')+' swept');
+    const poi=[...h1Zones,...m15Zones].filter(Boolean)
+      .sort((a,b)=>Math.abs(price-(a.lo+a.hi)/2)-Math.abs(price-(b.lo+b.hi)/2))[0];
+    if(poi&&Math.abs(price-(poi.lo+poi.hi)/2)/price<0.005)
+      add(0.25,'nearest POI: '+(buy?'bullish':'bearish')+' '+poi.type+' zone');
+    if(kz)add(0.25,kz+' timing');
+    const pres=pressureSummary(data);
+    const alignedPct=buy?pres.buyPct:pres.sellPct;
+    const presDetail='buyers '+Math.round(pres.buyPct)+'% · sellers '+Math.round(pres.sellPct)+'%'
+      +(pres.bidPct!==null?', bids '+Math.round(pres.bidPct)+'%':'')
+      +(pres.longPct!==null?', long accounts '+Math.round(pres.longPct)+'%':'');
+    if(alignedPct>=55)add(0.5,(buy?'buyer':'seller')+' pressure stronger ('+presDetail+')');
+    else if(alignedPct>=52)add(0.25,(buy?'buyer':'seller')+' pressure slightly stronger ('+presDetail+')');
+    else if(alignedPct<=40)reasons.push('caution: '+(buy?'seller':'buyer')+' pressure stronger against this direction ('+presDetail+')');
+    return {dir,score:Math.min(10,Math.round(score*10)/10),reasons,htfTap,mss:mss===dir,
+      sweep,choch:!!(bc&&bc.type==='CHoCH'),zone:h1Tap||m15Tap||null};
   }
   const buyS=scoreDir('BUY'),sellS=scoreDir('SELL');
   const best=buyS.score>=sellS.score?buyS:sellS;
@@ -929,16 +1177,56 @@ function analyseSmc(data,market){
     tp1:round(entry+sign*tpDist[0]),tp2:round(entry+sign*tpDist[1]),
     tp3:round(entry+sign*tpDist[2]),tp4:round(entry+sign*tpDist[3]),
     dec,slPips:isGold?Math.round(slDist*10):null,
-    score:best.score,htfTap:best.htfTap,m1Mss:best.mss,
+    score:best.score,htfTap:best.htfTap,m1Mss:best.mss,liquiditySweep:best.sweep,choch:best.choch,pressure:pressureSummary(data),
     reason:(buy?'Bullish':'Bearish')+' SMC setup (score '+best.score+'/10): '+(best.reasons.length?best.reasons.join(', '):'no strong confluence yet')+'.'
   };
 }
 async function generateSmcSignal(){
-  if(smcBusy)return;smcBusy=true;
-  const market=$('smcSymbol').value, box=$('smcResult');
-  box.innerHTML='<p class="muted" style="margin:0">Analysing H1, M15 and M1 candles (order block, FVG, BPR, QM, MSS, SMT)…</p>';
+  if(!isAdmin)return;
+  const box=$('smcResult');
+  const active=activeUnresolvedSmcSignal();
+  if(active){box.innerHTML='<p class="muted" style="margin:0">'+esc(smcBlockMessage(active))+'</p>';updateSmcGenerateBtn();return;}
+  if(smcBusy)return;
+  const market=$('smcSymbol').value;
+  const steps=[
+    'Checking H1/M15 order block, FVG/IFVG, breaker & mitigation blocks…',
+    'Checking liquidity sweep, equal highs/lows, inducement & session high/low…',
+    'Checking premium/discount, POI, BPR & QM levels…',
+    'Checking M1 MSS, BOS/CHoCH, displacement & CISD…',
+    'Checking SMT divergence & kill-zone timing…',
+    'Checking buyers vs sellers pressure (taker volume, order-book bids/asks, long/short ratio)…',
+    'Re-checking fresh live price and confirming entry, SL and TP levels…'
+  ];
+  const TOTAL_SEC=300; // about 5 minutes of step-by-step analysis
+  const stepSec=TOTAL_SEC/steps.length;
+  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+  smcBusy=true;smcCancelRequested=false;smcRemainingSec=TOTAL_SEC;lastSmcSignal=null;updateSmcGenerateBtn();updateSmcPublishBtn();
   try{
-    const data=await fetchSmcData(market);
+    // Initial data for structure; fresh data is re-fetched in the last step.
+    const initialPromise=fetchSmcData(market);initialPromise.catch(()=>{});
+    let freshPromise=null;
+    for(let elapsed=0;elapsed<TOTAL_SEC;elapsed++){
+      if(smcCancelRequested)break;
+      smcRemainingSec=TOTAL_SEC-elapsed;
+      const i=Math.min(steps.length-1,Math.floor(elapsed/stepSec));
+      if(i===steps.length-1&&!freshPromise){freshPromise=fetchSmcData(market);freshPromise.catch(()=>{});}
+      const pct=Math.round(elapsed/TOTAL_SEC*100);
+      box.innerHTML='<p class="muted" style="margin:0"><strong>Analysing '+esc(market)+' — please wait · '+smcCountdownText(smcRemainingSec)+' remaining</strong></p>'
+        +'<div class="smc-progress"><div class="smc-progress-fill" style="width:'+pct+'%"></div></div>'
+        +steps.map((st,j)=>'<p class="muted" style="margin:6px 0 0">'+(j<i?'✓ ':j===i?'⏳ ':'· ')+esc(st)+'</p>').join('')
+        +'<p class="muted" style="margin:8px 0 0">Full analysis takes about 5 minutes. Fresh prices are checked again at the end, so entry, SL and TP are not stale. You can cancel with the Cancel analysis button.</p>';
+      updateSmcGenerateBtn();
+      await sleep(1000);
+    }
+    if(smcCancelRequested){
+      lastSmcSignal=null;
+      box.innerHTML='<p class="muted" style="margin:0">Analysis cancelled. Press “Generate SMC Signal” to start a fresh 5-minute analysis.</p>';
+      return;
+    }
+    smcRemainingSec=0;updateSmcGenerateBtn();
+    let data;
+    try{data=await (freshPromise||initialPromise);}
+    catch(e){data=await initialPromise;}
     const sig=analyseSmc(data,market);const source=data.source;
     lastSmcSignal=sig;
     const dirClass=sig.direction==='BUY'?'buy':'sell';
@@ -952,6 +1240,14 @@ async function generateSmcSignal(){
       +'<div><small>TP3</small><strong>'+smcFmt(sig.tp3,sig.dec)+'</strong></div>'
       +'<div><small>TP4</small><strong>'+smcFmt(sig.tp4,sig.dec)+'</strong></div>'
       +'</div>'
+      +(sig.pressure?'<p class="muted" style="margin:0"><strong>Buyers vs Sellers:</strong> Buyers '+Math.round(sig.pressure.buyPct)+'% · Sellers '+Math.round(sig.pressure.sellPct)+'%</p>'
+        +'<div class="pressurebar"><div class="pb-buy" style="width:'+sig.pressure.buyPct+'%">Buyers '+Math.round(sig.pressure.buyPct)+'%</div><div class="pb-sell" style="width:'+sig.pressure.sellPct+'%">Sellers '+Math.round(sig.pressure.sellPct)+'%</div></div>'
+        +'<p class="muted" style="margin:0 0 8px">'
+        +(sig.pressure.m15BuyPct!==null?'Taker buy volume M15 '+Math.round(sig.pressure.m15BuyPct)+'%':'')
+        +(sig.pressure.m1BuyPct!==null?' · M1 '+Math.round(sig.pressure.m1BuyPct)+'%':'')
+        +(sig.pressure.bidPct!==null?' · Order book bids '+Math.round(sig.pressure.bidPct)+'% / asks '+Math.round(sig.pressure.askPct)+'%':'')
+        +(sig.pressure.longPct!==null?' · Long accounts '+Math.round(sig.pressure.longPct)+'% / short '+Math.round(sig.pressure.shortPct)+'%':'')
+        +'</p>':'')
       +'<p class="muted" style="margin:0"><strong>SMC reason:</strong> '+esc(sig.reason)+'</p>'
       +'<p class="muted" style="margin:6px 0 0">Source: '+esc(source)+' · Generated '+new Date().toLocaleTimeString()
       +(market==='XAUUSD'?' · Gold levels use a gold-linked proxy — confirm on your broker chart.':'')
@@ -959,9 +1255,10 @@ async function generateSmcSignal(){
   }catch(e){
     lastSmcSignal=null;
     box.innerHTML='<p class="muted" style="margin:0">'+esc(e.message)+'</p>';
-  }finally{smcBusy=false;updateSmcPublishBtn();}
+  }finally{smcBusy=false;smcRemainingSec=0;updateSmcGenerateBtn();}
 }
 $('smcGenerateBtn').addEventListener('click',generateSmcSignal);
+$('smcCancelBtn').addEventListener('click',()=>{if(smcBusy)smcCancelRequested=true;});
 $('smcPublishBtn').addEventListener('click',async()=>{
   if(!isAdmin||!currentUser||!lastSmcSignal){alert('Admin only');return;}
   const s2=lastSmcSignal;
@@ -973,12 +1270,47 @@ $('smcPublishBtn').addEventListener('click',async()=>{
       notes:s2.reason,status:'OPEN',outcome:null,tpHits:[],image:null,
       created:serverTimestamp(),createdBy:currentUser.uid
     });
+    lastSmcSignal=null;
     await refreshAdmin();
+    updateSmcGenerateBtn();
     alert('Signal published. TP/SL will be marked automatically from live prices while this admin page stays open.');
   }catch(e){alert('Could not publish signal: '+e.message);}
 });
 updateSmcPublishBtn();
-setInterval(updateSmcPublishBtn,5000);
+setInterval(updateSmcGenerateBtn,5000);
+
+/* ---------- Push notifications (FCM) ---------- */
+let pushForegroundBound=false;
+async function setupPushNotifications(){
+  const note=$('pushNote');
+  const setNote=t=>{if(note)note.textContent=t;};
+  if(!currentUser||(!isAdmin&&!isApproved)){setNote('Push notifications are only for approved members.');return;}
+  if(FCM_VAPID_KEY==='PASTE_YOUR_WEB_PUSH_VAPID_KEY_HERE'){
+    setNote('In-page notifications are ON. Push setup is pending: admin must add the Web Push (VAPID) key in index.html.');
+    return;
+  }
+  if(!('serviceWorker' in navigator)){setNote('Push notifications are not supported in this browser.');return;}
+  try{
+    const registration=await navigator.serviceWorker.register('./firebase-messaging-sw.js',{scope:'./firebase-cloud-messaging-push-scope'});
+    const messaging=getMessaging(app);
+    const token=await getToken(messaging,{vapidKey:FCM_VAPID_KEY,serviceWorkerRegistration:registration});
+    if(!token){setNote('Could not get a push token. Please allow notifications and try again.');return;}
+    await setDoc(doc(db,'users',currentUser.uid),
+      {fcmTokens:arrayUnion(token),...(isAdmin?{approved:true}:{})},{merge:true});
+    if(!pushForegroundBound){
+      pushForegroundBound=true;
+      onMessage(messaging,payload=>{
+        const d=payload.data||{};
+        if(d.market)showTradeToast({market:d.market,direction:d.direction||'',entry:d.entry,sl:d.sl,tp1:d.tp1});
+        else if(payload.notification)showTradeToast({market:payload.notification.title||'Signal',direction:'',entry:'',sl:'',tp1:''});
+      });
+    }
+    setNote('Push notifications are ON for this device. You will get an alert even when the website is closed.');
+  }catch(e){
+    console.warn('Push setup failed',e);
+    setNote('Push setup failed: '+e.message);
+  }
+}
 
 /* ---------- Notifications button ---------- */
 updateNotifBtn();
@@ -988,7 +1320,8 @@ $('notifBtn').addEventListener('click',async()=>{
   try{await Notification.requestPermission();}catch(e){}
   updateNotifBtn();
   if(Notification.permission==='granted'){
-    try{new Notification('Suleman Trade Pro',{body:'Signal notifications are ON. You will be alerted when a new signal is published while this website is open.'});}catch(e){}
+    try{new Notification('Suleman Trade Pro',{body:'Signal notifications are ON. You will be alerted when a new signal is published.'});}catch(e){}
+    await setupPushNotifications();
   }
 });
 
@@ -1000,7 +1333,7 @@ function updateAutoToggle(){
   b.textContent='Auto Signals: '+(autoSignalsOn?'ON':'OFF')+(isAdmin?'':' (admin only)');
   b.className='btn '+(autoSignalsOn?'':'secondary');
   b.style.marginTop='0';
-  if(!autoSignalsOn)$('autoSignalStatus').textContent='Auto Signals are OFF. Turn ON to auto-check Gold, then BTC, every 60 seconds and auto-publish only high-quality setups (score 7/10+, HTF tap + M1 MSS), max 20/day.';
+  if(!autoSignalsOn)$('autoSignalStatus').textContent='Auto Signals are OFF. Turn ON to auto-check Gold, then BTC, every 60 seconds in the background (manual Generate separately takes about 5 minutes) and auto-publish only high-quality setups (score 7/10+, HTF tap or liquidity sweep + M1 MSS/CHoCH), max 20/day.';
 }
 $('autoSignalToggle').addEventListener('click',()=>{
   if(!isAdmin||!currentUser){alert('Admin only');return;}
@@ -1026,6 +1359,11 @@ async function runAutoSignals(){
   if(autoBusy||!autoSignalsOn||!isAdmin||!currentUser)return;
   autoBusy=true;
   const status=$('autoSignalStatus'),now=new Date();
+  const activeSmc=activeUnresolvedSmcSignal();
+  if(activeSmc){
+    status.textContent='Last auto-check '+now.toLocaleTimeString()+': '+smcBlockMessage(activeSmc)+' Auto Signals paused until then.';
+    autoBusy=false;updateAutoToggle();updateSmcGenerateBtn();return;
+  }
   try{
     const todayStart=new Date();todayStart.setHours(0,0,0,0);
     const autoToday=trades.filter(t=>String(t.notes||'').startsWith('Auto SMC:')&&tradeTimeMs(t)>=todayStart.getTime()).length;
@@ -1036,7 +1374,7 @@ async function runAutoSignals(){
         const data=await fetchSmcData(market);
         const sig=analyseSmc(data,market);
         checked.push(market+' '+sig.direction+' score '+sig.score+'/10');
-        const quality=sig.score>=7&&sig.htfTap&&sig.m1Mss;
+        const quality=sig.score>=7&&(sig.htfTap||sig.liquiditySweep)&&(sig.m1Mss||sig.choch);
         if(!quality)continue;
         const duplicate=trades.some(t=>t.market===sig.market&&t.direction===sig.direction
           &&Math.abs(Number(t.entry)-sig.entry)/sig.entry<0.001
@@ -1053,11 +1391,47 @@ async function runAutoSignals(){
     }else{
       status.textContent='Last auto-check '+now.toLocaleTimeString()+': No high-quality setup ('+checked.join(' · ')+'). Checking again in 60 seconds.';
     }
-  }finally{autoBusy=false;updateAutoToggle();}
+  }finally{autoBusy=false;updateAutoToggle();updateSmcGenerateBtn();}
 }
 updateAutoToggle();
 setInterval(updateAutoToggle,5000);
 setInterval(runAutoSignals,60000);
+
+/* ---------- Installable app (PWA) ---------- */
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('App service worker failed',e));
+  });
+}
+let deferredInstallPrompt=null;
+const installBtn=$('installAppBtn'), installHelp=$('installHelp');
+function isInstalledApp(){
+  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone===true;
+}
+function updateInstallBtn(){ if(installBtn) installBtn.style.display=isInstalledApp()?'none':''; }
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();
+  deferredInstallPrompt=e;
+  updateInstallBtn();
+});
+window.addEventListener('appinstalled',()=>{
+  deferredInstallPrompt=null;
+  if(installBtn)installBtn.style.display='none';
+  if(installHelp)installHelp.classList.add('hidden');
+});
+if(installBtn)installBtn.addEventListener('click',async()=>{
+  if(deferredInstallPrompt){
+    deferredInstallPrompt.prompt();
+    try{await deferredInstallPrompt.userChoice;}catch(e){}
+    deferredInstallPrompt=null;
+    updateInstallBtn();
+  }else if(installHelp){
+    installHelp.classList.remove('hidden');
+  }
+});
+if($('installHelpClose'))$('installHelpClose').addEventListener('click',()=>installHelp.classList.add('hidden'));
+if(installHelp)installHelp.addEventListener('click',e=>{if(e.target===installHelp)installHelp.classList.add('hidden');});
+updateInstallBtn();
 
 $('clearAll').addEventListener('click',async()=>{
   if(!isAdmin||!confirm('Delete every trade? This cannot be undone.'))return;
