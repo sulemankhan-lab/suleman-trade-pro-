@@ -31,6 +31,20 @@ body{margin:0;color:var(--txt);font:15px/1.55 Inter,"Segoe UI",system-ui,Arial,s
 ::selection{background:rgba(240,199,94,.35)}
 h1,h2,h3{font-family:Manrope,Inter,"Segoe UI",system-ui,sans-serif;letter-spacing:-.02em}
 
+.livebar{margin-bottom:14px}
+.livehead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.livedot{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:800;letter-spacing:.14em;color:#79e0bd}
+.livedot::before{content:"";width:9px;height:9px;border-radius:50%;background:#38c995;box-shadow:0 0 0 0 rgba(56,201,149,.55);animation:livepulse 1.6s infinite}
+@keyframes livepulse{70%{box-shadow:0 0 0 9px rgba(56,201,149,0)}100%{box-shadow:0 0 0 0 rgba(56,201,149,0)}}
+.livegrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.livecard{background:linear-gradient(150deg,#16263e,#0e1828);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-width:0}
+.livecard.gold{border-color:rgba(240,199,94,.55);background:linear-gradient(150deg,rgba(84,64,20,.65),#101a2a)}
+.livecard small{display:block;color:var(--muted);font-size:10.5px;font-weight:800;letter-spacing:.12em}
+.liveprice{font-family:Manrope,Inter,sans-serif;font-size:20px;font-weight:800;margin-top:3px;white-space:nowrap;transition:color .3s}
+.liveprice.up{color:#38c995}.liveprice.down{color:#f1767d}
+.livechange{font-size:11px;font-weight:700;margin-top:2px;color:var(--muted)}
+.livechange.up{color:#38c995}.livechange.down{color:#f1767d}
+@media(max-width:720px){.livegrid{grid-template-columns:repeat(2,1fr)}.liveprice{font-size:17px}}
 /* ---------- Header ---------- */
 header{position:sticky;top:0;z-index:20;border-bottom:1px solid rgba(240,199,94,.28);
   padding:14px max(18px,calc((100% - 1180px)/2));display:flex;align-items:center;justify-content:space-between;gap:14px;
@@ -205,7 +219,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
 }
 </style></head>
 <body><div class="candles" aria-hidden="true"><div class="candle-group cg1"><i class="candle up" style="height:55px"></i><i class="candle up" style="height:82px"></i><i class="candle down" style="height:105px"></i><i class="candle up" style="height:70px"></i><i class="candle up" style="height:92px"></i></div><div class="candle-group cg2"><i class="candle up" style="height:75px"></i><i class="candle up" style="height:110px"></i><i class="candle down" style="height:58px"></i><i class="candle up" style="height:88px"></i><i class="candle up" style="height:120px"></i></div><div class="candle-group cg3"><i class="candle up" style="height:62px"></i><i class="candle up" style="height:96px"></i><i class="candle down" style="height:78px"></i></div></div>
-<header><div class="brand"><div class="logo"><span class="logo-s">SK</span><span class="logo-candles" aria-hidden="true"><i></i><i></i><i></i></span></div><div><h1>Suleman <span>Trade&nbsp;Pro</span></h1><small>Plan • Track • Review</small></div></div><div class="status" id="accountStatus">FIREBASE CONNECTED</div></header>
+<header><div class="brand"><div class="logo"><span class="logo-s">SK</span><span class="logo-candles" aria-hidden="true"><i></i><i></i><i></i></span></div><div><h1>Suleman <span>Trade&nbsp;Pro</span></h1><small>Plan • Track • Review</small></div></div><div class="status hidden" id="accountStatus" style="display:none"></div></header>
 
 <section id="authGate">
 <div class="auth-logo logo"><span class="logo-s">SK</span><span class="logo-candles" aria-hidden="true"><i></i><i></i><i></i></span></div>
@@ -230,6 +244,9 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
 </nav>
 
 <section id="overview" class="panel">
+ <div class="card livebar"><div class="livehead"><h3 style="margin:0;font-size:16px">Live Prices</h3><span class="livedot">LIVE</span></div>
+ <div class="livegrid" id="liveGrid"></div>
+ <p class="muted" id="liveUpdated" style="margin:10px 0 0">Connecting to live prices…</p></div>
  <div id="adminRegistrationAlert" class="card hidden" style="margin-bottom:14px;border-color:rgba(240,199,94,.45);background:linear-gradient(150deg,rgba(74,58,24,.55),rgba(18,27,44,.96))"><div class="sectionhead"><div><h3>New Registration Alerts</h3><p class="muted">New accounts waiting for your approval.</p></div><span id="pendingCount" class="badge open">0 pending</span></div><p id="pendingSummary" class="muted">No pending registrations.</p><button class="btn" id="reviewRegistrationsBtn" type="button">Review New Users</button><button class="btn secondary" id="refreshRegistrationsBtn" type="button">Refresh</button></div>
  <div class="stats">
   <div class="stat" id="totalStat"><small>Total Trades</small><strong id="total">0</strong><div class="sub">All recorded trades</div></div>
@@ -256,6 +273,8 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
     <div><label>TP1</label><input id="tp1" type="number" step="any"></div><div><label>TP2</label><input id="tp2" type="number" step="any"></div><div><label>TP3</label><input id="tp3" type="number" step="any"></div><div><label>TP4</label><input id="tp4" type="number" step="any"></div>
    </div>
    <label>Trade notes (optional)</label><textarea id="notes" placeholder="Setup notes..."></textarea>
+   <label>Trade picture / chart (optional)</label><input id="tradeImage" type="file" accept="image/*">
+   <img id="tradeImagePreview" alt="Trade picture preview" style="display:none;max-width:100%;max-height:320px;border-radius:12px;margin-top:10px;border:1px solid var(--line)">
    <button class="btn" type="submit">Save Trade</button>
   </form></div></section>
 
@@ -328,7 +347,7 @@ function tradeMarkup(t){
     }
     actions+=`<button class="btn danger small" data-action="delete" data-id="${esc(t.id)}">Delete trade</button>`;
   }
-  return `<article class="trade"><div class="trade-top"><div><div class="trade-title">${esc(t.market)} · <span class="${side}">${esc(t.direction)}</span></div><div class="muted">${t.created?.toDate ? t.created.toDate().toLocaleString() : new Date(t.created||Date.now()).toLocaleString()}</div></div><span class="badge ${sc}">${esc(st)}</span></div><div class="levels">${levels}</div>${rr!==null && Number.isFinite(rr)?`<div class="muted">Recorded reward/risk: 1:${rr.toFixed(2)}</div>`:''}${t.notes?`<p class="muted">${esc(t.notes)}</p>`:''}<div class="actions">${actions}</div></article>`;
+  return `<article class="trade"><div class="trade-top"><div><div class="trade-title">${esc(t.market)} · <span class="${side}">${esc(t.direction)}</span></div><div class="muted">${t.created?.toDate ? t.created.toDate().toLocaleString() : new Date(t.created||Date.now()).toLocaleString()}</div></div><span class="badge ${sc}">${esc(st)}</span></div><div class="levels">${levels}</div>${rr!==null && Number.isFinite(rr)?`<div class="muted">Recorded reward/risk: 1:${rr.toFixed(2)}</div>`:''}${t.notes?`<p class="muted">${esc(t.notes)}</p>`:''}${t.image?`<div style="margin-top:10px"><img src="${esc(t.image)}" alt="Trade picture" loading="lazy" style="max-width:100%;max-height:420px;border-radius:12px;border:1px solid var(--line);cursor:pointer" onclick="window.open(this.src,'_blank')"></div>`:''}<div class="actions">${actions}</div></article>`;
 }
 function listInto(id,arr){ $(id).innerHTML=arr.length ? arr.slice().reverse().map(tradeMarkup).join('') : '<div class="empty">No trades here yet.</div>'; }
 
@@ -467,6 +486,32 @@ onAuthStateChanged(auth,async user=>{
   }
 });
 
+function readTradeImage(file){
+  return new Promise((resolve,reject)=>{
+    if(!file){resolve(null);return;}
+    if(!file.type.startsWith('image/')){reject(new Error('Please choose a picture file.'));return;}
+    const reader=new FileReader();
+    reader.onerror=()=>reject(new Error('Could not read the picture.'));
+    reader.onload=()=>{
+      const img=new Image();
+      img.onerror=()=>reject(new Error('Could not read the picture.'));
+      img.onload=()=>{
+        const max=1000, scale=Math.min(1,max/Math.max(img.width,img.height));
+        const canvas=document.createElement('canvas');
+        canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);
+        canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+        resolve(canvas.toDataURL('image/jpeg',0.72));
+      };
+      img.src=reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+$('tradeImage').addEventListener('change',()=>{
+  const f=$('tradeImage').files[0], prev=$('tradeImagePreview');
+  if(f){prev.src=URL.createObjectURL(f);prev.style.display='block';}
+  else{prev.removeAttribute('src');prev.style.display='none';}
+});
 $('tradeForm').addEventListener('submit',async e=>{
   e.preventDefault();if(!isAdmin){alert('Admin only');return;}
   const direction=$('direction').value,entry=num($('entry').value),sl=num($('sl').value),tps=[1,2,3,4].map(i=>num($('tp'+i).value));
@@ -474,8 +519,9 @@ $('tradeForm').addEventListener('submit',async e=>{
   if(direction==='BUY'&&sl>=entry){alert('For a BUY trade, SL should be below Entry.');return;}
   if(direction==='SELL'&&sl<=entry){alert('For a SELL trade, SL should be above Entry.');return;}
   for(let i=0;i<4;i++)if(tps[i]!==null&&(!Number.isFinite(tps[i])||(direction==='BUY'&&tps[i]<=entry)||(direction==='SELL'&&tps[i]>=entry))){alert('Check TP'+(i+1)+' price for this direction.');return;}
-  const t={market:$('market').value,direction,entry,sl,tp1:tps[0],tp2:tps[1],tp3:tps[2],tp4:tps[3],notes:$('notes').value.trim(),status:'OPEN',outcome:null,tpHits:[],created:serverTimestamp(),createdBy:currentUser.uid};
-  try{await addDoc(collection(db,'trades'),t);e.target.reset();await refreshAdmin();switchTab('all');}
+  let image=null;try{image=await readTradeImage($('tradeImage').files[0]);}catch(err){alert(err.message);return;}
+  const t={image,market:$('market').value,direction,entry,sl,tp1:tps[0],tp2:tps[1],tp3:tps[2],tp4:tps[3],notes:$('notes').value.trim(),status:'OPEN',outcome:null,tpHits:[],created:serverTimestamp(),createdBy:currentUser.uid};
+  try{await addDoc(collection(db,'trades'),t);e.target.reset();$('tradeImagePreview').style.display='none';await refreshAdmin();switchTab('all');}
   catch(err){alert('Could not save trade: '+err.message);}
 });
 
@@ -526,6 +572,62 @@ document.addEventListener('click',async e=>{
     await refreshAdmin();
   }catch(err){alert('Trade update failed: '+err.message);}
 });
+
+/* ---------- Live prices ---------- */
+const liveItems=[
+ {key:'XAUUSD',name:'Gold',dec:2,gold:true},
+ {key:'XAGUSD',name:'Silver',dec:3},
+ {key:'BTCUSD',name:'Bitcoin',dec:0},
+ {key:'ETHUSD',name:'Ethereum',dec:1},
+ {key:'SOLUSD',name:'Solana',dec:2},
+ {key:'XRPUSD',name:'XRP',dec:4},
+ {key:'EURUSD',name:'Euro / Dollar',dec:4},
+ {key:'GBPUSD',name:'Pound / Dollar',dec:4}
+];
+const liveState={};
+$('liveGrid').innerHTML=liveItems.map(it=>`<div class="livecard${it.gold?' gold':''}"><small>${it.key} · ${it.name}</small><div class="liveprice" id="lp-${it.key}">—</div><div class="livechange" id="lc-${it.key}">Loading…</div></div>`).join('');
+function setLivePrice(key,price,changePct){
+  const it=liveItems.find(x=>x.key===key);if(!it||!Number.isFinite(price))return;
+  const prev=liveState[key]?.price, el=$('lp-'+key), ch=$('lc-'+key);
+  el.textContent=price.toLocaleString(undefined,{minimumFractionDigits:it.dec,maximumFractionDigits:it.dec});
+  el.className='liveprice'+(prev===undefined||price===prev?'':price>prev?' up':' down');
+  if(changePct!==null&&changePct!==undefined&&Number.isFinite(changePct)){
+    ch.textContent=(changePct>=0?'▲ ':'▼ ')+Math.abs(changePct).toFixed(2)+'% (24h)';
+    ch.className='livechange '+(changePct>=0?'up':'down');
+  }else if(prev!==undefined&&price!==prev){
+    const pct=(price-prev)/prev*100;
+    ch.textContent=(pct>=0?'▲ ':'▼ ')+Math.abs(pct).toFixed(3)+'%';
+    ch.className='livechange '+(pct>=0?'up':'down');
+  }else{ch.textContent='Live';ch.className='livechange';}
+  liveState[key]={price};
+  $('liveUpdated').textContent='Updated '+new Date().toLocaleTimeString()+' · Prices update automatically';
+}
+async function fetchMetals(){
+  for(const [sym,key] of [['XAU','XAUUSD'],['XAG','XAGUSD']]){
+    try{const r=await fetch('https://api.gold-api.com/price/'+sym);const d=await r.json();setLivePrice(key,Number(d.price),null);}catch(e){}
+  }
+}
+async function fetchCrypto(){
+  try{
+    const r=await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana,ripple&vs_currencies=usd&include_24hr_change=true');
+    const d=await r.json();
+    setLivePrice('BTCUSD',d.bitcoin?.usd,d.bitcoin?.usd_24h_change);
+    setLivePrice('ETHUSD',d.ethereum?.usd,d.ethereum?.usd_24h_change);
+    setLivePrice('SOLUSD',d.solana?.usd,d.solana?.usd_24h_change);
+    setLivePrice('XRPUSD',d.ripple?.usd,d.ripple?.usd_24h_change);
+  }catch(e){}
+}
+async function fetchForex(){
+  try{
+    const r=await fetch('https://open.er-api.com/v6/latest/USD');const d=await r.json();
+    if(d.rates?.EUR)setLivePrice('EURUSD',1/d.rates.EUR,null);
+    if(d.rates?.GBP)setLivePrice('GBPUSD',1/d.rates.GBP,null);
+  }catch(e){}
+}
+fetchMetals();fetchCrypto();fetchForex();
+setInterval(fetchMetals,20000);
+setInterval(fetchCrypto,30000);
+setInterval(fetchForex,300000);
 
 $('clearAll').addEventListener('click',async()=>{
   if(!isAdmin||!confirm('Delete every trade? This cannot be undone.'))return;
