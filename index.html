@@ -284,7 +284,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
 <h2>Suleman <span>Trade Pro</span></h2><p class="muted" style="margin:0">Professional trade plans, clear targets and honest results — all in one place. Choose an option to continue.</p>
 <div id="authChoices"><button class="btn" id="showLoginBtn" type="button">Login</button><button class="btn secondary" id="showRegistrationBtn" type="button">Create Account</button></div>
 <div id="loginFields" class="hidden"><label>Email</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com"><label>Password</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Your password"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="signInBtn" type="button">Login</button><button class="btn secondary" id="backToChoicesBtn" type="button">Back</button></div></div>
-<form id="registrationForm" class="hidden"><div class="formgrid"><div><label>Full Name *</label><input id="regName" required maxlength="80" autocomplete="name"></div><div><label>Email *</label><input id="regEmail" type="email" required autocomplete="email"></div><div><label>Password *</label><input id="regPassword" type="password" minlength="6" required autocomplete="new-password"></div><div><label>Country *</label><select id="regCountry" required><option value="">Select country</option></select></div><div><label>WhatsApp Country Code *</label><input id="regCode" required readonly value="+92"></div><div><label>WhatsApp Number *</label><input id="regWhatsapp" type="tel" required inputmode="tel" placeholder="03xx-xxxxxxx (WhatsApp number)"></div><div style="grid-column:1/-1"><label>Nationality *</label><input id="regNationality" required maxlength="60" value="Pakistani" placeholder="Auto-filled from country; editable"></div></div><div style="margin-top:6px"><label>WhatsApp Verification Code *</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="regOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" style="flex:1;min-width:140px"><button class="btn secondary" id="sendOtpBtn" type="button" style="margin-top:0">Send WhatsApp Code</button></div><p class="muted" id="otpStatus" aria-live="polite">First press “Send WhatsApp Code”. A 6-digit code will come on your WhatsApp. Write that code here, then press Create Account. If your number has no WhatsApp, the code will not come and the account will not be created.</p></div>
+<form id="registrationForm" class="hidden"><div class="formgrid"><div><label>Full Name *</label><input id="regName" required maxlength="80" autocomplete="name"></div><div><label>Email *</label><input id="regEmail" type="email" required autocomplete="email"></div><div><label>Password *</label><input id="regPassword" type="password" minlength="6" required autocomplete="new-password"></div><div><label>Country *</label><select id="regCountry" required><option value="">Select country</option></select></div><div><label>WhatsApp Country Code *</label><input id="regCode" required readonly value="+92"></div><div><label>WhatsApp Number *</label><input id="regWhatsapp" type="tel" required inputmode="tel" placeholder="03xx-xxxxxxx (WhatsApp number)"></div><div style="grid-column:1/-1"><label>Nationality *</label><input id="regNationality" required maxlength="60" value="Pakistani" placeholder="Auto-filled from country; editable"></div></div><div id="otpBox" style="margin-top:6px;display:none"><label>WhatsApp Verification Code *</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="regOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" style="flex:1;min-width:140px"><button class="btn secondary" id="sendOtpBtn" type="button" style="margin-top:0">Send WhatsApp Code</button></div><p class="muted" id="otpStatus" aria-live="polite">First press “Send WhatsApp Code”. A 6-digit code will come on your WhatsApp. Write that code here, then press Create Account. If your number has no WhatsApp, the code will not come and the account will not be created.</p></div>
 <p class="muted">Your account will be created only after your WhatsApp number is verified and you submit this completed form. Admin approval is required before viewing trade signals.</p><button class="btn" type="submit">Continue / Create Account</button><button class="btn secondary" id="cancelRegistrationBtn" type="button">Back to Login</button></form>
 <p id="authMessage" class="muted" aria-live="polite"></p>
 <div class="auth-points"><div class="auth-point"><b>Clear Plans</b><small>Entry, SL &amp; TP levels</small></div><div class="auth-point"><b>Honest Results</b><small>Wins &amp; losses recorded</small></div><div class="auth-point"><b>Member Access</b><small>Admin-approved signals</small></div></div>
@@ -397,7 +397,7 @@ const FCM_VAPID_KEY = "PASTE_YOUR_WEB_PUSH_VAPID_KEY_HERE";
 // === WHATSAPP OTP VERIFICATION ===
 // true  = new account is created only after the WhatsApp code is verified.
 // false = old flow without WhatsApp code (temporary use only, see WHATSAPP-OTP-SETUP-URDU.md).
-const WHATSAPP_OTP_ENABLED = true;
+const WHATSAPP_OTP_ENABLED = false;
 const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
 // Stay logged in on this device until the user presses Sign Out.
 setPersistence(auth, browserLocalPersistence).catch(()=>{});
@@ -476,6 +476,7 @@ function render(){
   $('adminRegistrationAlert').classList.toggle('hidden',!isAdmin);
   $('clearAll').classList.toggle('hidden',!isAdmin);
   if(typeof updateSmcGenerateBtn==='function')updateSmcGenerateBtn();
+  if(typeof maybeResumeSmcAnalysis==='function')maybeResumeSmcAnalysis();
 }
 async function loadTrades(){
   if(!isAdmin && !isApproved){ trades=[]; return; }
@@ -872,6 +873,17 @@ setChartSymbol('OANDA:XAUUSD');
 
 /* ---------- Auto SMC signal (Gold / BTC) ---------- */
 let lastSmcSignal=null, smcBusy=false, smcCancelRequested=false, smcRemainingSec=0;
+const SMC_REQUEST_KEY='smcAnalysisRequest';
+function saveSmcRequest(symbol){try{localStorage.setItem(SMC_REQUEST_KEY,JSON.stringify({symbol,startedAt:Date.now()}));}catch(e){}}
+function clearSmcRequest(){try{localStorage.removeItem(SMC_REQUEST_KEY);}catch(e){}}
+function maybeResumeSmcAnalysis(){
+  if(!isAdmin||smcBusy)return;
+  let saved=null;
+  try{saved=JSON.parse(localStorage.getItem(SMC_REQUEST_KEY)||'null');}catch(e){}
+  if(!saved||!saved.symbol||!saved.startedAt)return;
+  if(activeUnresolvedSmcSignal()){clearSmcRequest();return;}
+  generateSmcSignal(saved);
+}
 function smcFmt(v,dec){return Number(v).toLocaleString(undefined,{minimumFractionDigits:dec,maximumFractionDigits:dec});}
 function isSmcTrade(t){
   const n=String(t.notes||'');
@@ -1239,13 +1251,18 @@ function analyseSmc(data,market){
     reason:(buy?'Bullish':'Bearish')+' SMC setup (score '+best.score+'/10): '+(best.reasons.length?best.reasons.join(', '):'no strong confluence yet')+'.'
   };
 }
-async function generateSmcSignal(){
+async function generateSmcSignal(resume){
   if(!isAdmin)return;
   const box=$('smcResult');
   const active=activeUnresolvedSmcSignal();
   if(active){box.innerHTML='<p class="muted" style="margin:0">'+esc(smcBlockMessage(active))+'</p>';updateSmcGenerateBtn();return;}
   if(smcBusy)return;
-  const market=$('smcSymbol').value;
+  const market=(resume&&resume.symbol)?resume.symbol:$('smcSymbol').value;
+  if(resume&&resume.symbol)$('smcSymbol').value=resume.symbol;
+  const elapsedAlready=resume?Math.max(0,Math.floor((Date.now()-resume.startedAt)/1000)):0;
+  const resumedNote=resume?(elapsedAlready>=300
+    ?'Analysis completed while you were away — fresh prices were checked again now before giving this signal. '
+    :'Analysis resumed from where it left off — the countdown continued, it did not restart. '):'';
   const steps=[
     'Checking H1/M15 order block, FVG/IFVG, breaker & mitigation blocks…',
     'Checking liquidity sweep, equal highs/lows, inducement & session high/low…',
@@ -1258,12 +1275,13 @@ async function generateSmcSignal(){
   const TOTAL_SEC=300; // about 5 minutes of step-by-step analysis
   const stepSec=TOTAL_SEC/steps.length;
   const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-  smcBusy=true;smcCancelRequested=false;smcRemainingSec=TOTAL_SEC;lastSmcSignal=null;updateSmcGenerateBtn();updateSmcPublishBtn();
+  if(!resume)saveSmcRequest(market);
+  smcBusy=true;smcCancelRequested=false;smcRemainingSec=Math.max(0,TOTAL_SEC-elapsedAlready);lastSmcSignal=null;updateSmcGenerateBtn();updateSmcPublishBtn();
   try{
     // Initial data for structure; fresh data is re-fetched in the last step.
     const initialPromise=fetchSmcData(market);initialPromise.catch(()=>{});
     let freshPromise=null;
-    for(let elapsed=0;elapsed<TOTAL_SEC;elapsed++){
+    for(let elapsed=Math.min(elapsedAlready,TOTAL_SEC);elapsed<TOTAL_SEC;elapsed++){
       if(smcCancelRequested)break;
       smcRemainingSec=TOTAL_SEC-elapsed;
       const i=Math.min(steps.length-1,Math.floor(elapsed/stepSec));
@@ -1272,7 +1290,7 @@ async function generateSmcSignal(){
       box.innerHTML='<p class="muted" style="margin:0"><strong>Analysing '+esc(market)+' — please wait · '+smcCountdownText(smcRemainingSec)+' remaining</strong></p>'
         +'<div class="smc-progress"><div class="smc-progress-fill" style="width:'+pct+'%"></div></div>'
         +steps.map((st,j)=>'<p class="muted" style="margin:6px 0 0">'+(j<i?'✓ ':j===i?'⏳ ':'· ')+esc(st)+'</p>').join('')
-        +'<p class="muted" style="margin:8px 0 0">Full analysis takes about 5 minutes. Fresh prices are checked again at the end, so entry, SL and TP are not stale. You can cancel with the Cancel analysis button.</p>';
+        +'<p class="muted" style="margin:8px 0 0">Full analysis takes about 5 minutes. Fresh prices are checked again at the end, so entry, SL and TP are not stale. You can cancel with the Cancel analysis button. If you close this page and come back, the analysis continues from the remaining time when you return.</p>';
       updateSmcGenerateBtn();
       await sleep(1000);
     }
@@ -1307,15 +1325,16 @@ async function generateSmcSignal(){
         +(sig.pressure.longPct!==null?' · Long accounts '+Math.round(sig.pressure.longPct)+'% / short '+Math.round(sig.pressure.shortPct)+'%':'')
         +'</p>':'')
       +'<p class="muted" style="margin:0"><strong>SMC reason:</strong> '+esc(sig.reason)+'</p>'
+      +(resumedNote?'<p class="muted" style="margin:6px 0 0"><strong>'+esc(resumedNote)+'</strong></p>':'')
       +'<p class="muted" style="margin:6px 0 0">Source: '+esc(source)+' · Generated '+new Date().toLocaleTimeString()
       +(market==='XAUUSD'?' · Gold levels use a gold-linked proxy — confirm on your broker chart.':'')
       +' Analysis only, not a guarantee. '+(isAdmin?'Press “Publish this signal” to add it for members.':'Only the admin can publish this signal.')+'</p>';
   }catch(e){
     lastSmcSignal=null;
     box.innerHTML='<p class="muted" style="margin:0">'+esc(e.message)+'</p>';
-  }finally{smcBusy=false;smcRemainingSec=0;updateSmcGenerateBtn();}
+  }finally{clearSmcRequest();smcBusy=false;smcRemainingSec=0;updateSmcGenerateBtn();}
 }
-$('smcGenerateBtn').addEventListener('click',generateSmcSignal);
+$('smcGenerateBtn').addEventListener('click',()=>generateSmcSignal());
 $('smcCancelBtn').addEventListener('click',()=>{if(smcBusy)smcCancelRequested=true;});
 $('smcPublishBtn').addEventListener('click',async()=>{
   if(!isAdmin||!currentUser||!lastSmcSignal){alert('Admin only');return;}
@@ -1328,7 +1347,7 @@ $('smcPublishBtn').addEventListener('click',async()=>{
       notes:s2.reason,status:'OPEN',outcome:null,tpHits:[],image:null,
       created:serverTimestamp(),createdBy:currentUser.uid
     });
-    lastSmcSignal=null;
+    lastSmcSignal=null;clearSmcRequest();
     await refreshAdmin();
     updateSmcGenerateBtn();
     alert('Signal published. TP/SL will be marked automatically from live prices while this admin page stays open.');
