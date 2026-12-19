@@ -601,6 +601,35 @@ function setLivePrice(key,price,changePct){
   }else{ch.textContent='Live';ch.className='livechange';}
   liveState[key]={price};
   $('liveUpdated').textContent='Updated '+new Date().toLocaleTimeString()+' · Prices update automatically';
+  checkAutoHits(key,price);
+}
+const autoHitBusy=new Set();
+async function checkAutoHits(symbol,price){
+  if(!isAdmin||!currentUser)return;
+  for(const t of trades){
+    if(t.status!=='OPEN'||t.market!==symbol||autoHitBusy.has(t.id))continue;
+    const buy=t.direction==='BUY';
+    const slHit=buy?price<=t.sl:price>=t.sl;
+    const hits=tpHitsOf(t);
+    const available=[1,2,3,4].filter(i=>t['tp'+i]!==null&&t['tp'+i]!==undefined);
+    const newHits=available.filter(i=>!hits.includes(i)&&(buy?price>=t['tp'+i]:price<=t['tp'+i]));
+    if(!slHit&&!newHits.length)continue;
+    autoHitBusy.add(t.id);
+    try{
+      const patch={};
+      if(slHit&&!newHits.length){
+        patch.status='LOSS';patch.outcome='SL';
+      }else{
+        const allHits=[...hits,...newHits].sort((a,b)=>a-b);
+        patch.tpHits=allHits;
+        patch.outcome='TP'+Math.max(...allHits);
+        patch.status=allHits.length>=available.length?'WIN':'OPEN';
+      }
+      await updateDoc(doc(db,'trades',t.id),patch);
+      await refreshAdmin();
+    }catch(e){console.warn('Auto TP/SL update failed',e);}
+    finally{autoHitBusy.delete(t.id);}
+  }
 }
 async function fetchMetals(){
   for(const [sym,key] of [['XAU','XAUUSD'],['XAG','XAGUSD']]){
