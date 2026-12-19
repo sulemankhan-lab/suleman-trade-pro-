@@ -62,6 +62,11 @@ h1,h2,h3{font-family:Manrope,Inter,"Segoe UI",system-ui,sans-serif;letter-spacin
 .chartbtn.active{background:linear-gradient(92deg,#ffe9a8,#f0c75e 60%,#c9932f);color:#17202c;border-color:#f0c75e}
 .chartwrap{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#0b1524}
 .chartwrap iframe{display:block;width:100%;height:480px;border:0}
+.chartwrap:fullscreen{background:#0b1524}
+.chartwrap:fullscreen iframe{height:100%}
+.smc-concepts{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.smc-concepts span{border:1px solid rgba(240,199,94,.35);color:var(--gold);background:var(--gold-soft);
+  border-radius:8px;padding:4px 9px;font-size:10.5px;font-weight:800;letter-spacing:.06em;white-space:nowrap}
 @media(max-width:720px){.chartwrap iframe{height:420px}}
 .btn-blurred{filter:blur(1px);opacity:.45;cursor:not-allowed!important}
 .smc-progress{height:10px;border-radius:999px;background:#0b1524;border:1px solid var(--line);overflow:hidden;margin:10px 0 4px}
@@ -279,7 +284,8 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
 <h2>Suleman <span>Trade Pro</span></h2><p class="muted" style="margin:0">Professional trade plans, clear targets and honest results — all in one place. Choose an option to continue.</p>
 <div id="authChoices"><button class="btn" id="showLoginBtn" type="button">Login</button><button class="btn secondary" id="showRegistrationBtn" type="button">Create Account</button></div>
 <div id="loginFields" class="hidden"><label>Email</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com"><label>Password</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Your password"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="signInBtn" type="button">Login</button><button class="btn secondary" id="backToChoicesBtn" type="button">Back</button></div></div>
-<form id="registrationForm" class="hidden"><div class="formgrid"><div><label>Full Name *</label><input id="regName" required maxlength="80" autocomplete="name"></div><div><label>Email *</label><input id="regEmail" type="email" required autocomplete="email"></div><div><label>Password *</label><input id="regPassword" type="password" minlength="6" required autocomplete="new-password"></div><div><label>Country *</label><select id="regCountry" required><option value="">Select country</option></select></div><div><label>WhatsApp Country Code *</label><input id="regCode" required readonly></div><div><label>WhatsApp Number *</label><input id="regWhatsapp" type="tel" required inputmode="tel" placeholder="Without country code"></div><div style="grid-column:1/-1"><label>Nationality *</label><input id="regNationality" required maxlength="60" placeholder="Auto-filled from country; editable"></div></div><p class="muted">Your account will be created only after you submit this completed form. Admin approval is required before viewing trade signals.</p><button class="btn" type="submit">Continue / Create Account</button><button class="btn secondary" id="cancelRegistrationBtn" type="button">Back to Login</button></form>
+<form id="registrationForm" class="hidden"><div class="formgrid"><div><label>Full Name *</label><input id="regName" required maxlength="80" autocomplete="name"></div><div><label>Email *</label><input id="regEmail" type="email" required autocomplete="email"></div><div><label>Password *</label><input id="regPassword" type="password" minlength="6" required autocomplete="new-password"></div><div><label>Country *</label><select id="regCountry" required><option value="">Select country</option></select></div><div><label>WhatsApp Country Code *</label><input id="regCode" required readonly value="+92"></div><div><label>WhatsApp Number *</label><input id="regWhatsapp" type="tel" required inputmode="tel" placeholder="03xx-xxxxxxx (WhatsApp number)"></div><div style="grid-column:1/-1"><label>Nationality *</label><input id="regNationality" required maxlength="60" value="Pakistani" placeholder="Auto-filled from country; editable"></div></div><div style="margin-top:6px"><label>WhatsApp Verification Code *</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="regOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" style="flex:1;min-width:140px"><button class="btn secondary" id="sendOtpBtn" type="button" style="margin-top:0">Send WhatsApp Code</button></div><p class="muted" id="otpStatus" aria-live="polite">First press “Send WhatsApp Code”. A 6-digit code will come on your WhatsApp. Write that code here, then press Create Account. If your number has no WhatsApp, the code will not come and the account will not be created.</p></div>
+<p class="muted">Your account will be created only after your WhatsApp number is verified and you submit this completed form. Admin approval is required before viewing trade signals.</p><button class="btn" type="submit">Continue / Create Account</button><button class="btn secondary" id="cancelRegistrationBtn" type="button">Back to Login</button></form>
 <p id="authMessage" class="muted" aria-live="polite"></p>
 <div class="auth-points"><div class="auth-point"><b>Clear Plans</b><small>Entry, SL &amp; TP levels</small></div><div class="auth-point"><b>Honest Results</b><small>Wins &amp; losses recorded</small></div><div class="auth-point"><b>Member Access</b><small>Admin-approved signals</small></div></div>
 </section>
@@ -301,7 +307,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
  <div class="card livebar"><div class="livehead"><h3 style="margin:0;font-size:16px">Live Prices</h3><span class="livedot">LIVE</span></div>
  <div class="livegrid" id="liveGrid"></div>
  <p class="muted" id="liveUpdated" style="margin:10px 0 0">Connecting to live prices…</p></div>
- <div class="card chartbar"><div class="livehead"><h3 style="margin:0;font-size:16px">Live Chart</h3><span class="chip">15 MIN</span></div>
+ <div class="card chartbar"><div class="livehead"><h3 style="margin:0;font-size:16px">Live Chart</h3><div style="display:flex;gap:8px;align-items:center"><span class="chip">15 MIN</span><button type="button" class="btn secondary small" id="chartFullscreenBtn" style="margin:0">⛶ Full Screen</button></div></div>
  <div class="chartbtns" id="chartBtns">
   <button type="button" class="chartbtn active" data-symbol="OANDA:XAUUSD">Gold</button>
   <button type="button" class="chartbtn" data-symbol="OANDA:XAGUSD">Silver</button>
@@ -312,8 +318,8 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
   <button type="button" class="chartbtn" data-symbol="OANDA:EURUSD">EURUSD</button>
   <button type="button" class="chartbtn" data-symbol="OANDA:GBPUSD">GBPUSD</button>
  </div>
- <div class="chartwrap"><iframe id="tvChart" title="Live chart" loading="lazy" allowfullscreen></iframe></div></div>
- <div class="card smcbar hidden" id="smcCard"><div class="livehead"><h3 style="margin:0;font-size:16px">Auto SMC Signal</h3><span class="chip">H1 · M15 · M1 · OB · FVG · IFVG · BPR · QM · MSS · SMT · Liquidity Sweep · BOS/CHoCH · Premium/Discount · Breaker/Mitigation · Inducement · CISD · Buyers vs Sellers</span></div>
+ <div class="chartwrap" id="chartWrap"><iframe id="tvChart" title="Live chart" loading="lazy" allowfullscreen></iframe></div></div>
+ <div class="card smcbar hidden" id="smcCard"><div class="livehead"><h3 style="margin:0;font-size:16px">Auto SMC Signal</h3></div><div class="smc-concepts"><span>H1</span><span>M15</span><span>M1</span><span>OB</span><span>FVG</span><span>IFVG</span><span>BPR</span><span>QM</span><span>MSS</span><span>SMT</span><span>Liquidity Sweep</span><span>BOS/CHoCH</span><span>Premium/Discount</span><span>Breaker/Mitigation</span><span>Inducement</span><span>CISD</span><span>Buyers vs Sellers</span></div>
  <div class="smc-controls">
   <select id="smcSymbol"><option value="XAUUSD">Gold (XAUUSD)</option><option value="BTCUSD">BTC (BTCUSD)</option></select>
   <button type="button" class="btn" id="smcGenerateBtn" style="margin-top:0">Generate SMC Signal</button>
@@ -372,6 +378,7 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/fireba
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import { getFirestore, doc, setDoc, getDoc, collection, addDoc, getDocs, updateDoc, deleteDoc, query, orderBy, serverTimestamp, writeBatch, onSnapshot, arrayUnion } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 import { getMessaging, getToken, onMessage } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js';
+import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js';
 
 const firebaseConfig = {
   apiKey: "AIzaSyBLt7HMyturEXKa2weU4ifOtRFcucKeYU8",
@@ -387,6 +394,10 @@ const ADMIN_UID = "phC8MI9VcFamZOVIumyNpbxYKG73";
 // Paste the Web Push (VAPID) public key from Firebase Console here:
 // Project settings > Cloud Messaging > Web Push certificates > Generate key pair.
 const FCM_VAPID_KEY = "PASTE_YOUR_WEB_PUSH_VAPID_KEY_HERE";
+// === WHATSAPP OTP VERIFICATION ===
+// true  = new account is created only after the WhatsApp code is verified.
+// false = old flow without WhatsApp code (temporary use only, see WHATSAPP-OTP-SETUP-URDU.md).
+const WHATSAPP_OTP_ENABLED = true;
 const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
 // Stay logged in on this device until the user presses Sign Out.
 setPersistence(auth, browserLocalPersistence).catch(()=>{});
@@ -577,16 +588,63 @@ const countryData=[
 ['Pakistan','+92','Pakistani'],['India','+91','Indian'],['United States','+1','American'],['United Kingdom','+44','British'],['United Arab Emirates','+971','Emirati'],['Saudi Arabia','+966','Saudi'],['Afghanistan','+93','Afghan'],['Bangladesh','+880','Bangladeshi'],['Canada','+1','Canadian'],['Australia','+61','Australian'],['Turkey','+90','Turkish'],['Qatar','+974','Qatari'],['Kuwait','+965','Kuwaiti'],['Oman','+968','Omani'],['Bahrain','+973','Bahraini'],['Malaysia','+60','Malaysian'],['Indonesia','+62','Indonesian'],['South Africa','+27','South African'],['Germany','+49','German'],['France','+33','French'],['Italy','+39','Italian'],['Spain','+34','Spanish'],['China','+86','Chinese'],['Japan','+81','Japanese'],['Nigeria','+234','Nigerian'],['Egypt','+20','Egyptian'],['Nepal','+977','Nepalese'],['Sri Lanka','+94','Sri Lankan'],['New Zealand','+64','New Zealander'],['Brazil','+55','Brazilian'],['Russia','+7','Russian']
 ];
 countryData.forEach(([country,code,nationality])=>{const o=document.createElement('option');o.value=country;o.textContent=country;$('regCountry').appendChild(o);});
+// Pakistan is selected by default, so +92 is already written for new accounts.
+$('regCountry').value='Pakistan';$('regCode').value='+92';$('regNationality').value='Pakistani';
 $('regCountry').addEventListener('change',()=>{const c=countryData.find(x=>x[0]===$('regCountry').value);$('regCode').value=c?c[1]:'';$('regNationality').value=c?c[2]:'';});
 $('showLoginBtn').addEventListener('click',()=>{$('authChoices').classList.add('hidden');$('loginFields').classList.remove('hidden');msg('');});
 $('backToChoicesBtn').addEventListener('click',()=>{$('loginFields').classList.add('hidden');$('authChoices').classList.remove('hidden');msg('');});
 $('showRegistrationBtn').addEventListener('click',()=>{$('authChoices').classList.add('hidden');$('registrationForm').classList.remove('hidden');msg('');});
 $('cancelRegistrationBtn').addEventListener('click',()=>{$('registrationForm').classList.add('hidden');$('authChoices').classList.remove('hidden');msg('');});
+function regPhoneInfo(){
+ const code=$('regCode').value, whatsapp=$('regWhatsapp').value.trim();
+ const waDigits=whatsapp.replace(/[^0-9]/g,'').replace(/^92/,'').replace(/^0/,'');
+ if(code==='+92'&&!/^3[0-9]{9}$/.test(waDigits)){msg('Enter a correct Pakistani WhatsApp number, for example 03xx-xxxxxxx. The number must have WhatsApp.');return null;}
+ if(code!=='+92'&&!/^[0-9]{6,15}$/.test(waDigits)){msg('Enter a valid WhatsApp number. The number must have WhatsApp.');return null;}
+ return {code,waDigits,phone:code+waDigits};
+}
+function otpErrorText(err){
+ const c=(err&&err.code)||'';
+ if(c.includes('not-found')||c.includes('unavailable')||c.includes('internal')||c.includes('failed-precondition'))
+   return 'WhatsApp verification is not set up yet. Please contact the admin. Account cannot be created until WhatsApp verification is ready.';
+ return (err&&err.message)||'WhatsApp verification failed. Please try again.';
+}
+let otpCooldownTimer=null;
+$('sendOtpBtn').addEventListener('click',async()=>{
+ const info=regPhoneInfo(); if(!info)return;
+ const btn=$('sendOtpBtn'), status=$('otpStatus');
+ if(!WHATSAPP_OTP_ENABLED){status.textContent='WhatsApp verification is temporarily off.';return;}
+ btn.disabled=true; status.textContent='Sending code to your WhatsApp…';
+ try{
+   const sendOtp=httpsCallable(getFunctions(app),'sendWhatsAppOtp');
+   await sendOtp({phone:info.phone});
+   status.textContent='Code sent to your WhatsApp '+info.phone+'. Write the 6-digit code above, then press Create Account. Code works for 5 minutes.';
+   msg('WhatsApp code sent. Please write the code and press Create Account.');
+   let left=60; btn.textContent='Send again ('+left+'s)';
+   clearInterval(otpCooldownTimer);
+   otpCooldownTimer=setInterval(()=>{left--; if(left<=0){clearInterval(otpCooldownTimer);btn.disabled=false;btn.textContent='Send WhatsApp Code';}else btn.textContent='Send again ('+left+'s)';},1000);
+ }catch(err){
+   status.textContent=otpErrorText(err); msg(otpErrorText(err));
+   btn.disabled=false; btn.textContent='Send WhatsApp Code';
+ }
+});
 $('registrationForm').addEventListener('submit',async e=>{
- e.preventDefault();const name=$('regName').value.trim(),email=$('regEmail').value.trim(),password=$('regPassword').value,country=$('regCountry').value,code=$('regCode').value,whatsapp=$('regWhatsapp').value.trim(),nationality=$('regNationality').value.trim();
- if(!name||!email||password.length<6||!country||!code||!whatsapp||!nationality){msg('Please complete every required field.');return;}
- if(!/^[0-9+()\-\s]{6,20}$/.test(whatsapp)){msg('Enter a valid WhatsApp number.');return;}
- try{const c=await createUserWithEmailAndPassword(auth,email,password);await setDoc(doc(db,'users',c.user.uid),{fullName:name,email,country,whatsappCountryCode:code,whatsappNumber:whatsapp,nationality,approved:false,blocked:false,role:'user',createdAt:serverTimestamp()});msg('Account created successfully. Your access is pending admin approval.');$('registrationForm').classList.add('hidden');$('authChoices').classList.remove('hidden');}
+ e.preventDefault();const name=$('regName').value.trim(),email=$('regEmail').value.trim(),password=$('regPassword').value,country=$('regCountry').value,nationality=$('regNationality').value.trim();
+ if(!name||!email||password.length<6||!country||!nationality){msg('Please complete every required field.');return;}
+ const info=regPhoneInfo(); if(!info)return;
+ const {code,waDigits,phone}=info;
+ let whatsappVerified=false;
+ if(WHATSAPP_OTP_ENABLED){
+   const otp=$('regOtp').value.trim();
+   if(!/^[0-9]{6}$/.test(otp)){msg('First press “Send WhatsApp Code”, then write the 6-digit code that came on your WhatsApp.');return;}
+   try{
+     msg('Checking your WhatsApp code…');
+     const verifyOtp=httpsCallable(getFunctions(app),'verifyWhatsAppOtp');
+     const res=await verifyOtp({phone,code:otp});
+     if(!res.data||res.data.verified!==true){msg('WhatsApp code is not correct. Please check the code and try again.');return;}
+     whatsappVerified=true;
+   }catch(err){msg(otpErrorText(err));return;}
+ }
+ try{const c=await createUserWithEmailAndPassword(auth,email,password);await setDoc(doc(db,'users',c.user.uid),{fullName:name,email,country,whatsappCountryCode:code,whatsappNumber:waDigits,whatsappVerified,nationality,approved:false,blocked:false,role:'user',createdAt:serverTimestamp()});msg('Account created successfully. Your access is pending admin approval.');$('registrationForm').classList.add('hidden');$('authChoices').classList.remove('hidden');}
  catch(err){msg(err.message);}
 });
 $('signInBtn').addEventListener('click',async()=>{
@@ -1432,6 +1490,16 @@ if(installBtn)installBtn.addEventListener('click',async()=>{
 if($('installHelpClose'))$('installHelpClose').addEventListener('click',()=>installHelp.classList.add('hidden'));
 if(installHelp)installHelp.addEventListener('click',e=>{if(e.target===installHelp)installHelp.classList.add('hidden');});
 updateInstallBtn();
+
+$('chartFullscreenBtn').addEventListener('click',()=>{
+  const wrap=$('chartWrap');
+  if(document.fullscreenElement){document.exitFullscreen();}
+  else if(wrap.requestFullscreen){wrap.requestFullscreen();}
+  else if(wrap.webkitRequestFullscreen){wrap.webkitRequestFullscreen();}
+});
+document.addEventListener('fullscreenchange',()=>{
+  $('chartFullscreenBtn').textContent=document.fullscreenElement?'✕ Exit Full Screen':'⛶ Full Screen';
+});
 
 $('clearAll').addEventListener('click',async()=>{
   if(!isAdmin||!confirm('Delete every trade? This cannot be undone.'))return;
