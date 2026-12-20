@@ -266,9 +266,67 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
 .install-box ol{margin:10px 0;padding-left:20px;color:#d7e3f4}
 .install-box li{margin:7px 0}
 @media(max-width:560px){.install-btn{padding:9px 12px;font-size:12px}}
+
+/* ---------- Hamburger side menu ---------- */
+.menu-btn{flex:0 0 auto;width:46px;height:46px;border-radius:13px;border:1px solid rgba(240,199,94,.45);
+  background:linear-gradient(150deg,#1a2c47,#101c2f);color:var(--gold);font-size:24px;line-height:1;cursor:pointer;
+  display:grid;place-items:center;box-shadow:0 8px 22px rgba(0,0,0,.35)}
+.menu-btn:hover{filter:brightness(1.15)}
+.drawer-overlay{position:fixed;inset:0;z-index:70;background:rgba(3,7,14,.68);opacity:0;pointer-events:none;transition:opacity .25s}
+.drawer-overlay.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;left:0;bottom:0;z-index:71;width:min(320px,86vw);transform:translateX(-105%);transition:transform .28s ease;
+  background:linear-gradient(165deg,#15263f,#0b1524 70%);border-right:1px solid rgba(240,199,94,.4);
+  box-shadow:24px 0 60px rgba(0,0,0,.55);display:flex;flex-direction:column;padding:18px 16px;overflow-y:auto}
+.drawer.open{transform:translateX(0)}
+.drawer-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.drawer-account{min-width:0}
+.drawer-account .acc-name{font-family:Manrope,Inter,sans-serif;font-weight:900;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drawer-account .acc-email{color:var(--muted);font-size:12.5px;word-break:break-all;margin-top:2px}
+.drawer-account .acc-role{display:inline-block;margin-top:8px;border:1px solid rgba(240,199,94,.5);color:var(--gold);
+  background:var(--gold-soft);border-radius:999px;padding:3px 10px;font-size:10.5px;font-weight:800;letter-spacing:.1em}
+.drawer-close{flex:0 0 auto;width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:#132136;color:var(--txt);font-size:17px;cursor:pointer}
+.drawer nav{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.drawer .tab{width:100%;text-align:left;border:1px solid var(--line);background:#132136;color:var(--muted);
+  border-radius:12px;padding:13px 15px;cursor:pointer;font-weight:700;font-size:14.5px}
+.drawer .tab.active{background:linear-gradient(92deg,#ffe9a8,#f0c75e 60%,#c9932f);color:#17202c;border-color:#f0c75e}
+.drawer .tab:hover{filter:brightness(1.12)}
+.drawer-foot{margin-top:auto;padding-top:16px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.drawer-foot .tab{width:100%;text-align:left;border:1px solid var(--line);background:#132136;color:var(--muted);
+  border-radius:12px;padding:13px 15px;cursor:pointer;font-weight:700;font-size:14.5px}
+.drawer-foot .tab.active{background:linear-gradient(92deg,#ffe9a8,#f0c75e 60%,#c9932f);color:#17202c;border-color:#f0c75e}
+/* ---------- Live Signal + weakening ---------- */
+.livesignal{border-color:rgba(56,201,149,.5)!important;background:linear-gradient(150deg,rgba(18,60,50,.55),#101a2a)!important}
+.weak-badge{display:inline-block;margin-top:9px;border:1px solid rgba(241,118,125,.65);color:#ffb0b5;background:rgba(72,37,44,.75);
+  border-radius:10px;padding:7px 11px;font-size:12px;font-weight:800}
+.be-badge{display:inline-block;margin-top:9px;border:1px solid rgba(105,170,255,.55);color:#a9ccff;background:rgba(23,40,60,.8);
+  border-radius:10px;padding:7px 11px;font-size:12px;font-weight:800}
 </style></head>
 <body><div class="candles" aria-hidden="true"><div class="candle-group cg1"><i class="candle up" style="height:55px"></i><i class="candle up" style="height:82px"></i><i class="candle down" style="height:105px"></i><i class="candle up" style="height:70px"></i><i class="candle up" style="height:92px"></i></div><div class="candle-group cg2"><i class="candle up" style="height:75px"></i><i class="candle up" style="height:110px"></i><i class="candle down" style="height:58px"></i><i class="candle up" style="height:88px"></i><i class="candle up" style="height:120px"></i></div><div class="candle-group cg3"><i class="candle up" style="height:62px"></i><i class="candle up" style="height:96px"></i><i class="candle down" style="height:78px"></i></div></div>
-<header><div class="brand"><div class="logo"><span class="logo-s">SK</span><span class="logo-candles" aria-hidden="true"><i></i><i></i><i></i></span></div><div><h1>Suleman <span>Trade&nbsp;Pro</span></h1><small>Plan • Track • Review</small></div></div><div style="display:flex;gap:9px;align-items:center"><button type="button" class="install-btn" id="installAppBtn">⬇ Download App</button><div class="status hidden" id="accountStatus" style="display:none"></div></div></header>
+<header><div style="display:flex;align-items:center;gap:12px;min-width:0"><button type="button" class="menu-btn hidden" id="menuBtn" aria-label="Open menu" aria-expanded="false">☰</button><div class="brand"><div class="logo"><span class="logo-s">SK</span><span class="logo-candles" aria-hidden="true"><i></i><i></i><i></i></span></div><div><h1>Suleman <span>Trade&nbsp;Pro</span></h1><small>Plan • Track • Review</small></div></div></div><div style="display:flex;gap:9px;align-items:center"><button type="button" class="install-btn" id="installAppBtn">⬇ Download App</button><div class="status hidden" id="accountStatus" style="display:none"></div></div></header>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="drawer" id="sideDrawer" aria-hidden="true">
+ <div class="drawer-head">
+  <div class="drawer-account">
+   <div class="acc-name" id="menuAccountName">Suleman Trade Pro</div>
+   <div class="acc-email" id="menuAccountEmail"></div>
+   <span class="acc-role" id="menuAccountRole">ACCOUNT</span>
+  </div>
+  <button type="button" class="drawer-close" id="drawerCloseBtn" aria-label="Close menu">✕</button>
+ </div>
+ <nav>
+  <button class="tab active" data-tab="overview">Dashboard</button>
+  <button class="tab" data-tab="add" id="addTab">Add Trade</button>
+  <button class="tab" data-tab="wins">Winning Trades</button>
+  <button class="tab" data-tab="losses">Losing Trades</button>
+  <button class="tab" data-tab="all">All Trades</button>
+  <button class="tab hidden" data-tab="members" id="membersTab">Members <span id="pendingBadge" class="badge open" style="margin-left:5px">0</span></button>
+ </nav>
+ <div class="drawer-foot">
+  <button class="tab" data-tab="settings" id="settingsTab">⚙ Settings</button>
+  <button class="tab" id="drawerSignOutBtn" type="button">Sign Out</button>
+ </div>
+</aside>
+
 <div class="install-modal hidden" id="installHelp" role="dialog" aria-modal="true">
  <div class="install-box">
   <h3>Download Suleman Trade Pro App</h3>
@@ -295,16 +353,11 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
 
 <div id="appShell" class="hidden"><main>
 <section class="intro"><div><div class="eyebrow">Suleman Trade Pro</div><h2>Trading <span>Dashboard</span></h2><p>Manage your trade plans, targets and recorded outcomes.</p></div></section>
-<nav class="tabs">
- <button class="tab active" data-tab="overview">Dashboard</button>
- <button class="tab" data-tab="add" id="addTab">Add Trade</button>
- <button class="tab" data-tab="wins">Winning Trades</button>
- <button class="tab" data-tab="losses">Losing Trades</button>
- <button class="tab" data-tab="all">All Trades</button>
- <button class="tab hidden" data-tab="members" id="membersTab">Members <span id="pendingBadge" class="badge open" style="margin-left:5px">0</span></button>
-</nav>
 
 <section id="overview" class="panel">
+ <div class="card livesignal"><div class="livehead"><h3 style="margin:0;font-size:17px">Live Signal</h3><span class="livedot">RUNNING</span></div>
+ <p class="muted" style="margin:0 0 6px">Signal jo is waqt chal raha hai — live price, TP aur SL ke saath.</p>
+ <div id="liveSignalList"><div class="empty">No live signal right now.</div></div></div>
  <div class="card notifbar"><div><strong>Signal Notifications</strong><div class="muted">Get an alert here when a new trade/signal is published. Notifications work while this website is open in your browser.</div><div class="muted" id="pushNote"></div></div>
  <div style="display:flex;gap:9px;align-items:center"><span class="chip" id="notifState">Off</span><button type="button" class="btn" id="notifBtn" style="margin-top:0">Enable Notifications</button></div></div>
  <div class="card livebar"><div class="livehead"><h3 style="margin:0;font-size:16px">Live Prices</h3><span class="livedot">LIVE</span></div>
@@ -322,7 +375,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
   <button type="button" class="chartbtn" data-symbol="OANDA:GBPUSD">GBPUSD</button>
  </div>
  <div class="chartwrap" id="chartWrap"><iframe id="tvChart" title="Live chart" loading="lazy" allowfullscreen></iframe></div></div>
- <div class="card smcbar hidden" id="smcCard"><div class="livehead"><h3 style="margin:0;font-size:16px">Auto SMC Signal</h3></div><div class="smc-concepts"><span>W1</span><span>D1</span><span>H4</span><span>H1</span><span>M30</span><span>M15</span><span>M5</span><span>M1</span><span>OB</span><span>FVG</span><span>IFVG</span><span>BPR</span><span>QM</span><span>MSS</span><span>SMT</span><span>Liquidity Sweep</span><span>BOS/CHoCH</span><span>Premium/Discount</span><span>Breaker/Mitigation</span><span>Inducement</span><span>CISD</span><span>CRT</span><span>ICT</span><span>Price Action</span><span>Buyers vs Sellers</span></div>
+ <div class="card smcbar hidden" id="smcCard"><div class="livehead"><h3 style="margin:0;font-size:16px">Auto SMC Signal</h3></div><div class="smc-concepts"><span>W1</span><span>D1</span><span>H4</span><span>H1</span><span>M30</span><span>M15</span><span>M5</span><span>M1</span><span>OB</span><span>FVG</span><span>IFVG</span><span>BPR</span><span>QM</span><span>MSS</span><span>SMT</span><span>Liquidity Sweep</span><span>BOS/CHoCH</span><span>Premium/Discount</span><span>Breaker/Mitigation</span><span>Inducement</span><span>CISD</span><span>CRT</span><span>ICT</span><span>Price Action</span><span>Buyers vs Sellers</span><span>Big Player Volume</span></div>
  <div class="smc-controls">
   <select id="smcSymbol"><option value="XAUUSD">Gold (XAUUSD)</option><option value="BTCUSD">BTC (BTCUSD)</option></select>
   <button type="button" class="btn" id="smcGenerateBtn" style="margin-top:0">Generate SMC Signal</button>
@@ -331,7 +384,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
   <button type="button" class="btn secondary" id="autoSignalToggle" style="margin-top:0" disabled>Auto Signals: OFF</button>
  </div>
  <p class="muted" id="smcWaitNote" style="margin:0 0 11px;display:none"></p>
- <div class="smc-result" id="smcResult"><p class="muted" style="margin:0">Press “Generate SMC Signal” for a full ALL-timeframe SMC analysis (M1, M5, M15, M30, H1, H4, D1 and W1 — structure, order blocks/FVGs, zone taps and liquidity sweeps are checked on every timeframe, not only M15/H1). Manual analysis takes about 2 minutes, step by step, with fresh prices checked again at the end before the signal is given — not only order blocks: liquidity sweep/stop hunt, equal highs/lows, inducement, premium/discount, order block, FVG/IFVG, BPR, QM, breaker &amp; mitigation blocks, rejection block, BOS/CHoCH, M1 MSS with displacement, CISD, SMT, session high/low, kill-zone timing, CRT (Candle Range Theory), ICT concepts (OTE, Judas swing, Silver Bullet, PO3/AMD, NWOG/NDOG, liquidity void), price action (engulfing, pin bar, inside bar, S/R flip, double top/bottom, trendline break) and buyers vs sellers pressure (taker volume, order-book bids/asks, long/short ratio where available). Every concept found is listed in the signal reason. If the setup is weak, it will say NO TRADE instead of forcing a signal. Admin can also turn <strong>Auto Signals ON</strong>: while the admin page stays open it checks Gold, then BTC, every 60 seconds in the background (separate from the 2-minute manual analysis) and publishes automatically only high-quality setups (score 8/10 or more, meaning at least 80% confirmed, with HTF zone tap or liquidity sweep + M1 MSS/CHoCH), maximum 20 per day.</p></div>
+ <div class="smc-result" id="smcResult"><p class="muted" style="margin:0">Press “Generate SMC Signal” for a full ALL-timeframe SMC analysis (M1, M5, M15, M30, H1, H4, D1 and W1 — structure, order blocks/FVGs, zone taps and liquidity sweeps are checked on every timeframe, not only M15/H1). Manual analysis takes about 2 minutes, step by step, with fresh prices checked again at the end before the signal is given — not only order blocks: liquidity sweep/stop hunt, equal highs/lows, inducement, premium/discount, order block, FVG/IFVG, BPR, QM, breaker &amp; mitigation blocks, rejection block, BOS/CHoCH, M1 MSS with displacement, CISD, SMT, session high/low, kill-zone timing, CRT (Candle Range Theory), ICT concepts (OTE, Judas swing, Silver Bullet, PO3/AMD, NWOG/NDOG, liquidity void), price action (engulfing, pin bar, inside bar, S/R flip, double top/bottom, trendline break) buyers vs sellers pressure (taker volume, order-book bids/asks, long/short ratio where available) and big player / whale volume (unusually large volume candles, taker volume spikes and order-book walls — signal is stronger where big players invest). Every concept found is listed in the signal reason. If the setup is weak, it will say NO TRADE instead of forcing a signal. Admin can also turn <strong>Auto Signals ON</strong>: while the admin page stays open it checks Gold, then BTC, every 60 seconds in the background (separate from the 2-minute manual analysis) and publishes automatically only high-quality setups (score 8/10 or more, meaning at least 80% confirmed, with HTF zone tap or liquidity sweep + M1 MSS/CHoCH), maximum 20 per day.</p></div>
  <p class="muted" id="autoSignalStatus" style="margin:10px 0 0">Auto Signals are OFF.</p>
  <p class="muted" style="margin:10px 0 0">Gold analysis uses a gold-linked proxy price (PAXG), so always confirm the levels on your own broker chart before trading. This is analysis, not a guarantee — trading carries risk.</p></div>
  <div id="adminRegistrationAlert" class="card hidden" style="margin-bottom:14px;border-color:rgba(240,199,94,.45);background:linear-gradient(150deg,rgba(74,58,24,.55),rgba(18,27,44,.96))"><div class="sectionhead"><div><h3>New Registration Alerts</h3><p class="muted">New accounts waiting for your approval.</p></div><span id="pendingCount" class="badge open">0 pending</span></div><p id="pendingSummary" class="muted">No pending registrations.</p><button class="btn" id="reviewRegistrationsBtn" type="button">Review New Users</button><button class="btn secondary" id="refreshRegistrationsBtn" type="button">Refresh</button></div>
@@ -371,6 +424,16 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
 
 <section id="members" class="panel hidden"><div class="card"><div class="sectionhead"><h3>Member management</h3><span class="chip">ADMIN ONLY</span></div><p class="muted">New registrations appear here as PENDING. Approve members to show complete trade details. Blocked members cannot access trade data.</p><button class="btn secondary small" id="refreshMembersBtn" type="button">Refresh registrations</button><div id="membersList"></div></div></section>
 
+<section id="settings" class="panel hidden"><div class="card">
+  <div class="sectionhead"><div><h3>Settings</h3><p class="muted">Apna account password change karein.</p></div><span class="chip">ACCOUNT</span></div>
+  <div class="muted" id="settingsAccount" style="margin-bottom:6px"></div>
+  <label>Current Password *</label><input id="currentPassword" type="password" autocomplete="current-password" placeholder="Your current password">
+  <label>New Password *</label><input id="newPassword" type="password" autocomplete="new-password" minlength="6" placeholder="New password (at least 6 characters)">
+  <label>Confirm New Password *</label><input id="confirmPassword" type="password" autocomplete="new-password" placeholder="Write the new password again">
+  <button class="btn" id="changePasswordBtn" type="button">Change Password</button>
+  <p class="muted" id="passwordMessage" aria-live="polite"></p>
+</div></section>
+
 <div class="notice"><strong>Important:</strong> This website automatically detects TP1, TP2, TP3, TP4 and SL hits from live market prices while the admin page is open. Live prices may differ slightly from your broker, so always confirm on your own chart before trading. <span id="dataNotice">Your account view is protected by Firestore rules.</span></div>
 <div class="notice"><button class="btn secondary small" id="signOutBtn">Sign Out</button> <span id="roleLabel" class="muted"></span></div>
 </main></div>
@@ -378,7 +441,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence, EmailAuthProvider, reauthenticateWithCredential, updatePassword } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import { getFirestore, doc, setDoc, getDoc, collection, addDoc, getDocs, updateDoc, deleteDoc, query, orderBy, serverTimestamp, writeBatch, onSnapshot, arrayUnion } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 import { getMessaging, getToken, onMessage } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js';
 import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js';
@@ -405,7 +468,8 @@ const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestor
 // Stay logged in on this device until the user presses Sign Out.
 setPersistence(auth, browserLocalPersistence).catch(()=>{});
 const $ = id => document.getElementById(id);
-let trades = [], members = [], currentUser = null, isAdmin = false, isApproved = false;
+let trades = [], members = [], currentUser = null, isAdmin = false, isApproved = false, currentUserName = '';
+const weakeningIds = new Set();
 
 function msg(t){ $('authMessage').textContent = t; }
 function esc(s){ return String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -417,8 +481,53 @@ function switchTab(tab){
   if(tab==='members' && !isAdmin) return;
   document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('hidden',p.id!==tab));
   document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+  closeDrawer();
 }
-document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
+function openDrawer(){
+  $('sideDrawer').classList.add('open');$('drawerOverlay').classList.add('open');
+  $('sideDrawer').setAttribute('aria-hidden','false');$('menuBtn').setAttribute('aria-expanded','true');
+}
+function closeDrawer(){
+  const d=$('sideDrawer');if(!d)return;
+  d.classList.remove('open');$('drawerOverlay').classList.remove('open');
+  d.setAttribute('aria-hidden','true');const mb=$('menuBtn');if(mb)mb.setAttribute('aria-expanded','false');
+}
+function updateMenuAccount(){
+  const role=isAdmin?'ADMIN':isApproved?'APPROVED MEMBER':'PENDING MEMBER';
+  $('menuAccountName').textContent=currentUserName||(isAdmin?'Admin':'Member');
+  $('menuAccountEmail').textContent=currentUser?(currentUser.email||''):'';
+  $('menuAccountRole').textContent=role;
+  const sa=$('settingsAccount');
+  if(sa)sa.textContent=currentUser?('Logged in as '+(currentUserName?currentUserName+' · ':'')+(currentUser.email||'')+' · '+role):'';
+}
+document.querySelectorAll('.tab[data-tab]').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
+$('menuBtn').addEventListener('click',openDrawer);
+$('drawerCloseBtn').addEventListener('click',closeDrawer);
+$('drawerOverlay').addEventListener('click',closeDrawer);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer();});
+$('drawerSignOutBtn').addEventListener('click',()=>{closeDrawer();signOut(auth);});
+$('changePasswordBtn').addEventListener('click',async()=>{
+  const msgEl=$('passwordMessage'),cur=$('currentPassword').value,nw=$('newPassword').value,cf=$('confirmPassword').value;
+  const fail=t=>{msgEl.textContent=t;msgEl.style.color='#ffb0b5';};
+  if(!currentUser){fail('Please log in first.');return;}
+  if(!cur){fail('Please write your current password.');return;}
+  if(!nw||nw.length<6){fail('New password must be at least 6 characters.');return;}
+  if(nw!==cf){fail('New password and confirm password do not match.');return;}
+  if(nw===cur){fail('New password is the same as the current password.');return;}
+  const btn=$('changePasswordBtn');btn.disabled=true;btn.textContent='Changing…';
+  try{
+    const cred=EmailAuthProvider.credential(currentUser.email,cur);
+    await reauthenticateWithCredential(currentUser,cred);
+    await updatePassword(currentUser,nw);
+    $('currentPassword').value='';$('newPassword').value='';$('confirmPassword').value='';
+    msgEl.textContent='Password changed successfully. Next time, log in with your new password.';
+    msgEl.style.color='#79e0bd';
+  }catch(e){
+    fail(e.code==='auth/wrong-password'||e.code==='auth/invalid-credential'
+      ?'Current password is wrong. Please write the correct current password.'
+      :'Could not change password: '+e.message);
+  }finally{btn.disabled=false;btn.textContent='Change Password';}
+});
 
 function tpHitsOf(t){
   if(Array.isArray(t.tpHits)) return t.tpHits.map(Number).filter(n=>n>=1&&n<=4).sort((a,b)=>a-b);
@@ -443,13 +552,18 @@ function tradeMarkup(t){
         else actions+=`<button class="btn small" disabled>Mark TP${i} hit</button>`;
       }
       actions+=`<button class="btn danger small" data-action="sl" data-id="${esc(t.id)}">Mark SL hit</button><button class="btn secondary small" data-action="close" data-id="${esc(t.id)}">Close manually</button>`;
+      actions+=`<button class="btn secondary small" data-action="closeSignal" data-id="${esc(t.id)}">Close signal</button>`;
+      if(!t.breakEven)actions+=`<button class="btn secondary small" data-action="breakEven" data-id="${esc(t.id)}">Break Even</button>`;
     }
     actions+=`<button class="btn danger small" data-action="delete" data-id="${esc(t.id)}">Delete trade</button>`;
   }
   const liveHtml=liveItems.some(x=>x.key===t.market)
     ?`<div class="trade-live" data-live-market="${esc(t.market)}" data-entry="${t.entry}" data-direction="${esc(t.direction)}" data-sl="${t.sl}" data-tp1="${t.tp1??''}"><span class="muted">Live ${esc(t.market)}:</span> <b class="tl-price">—</b> <span class="tl-detail muted">waiting for live price…</span></div>`
     :'';
-  return `<article class="trade"><div class="trade-top"><div><div class="trade-title">${esc(t.market)} · <span class="${side}">${esc(t.direction)}</span></div><div class="muted">${t.created?.toDate ? t.created.toDate().toLocaleString() : new Date(t.created||Date.now()).toLocaleString()}</div></div><span class="badge ${sc}">${esc(st)}</span></div>${liveHtml}<div class="levels">${levels}</div>${rr!==null && Number.isFinite(rr)?`<div class="muted">Recorded reward/risk: 1:${rr.toFixed(2)}</div>`:''}${t.notes?`<p class="muted">${esc(t.notes)}</p>`:''}${t.image?`<div style="margin-top:10px"><img src="${esc(t.image)}" alt="Trade picture" loading="lazy" style="max-width:100%;max-height:420px;border-radius:12px;border:1px solid var(--line);cursor:pointer" onclick="window.open(this.src,'_blank')"></div>`:''}<div class="actions">${actions}</div></article>`;
+  const weakWarn=(t.status==='OPEN'&&weakeningIds.has(t.id))
+    ?'<div><span class="weak-badge">⚠ Setup weakening — consider close / break even</span></div>':'';
+  const beBadge=t.breakEven?'<div><span class="be-badge">SL moved to break even (entry price)</span></div>':'';
+  return `<article class="trade"><div class="trade-top"><div><div class="trade-title">${esc(t.market)} · <span class="${side}">${esc(t.direction)}</span></div><div class="muted">${t.created?.toDate ? t.created.toDate().toLocaleString() : new Date(t.created||Date.now()).toLocaleString()}</div></div><span class="badge ${sc}">${esc(st)}</span></div>${weakWarn}${beBadge}${liveHtml}<div class="levels">${levels}</div>${rr!==null && Number.isFinite(rr)?`<div class="muted">Recorded reward/risk: 1:${rr.toFixed(2)}</div>`:''}${t.notes?`<p class="muted">${esc(t.notes)}</p>`:''}${t.image?`<div style="margin-top:10px"><img src="${esc(t.image)}" alt="Trade picture" loading="lazy" style="max-width:100%;max-height:420px;border-radius:12px;border:1px solid var(--line);cursor:pointer" onclick="window.open(this.src,'_blank')"></div>`:''}<div class="actions">${actions}</div></article>`;
 }
 function listInto(id,arr){ $(id).innerHTML=arr.length ? arr.slice().reverse().map(tradeMarkup).join('') : '<div class="empty">No trades here yet.</div>'; }
 
@@ -471,6 +585,11 @@ function render(){
   const rrs=trades.filter(t=>t.status!=='LOSS' && t.outcome && t.outcome.startsWith('TP')).map(t=>rrFor(t,t[t.outcome.toLowerCase()])).filter(v=>v!==null&&Number.isFinite(v));
   $('avgRR').textContent=rrs.length?'1:'+(rrs.reduce((a,b)=>a+b,0)/rrs.length).toFixed(2):'—';
   $('avgRRBox').classList.toggle('hidden',!isAdmin);
+  const liveOpen=trades.filter(t=>t.status==='OPEN');
+  $('liveSignalList').innerHTML=liveOpen.length
+    ? liveOpen.slice().reverse().map(tradeMarkup).join('')
+    : '<div class="empty">No live signal right now.</div>';
+  updateMenuAccount();
   listInto('recent',trades.slice(-5));
   listInto('winsList',trades.filter(t=>t.status!=='LOSS'&&(t.status==='WIN'||tpHitsOf(t).length>0)));
   listInto('lossesList',trades.filter(t=>t.status==='LOSS'));
@@ -557,6 +676,8 @@ async function loadPublicStats(){
   $('lossCount').textContent=Number(s.losses||0);
   $('winRate').textContent=(Number(s.wins||0)+Number(s.losses||0)>0?Number(s.winRate||0)+'%':'—');
   $('openStat').classList.add('hidden'); $('avgRRBox').classList.add('hidden');
+  $('liveSignalList').innerHTML='<div class="empty">Approve access to view live signals.</div>';
+  updateMenuAccount();
   $('recent').innerHTML='<div class="empty">Approve access to view complete trade details.</div>';
   $('winsList').innerHTML='<div class="empty">Available after approval.</div>';
   $('lossesList').innerHTML='<div class="empty">Available after approval.</div>';
@@ -663,7 +784,7 @@ $('signOutBtn').addEventListener('click',()=>signOut(auth));
 
 onAuthStateChanged(auth,async user=>{
   currentUser=user; trades=[]; members=[]; isAdmin=false; isApproved=false;
-  if(!user){stopTradeListener();$('authGate').classList.remove('hidden');$('appShell').classList.add('hidden');msg('');return;}
+  if(!user){stopTradeListener();currentUserName='';$('menuBtn').classList.add('hidden');closeDrawer();$('authGate').classList.remove('hidden');$('appShell').classList.add('hidden');msg('');return;}
   try{
     isAdmin=user.uid===ADMIN_UID;
     const uref=doc(db,'users',user.uid);
@@ -673,8 +794,11 @@ onAuthStateChanged(auth,async user=>{
       usnap=await getDoc(uref);
     }
     const ud=usnap.exists()?usnap.data():{};
+    currentUserName=ud.fullName||'';
+    $('menuBtn').classList.remove('hidden');
     isApproved=isAdmin || (ud.approved===true && ud.blocked!==true);
     if(!isAdmin && ud.blocked===true){
+      $('menuBtn').classList.add('hidden');
       $('authGate').classList.remove('hidden');$('appShell').classList.add('hidden');
       msg('This account is blocked. Please contact the administrator.');return;
     }
@@ -772,6 +896,26 @@ document.addEventListener('click',async e=>{
         patch.status=tp===available[available.length-1]?'WIN':'OPEN';
       }
       if(b.dataset.action==='sl'){patch.status='LOSS';patch.outcome='SL';}
+      if(b.dataset.action==='breakEven'){
+        if(!confirm('Move SL to break even (entry price '+fmt(t.entry)+')?'))return;
+        patch.sl=t.entry;patch.breakEven=true;
+        patch.notes=((t.notes||'')+' [SL moved to break even]').trim();
+      }
+      if(b.dataset.action==='closeSignal'){
+        let px=liveState[t.market]?.price;
+        if(!Number.isFinite(px)){
+          const inp=prompt('Live price not available. Write the current price to close this signal:');
+          if(inp===null)return;
+          px=Number(inp);
+          if(!Number.isFinite(px)){alert('Please write a correct price.');return;}
+        }
+        const inProfit=t.direction==='BUY'?px>t.entry:px<t.entry;
+        if(!confirm('Close this signal now at '+fmt(px)+'? It will be marked '+(inProfit?'WIN':'LOSS')+' (Closed early).'))return;
+        patch.status=inProfit?'WIN':'LOSS';
+        patch.outcome='Closed early';
+        patch.closedPrice=px;
+        weakeningIds.delete(t.id);
+      }
       if(b.dataset.action==='close'){
         const r=prompt('Enter final result: WIN or LOSS');if(!r)return;
         const v=r.trim().toUpperCase();if(!['WIN','LOSS'].includes(v)){alert('Enter WIN or LOSS');return;}
@@ -813,7 +957,41 @@ function setLivePrice(key,price,changePct){
   updateTradeLivePrices(key);
   $('liveUpdated').textContent='Updated '+new Date().toLocaleTimeString()+' · Prices update automatically';
   checkAutoHits(key,price);
+  checkWeakening(key,price);
 }
+function checkWeakening(symbol,price){
+  if(!isAdmin)return;
+  let changed=false;
+  for(const t of trades){
+    if(t.status!=='OPEN'||t.market!==symbol||!isSmcTrade(t))continue;
+    if(tpHitsOf(t).length>0){if(weakeningIds.delete(t.id))changed=true;continue;}
+    const buy=t.direction==='BUY';
+    const slDist=Math.abs(t.entry-t.sl);if(!slDist)continue;
+    const adverse=buy?(t.entry-price):(price-t.entry);
+    const weak=adverse>slDist*0.6;
+    if(weak&&!weakeningIds.has(t.id)){weakeningIds.add(t.id);changed=true;}
+    if(!weak&&adverse<slDist*0.4&&weakeningIds.delete(t.id))changed=true;
+  }
+  if(changed)render();
+}
+// Periodic timeframe-bias flip check for running SMC signals (admin page open).
+async function checkWeakeningBias(){
+  if(!isAdmin||!currentUser)return;
+  const openSmc=trades.filter(t=>t.status==='OPEN'&&isSmcTrade(t)&&tpHitsOf(t).length===0&&(t.market==='XAUUSD'||t.market==='BTCUSD'));
+  if(!openSmc.length)return;
+  let changed=false;
+  for(const t of openSmc){
+    try{
+      const sym=t.market==='XAUUSD'?'PAXGUSDT':'BTCUSDT';
+      const [m15,h1]=await Promise.all([fetchKlines(sym,'15m',120),fetchKlines(sym,'1h',120)]);
+      const b15=smcBias(m15||[]),b1=smcBias(h1||[]);
+      const flipped=b15&&b1&&b15!==t.direction&&b1!==t.direction;
+      if(flipped&&!weakeningIds.has(t.id)){weakeningIds.add(t.id);changed=true;}
+    }catch(e){}
+  }
+  if(changed)render();
+}
+setInterval(checkWeakeningBias,5*60*1000);
 function updateTradeLivePrices(onlyKey){
   document.querySelectorAll('.trade-live').forEach(el=>{
     const market=el.dataset.liveMarket;
@@ -963,7 +1141,10 @@ async function fetchOrderBook(symbol){
       if(d&&Array.isArray(d.bids)&&Array.isArray(d.asks)&&d.bids.length&&d.asks.length){
         const bidQty=d.bids.reduce((a,x)=>a+Number(x[1]),0);
         const askQty=d.asks.reduce((a,x)=>a+Number(x[1]),0);
-        if(bidQty+askQty>0)return {bidPct:bidQty/(bidQty+askQty)*100,askPct:askQty/(bidQty+askQty)*100};
+        const maxBid=Math.max(...d.bids.map(x=>Number(x[1])));
+        const maxAsk=Math.max(...d.asks.map(x=>Number(x[1])));
+        if(bidQty+askQty>0)return {bidPct:bidQty/(bidQty+askQty)*100,askPct:askQty/(bidQty+askQty)*100,
+          bidWallPct:bidQty>0?maxBid/bidQty*100:0,askWallPct:askQty>0?maxAsk/askQty*100:0};
       }
     }catch(e){}
   }
@@ -992,6 +1173,7 @@ async function fetchSmcData(market){
     fetchKlines(main,'4h',120),fetchKlines(main,'1w',60)
   ]);
   const pressure={bidPct:book?book.bidPct:null,askPct:book?book.askPct:null,
+    bidWallPct:book?book.bidWallPct:null,askWallPct:book?book.askWallPct:null,
     longPct:ls?ls.longPct:null,shortPct:ls?ls.shortPct:null,lsSymbol:ls?ls.lsSymbol:null};
   if(h1&&m15&&m1)
     return {h1,m15,m1,m5,m30,h4,d1,w1,corrM15,pressure,source:(market==='XAUUSD'?'gold-linked proxy (PAXG)':'BTC')+' M1/M5/M15/M30/H1/H4/D1/W1 candles'};
@@ -1209,7 +1391,36 @@ function pressureSummary(data){
   }
   const r1=v=>v===null||v===undefined?null:Math.round(v*10)/10;
   return {buyPct:r1(buyPct),sellPct:r1(100-buyPct),m15BuyPct:r1(m15Buy),m1BuyPct:r1(m1Buy),
-    bidPct:r1(p.bidPct),askPct:r1(p.askPct),longPct:r1(p.longPct),shortPct:r1(p.shortPct),lsSymbol:p.lsSymbol||null};
+    bidPct:r1(p.bidPct),askPct:r1(p.askPct),bidWallPct:r1(p.bidWallPct),askWallPct:r1(p.askWallPct),
+    longPct:r1(p.longPct),shortPct:r1(p.shortPct),lsSymbol:p.lsSymbol||null};
+}
+
+/* --- Big player / whale activity --- */
+function bigPlayerSummary(data){
+  // Unusually large volume candles + taker volume spikes + order-book walls.
+  let buyScore=0,sellScore=0;const notes=[];
+  for(const [tf,candles] of [['M15',data.m15],['M1',data.m1||[]],['H1',data.h1||[]]]){
+    if(!candles||candles.length<25)continue;
+    const seg=candles.slice(-24,-4);
+    const avg=seg.reduce((a,k)=>a+(Number.isFinite(k.v)?k.v:0),0)/Math.max(1,seg.length);
+    if(!avg)continue;
+    for(const k of candles.slice(-4)){
+      if(!Number.isFinite(k.v)||k.v<avg*2.5)continue;
+      const mult=(k.v/avg).toFixed(1);
+      if(k.c>k.o){buyScore++;notes.push('big player BUY volume candle on '+tf+' ('+mult+'x normal volume)');}
+      else if(k.c<k.o){sellScore++;notes.push('big player SELL volume candle on '+tf+' ('+mult+'x normal volume)');}
+      // Taker volume spike inside the big candle
+      if(Number.isFinite(k.tb)&&k.v>0){
+        const tbPct=k.tb/k.v*100;
+        if(tbPct>=70){buyScore++;notes.push('large taker BUY volume spike on '+tf+' ('+Math.round(tbPct)+'% taker buy)');}
+        else if(tbPct<=30){sellScore++;notes.push('large taker SELL volume spike on '+tf+' ('+Math.round(100-tbPct)+'% taker sell)');}
+      }
+    }
+  }
+  const p=data.pressure||{};
+  if(p.bidWallPct!==null&&p.bidWallPct!==undefined&&p.bidWallPct>=18){buyScore++;notes.push('big bid wall in order book ('+Math.round(p.bidWallPct)+'% of bids at one level — big player buying support)');}
+  if(p.askWallPct!==null&&p.askWallPct!==undefined&&p.askWallPct>=18){sellScore++;notes.push('big ask wall in order book ('+Math.round(p.askWallPct)+'% of asks at one level — big player selling pressure)');}
+  return {buyScore,sellScore,notes:[...new Set(notes)].slice(0,4)};
 }
 
 /* --- CRT (Candle Range Theory) + ICT + Price Action detectors --- */
@@ -1455,6 +1666,17 @@ function analyseSmc(data,market){
         +' pressure — score reduced by '+penalty+' and capped at '+scoreCap+'/10');
     }
     else reasons.push('buyer/seller pressure is balanced ('+presDetail+') for this '+(buy?'BUY':'SELL'));
+    // Big player / whale confluence: signal is stronger where big players invest.
+    const whale=bigPlayerSummary(data);
+    const whaleAligned=buy?whale.buyScore:whale.sellScore;
+    const whaleAgainst=buy?whale.sellScore:whale.buyScore;
+    if(whaleAligned>0&&whaleAligned>=whaleAgainst){
+      score+=Math.min(0.75,0.25*whaleAligned);
+      reasons.push('Big player volume in '+(buy?'BUY':'SELL')+' direction: '+whale.notes.join('; '));
+    }else if(whaleAgainst>whaleAligned){
+      score=Math.max(0,score-0.75);
+      reasons.push('Caution: big player volume is against this '+(buy?'BUY':'SELL')+' ('+whale.notes.join('; ')+') — score reduced by 0.75');
+    }
     return {dir,score:Math.min(scoreCap,Math.round(score*10)/10),reasons,htfTap,mss:mss===dir,
       sweep,choch:!!(bc&&bc.type==='CHoCH'),crt:!!crt,zone:h1Tap||m15Tap||null,
       htfOpposition,tfAgree:agreeCount,tfTotal:tfAll.length,tfText};
