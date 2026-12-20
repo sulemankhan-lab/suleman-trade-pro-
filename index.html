@@ -182,6 +182,15 @@ textarea{min-height:76px;resize:vertical}
 .badge.win{background:var(--green-soft);color:#7decc4;border-color:rgba(47,214,154,.4)}
 .badge.loss{background:var(--red-soft);color:#ffb3ba;border-color:rgba(251,122,134,.4)}
 .badge.open{background:var(--gold-soft);color:#f7d98a;border-color:rgba(240,199,94,.42)}
+.badge.pending{background:rgba(240,199,94,.18);color:#ffe9a8;border-color:rgba(105,170,255,.65)}
+.badge.cancelled{background:rgba(120,130,145,.16);color:#aeb9c6;border-color:rgba(120,130,145,.45)}
+.order-chips{display:flex;flex-wrap:wrap;gap:7px;margin:9px 0 2px}
+.order-chip{border:1px solid rgba(105,170,255,.5);color:#a9ccff;background:rgba(23,40,60,.8);border-radius:999px;padding:4px 11px;font-size:11px;font-weight:800;letter-spacing:.04em}
+.order-chip.limit{border-color:rgba(240,199,94,.65);color:#ffe9a8;background:rgba(74,58,24,.55)}
+.choice-row{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}
+.choice-btn{border:1px solid var(--line);background:#132136;color:var(--muted);border-radius:12px;padding:11px 14px;cursor:pointer;font-weight:800;font-size:14px}
+.choice-btn.active{background:linear-gradient(92deg,#ffe9a8,#f0c75e 60%,#c9932f);color:#17202c;border-color:#f0c75e}
+.choice-btn:hover{filter:brightness(1.12)}
 .trade-live{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:9px 0;padding:8px 11px;border:1px solid var(--line);border-radius:10px;background:#0b1524;font-size:12.5px}
 .trade-live b{font-family:Manrope,Inter,sans-serif;font-size:15px}
 .trade-live .tl-up{color:#38c995}.trade-live .tl-down{color:#f1767d}
@@ -356,7 +365,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
 
 <section id="overview" class="panel">
  <div class="card livesignal"><div class="livehead"><h3 style="margin:0;font-size:17px">Live Signal</h3><span class="livedot">RUNNING</span></div>
- <p class="muted" style="margin:0 0 6px">Signal jo is waqt chal raha hai — live price, TP aur SL ke saath.</p>
+ <p class="muted" style="margin:0 0 6px">Signal jo is waqt chal raha hai — live price, TP aur SL ke saath. Buy Limit / Sell Limit signals bhi yahin nazar aate hain, entry ka intezaar karte hue (PENDING).</p>
  <div id="liveSignalList"><div class="empty">No live signal right now.</div></div></div>
  <div class="card notifbar"><div><strong>Signal Notifications</strong><div class="muted">Get an alert here when a new trade/signal is published. Notifications work while this website is open in your browser.</div><div class="muted" id="pushNote"></div></div>
  <div style="display:flex;gap:9px;align-items:center"><span class="chip" id="notifState">Off</span><button type="button" class="btn" id="notifBtn" style="margin-top:0">Enable Notifications</button></div></div>
@@ -392,7 +401,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
   <div class="stat" id="totalStat"><small>Total Trades</small><strong id="total">0</strong><div class="sub">All recorded trades</div></div>
   <div class="stat"><small>Win Trades</small><strong id="winCount" class="buy">0</strong><div class="sub">Trades closed at a TP</div></div>
   <div class="stat"><small>Loss Trades</small><strong id="lossCount" class="sell">0</strong><div class="sub">Trades closed at SL</div></div>
-  <div class="stat" id="openStat"><small>Open Trades</small><strong id="openCount">0</strong><div class="sub">Waiting for outcome</div></div>
+  <div class="stat" id="openStat"><small>Open Trades</small><strong id="openCount">0</strong><div class="sub" id="openSub">Waiting for outcome</div></div>
  </div>
  <div class="card" style="margin-top:14px"><div class="sectionhead"><h3>Performance summary</h3><span class="chip">AUTO CALCULATED</span></div><div class="stats" style="grid-template-columns:repeat(2,1fr)">
   <div><small class="muted">Win rate</small><div id="winRate" style="font-size:26px;font-weight:800;font-family:Manrope,Inter,sans-serif">—</div></div>
@@ -405,8 +414,25 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
   <div class="sectionhead"><div><h3>Add a trade</h3><p class="muted">Enter the plan before the market moves — entry, stop loss and targets.</p></div><span class="chip">TRADE PLAN</span></div>
   <form id="tradeForm"><div class="formgrid">
     <div><label>Market</label><select id="market"><option>XAUUSD</option><option>XAGUSD</option><option>BTCUSD</option><option>ETHUSD</option><option>SOLUSD</option><option>XRPUSD</option><option>EURUSD</option><option>GBPUSD</option><option>Other</option></select></div>
-    <div><label>Direction</label><select id="direction"><option>BUY</option><option>SELL</option></select></div>
-    <div><label>Entry Price</label><input id="entry" type="number" step="any" required></div>
+    <div><label>Order Type</label>
+      <div class="choice-row" id="orderChoiceRow">
+        <button type="button" class="choice-btn active" data-order-choice="BUY|Market">Buy</button>
+        <button type="button" class="choice-btn" data-order-choice="SELL|Market">Sell</button>
+        <button type="button" class="choice-btn" data-order-choice="BUY|Limit">Buy Limit</button>
+        <button type="button" class="choice-btn" data-order-choice="SELL|Limit">Sell Limit</button>
+      </div>
+      <select id="direction" class="hidden"><option>BUY</option><option>SELL</option></select>
+      <select id="orderType" class="hidden"><option>Market</option><option>Limit</option></select>
+    </div>
+    <div><label>Setup Type</label>
+      <div class="choice-row" id="setupChoiceRow">
+        <button type="button" class="choice-btn active" data-setup-choice="Buy Setup">Buy Setup</button>
+        <button type="button" class="choice-btn" data-setup-choice="Sell Setup">Sell Setup</button>
+      </div>
+      <select id="setupType" class="hidden"><option>Buy Setup</option><option>Sell Setup</option></select>
+      <p class="muted" id="orderTypeNote" style="margin:2px 0 0">Market order: trade opens immediately (OPEN).</p>
+    </div>
+    <div><label id="entryLabel">Entry Price</label><input id="entry" type="number" step="any" required></div>
     <div><label>Stop Loss (SL)</label><input id="sl" type="number" step="any" required></div>
    </div>
    <label>Take Profit levels</label><div class="targets">
@@ -434,7 +460,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
   <p class="muted" id="passwordMessage" aria-live="polite"></p>
 </div></section>
 
-<div class="notice"><strong>Important:</strong> This website automatically detects TP1, TP2, TP3, TP4 and SL hits from live market prices while the admin page is open. Live prices may differ slightly from your broker, so always confirm on your own chart before trading. <span id="dataNotice">Your account view is protected by Firestore rules.</span></div>
+<div class="notice"><strong>Important:</strong> This website automatically activates Buy Limit / Sell Limit orders when live price reaches the limit entry, and detects TP1, TP2, TP3, TP4 and SL hits from live market prices while the admin page is open. Pending limit signals wait for entry (SMC limits expire after 12 hours if entry is not hit). Live prices may differ slightly from your broker, so always confirm on your own chart before trading. <span id="dataNotice">Your account view is protected by Firestore rules.</span></div>
 <div class="notice"><button class="btn secondary small" id="signOutBtn">Sign Out</button> <span id="roleLabel" class="muted"></span></div>
 </main></div>
 <footer>© Suleman Trade Pro · Version 0.5 · Trade journal with live prices and automatic TP/SL tracking</footer>
@@ -534,10 +560,24 @@ function tpHitsOf(t){
   if(t.outcome && /^TP[1-4]$/.test(t.outcome)){ const n=Number(t.outcome.slice(2)); return Array.from({length:n},(_,i)=>i+1); }
   return [];
 }
+function isLimitOrder(t){return String(t.orderType||'Market').toLowerCase()==='limit';}
+function orderLabel(t){
+  const dir=String(t.direction||'').toUpperCase();
+  if(isLimitOrder(t))return dir==='BUY'?'BUY LIMIT':dir==='SELL'?'SELL LIMIT':'LIMIT';
+  return dir||'TRADE';
+}
+function setupLabel(t){
+  if(t.setupType)return t.setupType;
+  return String(t.direction||'').toUpperCase()==='SELL'?'Sell Setup':'Buy Setup';
+}
 function tradeMarkup(t){
   const hits=tpHitsOf(t), hitText=hits.map(n=>'TP'+n+' HIT').join(' · ');
-  const side=t.direction==='BUY'?'buy':'sell', sc=t.status==='LOSS'?'loss':(t.status==='WIN'||hits.length)?'win':'open';
-  const st=t.status==='OPEN'?(hits.length?'OPEN · '+hitText:'OPEN'):t.status==='WIN'?'WIN · '+(hitText||t.outcome):'LOSS · '+(t.outcome||'SL');
+  const side=t.direction==='BUY'?'buy':'sell';
+  const sc=t.status==='LOSS'?'loss':t.status==='PENDING'?'pending':t.status==='CANCELLED'?'cancelled':(t.status==='WIN'||hits.length)?'win':'open';
+  const st=t.status==='OPEN'?(hits.length?'OPEN · '+hitText:'OPEN')
+    :t.status==='PENDING'?'PENDING · '+orderLabel(t)+' · waiting for entry'
+    :t.status==='CANCELLED'?'CANCELLED'+(t.outcome?' · '+t.outcome:'')
+    :t.status==='WIN'?'WIN · '+(hitText||t.outcome):'LOSS · '+(t.outcome||'SL');
   const levels=[['Entry',t.entry],['SL',t.sl],['TP1',t.tp1],['TP2',t.tp2],['TP3',t.tp3],['TP4',t.tp4]]
     .filter(x=>x[1]!==null && x[1]!==undefined).map(x=>{const n=x[0].startsWith('TP')?Number(x[0].slice(2)):0;return `<span class="level">${x[0]}: ${fmt(x[1])}${hits.includes(n)?' ✓ HIT':''}</span>`;}).join('');
   const rr=t.outcome && t.outcome.startsWith('TP') ? rrFor(t,t[t.outcome.toLowerCase()]) : null;
@@ -555,20 +595,24 @@ function tradeMarkup(t){
       actions+=`<button class="btn secondary small" data-action="closeSignal" data-id="${esc(t.id)}">Close signal</button>`;
       if(!t.breakEven)actions+=`<button class="btn secondary small" data-action="breakEven" data-id="${esc(t.id)}">Break Even</button>`;
     }
+    if(t.status==='PENDING'){
+      actions+=`<button class="btn danger small" data-action="cancelLimit" data-id="${esc(t.id)}">Cancel limit</button>`;
+    }
     actions+=`<button class="btn danger small" data-action="delete" data-id="${esc(t.id)}">Delete trade</button>`;
   }
   const liveHtml=liveItems.some(x=>x.key===t.market)
-    ?`<div class="trade-live" data-live-market="${esc(t.market)}" data-entry="${t.entry}" data-direction="${esc(t.direction)}" data-sl="${t.sl}" data-tp1="${t.tp1??''}"><span class="muted">Live ${esc(t.market)}:</span> <b class="tl-price">—</b> <span class="tl-detail muted">waiting for live price…</span></div>`
+    ?`<div class="trade-live" data-live-market="${esc(t.market)}" data-entry="${t.entry}" data-direction="${esc(t.direction)}" data-sl="${t.sl}" data-tp1="${t.tp1??''}" data-status="${esc(t.status||'')}" data-order-type="${esc(t.orderType||'Market')}"><span class="muted">Live ${esc(t.market)}:</span> <b class="tl-price">—</b> <span class="tl-detail muted">waiting for live price…</span></div>`
     :'';
   const weakWarn=(t.status==='OPEN'&&weakeningIds.has(t.id))
     ?'<div><span class="weak-badge">⚠ Setup weakening — consider close / break even</span></div>':'';
   const beBadge=t.breakEven?'<div><span class="be-badge">SL moved to break even (entry price)</span></div>':'';
-  return `<article class="trade"><div class="trade-top"><div><div class="trade-title">${esc(t.market)} · <span class="${side}">${esc(t.direction)}</span></div><div class="muted">${t.created?.toDate ? t.created.toDate().toLocaleString() : new Date(t.created||Date.now()).toLocaleString()}</div></div><span class="badge ${sc}">${esc(st)}</span></div>${weakWarn}${beBadge}${liveHtml}<div class="levels">${levels}</div>${rr!==null && Number.isFinite(rr)?`<div class="muted">Recorded reward/risk: 1:${rr.toFixed(2)}</div>`:''}${t.notes?`<p class="muted">${esc(t.notes)}</p>`:''}${t.image?`<div style="margin-top:10px"><img src="${esc(t.image)}" alt="Trade picture" loading="lazy" style="max-width:100%;max-height:420px;border-radius:12px;border:1px solid var(--line);cursor:pointer" onclick="window.open(this.src,'_blank')"></div>`:''}<div class="actions">${actions}</div></article>`;
+  const orderChips=`<div class="order-chips"><span class="order-chip${isLimitOrder(t)?' limit':''}">${esc(orderLabel(t))}</span><span class="order-chip">${esc(setupLabel(t))}</span>${t.status==='PENDING'?'<span class="order-chip limit">Waiting for entry</span>':''}</div>`;
+  return `<article class="trade"><div class="trade-top"><div><div class="trade-title">${esc(t.market)} · <span class="${side}">${esc(orderLabel(t))}</span></div>${orderChips}<div class="muted">${t.created?.toDate ? t.created.toDate().toLocaleString() : new Date(t.created||Date.now()).toLocaleString()}</div></div><span class="badge ${sc}">${esc(st)}</span></div>${weakWarn}${beBadge}${liveHtml}<div class="levels">${levels}</div>${rr!==null && Number.isFinite(rr)?`<div class="muted">Recorded reward/risk: 1:${rr.toFixed(2)}</div>`:''}${t.notes?`<p class="muted">${esc(t.notes)}</p>`:''}${t.image?`<div style="margin-top:10px"><img src="${esc(t.image)}" alt="Trade picture" loading="lazy" style="max-width:100%;max-height:420px;border-radius:12px;border:1px solid var(--line);cursor:pointer" onclick="window.open(this.src,'_blank')"></div>`:''}<div class="actions">${actions}</div></article>`;
 }
 function listInto(id,arr){ $(id).innerHTML=arr.length ? arr.slice().reverse().map(tradeMarkup).join('') : '<div class="empty">No trades here yet.</div>'; }
 
 function calcStats(arr){
-  const wins=arr.filter(t=>t.status!=='LOSS'&&(t.status==='WIN'||tpHitsOf(t).length>0)), losses=arr.filter(t=>t.status==='LOSS'), closed=wins.length+losses.length;
+  const wins=arr.filter(t=>!['LOSS','PENDING','CANCELLED'].includes(t.status)&&(t.status==='WIN'||tpHitsOf(t).length>0)), losses=arr.filter(t=>t.status==='LOSS'), closed=wins.length+losses.length;
   return {total:arr.length,wins:wins.length,losses:losses.length,winRate:closed ? Math.round(wins.length/closed*100) : 0};
 }
 async function publishPublicStats(){
@@ -580,18 +624,20 @@ function render(){
   const s=calcStats(trades), open=trades.filter(t=>t.status==='OPEN');
   $('total').textContent=s.total; $('winCount').textContent=s.wins; $('lossCount').textContent=s.losses;
   $('winRate').textContent=s.total ? s.winRate+'%' : '—';
+  const pending=trades.filter(t=>t.status==='PENDING');
   $('openCount').textContent=isAdmin?open.length:'—';
+  const os=$('openSub');if(os)os.textContent=pending.length?('Waiting for outcome · '+pending.length+' limit pending'):'Waiting for outcome';
   $('openStat').classList.toggle('hidden',!isAdmin);
   const rrs=trades.filter(t=>t.status!=='LOSS' && t.outcome && t.outcome.startsWith('TP')).map(t=>rrFor(t,t[t.outcome.toLowerCase()])).filter(v=>v!==null&&Number.isFinite(v));
   $('avgRR').textContent=rrs.length?'1:'+(rrs.reduce((a,b)=>a+b,0)/rrs.length).toFixed(2):'—';
   $('avgRRBox').classList.toggle('hidden',!isAdmin);
-  const liveOpen=trades.filter(t=>t.status==='OPEN');
+  const liveOpen=trades.filter(t=>t.status==='OPEN'||t.status==='PENDING');
   $('liveSignalList').innerHTML=liveOpen.length
     ? liveOpen.slice().reverse().map(tradeMarkup).join('')
     : '<div class="empty">No live signal right now.</div>';
   updateMenuAccount();
   listInto('recent',trades.slice(-5));
-  listInto('winsList',trades.filter(t=>t.status!=='LOSS'&&(t.status==='WIN'||tpHitsOf(t).length>0)));
+  listInto('winsList',trades.filter(t=>!['LOSS','PENDING','CANCELLED'].includes(t.status)&&(t.status==='WIN'||tpHitsOf(t).length>0)));
   listInto('lossesList',trades.filter(t=>t.status==='LOSS'));
   listInto('allList',trades);
   if(typeof updateTradeLivePrices==='function')updateTradeLivePrices();
@@ -612,7 +658,7 @@ async function loadTrades(){
   startTradeListener();
 }
 /* ---------- New signal notifications ---------- */
-let tradeListenerUnsub=null, knownTradeIds=new Set(), tradeListenerInitial=true;
+let tradeListenerUnsub=null, knownTradeIds=new Set(), knownTradeStatus=new Map(), tradeListenerInitial=true;
 function updateNotifBtn(){
   const btn=$('notifBtn'),state=$('notifState');if(!btn||!state)return;
   if(!('Notification' in window)){state.textContent='Not supported';btn.disabled=true;btn.textContent='Notifications not supported';return;}
@@ -625,7 +671,8 @@ function showTradeToast(t){
   let host=$('toastHost');
   if(!host){host=document.createElement('div');host.id='toastHost';document.body.appendChild(host);}
   const el=document.createElement('div');el.className='toast';
-  el.innerHTML='<strong>New Signal: '+esc(t.market)+' '+esc(t.direction)+'</strong><div class="muted">Entry '+esc(fmt(t.entry))+' · SL '+esc(fmt(t.sl))+' · TP1 '+esc(fmt(t.tp1))+'</div>';
+  const waiting=t.status==='PENDING'||isLimitOrder(t);
+  el.innerHTML='<strong>'+esc(t.toastTitle||('New '+(waiting?orderLabel(t).replace('BUY','Buy').replace('SELL','Sell')+' signal — waiting for entry':'Signal: '+t.market+' '+orderLabel(t))))+'</strong><div class="muted">'+esc(t.market)+' · Entry '+esc(fmt(t.entry))+' · SL '+esc(fmt(t.sl))+' · TP1 '+esc(fmt(t.tp1))+(waiting?' · Limit entry ka intezaar hai':'')+'</div>';
   el.addEventListener('click',()=>{window.focus();switchTab('overview');el.remove();});
   host.appendChild(el);
   setTimeout(()=>el.remove(),12000);
@@ -634,8 +681,9 @@ function notifyNewTrade(t){
   showTradeToast(t);
   if('Notification' in window&&Notification.permission==='granted'){
     try{
-      const n=new Notification('New Signal: '+t.market+' '+t.direction,{
-        body:'Entry '+fmt(t.entry)+' · SL '+fmt(t.sl)+' · TP1 '+fmt(t.tp1),
+      const waiting=t.status==='PENDING'||isLimitOrder(t);
+      const n=new Notification(t.toastTitle||('New '+(waiting?orderLabel(t)+' signal — waiting for entry':'Signal: '+t.market+' '+orderLabel(t))),{
+        body:t.market+' · Entry '+fmt(t.entry)+' · SL '+fmt(t.sl)+' · TP1 '+fmt(t.tp1)+(waiting?' · waiting for limit entry':''),
         tag:'trade-'+t.id
       });
       n.onclick=()=>{window.focus();switchTab('overview');n.close();};
@@ -644,21 +692,29 @@ function notifyNewTrade(t){
 }
 function startTradeListener(){
   if(tradeListenerUnsub||(!isAdmin&&!isApproved))return;
-  tradeListenerInitial=true;knownTradeIds=new Set();
+  tradeListenerInitial=true;knownTradeIds=new Set();knownTradeStatus=new Map();
   tradeListenerUnsub=onSnapshot(query(collection(db,'trades'),orderBy('created','asc')),snap=>{
     const docs=snap.docs.map(d=>({id:d.id,...d.data()}));
     if(tradeListenerInitial){
-      docs.forEach(t=>knownTradeIds.add(t.id));
+      docs.forEach(t=>{knownTradeIds.add(t.id);knownTradeStatus.set(t.id,t.status);});
       tradeListenerInitial=false;
       return;
     }
     let changed=false;
     for(const change of snap.docChanges()){
+      const docData={id:change.doc.id,...change.doc.data()};
       if(change.type==='added'&&!knownTradeIds.has(change.doc.id)){
         knownTradeIds.add(change.doc.id);
-        notifyNewTrade({id:change.doc.id,...change.doc.data()});
+        notifyNewTrade(docData);
         changed=true;
       }
+      if(change.type==='modified'&&knownTradeStatus.get(change.doc.id)==='PENDING'&&docData.status==='OPEN'&&!isAdmin){
+        notifyNewTrade({...docData,toastTitle:'Limit order activated: '+docData.market+' '+orderLabel(docData)});
+      }
+      if(change.type==='modified'&&knownTradeStatus.get(change.doc.id)==='PENDING'&&docData.status==='CANCELLED'&&!isAdmin){
+        showTradeToast({...docData,toastTitle:'Limit signal cancelled: '+docData.market+' '+orderLabel(docData)});
+      }
+      knownTradeStatus.set(change.doc.id,docData.status);
       if(change.type!=='added')changed=true;
     }
     if(changed){trades=docs;render();}
@@ -666,7 +722,7 @@ function startTradeListener(){
 }
 function stopTradeListener(){
   if(tradeListenerUnsub){tradeListenerUnsub();tradeListenerUnsub=null;}
-  knownTradeIds=new Set();tradeListenerInitial=true;
+  knownTradeIds=new Set();knownTradeStatus=new Map();tradeListenerInitial=true;
 }
 async function loadPublicStats(){
   const snap=await getDoc(doc(db,'publicStats','summary'));
@@ -857,16 +913,45 @@ $('tradeImage').addEventListener('change',()=>{
   if(f){prev.src=URL.createObjectURL(f);prev.style.display='block';}
   else{prev.removeAttribute('src');prev.style.display='none';}
 });
+let setupTypeManual=false;
+function setSetupChoice(v,manual){
+  $('setupType').value=v;
+  document.querySelectorAll('[data-setup-choice]').forEach(b=>b.classList.toggle('active',b.dataset.setupChoice===v));
+  if(manual)setupTypeManual=true;
+}
+function setOrderChoice(direction,orderType){
+  $('direction').value=direction;$('orderType').value=orderType;
+  document.querySelectorAll('[data-order-choice]').forEach(b=>b.classList.toggle('active',b.dataset.orderChoice===direction+'|'+orderType));
+  if(!setupTypeManual)setSetupChoice(direction==='BUY'?'Buy Setup':'Sell Setup',false);
+  const limit=orderType==='Limit';
+  $('entryLabel').textContent=limit?(direction==='BUY'?'Buy Limit Entry Price':'Sell Limit Entry Price'):'Entry Price';
+  $('orderTypeNote').textContent=limit
+    ?(direction==='BUY'?'Buy Limit: entry current price se neeche honi chahiye. Trade PENDING rahega, price entry par aate hi OPEN ho jayega (admin page open ho to).'
+      :'Sell Limit: entry current price se upar honi chahiye. Trade PENDING rahega, price entry par aate hi OPEN ho jayega (admin page open ho to).')
+    :'Market order: trade opens immediately (OPEN).';
+}
+document.querySelectorAll('[data-order-choice]').forEach(b=>b.addEventListener('click',()=>{
+  const [d,o]=b.dataset.orderChoice.split('|');setOrderChoice(d,o);
+}));
+document.querySelectorAll('[data-setup-choice]').forEach(b=>b.addEventListener('click',()=>setSetupChoice(b.dataset.setupChoice,true)));
+setOrderChoice('BUY','Market');
 $('tradeForm').addEventListener('submit',async e=>{
   e.preventDefault();if(!isAdmin){alert('Admin only');return;}
-  const direction=$('direction').value,entry=num($('entry').value),sl=num($('sl').value),tps=[1,2,3,4].map(i=>num($('tp'+i).value));
+  const direction=$('direction').value,orderType=$('orderType').value,setupType=$('setupType').value,entry=num($('entry').value),sl=num($('sl').value),tps=[1,2,3,4].map(i=>num($('tp'+i).value));
   if(entry===null||sl===null||!Number.isFinite(entry)||!Number.isFinite(sl)){alert('Enter valid Entry and SL prices.');return;}
   if(direction==='BUY'&&sl>=entry){alert('For a BUY trade, SL should be below Entry.');return;}
   if(direction==='SELL'&&sl<=entry){alert('For a SELL trade, SL should be above Entry.');return;}
   for(let i=0;i<4;i++)if(tps[i]!==null&&(!Number.isFinite(tps[i])||(direction==='BUY'&&tps[i]<=entry)||(direction==='SELL'&&tps[i]>=entry))){alert('Check TP'+(i+1)+' price for this direction.');return;}
+  if(orderType==='Limit'){
+    const livePx=liveState[$('market').value]?.price;
+    if(Number.isFinite(livePx)){
+      const wrongSide=direction==='BUY'?entry>=livePx:entry<=livePx;
+      if(wrongSide&&!confirm((direction==='BUY'?'Buy Limit entry ('+fmt(entry)+') current live price ('+fmt(livePx)+') se neeche honi chahiye.':'Sell Limit entry ('+fmt(entry)+') current live price ('+fmt(livePx)+') se upar honi chahiye.')+' Phir bhi isi entry ke saath limit save kar dein?'))return;
+    }
+  }
   let image=null;try{image=await readTradeImage($('tradeImage').files[0]);}catch(err){alert(err.message);return;}
-  const t={image,market:$('market').value,direction,entry,sl,tp1:tps[0],tp2:tps[1],tp3:tps[2],tp4:tps[3],notes:$('notes').value.trim(),status:'OPEN',outcome:null,tpHits:[],created:serverTimestamp(),createdBy:currentUser.uid};
-  try{await addDoc(collection(db,'trades'),t);e.target.reset();$('tradeImagePreview').style.display='none';await refreshAdmin();switchTab('all');}
+  const t={image,market:$('market').value,direction,orderType,setupType,source:'manual',entry,sl,tp1:tps[0],tp2:tps[1],tp3:tps[2],tp4:tps[3],notes:$('notes').value.trim(),status:orderType==='Limit'?'PENDING':'OPEN',outcome:null,tpHits:[],created:serverTimestamp(),createdBy:currentUser.uid};
+  try{await addDoc(collection(db,'trades'),t);e.target.reset();setupTypeManual=false;setOrderChoice('BUY','Market');$('tradeImagePreview').style.display='none';await refreshAdmin();switchTab(orderType==='Limit'?'overview':'all');}
   catch(err){alert('Could not save trade: '+err.message);}
 });
 
@@ -896,6 +981,10 @@ document.addEventListener('click',async e=>{
     if(b.dataset.action==='delete'){
       if(!confirm('Delete this trade permanently?'))return;
       await deleteDoc(doc(db,'trades',t.id));
+    }else if(b.dataset.action==='cancelLimit'){
+      if(t.status!=='PENDING')return;
+      if(!confirm('Cancel this pending '+orderLabel(t)+' limit signal? It will not count as win or loss.'))return;
+      await updateDoc(doc(db,'trades',t.id),{status:'CANCELLED',outcome:'Cancelled',cancelledAt:serverTimestamp()});
     }else{
       if(t.status!=='OPEN')return;
       const patch={};
@@ -1016,16 +1105,57 @@ function updateTradeLivePrices(onlyKey){
     const unit=market==='XAUUSD'?0.1:(market==='XAGUSD'?0.01:(market==='EURUSD'||market==='GBPUSD')?0.0001:1);
     const unitName=market==='XAUUSD'||market==='XAGUSD'||market==='EURUSD'||market==='GBPUSD'?'pips':'points';
     const fmtDist=v=>Math.abs(Math.round(v/unit))+' '+unitName;
-    let txt=(diff>=0?'+':'−')+fmtDist(diff)+' from entry';
-    const tp1=Number(el.dataset.tp1),sl=Number(el.dataset.sl);
-    if(Number.isFinite(tp1)&&tp1)txt+=' · TP1 '+fmtDist(tp1-price)+' away';
-    if(Number.isFinite(sl)&&sl)txt+=' · SL '+fmtDist(price-sl)+' away';
+    let txt;
+    if(el.dataset.status==='PENDING'){
+      txt='Waiting for '+(buy?'Buy':'Sell')+' Limit entry · '+fmtDist(entry-price)+' away from limit entry ('+fmt(entry)+')';
+    }else{
+      txt=(diff>=0?'+':'−')+fmtDist(diff)+' from entry';
+      const tp1=Number(el.dataset.tp1),sl=Number(el.dataset.sl);
+      if(Number.isFinite(tp1)&&tp1)txt+=' · TP1 '+fmtDist(tp1-price)+' away';
+      if(Number.isFinite(sl)&&sl)txt+=' · SL '+fmtDist(price-sl)+' away';
+    }
     detail.textContent=txt;
   });
 }
 const autoHitBusy=new Set();
+function limitExpired(t){
+  if(t.status!=='PENDING')return false;
+  const exp=Number(t.expiresAtMs);
+  return Number.isFinite(exp)&&exp>0&&Date.now()>=exp;
+}
+async function expirePendingLimits(){
+  if(!isAdmin||!currentUser)return;
+  for(const t of trades){
+    if(!limitExpired(t)||autoHitBusy.has(t.id))continue;
+    autoHitBusy.add(t.id);
+    try{
+      await updateDoc(doc(db,'trades',t.id),{status:'CANCELLED',outcome:'Expired (12h, entry not hit)',cancelledAt:serverTimestamp()});
+      showTradeToast({...t,status:'CANCELLED',toastTitle:'Limit signal expired: '+t.market+' '+orderLabel(t)});
+      await refreshAdmin();
+    }catch(e){console.warn('Limit expiry failed',e);}
+    finally{autoHitBusy.delete(t.id);}
+  }
+}
+setInterval(expirePendingLimits,60000);
 async function checkAutoHits(symbol,price){
   if(!isAdmin||!currentUser)return;
+  // 1) Pending limit orders: expiry first, then activation. TP/SL never
+  //    trigger before activation.
+  for(const t of trades){
+    if(t.status!=='PENDING'||t.market!==symbol||autoHitBusy.has(t.id))continue;
+    if(limitExpired(t)){expirePendingLimits();continue;}
+    const buy=t.direction==='BUY';
+    const reached=buy?price<=Number(t.entry):price>=Number(t.entry);
+    if(!reached)continue;
+    autoHitBusy.add(t.id);
+    try{
+      await updateDoc(doc(db,'trades',t.id),{status:'OPEN',activatedAt:serverTimestamp(),outcome:null});
+      notifyNewTrade({...t,status:'OPEN',toastTitle:'Limit order activated: '+t.market+' '+orderLabel(t)});
+      await refreshAdmin();
+    }catch(e){console.warn('Limit activation failed',e);}
+    finally{autoHitBusy.delete(t.id);}
+  }
+  // 2) Open trades: automatic TP/SL marking (unchanged).
   for(const t of trades){
     if(t.status!=='OPEN'||t.market!==symbol||autoHitBusy.has(t.id))continue;
     const buy=t.direction==='BUY';
@@ -1124,10 +1254,12 @@ function isSmcTrade(t){
   return n.startsWith('Auto SMC:')||n.startsWith('SMC')||n.includes('SMC setup');
 }
 function activeUnresolvedSmcSignal(){
-  return trades.find(t=>t.status==='OPEN'&&isSmcTrade(t)&&tpHitsOf(t).length===0)||null;
+  return trades.find(t=>isSmcTrade(t)&&((t.status==='OPEN'&&tpHitsOf(t).length===0)||t.status==='PENDING'))||null;
 }
 function smcBlockMessage(t){
-  return 'Waiting for previous signal TP/SL: '+t.market+' '+t.direction+' @ '+fmt(t.entry)
+  if(t.status==='PENDING')return 'Waiting for previous '+orderLabel(t)+' entry: '+t.market+' '+orderLabel(t)+' @ '+fmt(t.entry)
+    +' — no new SMC signal will be generated until this limit activates and hits TP1/SL, or it is cancelled/expires (12 hours).';
+  return 'Waiting for previous signal TP/SL: '+t.market+' '+orderLabel(t)+' @ '+fmt(t.entry)
     +' — no new SMC signal will be generated until this signal hits TP1 or SL.';
 }
 function smcCountdownText(sec){const m=Math.floor(sec/60),r=sec%60;return m+':'+String(r).padStart(2,'0');}
@@ -1768,11 +1900,17 @@ function analyseSmc(data,market){
   const buyS=scoreDir('BUY'),sellS=scoreDir('SELL');
   const best=buyS.score>=sellS.score?buyS:sellS;
   const direction=best.dir,buy=direction==='BUY';
-  let entry=price;
+  let entry=price,orderType='Market';
   if(best.zone){
     const edge=buy?best.zone.hi:best.zone.lo;
-    if(Math.abs(price-edge)/price<0.0005)entry=edge;
+    const limitDist=buy?(price-edge)/price:(edge-price)/price; // >0 = zone edge is on the limit side
+    if(limitDist>0.0005){entry=edge;orderType='Limit';}
+    else if(Math.abs(price-edge)/price<0.0005)entry=edge;
   }
+  const setupType=buy?'Buy Setup':'Sell Setup';
+  const orderNote=orderType==='Limit'
+    ?' '+(buy?'Buy':'Sell')+' Limit entry at the zone edge — wait for price to come to entry; do not chase market price. Limit expires after 12 hours if entry is not hit.'
+    :' Market entry at current price.';
   const isGold=market==='XAUUSD';
   const cfg=SMC_MARKETS[market]||{};
   // Structure-based SL: as small as honestly possible, but never inside the
@@ -1831,14 +1969,14 @@ function analyseSmc(data,market){
   const tpDist=isGold?[6,10,15,25]:[0.0015,0.0025,0.00375,0.00625].map(x=>price*x); // Gold TP 60/100/150/250 pips; others same % of price (TP1 ~0.15%)
   const sign=buy?1:-1,dec=(cfg.dec!==undefined?cfg.dec:2),round=v=>Number(v.toFixed(dec));
   return {
-    market,direction,entry:round(entry),sl:round(entry-sign*slDist),
+    market,direction,orderType,setupType,currentPrice:round(price),entry:round(entry),sl:round(entry-sign*slDist),
     tp1:round(entry+sign*tpDist[0]),tp2:round(entry+sign*tpDist[1]),
     tp3:round(entry+sign*tpDist[2]),tp4:round(entry+sign*tpDist[3]),
     dec,slPips,slReason,slTooWide,
     score:best.score,htfTap:best.htfTap,m1Mss:best.mss,liquiditySweep:best.sweep,choch:best.choch,crt:best.crt,
     htfOpposition:best.htfOpposition,tfAgree:best.tfAgree,tfTotal:best.tfTotal,tfText:best.tfText,
     noTrade,missing,pressure:pressureSummary(data),
-    reason:(noTrade?'NO TRADE — weak setup. ':'')+(buy?'Bullish':'Bearish')+' SMC/CRT/ICT setup (score '+best.score+'/10): '+(best.reasons.length?best.reasons.join(', '):'no strong confluence yet')+'. '+slReason
+    reason:(noTrade?'NO TRADE — weak setup. ':'')+(buy?'Bullish':'Bearish')+' SMC/CRT/ICT setup (score '+best.score+'/10): '+(best.reasons.length?best.reasons.join(', '):'no strong confluence yet')+'. '+slReason+orderNote
   };
 }
 async function generateSmcSignal(resume){
@@ -1909,9 +2047,10 @@ async function generateSmcSignal(resume){
       return;
     }
     box.innerHTML=
-      '<div class="smc-dir '+dirClass+'">'+sig.market+' · '+sig.direction+' <span class="chip">Score '+sig.score+'/10</span></div>'
+      '<div class="smc-dir '+dirClass+'">'+sig.market+' · '+orderLabel(sig)+' <span class="chip">Score '+sig.score+'/10</span> <span class="chip">'+esc(sig.setupType)+'</span></div>'
+      +(sig.orderType==='Limit'?'<p class="muted" style="margin:0 0 8px"><strong>'+(sig.direction==='BUY'?'Buy':'Sell')+' Limit — waiting for entry.</strong> Current price '+smcFmt(sig.currentPrice,sig.dec)+', limit entry '+smcFmt(sig.entry,sig.dec)+'. Publish karne par signal PENDING rahega; price entry par aate hi OPEN ho jayega. 12 ghante mein entry na aaye to limit expire/cancel ho jayega.</p>':'')
       +'<div class="smc-grid">'
-      +'<div><small>ENTRY</small><strong>'+smcFmt(sig.entry,sig.dec)+'</strong></div>'
+      +'<div><small>'+(sig.orderType==='Limit'?'LIMIT ENTRY':'ENTRY')+'</small><strong>'+smcFmt(sig.entry,sig.dec)+'</strong></div>'
       +'<div><small>SL'+(sig.slPips?' ('+sig.slPips+' pips)':'')+'</small><strong>'+smcFmt(sig.sl,sig.dec)+'</strong></div>'
       +'<div><small>TP1</small><strong>'+smcFmt(sig.tp1,sig.dec)+'</strong></div>'
       +'<div><small>TP2</small><strong>'+smcFmt(sig.tp2,sig.dec)+'</strong></div>'
@@ -1942,18 +2081,22 @@ $('smcCancelBtn').addEventListener('click',()=>{if(smcBusy)smcCancelRequested=tr
 $('smcPublishBtn').addEventListener('click',async()=>{
   if(!isAdmin||!currentUser||!lastSmcSignal||lastSmcSignal.noTrade){alert('No publishable signal — weak setups are not published.');return;}
   const s2=lastSmcSignal;
-  if(!confirm('Publish this '+s2.market+' '+s2.direction+' signal for members?'))return;
+  if(!confirm('Publish this '+s2.market+' '+orderLabel(s2)+' signal for members?'))return;
   try{
     await addDoc(collection(db,'trades'),{
-      market:s2.market,direction:s2.direction,entry:s2.entry,sl:s2.sl,
+      market:s2.market,direction:s2.direction,orderType:s2.orderType||'Market',setupType:s2.setupType||setupLabel(s2),source:'smc',
+      entry:s2.entry,sl:s2.sl,
       tp1:s2.tp1,tp2:s2.tp2,tp3:s2.tp3,tp4:s2.tp4,
-      notes:s2.reason,status:'OPEN',outcome:null,tpHits:[],image:null,
+      notes:s2.reason,status:s2.orderType==='Limit'?'PENDING':'OPEN',outcome:null,tpHits:[],image:null,
+      expiresAtMs:s2.orderType==='Limit'?Date.now()+12*60*60*1000:null,
       created:serverTimestamp(),createdBy:currentUser.uid
     });
     lastSmcSignal=null;clearSmcRequest();
     await refreshAdmin();
     updateSmcGenerateBtn();
-    alert('Signal published. TP/SL will be marked automatically from live prices while this admin page stays open.');
+    alert(s2.orderType==='Limit'
+      ?'Limit signal published (PENDING — waiting for entry). Price entry par aate hi ye OPEN ho jayega, phir TP/SL auto mark honge — jab tak admin page open rahe. 12 ghante mein entry na aaye to expire ho jayega.'
+      :'Signal published. TP/SL will be marked automatically from live prices while this admin page stays open.');
   }catch(e){alert('Could not publish signal: '+e.message);}
 });
 updateSmcPublishBtn();
@@ -1981,7 +2124,7 @@ async function setupPushNotifications(){
       pushForegroundBound=true;
       onMessage(messaging,payload=>{
         const d=payload.data||{};
-        if(d.market)showTradeToast({market:d.market,direction:d.direction||'',entry:d.entry,sl:d.sl,tp1:d.tp1});
+        if(d.market)showTradeToast({market:d.market,direction:d.direction||'',orderType:d.orderType||'Market',status:d.status||'',entry:d.entry,sl:d.sl,tp1:d.tp1});
         else if(payload.notification)showTradeToast({market:payload.notification.title||'Signal',direction:'',entry:'',sl:'',tp1:''});
       });
     }
@@ -2029,9 +2172,11 @@ function tradeTimeMs(t){
 }
 async function publishSmcTrade(sig,auto){
   await addDoc(collection(db,'trades'),{
-    market:sig.market,direction:sig.direction,entry:sig.entry,sl:sig.sl,
+    market:sig.market,direction:sig.direction,orderType:sig.orderType||'Market',setupType:sig.setupType||setupLabel(sig),source:'smc',
+    entry:sig.entry,sl:sig.sl,
     tp1:sig.tp1,tp2:sig.tp2,tp3:sig.tp3,tp4:sig.tp4,
-    notes:(auto?'Auto SMC: ':'')+sig.reason,status:'OPEN',outcome:null,tpHits:[],image:null,
+    notes:(auto?'Auto SMC: ':'')+sig.reason,status:sig.orderType==='Limit'?'PENDING':'OPEN',outcome:null,tpHits:[],image:null,
+    expiresAtMs:sig.orderType==='Limit'?Date.now()+12*60*60*1000:null,
     created:serverTimestamp(),createdBy:currentUser.uid
   });
 }
@@ -2058,7 +2203,7 @@ async function runAutoSignals(){
       try{
         if(!data)throw new Error('data unavailable');
         const sig=analyseSmc(data,market);
-        checked.push(market+' '+(sig.noTrade?'NO TRADE':sig.direction)+' score '+sig.score+'/10');
+        checked.push(market+' '+(sig.noTrade?'NO TRADE':orderLabel(sig))+' score '+sig.score+'/10');
         const quality=!sig.noTrade&&sig.score>=8&&(!sig.htfOpposition||sig.score>=8)&&(sig.htfTap||sig.liquiditySweep||sig.crt)&&(sig.m1Mss||sig.choch||sig.crt); // never auto-publish against strong H4/D1 opposition unless still 80%+ after penalty
         if(!quality)continue;
         const duplicate=trades.some(t=>t.market===sig.market&&t.direction===sig.direction
@@ -2072,7 +2217,7 @@ async function runAutoSignals(){
     }
     if(published){
       await refreshAdmin();
-      status.textContent='Last auto-check '+now.toLocaleTimeString()+': Published '+published.market+' '+published.direction+' (score '+published.score+'/10). Members with notifications on have been alerted.';
+      status.textContent='Last auto-check '+now.toLocaleTimeString()+': Published '+published.market+' '+orderLabel(published)+(published.orderType==='Limit'?' (PENDING — waiting for entry)':'')+' (score '+published.score+'/10). Members with notifications on have been alerted.';
     }else{
       status.textContent='Last auto-check '+now.toLocaleTimeString()+': No high-quality setup ('+checked.join(' · ')+'). Checking again in 60 seconds.';
     }
