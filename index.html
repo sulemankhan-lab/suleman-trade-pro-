@@ -325,7 +325,10 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
 .news-title{font-weight:800;font-size:15.5px}
 .impact-high{background:var(--red-soft);color:#ffb3ba;border:1px solid rgba(251,122,134,.5)}
 .impact-medium{background:var(--gold-soft);color:#f7d98a;border:1px solid rgba(240,199,94,.5)}
-.news-times{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+.news-times{display:flex;flex-direction:column;gap:5px;margin-top:10px}
+.news-time-line{font-size:15px;font-weight:700}
+.news-time-line.pk{color:var(--gold);font-size:16px}
+.news-countdown{font-size:12px;color:var(--muted)}
 .news-analysis{border:1px solid rgba(240,199,94,.45);border-radius:14px;padding:14px 16px;background:linear-gradient(150deg,rgba(74,58,24,.4),rgba(18,27,44,.96));margin-bottom:10px}
 .news-analysis pre{white-space:pre-wrap;font-family:inherit;font-size:13.5px;line-height:1.55;margin:8px 0;color:var(--txt)}
 </style></head>
@@ -473,7 +476,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
 <section id="members" class="panel hidden"><div class="card"><div class="sectionhead"><h3>Member management</h3><span class="chip">ADMIN ONLY</span></div><p class="muted">New registrations appear here as PENDING. Approve members to show complete trade details. Blocked members cannot access trade data.</p><button class="btn secondary small" id="refreshMembersBtn" type="button">Refresh registrations</button><div id="membersList"></div></div></section>
 
 <section id="news" class="panel hidden"><div class="card">
-  <div class="sectionhead"><div><h3>📰 News — Economic Calendar</h3><p class="muted">Kab news hai, kis pair par asar hoga — Pakistan time aur New York time dono mein. High aur Medium impact news (USD, EUR, GBP).</p></div><span class="chip">NEWS</span></div>
+  <div class="sectionhead"><div><h3>📰 News — Economic Calendar</h3><p class="muted">News kis date ko aur kis exact time par hai — pehle 🇵🇰 Pakistan ka date/time, phir 🇺🇸 New York ka. Kis pair par asar hoga ye bhi likha hai. High aur Medium impact news (USD, EUR, GBP).</p></div><span class="chip">NEWS</span></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
     <button type="button" class="btn secondary small" id="newsRefreshBtn" style="margin:0">↻ Refresh calendar</button>
     <button type="button" class="btn small hidden" id="newsAnalyseNextBtn" style="margin:0">Analyse next major USD news (admin)</button>
@@ -539,7 +542,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
 <div class="notice"><strong>Important:</strong> This website automatically activates Buy Limit / Sell Limit orders when live price reaches the limit entry, and detects TP1, TP2, TP3, TP4 and SL hits from live market prices while the admin page is open. Pending limit signals wait for entry (SMC limits expire after 12 hours if entry is not hit). Live prices may differ slightly from your broker, so always confirm on your own chart before trading. <span id="dataNotice">Your account view is protected by Firestore rules.</span></div>
 <div class="notice"><button class="btn secondary small" id="signOutBtn">Sign Out</button> <span id="roleLabel" class="muted"></span></div>
 </main></div>
-<footer>© Suleman Trade Pro · Version 0.6 · Trade journal with live prices and automatic TP/SL tracking</footer>
+<footer>© Suleman Trade Pro · Version 0.7 · Trade journal with live prices and automatic TP/SL tracking</footer>
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
@@ -2730,8 +2733,20 @@ let newsEvents=[], newsLoadedAt=0, newsSourceNote='', newsDraft=null;
 let newsPublished=[], newsListenerUnsub=null, newsListenerRole='', newsKnownIds=new Set(), newsListenerInitial=true;
 const NEWS_PAIRS={USD:'Gold · Silver · BTC · EURUSD · GBPUSD',EUR:'EURUSD (Gold/BTC par bhi asar ho sakta hai)',GBP:'GBPUSD (Gold/BTC par bhi asar ho sakta hai)'};
 function newsFmtTZ(ms,tz){
-  try{return new Intl.DateTimeFormat('en-GB',{timeZone:tz,weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit',hour12:true}).format(new Date(ms));}
-  catch(e){return new Date(ms).toLocaleString();}
+  // Exact date + day + time, e.g. "Tuesday, 22 December 2026 — 6:30 PM"
+  try{
+    const d=new Date(ms);
+    const datePart=new Intl.DateTimeFormat('en-GB',{timeZone:tz,weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(d);
+    const timePart=new Intl.DateTimeFormat('en-US',{timeZone:tz,hour:'numeric',minute:'2-digit',hour12:true}).format(d);
+    return datePart+' — '+timePart;
+  }catch(e){return new Date(ms).toLocaleString();}
+}
+function newsTimesHtml(ms){
+  // Pakistan exact date/time FIRST, then New York; countdown small secondary only.
+  return '<div class="news-times">'
+    +'<div class="news-time-line pk">🇵🇰 Pakistan: '+esc(newsFmtTZ(ms,'Asia/Karachi'))+'</div>'
+    +'<div class="news-time-line">🇺🇸 New York: '+esc(newsFmtTZ(ms,'America/New_York'))+'</div>'
+    +'<div class="news-countdown">('+esc(newsCountdown(ms))+')</div></div>';
 }
 function newsCountdown(ms){
   const diff=ms-Date.now(), abs=Math.abs(diff);
@@ -2756,23 +2771,23 @@ async function fetchNewsCalendarRaw(){
   return null;
 }
 const NEWS_TEMPLATE=[
- {title:'US CPI / Core CPI (inflation)',country:'USD',impact:'High',ny:'8:30 AM',note:'Har month, date badalti hai'},
- {title:'US Non-Farm Payrolls (NFP) + Unemployment Rate',country:'USD',impact:'High',ny:'8:30 AM',note:'Aam tor par month ka pehla Friday'},
- {title:'US PPI / Retail Sales / GDP',country:'USD',impact:'High',ny:'8:30 AM',note:'Har month, date badalti hai'},
- {title:'FOMC Interest Rate Decision + Press Conference',country:'USD',impact:'High',ny:'2:00 PM (press conference 2:30 PM)',note:'Saal mein 8 dafa'},
- {title:'US Unemployment Claims',country:'USD',impact:'Medium',ny:'8:30 AM',note:'Har Thursday'},
- {title:'ISM Manufacturing / Services PMI',country:'USD',impact:'Medium',ny:'10:00 AM',note:'Month ke shuru mein'},
- {title:'ECB Interest Rate Decision',country:'EUR',impact:'High',ny:'8:15 AM',note:'Saal mein 8 dafa'},
- {title:'Bank of England Interest Rate Decision',country:'GBP',impact:'High',ny:'7:00 AM',note:'Saal mein 8 dafa'}
+ {title:'US CPI / Core CPI (inflation)',country:'USD',impact:'High',ny:'8:30 AM',pk:'5:30 PM (summer) / 6:30 PM (winter)',note:'Har month, date badalti hai'},
+ {title:'US Non-Farm Payrolls (NFP) + Unemployment Rate',country:'USD',impact:'High',ny:'8:30 AM',pk:'5:30 PM (summer) / 6:30 PM (winter)',note:'Aam tor par month ka pehla Friday'},
+ {title:'US PPI / Retail Sales / GDP',country:'USD',impact:'High',ny:'8:30 AM',pk:'5:30 PM (summer) / 6:30 PM (winter)',note:'Har month, date badalti hai'},
+ {title:'FOMC Interest Rate Decision + Press Conference',country:'USD',impact:'High',ny:'2:00 PM (press conference 2:30 PM)',pk:'11:00 PM (summer) / 12:00 AM (winter), press conference 11:30 PM / 12:30 AM',note:'Saal mein 8 dafa'},
+ {title:'US Unemployment Claims',country:'USD',impact:'Medium',ny:'8:30 AM',pk:'5:30 PM (summer) / 6:30 PM (winter)',note:'Har Thursday'},
+ {title:'ISM Manufacturing / Services PMI',country:'USD',impact:'Medium',ny:'10:00 AM',pk:'7:00 PM (summer) / 8:00 PM (winter)',note:'Month ke shuru mein'},
+ {title:'ECB Interest Rate Decision',country:'EUR',impact:'High',ny:'8:15 AM',pk:'5:15 PM (summer) / 6:15 PM (winter)',note:'Saal mein 8 dafa'},
+ {title:'Bank of England Interest Rate Decision',country:'GBP',impact:'High',ny:'7:00 AM',pk:'4:00 PM (summer) / 5:00 PM (winter)',note:'Saal mein 8 dafa'}
 ];
 function newsTemplateHtml(reason){
   // Pakistan is 9-10 hours ahead of New York depending on US daylight saving.
-  let pkNote='Pakistan time New York se taqreeban 9-10 ghante aage hota hai (8:30 AM New York = shaam 5:30 ya 6:30 Pakistan).';
-  return '<p class="muted" style="margin:0 0 10px"><strong>'+esc(reason)+'</strong> Neeche aam (recurring) high-impact news ka schedule hai — ye template hai, pakki date nahi. '+esc(pkNote)+' Pakki date/time ke liye calendar refresh karein ya ForexFactory par confirm karein.</p>'
+  return '<p class="muted" style="margin:0 0 10px"><strong>'+esc(reason)+'</strong> Neeche aam (recurring) high-impact news ka schedule hai — in ki date abhi confirm nahi hai, sirf aam waqt diya hai (Pakistan ka waqt pehle, phir New York). Pakki date aur exact waqt ke liye calendar refresh karein ya ForexFactory par confirm karein.</p>'
     +NEWS_TEMPLATE.map(ev=>'<div class="news-item"><div class="news-top"><div><div class="news-title">'+esc(ev.title)+'</div>'
       +'<div class="muted">'+esc(ev.country)+' · Asar: '+esc(NEWS_PAIRS[ev.country]||ev.country)+' · '+esc(ev.note)+'</div></div>'
       +'<span class="badge '+(ev.impact==='High'?'impact-high':'impact-medium')+'">'+esc(ev.impact.toUpperCase())+' IMPACT</span></div>'
-      +'<div class="news-times"><span class="order-chip">🇺🇸 New York: '+esc(ev.ny)+'</span><span class="order-chip limit">🇵🇰 Pakistan: New York se 9-10 ghante aage</span></div></div>').join('');
+      +'<div class="news-times"><div class="news-time-line pk">🇵🇰 Pakistan: date abhi confirm nahi — aam waqt '+esc(ev.pk||'')+'</div>'
+      +'<div class="news-time-line">🇺🇸 New York: date not confirmed yet — usual time '+esc(ev.ny)+'</div></div></div>').join('');
 }
 function renderNewsList(){
   const host=$('newsList');if(!host)return;
@@ -2790,9 +2805,7 @@ function renderNewsList(){
       +'<div class="muted">'+esc(ev.country)+' · Asar: '+esc(NEWS_PAIRS[ev.country]||ev.country)
       +(ev.forecast?' · Forecast: '+esc(ev.forecast):'')+(ev.previous?' · Previous: '+esc(ev.previous):'')+'</div></div>'
       +'<span class="badge '+(ev.impact==='High'?'impact-high':'impact-medium')+'">'+esc(String(ev.impact).toUpperCase())+' IMPACT</span></div>'
-      +'<div class="news-times"><span class="order-chip limit">🇵🇰 Pakistan: '+esc(newsFmtTZ(ms,'Asia/Karachi'))+'</span>'
-      +'<span class="order-chip">🇺🇸 New York: '+esc(newsFmtTZ(ms,'America/New_York'))+'</span>'
-      +'<span class="order-chip">'+esc(newsCountdown(ms))+'</span></div>'
+      +newsTimesHtml(ms)
       +(isAdmin?'<div class="actions"><button type="button" class="btn secondary small" data-news-analyse="'+i+'">Analyse news (admin only)</button></div>':'')
       +'</div>';
   }).join('');
@@ -2858,7 +2871,8 @@ async function analyseNewsEvent(ev){
     const ms=Date.parse(ev.date);
     const lines=[
       '📰 '+ev.title+' ('+ev.country+', '+ev.impact+' impact)',
-      '🇵🇰 Pakistan time: '+newsFmtTZ(ms,'Asia/Karachi')+' · 🇺🇸 New York time: '+newsFmtTZ(ms,'America/New_York')+' ('+newsCountdown(ms)+')',
+      '🇵🇰 Pakistan: '+newsFmtTZ(ms,'Asia/Karachi'),
+      '🇺🇸 New York: '+newsFmtTZ(ms,'America/New_York')+' ('+newsCountdown(ms)+')',
       (ev.forecast?'Forecast: '+ev.forecast+' · ':'')+(ev.previous?'Previous: '+ev.previous:''),
       '',
       'Current bias: '+bias+' — confidence '+confidence+'% (ye sirf bias hai, guarantee nahi)',
@@ -2933,6 +2947,7 @@ function renderPublishedNews(){
   if(!items.length){host.innerHTML='<div class="empty">Abhi koi published news analysis nahi hai.</div>';return;}
   host.innerHTML=items.map(item=>'<div class="news-analysis"><div class="news-top"><strong>'+esc(item.eventTitle||'News analysis')+'</strong>'
     +'<span class="chip">'+(item.published?'PUBLISHED':'UNPUBLISHED — sirf admin')+'</span></div>'
+    +(item.eventDateMs?newsTimesHtml(Number(item.eventDateMs)):'')
     +'<pre>'+esc(item.analysisText||'')+'</pre>'
     +(isAdmin?'<div class="actions">'
       +(item.published?'<button type="button" class="btn secondary small" data-news-unpublish="'+esc(item.id)+'">Unpublish</button>'
