@@ -197,6 +197,8 @@ textarea{min-height:76px;resize:vertical}
 .trade-live{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:9px 0;padding:8px 11px;border:1px solid var(--line);border-radius:10px;background:#0b1524;font-size:12.5px}
 .trade-live b{font-family:Manrope,Inter,sans-serif;font-size:15px}
 .trade-live .tl-up{color:#38c995}.trade-live .tl-down{color:#f1767d}
+.result-line{margin:9px 0;padding:8px 11px;border:1px solid var(--line);border-radius:10px;background:#0b1524;font-size:13.5px;font-weight:700}
+.pips-win{color:#38c995}.pips-loss{color:#f1767d}.pips-be{color:var(--gold)}
 .levels{display:flex;flex-wrap:wrap;gap:7px;margin:11px 0}
 .level{background:rgba(6,12,22,.8);border:1px solid var(--line);border-radius:9px;padding:5px 10px;
   font-size:12px;color:#d3e0f2;font-variant-numeric:tabular-nums}
@@ -447,7 +449,9 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
  <div class="card" style="margin-top:14px"><div class="sectionhead"><h3>Performance summary</h3><span class="chip">AUTO CALCULATED</span></div><div class="stats" style="grid-template-columns:repeat(2,1fr)">
   <div><small class="muted">Win rate</small><div id="winRate" style="font-size:26px;font-weight:800;font-family:Manrope,Inter,sans-serif">—</div></div>
   <div id="avgRRBox"><small class="muted">Average recorded R:R</small><div id="avgRR" style="font-size:26px;font-weight:800;font-family:Manrope,Inter,sans-serif">—</div></div>
- </div><p class="muted">Win rate uses closed trades only. Open trades are not counted as wins or losses.</p></div>
+  <div id="goldPipsBox"><small class="muted">Gold net pips (closed)</small><div id="goldPips" style="font-size:26px;font-weight:800;font-family:Manrope,Inter,sans-serif">—</div><div class="sub" id="goldPipsSub">Won 0 · Lost 0 pips</div></div>
+  <div id="otherPipsBox"><small class="muted">Other pairs net (closed)</small><div id="otherPips" style="font-size:20px;font-weight:800;font-family:Manrope,Inter,sans-serif">—</div><div class="sub" id="otherPipsSub">Silver/Forex pips · Crypto points</div></div>
+ </div><p class="muted">Win rate uses closed trades only. Open trades are not counted as wins or losses. Pips: Gold 10 pips = $1 move, Silver 1 pip = $0.01, EUR/GBP 1 pip = 0.0001; crypto shows points.</p></div>
  <div class="card" style="margin-top:14px"><div class="sectionhead"><h3>Recent trades</h3><span class="chip">LATEST</span></div><div id="recent"></div></div>
 </section>
 
@@ -585,7 +589,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
 <div class="notice"><strong>Important:</strong> This website automatically activates Buy Limit / Sell Limit orders when live price reaches the limit entry, and detects TP1, TP2, TP3, TP4 and SL hits from live market prices while the admin page is open. Pending limit signals wait for entry (SMC limits expire after 12 hours if entry is not hit). Live prices may differ slightly from your broker, so always confirm on your own chart before trading. <span id="dataNotice">Your account view is protected by Firestore rules.</span></div>
 <div class="notice"><button class="btn secondary small" id="signOutBtn">Sign Out</button> <span id="roleLabel" class="muted"></span></div>
 </main></div>
-<footer>© Suleman Trade Pro · Version 1.3 · Trade journal with live prices and automatic TP/SL tracking</footer>
+<footer>© Suleman Trade Pro · Version 1.4 · Trade journal with live prices and automatic TP/SL tracking</footer>
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
@@ -856,6 +860,56 @@ function setupLabel(t){
   if(t.setupType)return t.setupType;
   return String(t.direction||'').toUpperCase()==='SELL'?'Sell Setup':'Buy Setup';
 }
+function pipUnit(market){return market==='XAUUSD'?0.1:market==='XAGUSD'?0.01:(market==='EURUSD'||market==='GBPUSD')?0.0001:1;}
+function pipName(market){return ['XAUUSD','XAGUSD','EURUSD','GBPUSD'].includes(market)?'pips':'points';}
+function pipsAt(t,price){
+  const entry=Number(t.entry),px=Number(price);
+  if(!Number.isFinite(entry)||!Number.isFinite(px))return null;
+  const diff=String(t.direction||'').toUpperCase()==='SELL'?entry-px:px-entry;
+  return diff/pipUnit(t.market);
+}
+function fmtPips(t,price){
+  const v=pipsAt(t,price);if(v===null)return '';
+  const r=Math.round(v),sign=r>0?'+':r<0?'−':'';
+  let out=sign+Math.abs(r)+' '+pipName(t.market);
+  if(pipName(t.market)==='points'&&Number(t.entry))out+=' ('+(v>=0?'+':'−')+Math.abs(v*pipUnit(t.market)/Number(t.entry)*100).toFixed(2)+'%)';
+  return out;
+}
+function pipsClass(v){return v>0?'pips-win':v<0?'pips-loss':'pips-be';}
+function tradeResultHtml(t,hits){
+  const parts=[];
+  for(const n of hits){
+    const px=t['tp'+n];if(px===null||px===undefined)continue;
+    parts.push('<span class="pips-win">TP'+n+' hit · '+esc(fmtPips(t,px))+'</span>');
+  }
+  if(t.status==='LOSS'){
+    const px=(t.closedPrice!==null&&t.closedPrice!==undefined)?t.closedPrice:t.sl;
+    const v=pipsAt(t,px);
+    parts.push('<span class="'+pipsClass(v)+'">'+(t.outcome==='Closed early'?'Closed early':'SL hit')+' · '+esc(fmtPips(t,px))+(v<0?' loss':'')+'</span>');
+  }else if(t.status==='WIN'&&t.closedPrice!==null&&t.closedPrice!==undefined){
+    const v=pipsAt(t,t.closedPrice);
+    if(Math.round(v)===0)parts.push('<span class="pips-be">Break even close · 0 '+pipName(t.market)+'</span>');
+    else if(t.outcome==='Closed early')parts.push('<span class="'+pipsClass(v)+'">Closed early · '+esc(fmtPips(t,t.closedPrice))+' profit</span>');
+  }else if(t.status==='OPEN'&&!hits.length){
+    parts.push('<span class="muted">Running:</span> <span class="tl-live-pips" data-pips-market="'+esc(t.market)+'" data-entry="'+esc(t.entry)+'" data-direction="'+esc(t.direction)+'">live '+pipName(t.market)+' waiting…</span>');
+  }else if(t.status==='PENDING'){
+    parts.push('<span class="muted">Entry se door:</span> <span class="tl-live-pips" data-pips-market="'+esc(t.market)+'" data-entry="'+esc(t.entry)+'" data-direction="'+esc(t.direction)+'" data-pending="1">waiting…</span>');
+  }else if(t.status==='CANCELLED'){
+    parts.push('<span class="muted">Cancelled · 0 '+pipName(t.market)+'</span>');
+  }
+  return parts.length?'<div class="result-line">'+parts.join(' &nbsp;·&nbsp; ')+'</div>':'';
+}
+function closedResultPips(t){
+  if(t.status!=='WIN'&&t.status!=='LOSS')return null;
+  let px=(t.closedPrice!==null&&t.closedPrice!==undefined)?t.closedPrice:null;
+  if(px===null){
+    const hits=tpHitsOf(t);
+    if(t.status==='WIN'&&hits.length)px=t['tp'+Math.max(...hits)];
+    else if(t.status==='LOSS')px=t.sl;
+    else return null;
+  }
+  return pipsAt(t,px);
+}
 function tradeMarkup(t){
   const hits=tpHitsOf(t), hitText=hits.map(n=>'TP'+n+' HIT').join(' · ');
   const side=t.direction==='BUY'?'buy':'sell';
@@ -900,7 +954,7 @@ function tradeMarkup(t){
   const beBadge=(Number(t.sl)===Number(t.entry))?'<div><span class="be-badge">SL moved to break even (entry price)</span></div>':'';
   const slBadge=(t.slAutoImproved&&t.status==='OPEN')?'<div><span class="sl-badge">SL auto-improved → '+esc(fmt(t.sl))+(t.slImprovedLabel?' ('+esc(t.slImprovedLabel)+')':'')+'</span></div>':'';
   const orderChips=`<div class="order-chips"><span class="order-chip${isLimitOrder(t)?' limit':''}">${esc(orderLabel(t))}</span><span class="order-chip">${esc(setupLabel(t))}</span>${t.status==='PENDING'?'<span class="order-chip limit">Waiting for entry</span>':''}</div>`;
-  return `<article class="trade"${(t.status==='OPEN'||t.status==='PENDING')?` data-seen-trade="${esc(t.id)}"`:''}><div class="trade-top"><div><div class="trade-title">${esc(t.market)} · <span class="${side}">${esc(orderLabel(t))}</span></div>${orderChips}<div class="muted">${t.created?.toDate ? t.created.toDate().toLocaleString() : new Date(t.created||Date.now()).toLocaleString()}</div></div><span class="badge ${sc}">${esc(st)}</span></div>${weakWarn}${beBadge}${slBadge}${liveHtml}<div class="levels">${levels}</div>${rr!==null && Number.isFinite(rr)?`<div class="muted">Recorded reward/risk: 1:${rr.toFixed(2)}</div>`:''}${t.notes?`<p class="muted">${esc(t.notes)}</p>`:''}${seenBoxHtml(t)}${t.image?`<div style="margin-top:10px"><img src="${esc(t.image)}" alt="Trade picture" loading="lazy" style="max-width:100%;max-height:420px;border-radius:12px;border:1px solid var(--line);cursor:pointer" onclick="window.open(this.src,'_blank')"></div>`:''}<div class="actions">${actions}</div></article>`;
+  return `<article class="trade"${(t.status==='OPEN'||t.status==='PENDING')?` data-seen-trade="${esc(t.id)}"`:''}><div class="trade-top"><div><div class="trade-title">${esc(t.market)} · <span class="${side}">${esc(orderLabel(t))}</span></div>${orderChips}<div class="muted">${t.created?.toDate ? t.created.toDate().toLocaleString() : new Date(t.created||Date.now()).toLocaleString()}</div></div><span class="badge ${sc}">${esc(st)}</span></div>${weakWarn}${beBadge}${slBadge}${liveHtml}${tradeResultHtml(t,hits)}<div class="levels">${levels}</div>${rr!==null && Number.isFinite(rr)?`<div class="muted">Recorded reward/risk: 1:${rr.toFixed(2)}</div>`:''}${t.notes?`<p class="muted">${esc(t.notes)}</p>`:''}${seenBoxHtml(t)}${t.image?`<div style="margin-top:10px"><img src="${esc(t.image)}" alt="Trade picture" loading="lazy" style="max-width:100%;max-height:420px;border-radius:12px;border:1px solid var(--line);cursor:pointer" onclick="window.open(this.src,'_blank')"></div>`:''}<div class="actions">${actions}</div></article>`;
 }
 function listInto(id,arr){ $(id).innerHTML=arr.length ? arr.slice().reverse().map(tradeMarkup).join('') : '<div class="empty">No trades here yet.</div>'; }
 
@@ -924,6 +978,19 @@ function render(){
   const rrs=trades.filter(t=>t.status!=='LOSS' && t.outcome && t.outcome.startsWith('TP')).map(t=>rrFor(t,t[t.outcome.toLowerCase()])).filter(v=>v!==null&&Number.isFinite(v));
   $('avgRR').textContent=rrs.length?'1:'+(rrs.reduce((a,b)=>a+b,0)/rrs.length).toFixed(2):'—';
   $('avgRRBox').classList.toggle('hidden',!isAdmin);
+  const closedPips=trades.map(t=>({t,v:closedResultPips(t)})).filter(x=>x.v!==null&&Number.isFinite(x.v));
+  const goldClosed=closedPips.filter(x=>x.t.market==='XAUUSD');
+  const goldWon=goldClosed.filter(x=>x.v>0).reduce((a,x)=>a+x.v,0),goldLost=goldClosed.filter(x=>x.v<0).reduce((a,x)=>a-x.v,0),goldNet=goldWon-goldLost;
+  $('goldPips').textContent=goldClosed.length?((goldNet>0?'+':goldNet<0?'−':'')+Math.abs(Math.round(goldNet))+' pips'):'—';
+  $('goldPips').className=pipsClass(goldNet);
+  $('goldPipsSub').textContent='Won +'+Math.round(goldWon)+' · Lost −'+Math.round(goldLost)+' pips';
+  const otherPipClosed=closedPips.filter(x=>['XAGUSD','EURUSD','GBPUSD'].includes(x.t.market));
+  const otherPointClosed=closedPips.filter(x=>pipName(x.t.market)==='points');
+  const netOf=arr=>arr.reduce((a,x)=>a+x.v,0);
+  const fmtNet=(v,name)=>((v>0?'+':v<0?'−':'')+Math.abs(Math.round(v))+' '+name);
+  $('otherPips').textContent=(otherPipClosed.length||otherPointClosed.length)?[otherPipClosed.length?fmtNet(netOf(otherPipClosed),'pips'):null,otherPointClosed.length?fmtNet(netOf(otherPointClosed),'points'):null].filter(Boolean).join(' · '):'—';
+  $('goldPipsBox').classList.toggle('hidden',!isAdmin&&!isApproved);
+  $('otherPipsBox').classList.toggle('hidden',!isAdmin&&!isApproved);
   const liveOpen=trades.filter(t=>t.status==='OPEN'||t.status==='PENDING');
   $('liveSignalList').innerHTML=liveOpen.length
     ? liveOpen.slice().reverse().map(tradeMarkup).join('')
@@ -1025,7 +1092,7 @@ async function loadPublicStats(){
   $('winCount').textContent=Number(s.wins||0);
   $('lossCount').textContent=Number(s.losses||0);
   $('winRate').textContent=(Number(s.wins||0)+Number(s.losses||0)>0?Number(s.winRate||0)+'%':'—');
-  $('openStat').classList.add('hidden'); $('avgRRBox').classList.add('hidden');
+  $('openStat').classList.add('hidden'); $('avgRRBox').classList.add('hidden'); $('goldPipsBox').classList.add('hidden'); $('otherPipsBox').classList.add('hidden');
   $('liveSignalList').innerHTML='<div class="empty">Approve access to view live signals.</div>';
   updateMenuAccount();
   $('recent').innerHTML='<div class="empty">Approve access to view complete trade details.</div>';
@@ -1579,14 +1646,31 @@ function updateTradeLivePrices(onlyKey){
     const fmtDist=v=>Math.abs(Math.round(v/unit))+' '+unitName;
     let txt;
     if(el.dataset.status==='PENDING'){
-      txt='Waiting for '+(buy?'Buy':'Sell')+' Limit entry · '+fmtDist(entry-price)+' away from limit entry ('+fmt(entry)+')';
+      txt='Waiting for '+(buy?'Buy':'Sell')+' Limit entry · entry se '+fmtDist(entry-price)+' door ('+fmt(entry)+')';
     }else{
-      txt=(diff>=0?'+':'−')+fmtDist(diff)+' from entry';
+      const pct=unitName==='points'&&entry?' ('+(diff>=0?'+':'−')+Math.abs(diff/entry*100).toFixed(2)+'%)':'';
+      txt=(diff>=0?'+':'−')+fmtDist(diff)+pct+(diff>0?' profit':diff<0?' loss':'')+' from entry';
       const tp1=Number(el.dataset.tp1),sl=Number(el.dataset.sl);
       if(Number.isFinite(tp1)&&tp1)txt+=' · TP1 '+fmtDist(tp1-price)+' away';
       if(Number.isFinite(sl)&&sl)txt+=' · SL '+fmtDist(price-sl)+' away';
     }
     detail.textContent=txt;
+    detail.className='tl-detail '+(el.dataset.status==='PENDING'?'muted':diff>0?'tl-up':diff<0?'tl-down':'muted');
+  });
+  document.querySelectorAll('.tl-live-pips').forEach(el=>{
+    const market=el.dataset.pipsMarket;
+    if(onlyKey&&market!==onlyKey)return;
+    const st=liveState[market];if(!st)return;
+    const entry=Number(el.dataset.entry),buy=el.dataset.direction==='BUY';
+    const fake={market,entry,direction:buy?'BUY':'SELL'};
+    if(el.dataset.pending){
+      el.textContent=Math.abs(Math.round((entry-st.price)/pipUnit(market)))+' '+pipName(market)+' door hai';
+      el.className='tl-live-pips pips-be';
+    }else{
+      const v=pipsAt(fake,st.price);
+      el.textContent=fmtPips(fake,st.price)+(v>0?' profit':v<0?' loss':'');
+      el.className='tl-live-pips '+pipsClass(v);
+    }
   });
 }
 const autoHitBusy=new Set();
