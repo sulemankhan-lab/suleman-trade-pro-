@@ -86,6 +86,9 @@ h1,h2,h3{font-family:Manrope,Inter,"Segoe UI",system-ui,sans-serif;letter-spacin
 .pressurebar .pb-buy{background:linear-gradient(90deg,#1d9e75,#38c995);color:#06251a;font-size:11px;font-weight:800;display:flex;align-items:center;padding-left:8px;white-space:nowrap;overflow:hidden}
 .pressurebar .pb-sell{background:linear-gradient(90deg,#d95f68,#f1767d);color:#2b0a0d;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;white-space:nowrap;overflow:hidden}
 @media(max-width:720px){.smc-grid{grid-template-columns:repeat(2,1fr)}}
+.allpair-card{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:11px;background:#0b1524}
+.allpair-card.best{border-color:rgba(240,199,94,.75);box-shadow:0 0 0 1px rgba(240,199,94,.35)}
+.allpair-card .smc-dir{font-size:18px}
 /* ---------- Header ---------- */
 header{position:sticky;top:0;z-index:20;border-bottom:1px solid rgba(240,199,94,.28);
   padding:14px max(18px,calc((100% - 1180px)/2));display:flex;align-items:center;justify-content:space-between;gap:14px;
@@ -433,13 +436,15 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
  <div class="smc-controls">
   <select id="smcSymbol"><option value="XAUUSD">Gold (XAUUSD)</option><option value="XAGUSD">Silver (XAGUSD)</option><option value="BTCUSD">BTC (BTCUSD)</option><option value="ETHUSD">Ethereum (ETHUSD)</option><option value="EURUSD">Euro (EURUSD)</option></select>
   <button type="button" class="btn" id="smcGenerateBtn" style="margin-top:0">Generate SMC Signal</button>
+  <button type="button" class="btn" id="smcGenerateAllBtn" style="margin-top:0">Generate SMC — All Pairs</button>
   <button type="button" class="btn danger" id="smcCancelBtn" style="margin-top:0;display:none">Cancel analysis</button>
   <button type="button" class="btn secondary" id="smcPublishBtn" style="margin-top:0" disabled>Publish this signal</button>
   <button type="button" class="btn secondary" id="autoSignalToggle" style="margin-top:0" disabled>Auto Signals: OFF</button>
   <button type="button" class="btn secondary" id="autoSlToggle" style="margin-top:0" disabled>Auto SL Improve: ON</button>
  </div>
  <p class="muted" id="smcWaitNote" style="margin:0 0 11px;display:none"></p>
- <div class="smc-result" id="smcResult"><p class="muted" style="margin:0">Press “Generate SMC Signal” for a full ALL-timeframe SMC analysis (M1, M5, M15, M30, H1, H4, D1 and W1 — structure, order blocks/FVGs, zone taps and liquidity sweeps are checked on every timeframe, not only M15/H1). Manual analysis takes about 2 minutes, step by step, with fresh prices checked again at the end before the signal is given — not only order blocks: liquidity sweep/stop hunt, equal highs/lows, inducement, premium/discount, order block, FVG/IFVG, BPR, QM, breaker &amp; mitigation blocks, rejection block, BOS/CHoCH, M1 MSS with displacement, CISD, SMT, session high/low, kill-zone timing, CRT (Candle Range Theory), ICT concepts (OTE, Judas swing, Silver Bullet, PO3/AMD, NWOG/NDOG, liquidity void), price action (engulfing, pin bar, inside bar, S/R flip, double top/bottom, trendline break) buyers vs sellers pressure (taker volume, order-book bids/asks, long/short ratio where available) and big player / whale volume (unusually large volume candles, taker volume spikes and order-book walls — signal is stronger where big players invest). Every concept found is listed in the signal reason, and the signal clearly shows its <strong>Base</strong> — kis base par di hai: SMC, CRT, ICT, Price Action (e.g. “Base: SMC + CRT” with per-base breakdown). If the setup is weak, it will say NO TRADE instead of forcing a signal. Admin can also turn <strong>Auto Signals ON</strong>: while the admin page stays open it checks Gold, Silver, BTC, Ethereum and EURUSD only (in that order) every 60 seconds in the background (separate from the 2-minute manual analysis) and publishes automatically only high-quality setups (score 8/10 or more, meaning at least 80% confirmed, with HTF zone tap or liquidity sweep + M1 MSS/CHoCH), maximum 20 per day. <strong>Gold priority:</strong> jab XAUUSD market open ho to zyada tar koshish XAUUSD mein hi signal dene ki hoti hai — Gold setup qareeb ho (score 6.5/10 ya zyada) to doosre pair ka signal rok kar Gold ka intezaar kiya jata hai; doosra pair sirf tab diya jata hai jab Gold setup wazeh tor par kamzor ho. <strong>Weekend guard:</strong> on Saturday &amp; Sunday (Pakistan time) Gold, Silver and EURUSD give NO TRADE because their real market is closed — signals for them resume Monday; BTC and Ethereum keep working on the weekend. Trading is only in XAUUSD, XAGUSD, BTCUSD, ETHUSD and EURUSD. If Gold/Silver/Forex data is stale (latest M1 candle over 30 minutes old, e.g. Friday-night close or a holiday), NO TRADE is also given.</p></div>
+ <div class="smc-result" id="smcResult"><p class="muted" style="margin:0">Press “Generate SMC Signal” for a full ALL-timeframe SMC analysis (M1, M5, M15, M30, H1, H4, D1 and W1 — structure, order blocks/FVGs, zone taps and liquidity sweeps are checked on every timeframe, not only M15/H1). Manual analysis takes about 2 minutes, step by step, with fresh prices checked again at the end before the signal is given — not only order blocks: liquidity sweep/stop hunt, equal highs/lows, inducement, premium/discount, order block, FVG/IFVG, BPR, QM, breaker &amp; mitigation blocks, rejection block, BOS/CHoCH, M1 MSS with displacement, CISD, SMT, session high/low, kill-zone timing, CRT (Candle Range Theory), ICT concepts (OTE, Judas swing, Silver Bullet, PO3/AMD, NWOG/NDOG, liquidity void), price action (engulfing, pin bar, inside bar, S/R flip, double top/bottom, trendline break) buyers vs sellers pressure (taker volume, order-book bids/asks, long/short ratio where available) and big player / whale volume (unusually large volume candles, taker volume spikes and order-book walls — signal is stronger where big players invest). Every concept found is listed in the signal reason, and the signal clearly shows its <strong>Base</strong> — kis base par di hai: SMC, CRT, ICT, Price Action (e.g. “Base: SMC + CRT” with per-base breakdown). If the setup is weak, it will say NO TRADE instead of forcing a signal. <strong>Generate SMC — All Pairs</strong> dabane par paanchon pairs (XAUUSD, XAGUSD, BTCUSD, ETHUSD, EURUSD) ka ek saath analysis hota hai (takreeban 2 minute), har pair ka score, Base aur entry/SL/TP1 alag card mein aata hai, sab se behtar qualifying setup highlight hota hai aur admin sirf ek pair publish kar sakta hai (one-active-signal rule yahan bhi lagta hai; All Pairs analysis page band karne par resume nahi hota, dobara chalana padta hai). Admin can also turn <strong>Auto Signals ON</strong>: while the admin page stays open it checks Gold, Silver, BTC, Ethereum and EURUSD only (in that order) every 60 seconds in the background (separate from the 2-minute manual analysis) and publishes automatically only high-quality setups (score 8/10 or more, meaning at least 80% confirmed, with HTF zone tap or liquidity sweep + M1 MSS/CHoCH), maximum 20 per day. <strong>Gold priority:</strong> jab XAUUSD market open ho to zyada tar koshish XAUUSD mein hi signal dene ki hoti hai — Gold setup qareeb ho (score 6.5/10 ya zyada) to doosre pair ka signal rok kar Gold ka intezaar kiya jata hai; doosra pair sirf tab diya jata hai jab Gold setup wazeh tor par kamzor ho. <strong>Weekend guard:</strong> on Saturday &amp; Sunday (Pakistan time) Gold, Silver and EURUSD give NO TRADE because their real market is closed — signals for them resume Monday; BTC and Ethereum keep working on the weekend. Trading is only in XAUUSD, XAGUSD, BTCUSD, ETHUSD and EURUSD. If Gold/Silver/Forex data is stale (latest M1 candle over 30 minutes old, e.g. Friday-night close or a holiday), NO TRADE is also given.</p></div>
+ <div class="smc-result" id="smcAllResult" style="margin-top:11px;display:none"></div>
  <p class="muted" id="autoSignalStatus" style="margin:10px 0 0">Auto Signals are OFF.</p>
  <p class="muted" id="autoSlStatus" style="margin:10px 0 0">Auto SL Improve is ON: while the admin page stays open, every 2–3 minutes each running (OPEN) trade is re-checked. If a better/correct SL place is found (new swing, order block/FVG edge or liquidity sweep extreme), the SL is moved there automatically — only in the favourable direction, never widened, and never too close to the current price. After TP2 the SL locks at least at TP1, after TP3 at least at TP2. Pending limit trades are not touched.</p>
  <p class="muted" style="margin:10px 0 0">Gold analysis uses a gold-linked proxy price (PAXG). Silver has no free direct candle feed, so its candles are derived from Gold scaled by the live price ratio (real silver price level, proxy structure) — always confirm the levels on your own broker chart before trading. This is analysis, not a guarantee — trading carries risk.</p></div>
@@ -1991,6 +1996,7 @@ const SMC_MARKETS={
  GBPUSD:{label:'Pound',yahoo:'GBPUSD=X',derivedFrom:'EURUSD',corr:'EURUSD',dec:5,ls:[]}
 };
 let lastSmcSignal=null, smcBusy=false, smcCancelRequested=false, smcRemainingSec=0;
+let smcAllBusy=false, allPairsResults=[], allPairsPublishedMarket=null;
 /* Weekend / stale-market guard: Gold, Silver, EURUSD, GBPUSD are closed
    Saturday & Sunday (Asia/Karachi day); crypto keeps trading. */
 const WEEKEND_CLOSED_MARKETS=['XAUUSD','XAGUSD','EURUSD','GBPUSD'];
@@ -2042,13 +2048,20 @@ function smcBlockMessage(t){
 }
 function smcCountdownText(sec){const m=Math.floor(sec/60),r=sec%60;return m+':'+String(r).padStart(2,'0');}
 function updateSmcGenerateBtn(){
-  const b=$('smcGenerateBtn'),note=$('smcWaitNote'),cancel=$('smcCancelBtn');if(!b)return;
+  const b=$('smcGenerateBtn'),note=$('smcWaitNote'),cancel=$('smcCancelBtn'),allB=$('smcGenerateAllBtn');if(!b)return;
   const active=isAdmin?activeUnresolvedSmcSignal():null;
   b.classList.toggle('btn-blurred',!!active&&!smcBusy);
   if(cancel)cancel.style.display=smcBusy?'':'none';
-  if(smcBusy){b.disabled=true;b.textContent='Analysing… '+smcCountdownText(smcRemainingSec)+' remaining';}
+  if(smcBusy&&!smcAllBusy){b.disabled=true;b.textContent='Analysing… '+smcCountdownText(smcRemainingSec)+' remaining';}
+  else if(smcBusy){b.disabled=true;b.textContent='Generate SMC Signal';}
   else if(active){b.disabled=true;b.textContent='Waiting for previous TP/SL';}
   else{b.disabled=!isAdmin;b.textContent='Generate SMC Signal';}
+  if(allB){
+    // All Pairs analysis may run even while a signal is active (publish stays blocked);
+    // it is only disabled while any analysis is running or for non-admins.
+    if(smcAllBusy){allB.disabled=true;allB.textContent='Analysing All Pairs… '+smcCountdownText(smcRemainingSec)+' remaining';}
+    else{allB.disabled=!isAdmin||smcBusy;allB.textContent='Generate SMC — All Pairs';}
+  }
   if(note){
     note.style.display=active?'block':'none';
     note.textContent=active?smcBlockMessage(active):'';
@@ -3161,6 +3174,192 @@ async function generateSmcSignal(resume){
     box.innerHTML='<p class="muted" style="margin:0">'+esc(e.message)+'</p>';
   }finally{clearSmcRequest();smcBusy=false;smcRemainingSec=0;updateSmcGenerateBtn();}
 }
+/* ---------- Generate SMC — All Pairs (admin) ----------
+   Analyses every trading pair (XAUUSD, XAGUSD, BTCUSD, ETHUSD, EURUSD) in one
+   ~2-minute run, shows a card per pair, highlights the best qualifying setup
+   (Gold recommended when it qualifies or is near), and lets admin publish
+   only ONE pair — the one-active-signal rule still applies. No resume:
+   closing the page means running it again. */
+function smcQualifies(sig){
+  return !!sig&&!sig.noTrade&&!sig.marketClosed&&sig.score>=8
+    &&(sig.htfTap||sig.liquiditySweep||sig.crt)
+    &&(sig.m1Mss||sig.choch||sig.crt);
+}
+function rankAllPairsResults(results){
+  // Qualifying setups first (highest score first), then the rest by score.
+  // Ties break by SMC_ORDER, so Gold wins a tie (gold priority).
+  const order=m=>{const i=SMC_ORDER.indexOf(m);return i<0?99:i;};
+  return [...results].sort((a,b)=>{
+    const qa=smcQualifies(a.sig)?1:0,qb=smcQualifies(b.sig)?1:0;
+    if(qa!==qb)return qb-qa;
+    const sa=a.sig?a.sig.score:0,sb=b.sig?b.sig.score:0;
+    if(sb!==sa)return sb-sa;
+    return order(a.market)-order(b.market);
+  });
+}
+function allPairsRecommendation(results){
+  const gold=results.find(r=>r.market==='XAUUSD');
+  const goldSig=gold?gold.sig:null;
+  const ranked=rankAllPairsResults(results);
+  const bestQualifying=ranked.find(r=>smcQualifies(r.sig))||null;
+  if(goldSig&&smcQualifies(goldSig))
+    return {market:'XAUUSD',kind:'gold-qualifies',best:bestQualifying};
+  if(goldSig&&!goldSig.marketClosed&&goldSig.score>=6.5)
+    return {market:'XAUUSD',kind:'gold-near',best:bestQualifying};
+  if(bestQualifying)
+    return {market:bestQualifying.market,kind:'best',best:bestQualifying};
+  return {market:null,kind:'none',best:null};
+}
+function allPairCardHtml(r,rec,active){
+  const sig=r.sig,market=r.market;
+  const label=(SMC_MARKETS[market]||{}).label||market;
+  const isBest=!!rec.best&&rec.best.market===market&&smcQualifies(sig);
+  const isRecommended=rec.market===market&&(rec.kind==='gold-qualifies'||rec.kind==='best');
+  const goldNear=rec.kind==='gold-near'&&market==='XAUUSD';
+  let head,body='';
+  if(!sig){
+    head='<div class="smc-dir" style="color:var(--gold)">'+esc(market)+' · NO TRADE <span class="chip">Data unavailable</span></div>';
+    body='<p class="muted" style="margin:8px 0 0">Is pair ka data is waqt nahi mila — koi signal nahi diya gaya. Dobara try karein.</p>';
+  }else if(sig.marketClosed){
+    head='<div class="smc-dir" style="color:var(--gold)">'+esc(market)+' · NO TRADE <span class="chip">Market closed</span></div>';
+    body='<p class="muted" style="margin:8px 0 0"><strong>'+esc(sig.closedReason||WEEKEND_CLOSED_REASON)+'</strong></p>';
+  }else if(sig.noTrade){
+    head='<div class="smc-dir" style="color:var(--gold)">'+esc(market)+' · NO TRADE <span class="chip">Score '+sig.score+'/10</span>'
+      +(goldNear?' <span class="chip">Gold setup ban raha hai — intezaar karein</span>':'')+'</div>';
+    body=basisChipsHtml(sig.basisPrimary,sig.basisBreakdown)
+      +'<p class="muted" style="margin:0">Best direction '+esc(sig.direction)+' thi, lekin setup 80% confirm nahi: '
+      +esc((sig.missing||[]).join('; '))+'.</p>'
+      +(sig.pressure?'<p class="muted" style="margin:6px 0 0"><strong>Buyers vs Sellers:</strong> Buyers '+Math.round(sig.pressure.buyPct)+'% · Sellers '+Math.round(sig.pressure.sellPct)+'%</p>':'');
+  }else{
+    const dirClass=sig.direction==='BUY'?'buy':'sell';
+    head='<div class="smc-dir '+dirClass+'">'+esc(market)+' · '+esc(orderLabel(sig))
+      +' <span class="chip">Score '+sig.score+'/10</span> <span class="chip">'+esc(sig.setupType)+'</span>'
+      +(isBest?' <span class="chip">★ Sab se behtar setup</span>':'')
+      +(isRecommended?' <span class="chip">Recommended</span>':'')+'</div>';
+    body=basisChipsHtml(sig.basisPrimary,sig.basisBreakdown)
+      +'<div class="smc-grid">'
+      +'<div><small>'+(sig.orderType==='Limit'?'LIMIT ENTRY':'ENTRY')+'</small><strong>'+smcFmt(sig.entry,sig.dec)+'</strong></div>'
+      +'<div><small>SL'+(sig.slPips?' ('+sig.slPips+' pips)':'')+'</small><strong>'+smcFmt(sig.sl,sig.dec)+'</strong></div>'
+      +'<div><small>TP1</small><strong>'+smcFmt(sig.tp1,sig.dec)+'</strong></div>'
+      +'</div>'
+      +(sig.pressure?'<p class="muted" style="margin:0 0 6px"><strong>Buyers vs Sellers:</strong> Buyers '+Math.round(sig.pressure.buyPct)+'% · Sellers '+Math.round(sig.pressure.sellPct)+'%</p>':'')
+      +'<p class="muted" style="margin:0"><strong>Reason:</strong> '+esc(sig.reason)+'</p>';
+  }
+  let publishHtml='';
+  if(sig&&smcQualifies(sig)){
+    if(allPairsPublishedMarket===market){
+      publishHtml='<p class="muted" style="margin:10px 0 0"><strong>✓ Published — ye signal members ko bhej diya gaya hai.</strong> Baqi pairs ab publish nahi honge (one-active-signal rule).</p>';
+    }else if(allPairsPublishedMarket){
+      publishHtml='<button type="button" class="btn secondary small" disabled style="margin-top:10px">Publish '+esc(market)+' (band — ek signal publish ho chuka hai)</button>';
+    }else if(active){
+      publishHtml='<button type="button" class="btn secondary small" disabled style="margin-top:10px">Publish '+esc(market)+' (band — pehla signal chal raha hai)</button>'
+        +'<p class="muted" style="margin:6px 0 0">'+esc(smcBlockMessage(active))+'</p>';
+    }else{
+      publishHtml='<button type="button" class="btn small" data-allpair-publish="'+esc(market)+'" style="margin-top:10px">Publish '+esc(market)+' '+esc(orderLabel(sig))+'</button>';
+    }
+  }
+  return '<div class="allpair-card'+(isBest||isRecommended?' best':'')+'">'
+    +'<p class="muted" style="margin:0 0 4px">'+esc(label)+' ('+esc(market)+')</p>'
+    +head+body+publishHtml+'</div>';
+}
+function renderAllPairsResults(){
+  const box=$('smcAllResult');if(!box)return;
+  const rec=allPairsRecommendation(allPairsResults);
+  const active=isAdmin?activeUnresolvedSmcSignal():null;
+  let summary;
+  if(rec.kind==='gold-qualifies')
+    summary='<strong>Gold priority:</strong> XAUUSD setup qualify kar gaya hai — recommended yehi hai.';
+  else if(rec.kind==='gold-near'){
+    const g=allPairsResults.find(r=>r.market==='XAUUSD');
+    summary='<strong>Gold priority:</strong> Gold setup ban raha hai (score '+(g&&g.sig?g.sig.score:'—')+'/10) — XAUUSD ko priority dein aur intezaar karein; doosra pair publish karna hai to woh admin ka faisla hai.';
+  }else if(rec.kind==='best')
+    summary='<strong>Sab se behtar setup:</strong> '+esc(rec.market)+' qualify kar raha hai (score '+rec.best.sig.score+'/10). Sirf ek pair publish hoga.';
+  else
+    summary='<strong>Koi pair qualify nahi kar raha</strong> (80% confirmation kisi mein nahi mili) — NO TRADE, behtar setup ka intezaar karein.';
+  if(active)summary+=' <strong>Note:</strong> ek signal pehle se chal raha hai, is liye publish band hai jab tak woh TP1/SL na ho jaye.';
+  box.style.display='block';
+  box.innerHTML='<div class="smc-dir">All Pairs Analysis</div>'
+    +'<p class="muted" style="margin:8px 0 0">'+summary+'</p>'
+    +rankAllPairsResults(allPairsResults).map(r=>allPairCardHtml(r,rec,active)).join('')
+    +'<p class="muted" style="margin:10px 0 0">Checked '+new Date().toLocaleTimeString()+' · Analysis only, not a guarantee. Gold/Silver levels proxy par hain — broker chart par confirm karein.</p>';
+}
+async function generateSmcAllPairs(){
+  if(!isAdmin||!currentUser)return;
+  if(smcBusy)return;
+  const box=$('smcAllResult');if(!box)return;
+  clearSmcRequest(); // All Pairs has no resume; drop any stale single-pair request
+  const pairs=SMC_ORDER.slice();
+  const steps=pairs.map(m=>'Checking '+m+' ('+((SMC_MARKETS[m]||{}).label||m)+') — all timeframes M1–W1, OB/FVG, liquidity, CRT/ICT/Price Action, buyers vs sellers, big player volume…')
+    .concat(['Re-checking fresh live prices for all pairs and confirming entry, SL and TP levels…']);
+  const TOTAL_SEC=120; // combined ~2 minutes, same ritual as single Generate
+  const stepSec=TOTAL_SEC/steps.length;
+  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+  const fetchAll=()=>Promise.all(pairs.map(async market=>{
+    if(isWeekendClosedMarket(market))
+      return {market,sig:{market,noTrade:true,marketClosed:true,closedReason:WEEKEND_CLOSED_REASON,score:0,direction:'NO TRADE',missing:[WEEKEND_CLOSED_REASON]}};
+    try{const data=await fetchSmcData(market);return {market,sig:analyseSmc(data,market)};}
+    catch(e){return {market,sig:null};}
+  }));
+  smcBusy=true;smcAllBusy=true;smcCancelRequested=false;smcRemainingSec=TOTAL_SEC;
+  allPairsResults=[];allPairsPublishedMarket=null;
+  box.style.display='block';updateSmcGenerateBtn();
+  try{
+    const initialPromise=fetchAll();initialPromise.catch(()=>{});
+    let freshPromise=null;
+    for(let elapsed=0;elapsed<TOTAL_SEC;elapsed++){
+      if(smcCancelRequested)break;
+      smcRemainingSec=TOTAL_SEC-elapsed;
+      const i=Math.min(steps.length-1,Math.floor(elapsed/stepSec));
+      if(i===steps.length-1&&!freshPromise){freshPromise=fetchAll();freshPromise.catch(()=>{});}
+      const pct=Math.round(elapsed/TOTAL_SEC*100);
+      box.innerHTML='<p class="muted" style="margin:0"><strong>Analysing All Pairs ('+pairs.join(', ')+') — please wait · '+smcCountdownText(smcRemainingSec)+' remaining</strong></p>'
+        +'<div class="smc-progress"><div class="smc-progress-fill" style="width:'+pct+'%"></div></div>'
+        +steps.map((st,j)=>'<p class="muted" style="margin:6px 0 0">'+(j<i?'✓ ':j===i?'⏳ ':'· ')+esc(st)+'</p>').join('')
+        +'<p class="muted" style="margin:8px 0 0">Paanchon pairs ka analysis takreeban 2 minute leta hai. Aakhir mein fresh prices dobara check hoti hain. Cancel analysis se rok sakte hain. Note: All Pairs analysis page band karne par resume nahi hota — dobara chalana padega.</p>';
+      updateSmcGenerateBtn();
+      await sleep(1000);
+    }
+    if(smcCancelRequested){
+      box.innerHTML='<p class="muted" style="margin:0">All Pairs analysis cancelled. Press “Generate SMC — All Pairs” to start again.</p>';
+      return;
+    }
+    smcRemainingSec=0;updateSmcGenerateBtn();
+    allPairsResults=await (freshPromise||initialPromise);
+    renderAllPairsResults();
+  }catch(e){
+    box.innerHTML='<p class="muted" style="margin:0">'+esc(e.message)+'</p>';
+  }finally{smcBusy=false;smcAllBusy=false;smcRemainingSec=0;updateSmcGenerateBtn();}
+}
+$('smcGenerateAllBtn').addEventListener('click',()=>generateSmcAllPairs());
+$('smcAllResult').addEventListener('click',async e=>{
+  const btn=e.target.closest('[data-allpair-publish]');if(!btn)return;
+  if(!isAdmin||!currentUser){alert('Admin only — sirf admin signal publish kar sakta hai.');return;}
+  const market=btn.getAttribute('data-allpair-publish');
+  const found=allPairsResults.find(r=>r.market===market);
+  const sig=found?found.sig:null;
+  if(!sig||!smcQualifies(sig)){alert('No publishable signal — weak setups are not published.');return;}
+  if(allPairsPublishedMarket){alert('Ek signal publish ho chuka hai ('+allPairsPublishedMarket+') — one-active-signal rule ki wajah se doosra publish nahi hoga.');return;}
+  const active=activeUnresolvedSmcSignal();
+  if(active){alert(smcBlockMessage(active));renderAllPairsResults();return;}
+  if(isWeekendClosedMarket(sig.market)){alert('Weekend: Gold, Silver aur EURUSD par Saturday/Sunday koi signal publish nahi hota — market band hai.');return;}
+  const duplicate=trades.some(t=>t.market===sig.market&&t.direction===sig.direction
+    &&Math.abs(Number(t.entry)-sig.entry)/sig.entry<0.001
+    &&Date.now()-tradeTimeMs(t)<60*60*1000);
+  if(duplicate&&!confirm('Isi pair/direction ka qareebi entry wala signal pichle 1 ghante mein ja chuka hai. Phir bhi publish karein?'))return;
+  if(!confirm('Publish this '+sig.market+' '+orderLabel(sig)+' signal for members? Baqi pairs phir publish nahi honge.'))return;
+  btn.disabled=true;
+  try{
+    await publishSmcTrade({...sig,reason:'SMC All Pairs: '+sig.reason},false);
+    allPairsPublishedMarket=sig.market;
+    await refreshAdmin();
+    updateSmcGenerateBtn();
+    renderAllPairsResults();
+    alert(sig.orderType==='Limit'
+      ?'Limit signal published (PENDING — waiting for entry). Price entry par aate hi ye OPEN ho jayega.'
+      :'Signal published. TP/SL will be marked automatically from live prices while the admin or any approved member page stays open.');
+  }catch(err){btn.disabled=false;alert('Could not publish signal: '+err.message);}
+});
+
 $('smcGenerateBtn').addEventListener('click',()=>generateSmcSignal());
 $('smcCancelBtn').addEventListener('click',()=>{if(smcBusy)smcCancelRequested=true;});
 $('smcPublishBtn').addEventListener('click',async()=>{
