@@ -309,6 +309,16 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
   border-radius:10px;padding:7px 11px;font-size:12px;font-weight:800}
 .be-badge{display:inline-block;margin-top:9px;border:1px solid rgba(105,170,255,.55);color:#a9ccff;background:rgba(23,40,60,.8);
   border-radius:10px;padding:7px 11px;font-size:12px;font-weight:800}
+.sl-badge{display:inline-block;margin-top:9px;margin-left:6px;border:1px solid rgba(56,201,149,.6);color:#79e0bd;background:rgba(18,60,50,.75);
+  border-radius:10px;padding:7px 11px;font-size:12px;font-weight:800}
+/* ---------- Modify trade modal ---------- */
+.edit-modal{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:rgba(3,7,14,.76);padding:16px;overflow-y:auto}
+.edit-box{width:min(760px,100%);max-height:calc(100vh - 32px);overflow-y:auto;margin:auto;
+  background:linear-gradient(155deg,rgba(28,44,70,.98),rgba(14,24,42,.99));border:1px solid rgba(240,199,94,.5);
+  border-radius:18px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.edit-box h3{margin:0;font-size:19px}
+.edit-actions{display:flex;gap:10px;flex-wrap:wrap}
+.edit-actions .btn{flex:1 1 180px}
 </style></head>
 <body><div class="candles" aria-hidden="true"><div class="candle-group cg1"><i class="candle up" style="height:55px"></i><i class="candle up" style="height:82px"></i><i class="candle down" style="height:105px"></i><i class="candle up" style="height:70px"></i><i class="candle up" style="height:92px"></i></div><div class="candle-group cg2"><i class="candle up" style="height:75px"></i><i class="candle up" style="height:110px"></i><i class="candle down" style="height:58px"></i><i class="candle up" style="height:88px"></i><i class="candle up" style="height:120px"></i></div><div class="candle-group cg3"><i class="candle up" style="height:62px"></i><i class="candle up" style="height:96px"></i><i class="candle down" style="height:78px"></i></div></div>
 <header><div style="display:flex;align-items:center;gap:12px;min-width:0"><button type="button" class="menu-btn hidden" id="menuBtn" aria-label="Open menu" aria-expanded="false">☰</button><div class="brand"><div class="logo"><span class="logo-s">SK</span><span class="logo-candles" aria-hidden="true"><i></i><i></i><i></i></span></div><div><h1>Suleman <span>Trade&nbsp;Pro</span></h1><small>Plan • Track • Review</small></div></div></div><div style="display:flex;gap:9px;align-items:center"><button type="button" class="install-btn" id="installAppBtn">⬇ Download App</button><div class="status hidden" id="accountStatus" style="display:none"></div></div></header>
@@ -391,10 +401,12 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
   <button type="button" class="btn danger" id="smcCancelBtn" style="margin-top:0;display:none">Cancel analysis</button>
   <button type="button" class="btn secondary" id="smcPublishBtn" style="margin-top:0" disabled>Publish this signal</button>
   <button type="button" class="btn secondary" id="autoSignalToggle" style="margin-top:0" disabled>Auto Signals: OFF</button>
+  <button type="button" class="btn secondary" id="autoSlToggle" style="margin-top:0" disabled>Auto SL Improve: ON</button>
  </div>
  <p class="muted" id="smcWaitNote" style="margin:0 0 11px;display:none"></p>
- <div class="smc-result" id="smcResult"><p class="muted" style="margin:0">Press “Generate SMC Signal” for a full ALL-timeframe SMC analysis (M1, M5, M15, M30, H1, H4, D1 and W1 — structure, order blocks/FVGs, zone taps and liquidity sweeps are checked on every timeframe, not only M15/H1). Manual analysis takes about 2 minutes, step by step, with fresh prices checked again at the end before the signal is given — not only order blocks: liquidity sweep/stop hunt, equal highs/lows, inducement, premium/discount, order block, FVG/IFVG, BPR, QM, breaker &amp; mitigation blocks, rejection block, BOS/CHoCH, M1 MSS with displacement, CISD, SMT, session high/low, kill-zone timing, CRT (Candle Range Theory), ICT concepts (OTE, Judas swing, Silver Bullet, PO3/AMD, NWOG/NDOG, liquidity void), price action (engulfing, pin bar, inside bar, S/R flip, double top/bottom, trendline break) buyers vs sellers pressure (taker volume, order-book bids/asks, long/short ratio where available) and big player / whale volume (unusually large volume candles, taker volume spikes and order-book walls — signal is stronger where big players invest). Every concept found is listed in the signal reason. If the setup is weak, it will say NO TRADE instead of forcing a signal. Admin can also turn <strong>Auto Signals ON</strong>: while the admin page stays open it checks Gold, Silver, BTC, Ethereum, Solana, XRP, EURUSD and GBPUSD (in that order) every 60 seconds in the background (separate from the 2-minute manual analysis) and publishes automatically only high-quality setups (score 8/10 or more, meaning at least 80% confirmed, with HTF zone tap or liquidity sweep + M1 MSS/CHoCH), maximum 20 per day.</p></div>
+ <div class="smc-result" id="smcResult"><p class="muted" style="margin:0">Press “Generate SMC Signal” for a full ALL-timeframe SMC analysis (M1, M5, M15, M30, H1, H4, D1 and W1 — structure, order blocks/FVGs, zone taps and liquidity sweeps are checked on every timeframe, not only M15/H1). Manual analysis takes about 2 minutes, step by step, with fresh prices checked again at the end before the signal is given — not only order blocks: liquidity sweep/stop hunt, equal highs/lows, inducement, premium/discount, order block, FVG/IFVG, BPR, QM, breaker &amp; mitigation blocks, rejection block, BOS/CHoCH, M1 MSS with displacement, CISD, SMT, session high/low, kill-zone timing, CRT (Candle Range Theory), ICT concepts (OTE, Judas swing, Silver Bullet, PO3/AMD, NWOG/NDOG, liquidity void), price action (engulfing, pin bar, inside bar, S/R flip, double top/bottom, trendline break) buyers vs sellers pressure (taker volume, order-book bids/asks, long/short ratio where available) and big player / whale volume (unusually large volume candles, taker volume spikes and order-book walls — signal is stronger where big players invest). Every concept found is listed in the signal reason. If the setup is weak, it will say NO TRADE instead of forcing a signal. Admin can also turn <strong>Auto Signals ON</strong>: while the admin page stays open it checks Gold, Silver, BTC, Ethereum, Solana, XRP, EURUSD and GBPUSD (in that order) every 60 seconds in the background (separate from the 2-minute manual analysis) and publishes automatically only high-quality setups (score 8/10 or more, meaning at least 80% confirmed, with HTF zone tap or liquidity sweep + M1 MSS/CHoCH), maximum 20 per day. <strong>Weekend guard:</strong> on Saturday &amp; Sunday (Pakistan time) Gold, Silver, EURUSD and GBPUSD give NO TRADE because their real market is closed — signals for them resume Monday; BTC, Ethereum, Solana and XRP keep working on the weekend. If Gold/Silver/Forex data is stale (latest M1 candle over 30 minutes old, e.g. Friday-night close or a holiday), NO TRADE is also given.</p></div>
  <p class="muted" id="autoSignalStatus" style="margin:10px 0 0">Auto Signals are OFF.</p>
+ <p class="muted" id="autoSlStatus" style="margin:10px 0 0">Auto SL Improve is ON: while the admin page stays open, every 2–3 minutes each running (OPEN) trade is re-checked. If a better/correct SL place is found (new swing, order block/FVG edge or liquidity sweep extreme), the SL is moved there automatically — only in the favourable direction, never widened, and never too close to the current price. After TP2 the SL locks at least at TP1, after TP3 at least at TP2. Pending limit trades are not touched.</p>
  <p class="muted" style="margin:10px 0 0">Gold analysis uses a gold-linked proxy price (PAXG). Silver and GBPUSD have no free direct candle feed, so their candles are derived from Gold / EURUSD scaled by the live price ratio (real silver/pound price level, proxy structure) — always confirm the levels on your own broker chart before trading. This is analysis, not a guarantee — trading carries risk.</p></div>
  <div id="adminRegistrationAlert" class="card hidden" style="margin-bottom:14px;border-color:rgba(240,199,94,.45);background:linear-gradient(150deg,rgba(74,58,24,.55),rgba(18,27,44,.96))"><div class="sectionhead"><div><h3>New Registration Alerts</h3><p class="muted">New accounts waiting for your approval.</p></div><span id="pendingCount" class="badge open">0 pending</span></div><p id="pendingSummary" class="muted">No pending registrations.</p><button class="btn" id="reviewRegistrationsBtn" type="button">Review New Users</button><button class="btn secondary" id="refreshRegistrationsBtn" type="button">Refresh</button></div>
  <div class="stats">
@@ -459,6 +471,45 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
   <button class="btn" id="changePasswordBtn" type="button">Change Password</button>
   <p class="muted" id="passwordMessage" aria-live="polite"></p>
 </div></section>
+
+<div class="edit-modal hidden" id="editTradeModal" role="dialog" aria-modal="true" aria-labelledby="editTradeTitle">
+ <div class="edit-box">
+  <div class="sectionhead"><div><h3 id="editTradeTitle">Modify trade</h3><p class="muted" id="editTradeInfo">Ghalti theek karein — entry, SL, TP ya notes badal kar Save karein. TP hit history aur status reset nahi hoga.</p></div><button type="button" class="drawer-close" id="editCloseBtn" aria-label="Close modify trade">✕</button></div>
+  <form id="editTradeForm"><div class="formgrid">
+    <div><label>Market</label><select id="editMarket"><option>XAUUSD</option><option>XAGUSD</option><option>BTCUSD</option><option>ETHUSD</option><option>SOLUSD</option><option>XRPUSD</option><option>EURUSD</option><option>GBPUSD</option><option>Other</option></select></div>
+    <div><label>Order Type</label>
+      <div class="choice-row">
+        <button type="button" class="choice-btn" data-edit-order-choice="BUY|Market">Buy</button>
+        <button type="button" class="choice-btn" data-edit-order-choice="SELL|Market">Sell</button>
+        <button type="button" class="choice-btn" data-edit-order-choice="BUY|Limit">Buy Limit</button>
+        <button type="button" class="choice-btn" data-edit-order-choice="SELL|Limit">Sell Limit</button>
+      </div>
+      <select id="editDirection" class="hidden"><option>BUY</option><option>SELL</option></select>
+      <select id="editOrderType" class="hidden"><option>Market</option><option>Limit</option></select>
+    </div>
+    <div><label>Setup Type</label>
+      <div class="choice-row">
+        <button type="button" class="choice-btn" data-edit-setup-choice="Buy Setup">Buy Setup</button>
+        <button type="button" class="choice-btn" data-edit-setup-choice="Sell Setup">Sell Setup</button>
+      </div>
+      <select id="editSetupType" class="hidden"><option>Buy Setup</option><option>Sell Setup</option></select>
+      <p class="muted" id="editOrderNote" style="margin:2px 0 0"></p>
+    </div>
+    <div><label id="editEntryLabel">Entry Price</label><input id="editEntry" type="number" step="any" required></div>
+    <div><label>Stop Loss (SL)</label><input id="editSl" type="number" step="any" required></div>
+   </div>
+   <label>Take Profit levels</label><div class="targets">
+    <div><label id="editTp1Label">TP1</label><input id="editTp1" type="number" step="any"></div>
+    <div><label id="editTp2Label">TP2</label><input id="editTp2" type="number" step="any"></div>
+    <div><label id="editTp3Label">TP3</label><input id="editTp3" type="number" step="any"></div>
+    <div><label id="editTp4Label">TP4</label><input id="editTp4" type="number" step="any"></div>
+   </div>
+   <label>Trade notes (optional)</label><textarea id="editNotes" placeholder="Setup notes..."></textarea>
+   <p class="muted" id="editMessage" aria-live="polite"></p>
+   <div class="edit-actions"><button class="btn" type="submit" id="editSaveBtn">Save changes</button><button class="btn secondary" type="button" id="editCancelBtn">Cancel</button></div>
+  </form>
+ </div>
+</div>
 
 <div class="notice"><strong>Important:</strong> This website automatically activates Buy Limit / Sell Limit orders when live price reaches the limit entry, and detects TP1, TP2, TP3, TP4 and SL hits from live market prices while the admin page is open. Pending limit signals wait for entry (SMC limits expire after 12 hours if entry is not hit). Live prices may differ slightly from your broker, so always confirm on your own chart before trading. <span id="dataNotice">Your account view is protected by Firestore rules.</span></div>
 <div class="notice"><button class="btn secondary small" id="signOutBtn">Sign Out</button> <span id="roleLabel" class="muted"></span></div>
@@ -591,11 +642,17 @@ function tradeMarkup(t){
         else if(i===nextTp) actions+=`<button class="btn small" data-action="tp" data-id="${esc(t.id)}" data-tp="${i}">Mark TP${i} hit</button>`;
         else actions+=`<button class="btn small" disabled>Mark TP${i} hit</button>`;
       }
-      actions+=`<button class="btn danger small" data-action="sl" data-id="${esc(t.id)}">Mark SL hit</button><button class="btn secondary small" data-action="close" data-id="${esc(t.id)}">Close manually</button>`;
+      if(hits.includes(1)) actions+=`<button class="btn danger small" disabled style="opacity:.35;filter:blur(.4px)" title="TP1 hit — no loss now, SL protected at break even">SL protected · TP1 hit</button>`;
+      else actions+=`<button class="btn danger small" data-action="sl" data-id="${esc(t.id)}">Mark SL hit</button>`;
+      actions+=`<button class="btn secondary small" data-action="close" data-id="${esc(t.id)}">Close manually</button>`;
       actions+=`<button class="btn secondary small" data-action="closeSignal" data-id="${esc(t.id)}">Close signal</button>`;
-      if(!t.breakEven)actions+=`<button class="btn secondary small" data-action="breakEven" data-id="${esc(t.id)}">Break Even</button>`;
+      const beDone=!!t.breakEven||hits.includes(1)||Number(t.sl)===Number(t.entry);
+      if(beDone)actions+=`<button class="btn secondary small" disabled title="SL is already at break even (entry price)">Break Even ✓ done</button>`;
+      else actions+=`<button class="btn secondary small" data-action="breakEven" data-id="${esc(t.id)}">Break Even</button>`;
+      actions+=`<button class="btn secondary small" data-action="modify" data-id="${esc(t.id)}">Modify trade</button>`;
     }
     if(t.status==='PENDING'){
+      actions+=`<button class="btn secondary small" data-action="modify" data-id="${esc(t.id)}">Modify trade</button>`;
       actions+=`<button class="btn danger small" data-action="cancelLimit" data-id="${esc(t.id)}">Cancel limit</button>`;
     }
     actions+=`<button class="btn danger small" data-action="delete" data-id="${esc(t.id)}">Delete trade</button>`;
@@ -605,9 +662,10 @@ function tradeMarkup(t){
     :'';
   const weakWarn=(t.status==='OPEN'&&weakeningIds.has(t.id))
     ?'<div><span class="weak-badge">⚠ Setup weakening — consider close / break even</span></div>':'';
-  const beBadge=t.breakEven?'<div><span class="be-badge">SL moved to break even (entry price)</span></div>':'';
+  const beBadge=(Number(t.sl)===Number(t.entry))?'<div><span class="be-badge">SL moved to break even (entry price)</span></div>':'';
+  const slBadge=(t.slAutoImproved&&t.status==='OPEN')?'<div><span class="sl-badge">SL auto-improved → '+esc(fmt(t.sl))+(t.slImprovedLabel?' ('+esc(t.slImprovedLabel)+')':'')+'</span></div>':'';
   const orderChips=`<div class="order-chips"><span class="order-chip${isLimitOrder(t)?' limit':''}">${esc(orderLabel(t))}</span><span class="order-chip">${esc(setupLabel(t))}</span>${t.status==='PENDING'?'<span class="order-chip limit">Waiting for entry</span>':''}</div>`;
-  return `<article class="trade"><div class="trade-top"><div><div class="trade-title">${esc(t.market)} · <span class="${side}">${esc(orderLabel(t))}</span></div>${orderChips}<div class="muted">${t.created?.toDate ? t.created.toDate().toLocaleString() : new Date(t.created||Date.now()).toLocaleString()}</div></div><span class="badge ${sc}">${esc(st)}</span></div>${weakWarn}${beBadge}${liveHtml}<div class="levels">${levels}</div>${rr!==null && Number.isFinite(rr)?`<div class="muted">Recorded reward/risk: 1:${rr.toFixed(2)}</div>`:''}${t.notes?`<p class="muted">${esc(t.notes)}</p>`:''}${t.image?`<div style="margin-top:10px"><img src="${esc(t.image)}" alt="Trade picture" loading="lazy" style="max-width:100%;max-height:420px;border-radius:12px;border:1px solid var(--line);cursor:pointer" onclick="window.open(this.src,'_blank')"></div>`:''}<div class="actions">${actions}</div></article>`;
+  return `<article class="trade"><div class="trade-top"><div><div class="trade-title">${esc(t.market)} · <span class="${side}">${esc(orderLabel(t))}</span></div>${orderChips}<div class="muted">${t.created?.toDate ? t.created.toDate().toLocaleString() : new Date(t.created||Date.now()).toLocaleString()}</div></div><span class="badge ${sc}">${esc(st)}</span></div>${weakWarn}${beBadge}${slBadge}${liveHtml}<div class="levels">${levels}</div>${rr!==null && Number.isFinite(rr)?`<div class="muted">Recorded reward/risk: 1:${rr.toFixed(2)}</div>`:''}${t.notes?`<p class="muted">${esc(t.notes)}</p>`:''}${t.image?`<div style="margin-top:10px"><img src="${esc(t.image)}" alt="Trade picture" loading="lazy" style="max-width:100%;max-height:420px;border-radius:12px;border:1px solid var(--line);cursor:pointer" onclick="window.open(this.src,'_blank')"></div>`:''}<div class="actions">${actions}</div></article>`;
 }
 function listInto(id,arr){ $(id).innerHTML=arr.length ? arr.slice().reverse().map(tradeMarkup).join('') : '<div class="empty">No trades here yet.</div>'; }
 
@@ -955,6 +1013,158 @@ $('tradeForm').addEventListener('submit',async e=>{
   catch(err){alert('Could not save trade: '+err.message);}
 });
 
+/* ---------- Modify / edit a running trade (admin only) ---------- */
+let editingTradeId=null, editSetupManual=false;
+function setEditSetupChoice(v,manual){
+  $('editSetupType').value=v;
+  document.querySelectorAll('[data-edit-setup-choice]').forEach(b=>b.classList.toggle('active',b.dataset.editSetupChoice===v));
+  if(manual)editSetupManual=true;
+}
+function setEditOrderChoice(direction,orderType){
+  $('editDirection').value=direction;$('editOrderType').value=orderType;
+  document.querySelectorAll('[data-edit-order-choice]').forEach(b=>b.classList.toggle('active',b.dataset.editOrderChoice===direction+'|'+orderType));
+  if(!editSetupManual)setEditSetupChoice(direction==='BUY'?'Buy Setup':'Sell Setup',false);
+  const limit=orderType==='Limit';
+  $('editEntryLabel').textContent=limit?(direction==='BUY'?'Buy Limit Entry Price':'Sell Limit Entry Price'):'Entry Price';
+  $('editOrderNote').textContent=limit
+    ?'Limit: trade PENDING rahega, price entry par aate hi OPEN ho jayega (admin page open ho to).'
+    :'Market: trade OPEN rahega.';
+}
+document.querySelectorAll('[data-edit-order-choice]').forEach(b=>b.addEventListener('click',()=>{
+  const [d,o]=b.dataset.editOrderChoice.split('|');setEditOrderChoice(d,o);
+}));
+document.querySelectorAll('[data-edit-setup-choice]').forEach(b=>b.addEventListener('click',()=>setEditSetupChoice(b.dataset.editSetupChoice,true)));
+function closeEditTrade(){
+  editingTradeId=null;
+  $('editTradeModal').classList.add('hidden');
+}
+$('editCancelBtn').addEventListener('click',closeEditTrade);
+$('editCloseBtn').addEventListener('click',closeEditTrade);
+$('editTradeModal').addEventListener('click',e=>{if(e.target===$('editTradeModal'))closeEditTrade();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&editingTradeId)closeEditTrade();});
+function openEditTrade(t){
+  if(!isAdmin)return;
+  editingTradeId=t.id;editSetupManual=true;
+  const hits=tpHitsOf(t);
+  $('editTradeTitle').textContent='Modify trade — '+t.market+' · '+orderLabel(t);
+  $('editTradeInfo').textContent=(t.status==='PENDING'
+    ?'Pending limit signal hai — entry ka intezaar kar raha hai. '
+    :'Running (OPEN) trade hai'+(hits.length?' · '+hits.map(n=>'TP'+n).join(', ')+' already hit':'')+'. ')
+    +'Ghalti theek karke Save karein. TP hit history aur outcome reset nahi hoga.';
+  const marketSel=$('editMarket');
+  if(![...marketSel.options].some(o=>o.value===t.market)){
+    const opt=document.createElement('option');opt.textContent=t.market;marketSel.appendChild(opt);
+  }
+  marketSel.value=t.market;
+  setEditSetupChoice(setupLabel(t),true);
+  setEditOrderChoice(String(t.direction||'BUY').toUpperCase(),isLimitOrder(t)?'Limit':'Market');
+  $('editEntry').value=t.entry??'';
+  $('editSl').value=t.sl??'';
+  for(let i=1;i<=4;i++){
+    $('editTp'+i).value=t['tp'+i]??'';
+    $('editTp'+i+'Label').textContent='TP'+i+(hits.includes(i)?' ✓ HIT':'');
+  }
+  $('editNotes').value=t.notes||'';
+  editSetupManual=false; // setup auto-follows direction changes until picked manually
+  $('editMessage').textContent='';
+  $('editTradeModal').classList.remove('hidden');
+  $('editEntry').focus();
+}
+// Pure validation: returns {errors, warnings}. Errors block the save;
+// warnings need the admin to confirm. livePx may be null/undefined.
+function validateTradeEdit(orig,v,livePx){
+  const errors=[],warnings=[],hits=tpHitsOf(orig),buy=v.direction==='BUY';
+  const same=(a,b)=>Number(a)===Number(b);
+  if(!Number.isFinite(v.entry)||v.entry<=0)errors.push('Entry price sahi likhein (number, 0 se zyada).');
+  if(!Number.isFinite(v.sl)||v.sl<=0)errors.push('SL price sahi likhein (number, 0 se zyada).');
+  if(errors.length)return{errors,warnings};
+  // SL on the entry price = break even, always allowed. After TP1 the SL may
+  // also sit beyond entry (profit locked by Auto SL Improve / trailing).
+  if(buy&&v.sl>v.entry&&!hits.includes(1))errors.push('BUY trade mein SL entry se neeche hona chahiye (ya break even ke liye entry par). SL '+fmt(v.sl)+' entry '+fmt(v.entry)+' se upar hai.');
+  if(!buy&&v.sl<v.entry&&!hits.includes(1))errors.push('SELL trade mein SL entry se upar hona chahiye (ya break even ke liye entry par). SL '+fmt(v.sl)+' entry '+fmt(v.entry)+' se neeche hai.');
+  let prevTp=null,seenGap=false,anyTp=false;
+  for(let i=0;i<4;i++){
+    const tp=v.tps[i];
+    if(tp===null||tp===undefined){seenGap=true;continue;}
+    anyTp=true;
+    if(!Number.isFinite(tp)||tp<=0){errors.push('TP'+(i+1)+' price sahi likhein.');continue;}
+    if(seenGap)errors.push('TP levels tartib se bharein — TP'+(i+1)+' se pehle wala TP khaali hai.');
+    if(buy&&tp<=v.entry)errors.push('BUY trade mein TP'+(i+1)+' ('+fmt(tp)+') entry ('+fmt(v.entry)+') se upar hona chahiye.');
+    if(!buy&&tp>=v.entry)errors.push('SELL trade mein TP'+(i+1)+' ('+fmt(tp)+') entry ('+fmt(v.entry)+') se neeche hona chahiye.');
+    if(prevTp!==null&&buy&&tp<=prevTp)errors.push('TP levels barhti tartib mein honay chahiyein — TP'+(i+1)+' ('+fmt(tp)+') pichlay TP ('+fmt(prevTp)+') se upar nahi hai.');
+    if(prevTp!==null&&!buy&&tp>=prevTp)errors.push('TP levels ghatti tartib mein honay chahiyein — TP'+(i+1)+' ('+fmt(tp)+') pichlay TP ('+fmt(prevTp)+') se neeche nahi hai.');
+    prevTp=tp;
+  }
+  if(!anyTp)warnings.push('Koi TP level nahi hai — trade sirf SL / manual close par band hoga.');
+  // History protection
+  if(hits.length&&v.direction!==String(orig.direction||'').toUpperCase())
+    errors.push('TP already hit hai, is liye direction (BUY/SELL) ab nahi badli ja sakti.');
+  if(hits.length&&v.orderType==='Limit'&&!isLimitOrder(orig))
+    errors.push('TP already hit hai, is liye trade ko wapas Limit (PENDING) nahi kiya ja sakta.');
+  if(hits.includes(1)&&!same(v.entry,orig.entry))
+    warnings.push('TP1 already hit hai aur aap entry badal rahe hain ('+fmt(orig.entry)+' → '+fmt(v.entry)+'). Is se purani history / break even par asar padega.');
+  for(const i of hits){
+    const oldTp=orig['tp'+i],newTp=v.tps[i-1];
+    if(newTp===null||newTp===undefined)warnings.push('TP'+i+' already hit hai aur aap usay hata rahe hain. History mein TP'+i+' hit hi rahega.');
+    else if(!same(newTp,oldTp))warnings.push('TP'+i+' already hit hai aur aap us ki price badal rahe hain ('+fmt(oldTp)+' → '+fmt(newTp)+'). History par asar padega.');
+  }
+  if(v.market!==orig.market)warnings.push('Market badal raha hai: '+orig.market+' → '+v.market+'.');
+  if(v.direction!==String(orig.direction||'').toUpperCase())warnings.push('Direction badal rahi hai: '+String(orig.direction||'').toUpperCase()+' → '+v.direction+'.');
+  if(orig.status==='PENDING'&&v.orderType==='Market')warnings.push('Ye pending limit ab Market ho jayega aur foran OPEN ho jayega.');
+  if(orig.status==='OPEN'&&v.orderType==='Limit'&&!isLimitOrder(orig))warnings.push('Ye running trade wapas Limit ho jayega aur PENDING mein chala jayega — price entry par aane par dobara OPEN hoga.');
+  if(v.orderType==='Limit'&&Number.isFinite(livePx)){
+    const wrongSide=buy?v.entry>=livePx:v.entry<=livePx;
+    if(wrongSide)warnings.push(buy
+      ?'Buy Limit entry ('+fmt(v.entry)+') current live price ('+fmt(livePx)+') se neeche honi chahiye, warna limit foran activate ho sakta hai.'
+      :'Sell Limit entry ('+fmt(v.entry)+') current live price ('+fmt(livePx)+') se upar honi chahiye, warna limit foran activate ho sakta hai.');
+  }
+  return{errors,warnings};
+}
+$('editTradeForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(!isAdmin){alert('Admin only');return;}
+  const orig=trades.find(x=>x.id===editingTradeId);
+  if(!orig){alert('Ye trade ab nahi mila — shayad delete ho gaya hai.');closeEditTrade();return;}
+  if(orig.status!=='OPEN'&&orig.status!=='PENDING'){alert('Ye trade ab band ho chuka hai, modify nahi ho sakta.');closeEditTrade();await refreshAdmin();return;}
+  const v={
+    market:$('editMarket').value,
+    direction:$('editDirection').value,
+    orderType:$('editOrderType').value,
+    setupType:$('editSetupType').value,
+    entry:num($('editEntry').value),
+    sl:num($('editSl').value),
+    tps:[1,2,3,4].map(i=>num($('editTp'+i).value)),
+    notes:$('editNotes').value.trim()
+  };
+  const livePx=liveState[v.market]?.price;
+  const {errors,warnings}=validateTradeEdit(orig,v,livePx);
+  if(errors.length){alert('Save nahi hua — pehle ye theek karein:\n\n• '+errors.join('\n• '));return;}
+  if(warnings.length&&!confirm('Dhyaan dein:\n\n• '+warnings.join('\n• ')+'\n\nPhir bhi isi tarah save kar dein?'))return;
+  // Patch only the edited fields — tpHits/outcome/history are never reset.
+  const patch={
+    market:v.market,direction:v.direction,orderType:v.orderType,setupType:v.setupType,
+    entry:v.entry,sl:v.sl,tp1:v.tps[0],tp2:v.tps[1],tp3:v.tps[2],tp4:v.tps[3],
+    notes:v.notes,breakEven:Number(v.sl)===Number(v.entry),
+    slAutoImproved:!!(orig.slAutoImproved&&Number(v.sl)===Number(orig.sl)),
+    modifiedAt:serverTimestamp(),modifiedBy:currentUser?currentUser.uid:null
+  };
+  if(orig.status==='PENDING'&&v.orderType==='Market'){
+    patch.status='OPEN';patch.activatedAt=serverTimestamp();patch.expiresAtMs=null;
+  }
+  if(orig.status==='OPEN'&&v.orderType==='Limit'&&!isLimitOrder(orig)){
+    patch.status='PENDING';patch.activatedAt=null;
+    patch.expiresAtMs=orig.source==='smc'?Date.now()+12*60*60*1000:null;
+  }
+  const btn=$('editSaveBtn');btn.disabled=true;btn.textContent='Saving…';
+  try{
+    await updateDoc(doc(db,'trades',orig.id),patch);
+    closeEditTrade();
+    await refreshAdmin();
+    updateTradeLivePrices(v.market);
+  }catch(err){alert('Modify save nahi hua: '+err.message);}
+  finally{btn.disabled=false;btn.textContent='Save changes';}
+});
+
 document.addEventListener('click',async e=>{
   const mb=e.target.closest('button[data-member-action]');
   if(mb&&isAdmin){
@@ -981,6 +1191,9 @@ document.addEventListener('click',async e=>{
     if(b.dataset.action==='delete'){
       if(!confirm('Delete this trade permanently?'))return;
       await deleteDoc(doc(db,'trades',t.id));
+    }else if(b.dataset.action==='modify'){
+      if(t.status!=='OPEN'&&t.status!=='PENDING'){alert('Only a running (OPEN) or pending limit trade can be modified.');return;}
+      openEditTrade(t);return;
     }else if(b.dataset.action==='cancelLimit'){
       if(t.status!=='PENDING')return;
       if(!confirm('Cancel this pending '+orderLabel(t)+' limit signal? It will not count as win or loss.'))return;
@@ -993,12 +1206,14 @@ document.addEventListener('click',async e=>{
         const nextTp=available.find(i=>!hits.includes(i)), tp=Number(b.dataset.tp);
         if(tp!==nextTp){alert('Please mark TP'+nextTp+' hit first.');return;}
         patch.tpHits=[...hits,tp];patch.outcome='TP'+tp;
+        if(tp===1){patch.sl=t.entry;patch.breakEven=true;patch.slAutoImproved=false;}
         patch.status=tp===available[available.length-1]?'WIN':'OPEN';
       }
-      if(b.dataset.action==='sl'){patch.status='LOSS';patch.outcome='SL';}
+      if(b.dataset.action==='sl'){if(tpHitsOf(t).includes(1)){alert('TP1 already hit — SL is protected, no loss now. Remaining TPs will wait for their hit.');return;}patch.status='LOSS';patch.outcome='SL';}
       if(b.dataset.action==='breakEven'){
+        if(t.breakEven||tpHitsOf(t).includes(1)||Number(t.sl)===Number(t.entry)){alert('Break Even already done — SL is at the entry price.');return;}
         if(!confirm('Move SL to break even (entry price '+fmt(t.entry)+')?'))return;
-        patch.sl=t.entry;patch.breakEven=true;
+        patch.sl=t.entry;patch.breakEven=true;patch.slAutoImproved=false;
         patch.notes=((t.notes||'')+' [SL moved to break even]').trim();
       }
       if(b.dataset.action==='closeSignal'){
@@ -1159,21 +1374,28 @@ async function checkAutoHits(symbol,price){
   for(const t of trades){
     if(t.status!=='OPEN'||t.market!==symbol||autoHitBusy.has(t.id))continue;
     const buy=t.direction==='BUY';
-    const slHit=buy?price<=t.sl:price>=t.sl;
     const hits=tpHitsOf(t);
+    const slHit=!hits.includes(1)&&(buy?price<=t.sl:price>=t.sl);
+    // After TP1 the protected level is the SL itself if Auto SL Improve has
+    // trailed it beyond entry (profit locked), otherwise the entry price.
+    const protectedLevel=buy?Math.max(Number(t.sl),Number(t.entry)):Math.min(Number(t.sl),Number(t.entry));
+    const beHit=hits.includes(1)&&(buy?price<=protectedLevel:price>=protectedLevel);
     const available=[1,2,3,4].filter(i=>t['tp'+i]!==null&&t['tp'+i]!==undefined);
     const newHits=available.filter(i=>!hits.includes(i)&&(buy?price>=t['tp'+i]:price<=t['tp'+i]));
-    if(!slHit&&!newHits.length)continue;
+    if(!slHit&&!beHit&&!newHits.length)continue;
     autoHitBusy.add(t.id);
     try{
       const patch={};
       if(slHit&&!newHits.length){
         patch.status='LOSS';patch.outcome='SL';
+      }else if(beHit&&!newHits.length){
+        patch.status='WIN';patch.outcome='TP'+Math.max(...hits);patch.closedPrice=protectedLevel;
       }else{
         const allHits=[...hits,...newHits].sort((a,b)=>a-b);
         patch.tpHits=allHits;
         patch.outcome='TP'+Math.max(...allHits);
         patch.status=allHits.length>=available.length?'WIN':'OPEN';
+        if(newHits.includes(1)){patch.sl=t.entry;patch.breakEven=true;patch.slAutoImproved=false;}
       }
       await updateDoc(doc(db,'trades',t.id),patch);
       await refreshAdmin();
@@ -1237,6 +1459,30 @@ const SMC_MARKETS={
  GBPUSD:{label:'Pound',yahoo:'GBPUSD=X',derivedFrom:'EURUSD',corr:'EURUSD',dec:5,ls:[]}
 };
 let lastSmcSignal=null, smcBusy=false, smcCancelRequested=false, smcRemainingSec=0;
+/* Weekend / stale-market guard: Gold, Silver, EURUSD, GBPUSD are closed
+   Saturday & Sunday (Asia/Karachi day); crypto keeps trading. */
+const WEEKEND_CLOSED_MARKETS=['XAUUSD','XAGUSD','EURUSD','GBPUSD'];
+function karachiWeekday(date){
+  try{return new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Karachi',weekday:'short'}).format(date||new Date());}
+  catch(e){return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][(date||new Date()).getDay()];}
+}
+function isWeekendKarachi(date){const d=karachiWeekday(date);return d==='Sat'||d==='Sun';}
+function isWeekendClosedMarket(market,date){
+  return WEEKEND_CLOSED_MARKETS.includes(market)&&isWeekendKarachi(date);
+}
+const WEEKEND_CLOSED_REASON='Weekend — Gold/Silver/Forex market is closed Saturday & Sunday. Signal will resume Monday.';
+function marketClosedReason(market,data){
+  if(isWeekendClosedMarket(market))return WEEKEND_CLOSED_REASON;
+  // Stale-data guard (Friday-night close / holidays): latest M1 candle older than 30 minutes.
+  if(WEEKEND_CLOSED_MARKETS.includes(market)&&data&&Array.isArray(data.m1)&&data.m1.length){
+    const lastT=Number(data.m1[data.m1.length-1].t);
+    if(Number.isFinite(lastT)&&lastT>0){
+      const ageMin=Math.round((Date.now()-lastT)/60000);
+      if(ageMin>30)return 'Market closed / stale data — latest M1 candle for '+market+' is '+ageMin+' minutes old (over 30), so no signal is given. Signal will resume when the market reopens.';
+    }
+  }
+  return null;
+}
 const SMC_REQUEST_KEY='smcAnalysisRequest';
 function saveSmcRequest(symbol){try{localStorage.setItem(SMC_REQUEST_KEY,JSON.stringify({symbol,startedAt:Date.now()}));}catch(e){}}
 function clearSmcRequest(){try{localStorage.removeItem(SMC_REQUEST_KEY);}catch(e){}}
@@ -1965,6 +2211,8 @@ function analyseSmc(data,market){
   if(!hasTriggerConfirm)missing.push('no M1 MSS/CHoCH or CRT reversal confirmation yet');
   if(slTooWide)missing.push('honest SL is too wide for this setup');
   if(best.htfOpposition&&best.score<8)missing.push('higher timeframes (H4/D1) oppose this direction and the setup is not 80% confirmed');
+  const closedReason=marketClosedReason(market,data);
+  if(closedReason)missing.push(closedReason);
   const noTrade=missing.length>0;
   const tpDist=isGold?[6,10,15,25]:[0.0015,0.0025,0.00375,0.00625].map(x=>price*x); // Gold TP 60/100/150/250 pips; others same % of price (TP1 ~0.15%)
   const sign=buy?1:-1,dec=(cfg.dec!==undefined?cfg.dec:2),round=v=>Number(v.toFixed(dec));
@@ -1975,7 +2223,7 @@ function analyseSmc(data,market){
     dec,slPips,slReason,slTooWide,
     score:best.score,htfTap:best.htfTap,m1Mss:best.mss,liquiditySweep:best.sweep,choch:best.choch,crt:best.crt,
     htfOpposition:best.htfOpposition,tfAgree:best.tfAgree,tfTotal:best.tfTotal,tfText:best.tfText,
-    noTrade,missing,pressure:pressureSummary(data),
+    noTrade,missing,marketClosed:!!closedReason,closedReason,pressure:pressureSummary(data),
     reason:(noTrade?'NO TRADE — weak setup. ':'')+(buy?'Bullish':'Bearish')+' SMC/CRT/ICT setup (score '+best.score+'/10): '+(best.reasons.length?best.reasons.join(', '):'no strong confluence yet')+'. '+slReason+orderNote
   };
 }
@@ -1987,6 +2235,15 @@ async function generateSmcSignal(resume){
   if(smcBusy)return;
   const market=(resume&&resume.symbol)?resume.symbol:$('smcSymbol').value;
   if(resume&&resume.symbol)$('smcSymbol').value=resume.symbol;
+  if(isWeekendClosedMarket(market)){
+    lastSmcSignal=null;clearSmcRequest();
+    box.innerHTML=
+      '<div class="smc-dir" style="color:var(--gold)">'+esc(market)+' · NO TRADE <span class="chip">Weekend</span></div>'
+      +'<p class="muted" style="margin:8px 0"><strong>'+esc(WEEKEND_CLOSED_REASON)+'</strong></p>'
+      +'<p class="muted" style="margin:0">No signal is given for Gold, Silver, EURUSD or GBPUSD on Saturday &amp; Sunday, because the real market is closed and price can gap on Monday open. BTC, Ethereum, Solana and XRP keep trading on the weekend — select a crypto pair if you want a weekend signal.</p>';
+    updateSmcGenerateBtn();updateSmcPublishBtn();
+    return;
+  }
   const elapsedAlready=resume?Math.max(0,Math.floor((Date.now()-resume.startedAt)/1000)):0;
   const resumedNote=resume?(elapsedAlready>=120
     ?'Analysis completed while you were away — fresh prices were checked again now before giving this signal. '
@@ -2038,7 +2295,7 @@ async function generateSmcSignal(resume){
     if(sig.noTrade){
       box.innerHTML=
         '<div class="smc-dir" style="color:var(--gold)">'+sig.market+' · NO TRADE <span class="chip">Score '+sig.score+'/10</span></div>'
-        +'<p class="muted" style="margin:8px 0"><strong>Setup is weak — wait for a better setup.</strong> No signal is given, because forcing a trade here is how SL gets hit. Best direction seen was '+sig.direction+', but confirmation is missing:</p>'
+        +'<p class="muted" style="margin:8px 0"><strong>'+(sig.marketClosed?'Market is closed — no signal is given.':'Setup is weak — wait for a better setup.')+'</strong> No signal is given, because forcing a trade here is how SL gets hit. Best direction seen was '+sig.direction+', but confirmation is missing:</p>'
         +sig.missing.map(m=>'<p class="muted" style="margin:4px 0">• '+esc(m)+'</p>').join('')
         +'<p class="muted" style="margin:8px 0 0"><strong>What was found:</strong> '+esc(sig.reason)+'</p>'
         +(resumedNote?'<p class="muted" style="margin:6px 0 0"><strong>'+esc(resumedNote)+'</strong></p>':'')
@@ -2196,7 +2453,9 @@ async function runAutoSignals(){
     let published=null,checked=[];
     // Fetch all markets in parallel (60s cycle), then judge in priority order:
     // Gold first, then Silver, BTC, ETH, SOL, XRP, EURUSD, GBPUSD.
-    const fetched=await Promise.all(SMC_ORDER.map(async market=>{
+    const weekend=isWeekendKarachi();
+    const marketsToCheck=weekend?SMC_ORDER.filter(m=>!WEEKEND_CLOSED_MARKETS.includes(m)):SMC_ORDER;
+    const fetched=await Promise.all(marketsToCheck.map(async market=>{
       try{return {market,data:await fetchSmcData(market)};}catch(e){return {market,data:null};}
     }));
     for(const {market,data} of fetched){
@@ -2217,15 +2476,167 @@ async function runAutoSignals(){
     }
     if(published){
       await refreshAdmin();
-      status.textContent='Last auto-check '+now.toLocaleTimeString()+': Published '+published.market+' '+orderLabel(published)+(published.orderType==='Limit'?' (PENDING — waiting for entry)':'')+' (score '+published.score+'/10). Members with notifications on have been alerted.';
+      status.textContent='Last auto-check '+now.toLocaleTimeString()+': Published '+published.market+' '+orderLabel(published)+(published.orderType==='Limit'?' (PENDING — waiting for entry)':'')+' (score '+published.score+'/10). Members with notifications on have been alerted.'
+        +(weekend?' Weekend: Gold, Silver, EURUSD and GBPUSD were skipped (market closed Sat/Sun).':'');
     }else{
-      status.textContent='Last auto-check '+now.toLocaleTimeString()+': No high-quality setup ('+checked.join(' · ')+'). Checking again in 60 seconds.';
+      status.textContent='Last auto-check '+now.toLocaleTimeString()+': No high-quality setup ('+checked.join(' · ')+').'
+        +(weekend?' Weekend: Gold, Silver, EURUSD and GBPUSD skipped (market closed Sat/Sun) — only crypto checked.':'')
+        +' Checking again in 60 seconds.';
     }
   }finally{autoBusy=false;updateAutoToggle();updateSmcGenerateBtn();}
 }
 updateAutoToggle();
 setInterval(updateAutoToggle,5000);
 setInterval(runAutoSignals,60000);
+
+
+/* ---------- Auto SL Improve (trailing structure SL, admin) ----------
+   Suleman's rule: for a trade already given/running, keep watching — if a
+   better/correct SL place appears later, modify the SL there automatically.
+   SL only ever moves in the favourable direction (never widened), keeps a
+   buffer from the current price, and only moves by a meaningful amount. */
+let autoSlOn=localStorage.getItem('stpAutoSlImprove')!=='0',autoSlBusy=false;
+function updateAutoSlToggle(){
+  const b=$('autoSlToggle');if(!b)return;
+  b.disabled=!(isAdmin&&currentUser);
+  b.textContent='Auto SL Improve: '+(autoSlOn?'ON':'OFF')+(isAdmin?'':' (admin only)');
+  b.className='btn '+(autoSlOn?'':'secondary');
+  b.style.marginTop='0';
+  if(!autoSlOn){const st=$('autoSlStatus');if(st)st.textContent='Auto SL Improve is OFF. Running trades keep their SL until you modify it or press Break Even yourself.';}
+}
+$('autoSlToggle').addEventListener('click',()=>{
+  if(!isAdmin||!currentUser){alert('Admin only');return;}
+  autoSlOn=!autoSlOn;
+  localStorage.setItem('stpAutoSlImprove',autoSlOn?'1':'0');
+  updateAutoSlToggle();
+  if(autoSlOn)checkAutoSlImprove();
+});
+// Pure decision: given a running trade, current price and invalidation
+// candidates [{level,label,t?,direct?}], decide the improved SL or null.
+// direct candidates (TP-step locks) are used as-is; structure candidates get
+// a small buffer beyond the invalidation level.
+function decideSlImprovement(t,price,candidates){
+  if(!t||t.status!=='OPEN')return null;
+  const buy=String(t.direction||'').toUpperCase()==='BUY';
+  const entry=Number(t.entry),oldSl=Number(t.sl);
+  if(!Number.isFinite(entry)||!Number.isFinite(oldSl)||!Number.isFinite(price)||price<=0)return null;
+  const hits=tpHitsOf(t);
+  const isGold=t.market==='XAUUSD';
+  const minMove=isGold?1.0:price*0.0003;          // Gold >=10 pips, others >=0.03%
+  const priceBuffer=isGold?1.0:price*0.0003;      // keep SL at least this far from price
+  const structBuffer=isGold?0.5:price*0.0002;     // beyond the invalidation level
+  // Eligibility: price in profit at least ~30% toward TP1 (or TP1 already hit),
+  // OR the new structure formed after entry, OR it is a TP-step lock.
+  const tp1=Number(t.tp1);
+  let progressOk=hits.includes(1);
+  if(!progressOk&&Number.isFinite(tp1)&&Math.abs(tp1-entry)>0){
+    const progress=(buy?(price-entry):(entry-price))/Math.abs(tp1-entry);
+    progressOk=progress>=0.3;
+  }
+  const entryTime=(t.activatedAt&&t.activatedAt.toMillis)?t.activatedAt.toMillis():tradeTimeMs(t);
+  const all=(candidates||[]).slice();
+  // TP-step trailing: after TP2 lock at least TP1, after TP3 at least TP2.
+  if(hits.includes(3)&&Number.isFinite(Number(t.tp2)))all.push({level:Number(t.tp2),label:'TP2 level locked after TP3',direct:true,tpStep:true});
+  else if(hits.includes(2)&&Number.isFinite(tp1))all.push({level:tp1,label:'TP1 level locked after TP2',direct:true,tpStep:true});
+  let best=null;
+  for(const c of all){
+    const level=Number(c&&c.level);
+    if(!Number.isFinite(level)||level<=0)continue;
+    const formedAfterEntry=!!(c.t&&entryTime&&Number(c.t)>entryTime);
+    if(!progressOk&&!formedAfterEntry&&!c.tpStep)continue;
+    const proposed=c.direct?level:(buy?level-structBuffer:level+structBuffer);
+    const improvement=buy?(proposed-oldSl):(oldSl-proposed);   // favourable only, never widen
+    if(improvement<minMove)continue;                            // meaningful move only
+    const distFromPrice=buy?(price-proposed):(proposed-price);
+    if(distFromPrice<priceBuffer)continue;                      // never too close to / beyond price
+    if(!best||(buy?proposed>best.newSl:proposed<best.newSl))
+      best={newSl:proposed,label:c.label||'better structure',improvement};
+  }
+  if(!best)return null;
+  // Round toward the safe side so rounding cannot break buffer/threshold.
+  const dec=(SMC_MARKETS[t.market]&&SMC_MARKETS[t.market].dec!==undefined)?SMC_MARKETS[t.market].dec:2;
+  const f=Math.pow(10,dec);
+  best.newSl=(buy?Math.floor(best.newSl*f):Math.ceil(best.newSl*f))/f;
+  return best;
+}
+function slStructureCandidates(t,sets){
+  const buy=String(t.direction||'').toUpperCase()==='BUY';
+  const out=[];
+  for(const {label,candles} of sets){
+    if(!candles||candles.length<25)continue;
+    const sw=smcSwings(candles);
+    const pts=(buy?sw.lows:sw.highs).slice(-3);
+    for(const pt of pts)out.push({level:pt.p,label:label+' swing '+(buy?'low':'high'),t:candles[pt.i]?candles[pt.i].t:null});
+    const zones=smcZones(candles);
+    const ob=buy?zones.bullOb:zones.bearOb;
+    if(ob)out.push({level:buy?ob.lo:ob.hi,label:label+' order block edge'});
+    const fvgs=(buy?zones.bullFvg:zones.bearFvg)||[];
+    for(const z of fvgs.slice(-2))out.push({level:buy?z.lo:z.hi,label:label+' FVG edge'});
+    if(zones.bpr)out.push({level:buy?zones.bpr.lo:zones.bpr.hi,label:label+' BPR edge'});
+    const sweep=sweepExtreme(candles,buy?'BUY':'SELL');
+    if(sweep)out.push({level:sweep,label:label+' liquidity sweep extreme'});
+  }
+  return out;
+}
+async function checkAutoSlImprove(){
+  if(autoSlBusy||!autoSlOn||!isAdmin||!currentUser)return;
+  const open=trades.filter(t=>t.status==='OPEN'&&SMC_MARKETS[t.market]);
+  if(!open.length)return;
+  autoSlBusy=true;
+  const status=$('autoSlStatus');
+  try{
+    const byMarket={};
+    for(const t of open)(byMarket[t.market]=byMarket[t.market]||[]).push(t);
+    let moved=0;const skipped=[];
+    for(const market of Object.keys(byMarket)){
+      if(isWeekendClosedMarket(market)){skipped.push(market+' weekend closed');continue;}
+      let m5=null,m15=null,h1=null,m1=null;
+      try{
+        [m5,m15,h1,m1]=await Promise.all([
+          fetchMarketKlines(market,'5m',120),fetchMarketKlines(market,'15m',120),
+          fetchMarketKlines(market,'1h',120),
+          WEEKEND_CLOSED_MARKETS.includes(market)?fetchMarketKlines(market,'1m',60):Promise.resolve(null)
+        ]);
+      }catch(e){}
+      if(!m15&&!h1&&!m5){skipped.push(market+' data unavailable');continue;}
+      // Stale-data guard (Friday-night close / holiday) for gold/silver/forex.
+      if(marketClosedReason(market,{m1:m1||[]})) {skipped.push(market+' market closed/stale');continue;}
+      const lastClose=(m15&&m15.length)?m15[m15.length-1].c:((h1&&h1.length)?h1[h1.length-1].c:null);
+      const price=(liveState[market]&&liveState[market].price)||lastClose;
+      if(!Number.isFinite(price))continue;
+      const sets=[{label:'M5',candles:m5},{label:'M15',candles:m15},{label:'H1',candles:h1}];
+      for(const t of byMarket[market]){
+        if(autoHitBusy.has(t.id))continue;
+        const decision=decideSlImprovement(t,price,slStructureCandidates(t,sets));
+        if(!decision)continue;
+        const oldSl=Number(t.sl);
+        autoHitBusy.add(t.id);
+        try{
+          await updateDoc(doc(db,'trades',t.id),{
+            sl:decision.newSl,
+            slAutoImproved:true,slImprovedFrom:oldSl,slImprovedLabel:decision.label,
+            slImprovedAt:serverTimestamp(),
+            breakEven:Number(decision.newSl)===Number(t.entry),
+            notes:((t.notes||'')+' [SL auto-moved to '+fmt(decision.newSl)+' — better structure: '+decision.label+']').trim()
+          });
+          moved++;
+          showTradeToast({...t,sl:decision.newSl,
+            toastTitle:'SL improved: '+t.market+' '+orderLabel(t)+' SL moved '+fmt(oldSl)+' → '+fmt(decision.newSl)+' ('+decision.label+')'});
+        }catch(e){console.warn('Auto SL improve failed',e);}
+        finally{autoHitBusy.delete(t.id);}
+      }
+    }
+    if(moved)await refreshAdmin();
+    if(status)status.textContent='Auto SL Improve ON · Last check '+new Date().toLocaleTimeString()+': '
+      +(moved?moved+' running trade SL moved to a better place. ':'No better SL place found yet — SLs unchanged. ')
+      +(skipped.length?'Skipped: '+skipped.join(', ')+'. ':'')
+      +'Checking again in about 2–3 minutes while this page stays open. SL only moves in the favourable direction, never wider.';
+  }finally{autoSlBusy=false;updateAutoSlToggle();}
+}
+updateAutoSlToggle();
+setInterval(updateAutoSlToggle,5000);
+setInterval(checkAutoSlImprove,150000);
+setTimeout(checkAutoSlImprove,20000);
 
 /* ---------- Installable app (PWA) ---------- */
 if('serviceWorker' in navigator){
