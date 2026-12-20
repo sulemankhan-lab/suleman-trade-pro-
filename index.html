@@ -315,6 +315,11 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
   border-radius:10px;padding:7px 11px;font-size:12px;font-weight:800}
 .sl-badge{display:inline-block;margin-top:9px;margin-left:6px;border:1px solid rgba(56,201,149,.6);color:#79e0bd;background:rgba(18,60,50,.75);
   border-radius:10px;padding:7px 11px;font-size:12px;font-weight:800}
+.seen-box{margin-top:10px;border:1px solid rgba(105,170,255,.4);background:rgba(23,40,60,.55);border-radius:12px;padding:9px 12px;font-size:13px}
+.seen-box summary{cursor:pointer;font-weight:800;color:#a9ccff}
+.seen-box ul{margin:8px 0 2px;padding-left:18px}
+.online-dot{color:#3ddc97;font-weight:800}
+.offline-dot{color:#8a97a8;font-weight:700}
 /* ---------- Modify trade modal ---------- */
 .edit-modal{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:rgba(3,7,14,.76);padding:16px;overflow-y:auto}
 .edit-box{width:min(760px,100%);max-height:calc(100vh - 32px);overflow-y:auto;margin:auto;
@@ -481,7 +486,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
 <section id="losses" class="panel hidden"><div class="card"><div class="sectionhead"><h3>Losing Trades</h3><span class="chip">SL HIT</span></div><div id="lossesList"></div></div></section>
 <section id="all" class="panel hidden"><div class="card"><div class="sectionhead"><h3>All Trades</h3><button class="btn danger small" id="clearAll" style="margin:0">Clear all</button></div><div id="allList"></div></div></section>
 
-<section id="members" class="panel hidden"><div class="card"><div class="sectionhead"><h3>Member management</h3><span class="chip">ADMIN ONLY</span></div><p class="muted">New registrations appear here as PENDING. Approve members to show complete trade details. Blocked members cannot access trade data.</p><button class="btn secondary small" id="refreshMembersBtn" type="button">Refresh registrations</button><div id="membersList"></div></div></section>
+<section id="members" class="panel hidden"><div class="card"><div class="sectionhead"><h3>Member management</h3><span class="chip">ADMIN ONLY</span></div><p class="muted">New registrations appear here as PENDING. Approve members to show complete trade details. Blocked members cannot access trade data.</p><p class="muted">🟢 Online / last online aur signal-news "dekha" ki maloomat sirf admin ko nazar aati hai. Agar online/seen update na ho to Firebase Firestore Rules mein ijazat chahiye: member apni profile (users) mein online/lastOnlineAt update kar sake, aur approved member trades/newsAnalysis mein sirf seenBy/seenNames field update kar sake.</p><button class="btn secondary small" id="refreshMembersBtn" type="button">Refresh registrations</button><div id="membersList"></div></div></section>
 
 <section id="news" class="panel hidden"><div class="card">
   <div class="sectionhead"><div><h3>📰 News — Economic Calendar</h3><p class="muted">News kis date ko aur kis exact time par hai — pehle 🇵🇰 Pakistan ka date/time, phir 🇺🇸 New York ka. Kis pair par asar hoga ye bhi likha hai. High aur Medium impact news (USD, EUR, GBP). Admin news se pehle (1-2 din ya 1 ghanta pehle) Gold/BTC ki BUY ya SELL side prediction bana sakta hai; members ko woh sirf admin ke Publish karne ke baad nazar aati hai. Admin apni news khud bhi upload kar sakta hai (neeche "Apni News Upload Karein") — apna data/analysis likh kar Gold BUY ya SELL ki apni call members ko de sakta hai.</p></div><span class="chip">NEWS</span></div>
@@ -577,7 +582,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
 <div class="notice"><strong>Important:</strong> This website automatically activates Buy Limit / Sell Limit orders when live price reaches the limit entry, and detects TP1, TP2, TP3, TP4 and SL hits from live market prices while the admin page is open. Pending limit signals wait for entry (SMC limits expire after 12 hours if entry is not hit). Live prices may differ slightly from your broker, so always confirm on your own chart before trading. <span id="dataNotice">Your account view is protected by Firestore rules.</span></div>
 <div class="notice"><button class="btn secondary small" id="signOutBtn">Sign Out</button> <span id="roleLabel" class="muted"></span></div>
 </main></div>
-<footer>© Suleman Trade Pro · Version 1.1 · Trade journal with live prices and automatic TP/SL tracking</footer>
+<footer>© Suleman Trade Pro · Version 1.2 · Trade journal with live prices and automatic TP/SL tracking</footer>
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
@@ -610,6 +615,115 @@ setPersistence(auth, browserLocalPersistence).catch(()=>{});
 const $ = id => document.getElementById(id);
 let trades = [], members = [], currentUser = null, isAdmin = false, isApproved = false, currentUserName = '';
 const weakeningIds = new Set();
+/* ---------- Presence (online) + Seen tracking ----------
+   Admin ko pata chale: konsa member kab online tha, aur signal/news
+   kis kis member ne dekha. Members ko doosron ki ye maloomat nazar
+   nahi aati. Firestore rules agar ijazat na dein to ye khamoshi se
+   ruk jata hai (baqi website theek chalti hai) — Members panel mein
+   admin ke liye rules hint likha hai. */
+function tsMs(v){
+  if(!v)return 0;
+  if(typeof v==='number')return v;
+  if(v.toMillis)return v.toMillis();
+  if(v.seconds)return v.seconds*1000;
+  const n=Date.parse(v);return Number.isFinite(n)?n:0;
+}
+function fmtPkTime(ms){
+  if(!ms)return '—';
+  try{
+    const d=new Date(ms);
+    const date=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Karachi',weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(d);
+    const time=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Karachi',hour:'numeric',minute:'2-digit',hour12:true}).format(d);
+    return date+' — '+time+' (Pakistan)';
+  }catch(e){return new Date(ms).toLocaleString();}
+}
+function isMemberOnline(m,nowMs){
+  const last=tsMs(m&&m.lastOnlineAt);
+  return !!(m&&m.online===true&&last&&(nowMs||Date.now())-last<150000);
+}
+function presenceLabel(m,nowMs){
+  const last=tsMs(m&&m.lastOnlineAt);
+  if(isMemberOnline(m,nowMs))return '🟢 Online now';
+  if(last)return '⚪ Last online: '+fmtPkTime(last);
+  return '⚪ Kabhi online nahi hua';
+}
+function seenEntries(item){
+  const by=(item&&item.seenBy)||{}, names=(item&&item.seenNames)||{};
+  return Object.keys(by).map(uid=>{
+    const mem=members.find(x=>x.uid===uid);
+    return {uid,name:names[uid]||(mem&&(mem.fullName||mem.email))||('Member '+uid.slice(0,6)),atMs:tsMs(by[uid])};
+  }).sort((a,b)=>b.atMs-a.atMs);
+}
+function seenBoxHtml(item){
+  if(!isAdmin)return '';
+  const list=seenEntries(item);
+  if(!list.length)return '<div class="seen-box">👁 Dekha: 0 members — abhi kisi member ne nahi dekha</div>';
+  return '<details class="seen-box"><summary>👁 Dekha: '+list.length+' member'+(list.length===1?'':'s')+' — naam dekhne ke liye tap karein</summary><ul>'
+    +list.map(x=>'<li>'+esc(x.name)+' — '+esc(fmtPkTime(x.atMs))+'</li>').join('')+'</ul></details>';
+}
+let presenceTimer=null, presenceUid='';
+async function writePresence(online){
+  if(!currentUser||!presenceUid||currentUser.uid!==presenceUid)return;
+  try{await setDoc(doc(db,'users',presenceUid),{online:!!online,lastOnlineAt:serverTimestamp()},{merge:true});}
+  catch(e){/* rules may block — degrade silently */}
+}
+function startPresence(){
+  stopPresence(false);
+  if(!currentUser)return;
+  presenceUid=currentUser.uid;
+  writePresence(document.visibilityState!=='hidden');
+  presenceTimer=setInterval(()=>{if(document.visibilityState!=='hidden')writePresence(true);},60000);
+}
+function stopPresence(markOffline){
+  if(presenceTimer){clearInterval(presenceTimer);presenceTimer=null;}
+  if(markOffline&&presenceUid)writePresence(false);
+}
+async function signOutWithPresence(){
+  if(presenceTimer){clearInterval(presenceTimer);presenceTimer=null;}
+  await writePresence(false);
+  presenceUid='';
+  signOut(auth);
+}
+document.addEventListener('visibilitychange',()=>{
+  if(!currentUser||!presenceUid)return;
+  writePresence(document.visibilityState!=='hidden');
+});
+window.addEventListener('pagehide',()=>{if(presenceUid)writePresence(false);});
+/* Seen: approved member (admin nahi) jab live signal / published news
+   card screen par dekhe to ek dafa record ho jata hai. */
+const seenRecordedThisSession=new Set();
+let seenObserver=null;
+async function recordSeen(kind,id){
+  if(!currentUser||isAdmin||!isApproved||!id)return;
+  const key=kind+':'+id;
+  if(seenRecordedThisSession.has(key))return;
+  seenRecordedThisSession.add(key);
+  const coll=kind==='news'?'newsAnalysis':'trades';
+  const patch={};
+  patch['seenBy.'+currentUser.uid]=Date.now();
+  patch['seenNames.'+currentUser.uid]=currentUserName||currentUser.email||'Member';
+  try{await updateDoc(doc(db,coll,id),patch);}
+  catch(e){/* rules may block seen field — member ko koi error nahi */ seenRecordedThisSession.delete(key);}
+}
+function observeSeenCards(){
+  if(seenObserver){seenObserver.disconnect();seenObserver=null;}
+  if(!currentUser||isAdmin||!isApproved||document.visibilityState==='hidden')return;
+  if(!('IntersectionObserver' in window)){
+    document.querySelectorAll('[data-seen-trade]').forEach(el=>recordSeen('trade',el.dataset.seenTrade));
+    document.querySelectorAll('[data-seen-news]').forEach(el=>recordSeen('news',el.dataset.seenNews));
+    return;
+  }
+  seenObserver=new IntersectionObserver(entries=>{
+    for(const en of entries){
+      if(!en.isIntersecting||document.visibilityState==='hidden')continue;
+      if(en.target.dataset.seenTrade)recordSeen('trade',en.target.dataset.seenTrade);
+      if(en.target.dataset.seenNews)recordSeen('news',en.target.dataset.seenNews);
+      seenObserver.unobserve(en.target);
+    }
+  },{threshold:0.2});
+  document.querySelectorAll('[data-seen-trade],[data-seen-news]').forEach(el=>seenObserver.observe(el));
+}
+
 /* ---------- WhatsApp Channel link ----------
    Admin Settings mein link save karta hai (Firestore settings/app), sab
    logged-in members ko Dashboard + menu mein green button nazar aata hai.
@@ -680,7 +794,7 @@ $('menuBtn').addEventListener('click',openDrawer);
 $('drawerCloseBtn').addEventListener('click',closeDrawer);
 $('drawerOverlay').addEventListener('click',closeDrawer);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer();});
-$('drawerSignOutBtn').addEventListener('click',()=>{closeDrawer();signOut(auth);});
+$('drawerSignOutBtn').addEventListener('click',()=>{closeDrawer();signOutWithPresence();});
 $('changePasswordBtn').addEventListener('click',async()=>{
   const msgEl=$('passwordMessage'),cur=$('currentPassword').value,nw=$('newPassword').value,cf=$('confirmPassword').value;
   const fail=t=>{msgEl.textContent=t;msgEl.style.color='#ffb0b5';};
@@ -783,7 +897,7 @@ function tradeMarkup(t){
   const beBadge=(Number(t.sl)===Number(t.entry))?'<div><span class="be-badge">SL moved to break even (entry price)</span></div>':'';
   const slBadge=(t.slAutoImproved&&t.status==='OPEN')?'<div><span class="sl-badge">SL auto-improved → '+esc(fmt(t.sl))+(t.slImprovedLabel?' ('+esc(t.slImprovedLabel)+')':'')+'</span></div>':'';
   const orderChips=`<div class="order-chips"><span class="order-chip${isLimitOrder(t)?' limit':''}">${esc(orderLabel(t))}</span><span class="order-chip">${esc(setupLabel(t))}</span>${t.status==='PENDING'?'<span class="order-chip limit">Waiting for entry</span>':''}</div>`;
-  return `<article class="trade"><div class="trade-top"><div><div class="trade-title">${esc(t.market)} · <span class="${side}">${esc(orderLabel(t))}</span></div>${orderChips}<div class="muted">${t.created?.toDate ? t.created.toDate().toLocaleString() : new Date(t.created||Date.now()).toLocaleString()}</div></div><span class="badge ${sc}">${esc(st)}</span></div>${weakWarn}${beBadge}${slBadge}${liveHtml}<div class="levels">${levels}</div>${rr!==null && Number.isFinite(rr)?`<div class="muted">Recorded reward/risk: 1:${rr.toFixed(2)}</div>`:''}${t.notes?`<p class="muted">${esc(t.notes)}</p>`:''}${t.image?`<div style="margin-top:10px"><img src="${esc(t.image)}" alt="Trade picture" loading="lazy" style="max-width:100%;max-height:420px;border-radius:12px;border:1px solid var(--line);cursor:pointer" onclick="window.open(this.src,'_blank')"></div>`:''}<div class="actions">${actions}</div></article>`;
+  return `<article class="trade"${(t.status==='OPEN'||t.status==='PENDING')?` data-seen-trade="${esc(t.id)}"`:''}><div class="trade-top"><div><div class="trade-title">${esc(t.market)} · <span class="${side}">${esc(orderLabel(t))}</span></div>${orderChips}<div class="muted">${t.created?.toDate ? t.created.toDate().toLocaleString() : new Date(t.created||Date.now()).toLocaleString()}</div></div><span class="badge ${sc}">${esc(st)}</span></div>${weakWarn}${beBadge}${slBadge}${liveHtml}<div class="levels">${levels}</div>${rr!==null && Number.isFinite(rr)?`<div class="muted">Recorded reward/risk: 1:${rr.toFixed(2)}</div>`:''}${t.notes?`<p class="muted">${esc(t.notes)}</p>`:''}${seenBoxHtml(t)}${t.image?`<div style="margin-top:10px"><img src="${esc(t.image)}" alt="Trade picture" loading="lazy" style="max-width:100%;max-height:420px;border-radius:12px;border:1px solid var(--line);cursor:pointer" onclick="window.open(this.src,'_blank')"></div>`:''}<div class="actions">${actions}</div></article>`;
 }
 function listInto(id,arr){ $(id).innerHTML=arr.length ? arr.slice().reverse().map(tradeMarkup).join('') : '<div class="empty">No trades here yet.</div>'; }
 
@@ -825,6 +939,7 @@ function render(){
   $('clearAll').classList.toggle('hidden',!isAdmin);
   if(typeof updateSmcGenerateBtn==='function')updateSmcGenerateBtn();
   if(typeof maybeResumeSmcAnalysis==='function')maybeResumeSmcAnalysis();
+  observeSeenCards();
 }
 async function loadTrades(){
   if(!isAdmin && !isApproved){ trades=[]; return; }
@@ -930,10 +1045,27 @@ async function loadMembers(){
   $('pendingSummary').textContent=pending.length ? pending.length+' new account(s) are waiting for your review.' : 'No pending registrations. All caught up.';
   const host=$('membersList');
   if(!members.length){host.innerHTML='<div class="empty">No member accounts found.</div>';return;}
-  host.innerHTML=members.slice().sort((a,b)=>{const av=a.createdAt?.toMillis?a.createdAt.toMillis():0,bv=b.createdAt?.toMillis?b.createdAt.toMillis():0;return bv-av;}).map(m=>{
+  const nowMs=Date.now();
+  const lastSeenOf=uid=>{
+    let sig=0,news=0;
+    for(const t of trades)sig=Math.max(sig,tsMs(t.seenBy&&t.seenBy[uid]));
+    for(const n of (typeof newsPublished!=='undefined'?newsPublished:[]))news=Math.max(news,tsMs(n.seenBy&&n.seenBy[uid]));
+    return {sig,news};
+  };
+  host.innerHTML=members.slice().sort((a,b)=>{
+    const ao=isMemberOnline(a,nowMs)?1:0,bo=isMemberOnline(b,nowMs)?1:0;
+    if(ao!==bo)return bo-ao;
+    const al=tsMs(a.lastOnlineAt),bl=tsMs(b.lastOnlineAt);
+    if(al!==bl)return bl-al;
+    return tsMs(b.createdAt)-tsMs(a.createdAt);
+  }).map(m=>{
     const approved=m.approved===true, blocked=m.blocked===true;
     const state=blocked?'BLOCKED':approved?'APPROVED':'PENDING';
-    return `<article class="trade"><div class="trade-top"><div><strong>${esc(m.fullName||'Name not provided')}</strong><div class="muted">${esc(m.email||'No email')}</div><div class="muted">Nationality: ${esc(m.nationality||'—')}</div><div class="muted">WhatsApp: ${esc(m.whatsappCountryCode?(m.whatsappCountryCode+' '+(m.whatsappNumber||'—')):(m.whatsappNumber?('+'+String(m.whatsappNumber).replace(/^\+/,'') ):'—'))}</div><div class="muted">Registered: ${m.createdAt?.toDate ? esc(m.createdAt.toDate().toLocaleString()) : 'Time unavailable'}</div><div class="muted">UID: ${esc(m.uid)}</div></div><span class="badge ${blocked?'loss':approved?'win':'open'}">${state}</span></div><div class="actions">${!approved||blocked?`<button class="btn small" data-member-action="approve" data-uid="${esc(m.uid)}">Approve</button>`:''}${approved&&!blocked?`<button class="btn secondary small" data-member-action="pending" data-uid="${esc(m.uid)}">Revoke access</button>`:''}${!blocked?`<button class="btn danger small" data-member-action="block" data-uid="${esc(m.uid)}">Block</button>`:`<button class="btn small" data-member-action="unblock" data-uid="${esc(m.uid)}">Unblock</button>`}<button class="btn danger small" data-member-action="delete" data-uid="${esc(m.uid)}">Delete member</button></div></article>`;
+    const ls=lastSeenOf(m.uid);
+    const seenLine=(ls.sig||ls.news)
+      ?`<div class="muted">👁 Aakhri signal dekha: ${ls.sig?esc(fmtPkTime(ls.sig)):'—'} · Aakhri news dekhi: ${ls.news?esc(fmtPkTime(ls.news)):'—'}</div>`
+      :'<div class="muted">👁 Abhi tak koi signal/news nahi dekha</div>';
+    return `<article class="trade"><div class="trade-top"><div><strong>${esc(m.fullName||'Name not provided')}</strong><div class="${isMemberOnline(m,nowMs)?'online-dot':'offline-dot'}">${esc(presenceLabel(m,nowMs))}</div>${seenLine}<div class="muted">${esc(m.email||'No email')}</div><div class="muted">Nationality: ${esc(m.nationality||'—')}</div><div class="muted">WhatsApp: ${esc(m.whatsappCountryCode?(m.whatsappCountryCode+' '+(m.whatsappNumber||'—')):(m.whatsappNumber?('+'+String(m.whatsappNumber).replace(/^\+/,'') ):'—'))}</div><div class="muted">Registered: ${m.createdAt?.toDate ? esc(m.createdAt.toDate().toLocaleString()) : 'Time unavailable'}</div><div class="muted">UID: ${esc(m.uid)}</div></div><span class="badge ${blocked?'loss':approved?'win':'open'}">${state}</span></div><div class="actions">${!approved||blocked?`<button class="btn small" data-member-action="approve" data-uid="${esc(m.uid)}">Approve</button>`:''}${approved&&!blocked?`<button class="btn secondary small" data-member-action="pending" data-uid="${esc(m.uid)}">Revoke access</button>`:''}${!blocked?`<button class="btn danger small" data-member-action="block" data-uid="${esc(m.uid)}">Block</button>`:`<button class="btn small" data-member-action="unblock" data-uid="${esc(m.uid)}">Unblock</button>`}<button class="btn danger small" data-member-action="delete" data-uid="${esc(m.uid)}">Delete member</button></div></article>`;
   }).join('');
 }
 async function refreshAdmin(){
@@ -1023,11 +1155,11 @@ $('signInBtn').addEventListener('click',async()=>{
   try{await signInWithEmailAndPassword(auth,$('authEmail').value.trim(),$('authPassword').value);msg('Signed in. Checking access...');}
   catch(e){msg(e.message);}
 });
-$('signOutBtn').addEventListener('click',()=>signOut(auth));
+$('signOutBtn').addEventListener('click',()=>signOutWithPresence());
 
 onAuthStateChanged(auth,async user=>{
   currentUser=user; trades=[]; members=[]; isAdmin=false; isApproved=false;
-  if(!user){stopTradeListener();renderWhatsAppChannel();currentUserName='';$('menuBtn').classList.add('hidden');closeDrawer();$('authGate').classList.remove('hidden');$('appShell').classList.add('hidden');msg('');return;}
+  if(!user){stopPresence(false);presenceUid='';stopTradeListener();renderWhatsAppChannel();currentUserName='';$('menuBtn').classList.add('hidden');closeDrawer();$('authGate').classList.remove('hidden');$('appShell').classList.add('hidden');msg('');return;}
   try{
     isAdmin=user.uid===ADMIN_UID;
     const uref=doc(db,'users',user.uid);
@@ -1046,6 +1178,7 @@ onAuthStateChanged(auth,async user=>{
       msg('This account is blocked. Please contact the administrator.');return;
     }
     $('authGate').classList.add('hidden');$('appShell').classList.remove('hidden');
+    startPresence();
     loadWhatsAppChannel();
     if(isAdmin){
       switchTab('overview');
@@ -3376,7 +3509,7 @@ function renderPublishedNews(){
   host.innerHTML=items.map((item,idx)=>{
     const pubMs=(item.publishedAt&&item.publishedAt.toMillis)?item.publishedAt.toMillis():(item.predictionAtMs||0);
     const stale=!item.manual&&pubMs&&Date.now()-pubMs>6*3600000&&Number(item.eventDateMs)>Date.now();
-    return '<div class="news-analysis"><div class="news-top"><strong>'+esc(item.eventTitle||'News analysis')+'</strong>'
+    return '<div class="news-analysis"'+(item.published?' data-seen-news="'+esc(item.id)+'"':'')+'><div class="news-top"><strong>'+esc(item.eventTitle||'News analysis')+'</strong>'
     +'<span class="chip">'+(item.manual?'✍️ ADMIN KI NEWS · ':'')+(item.published?'PUBLISHED':'UNPUBLISHED — sirf admin')+'</span></div>'
     +(item.manual&&item.pair?'<div class="muted" style="margin-top:4px">Pair: '+esc(item.pair)+'</div>':'')
     +(item.manual?manualCallHtml(item):'')
@@ -3384,6 +3517,7 @@ function renderPublishedNews(){
     +(item.manual?'':newsPredictionHtml(item.goldPrediction,item.btcPrediction,item.timingLabel||''))
     +(stale?'<div class="news-countdown" style="color:#ffb0b5">⚠ Ye prediction 6 ghante se purani hai — market badal sakta hai'+(isAdmin?', dobara analyse karein':'')+'.</div>':'')
     +'<pre>'+esc(item.analysisText||'')+'</pre>'
+    +seenBoxHtml(item)
     +(isAdmin?'<div class="actions">'
       +(stale?'<button type="button" class="btn small" data-news-reanalyse="'+idx+'">Dobara analyse karein</button>':'')
       +(item.published?'<button type="button" class="btn secondary small" data-news-unpublish="'+esc(item.id)+'">Unpublish</button>'
@@ -3401,6 +3535,7 @@ function renderPublishedNews(){
         forecast:item.forecast||'',previous:item.previous||''});
     }));
   }
+  observeSeenCards();
 }
 async function setNewsPublished(id,published){
   if(!isAdmin||!currentUser){alert('Admin only');return;}
