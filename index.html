@@ -319,6 +319,15 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
 .edit-box h3{margin:0;font-size:19px}
 .edit-actions{display:flex;gap:10px;flex-wrap:wrap}
 .edit-actions .btn{flex:1 1 180px}
+.news-item{border:1px solid var(--line);border-radius:14px;padding:13px 15px;margin-bottom:10px;background:rgba(11,21,36,.65)}
+.news-item.released{opacity:.62}
+.news-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.news-title{font-weight:800;font-size:15.5px}
+.impact-high{background:var(--red-soft);color:#ffb3ba;border:1px solid rgba(251,122,134,.5)}
+.impact-medium{background:var(--gold-soft);color:#f7d98a;border:1px solid rgba(240,199,94,.5)}
+.news-times{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+.news-analysis{border:1px solid rgba(240,199,94,.45);border-radius:14px;padding:14px 16px;background:linear-gradient(150deg,rgba(74,58,24,.4),rgba(18,27,44,.96));margin-bottom:10px}
+.news-analysis pre{white-space:pre-wrap;font-family:inherit;font-size:13.5px;line-height:1.55;margin:8px 0;color:var(--txt)}
 </style></head>
 <body><div class="candles" aria-hidden="true"><div class="candle-group cg1"><i class="candle up" style="height:55px"></i><i class="candle up" style="height:82px"></i><i class="candle down" style="height:105px"></i><i class="candle up" style="height:70px"></i><i class="candle up" style="height:92px"></i></div><div class="candle-group cg2"><i class="candle up" style="height:75px"></i><i class="candle up" style="height:110px"></i><i class="candle down" style="height:58px"></i><i class="candle up" style="height:88px"></i><i class="candle up" style="height:120px"></i></div><div class="candle-group cg3"><i class="candle up" style="height:62px"></i><i class="candle up" style="height:96px"></i><i class="candle down" style="height:78px"></i></div></div>
 <header><div style="display:flex;align-items:center;gap:12px;min-width:0"><button type="button" class="menu-btn hidden" id="menuBtn" aria-label="Open menu" aria-expanded="false">☰</button><div class="brand"><div class="logo"><span class="logo-s">SK</span><span class="logo-candles" aria-hidden="true"><i></i><i></i><i></i></span></div><div><h1>Suleman <span>Trade&nbsp;Pro</span></h1><small>Plan • Track • Review</small></div></div></div><div style="display:flex;gap:9px;align-items:center"><button type="button" class="install-btn" id="installAppBtn">⬇ Download App</button><div class="status hidden" id="accountStatus" style="display:none"></div></div></header>
@@ -338,6 +347,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
   <button class="tab" data-tab="wins">Winning Trades</button>
   <button class="tab" data-tab="losses">Losing Trades</button>
   <button class="tab" data-tab="all">All Trades</button>
+  <button class="tab" data-tab="news" id="newsTab">📰 News</button>
   <button class="tab hidden" data-tab="members" id="membersTab">Members <span id="pendingBadge" class="badge open" style="margin-left:5px">0</span></button>
  </nav>
  <div class="drawer-foot">
@@ -462,6 +472,21 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
 
 <section id="members" class="panel hidden"><div class="card"><div class="sectionhead"><h3>Member management</h3><span class="chip">ADMIN ONLY</span></div><p class="muted">New registrations appear here as PENDING. Approve members to show complete trade details. Blocked members cannot access trade data.</p><button class="btn secondary small" id="refreshMembersBtn" type="button">Refresh registrations</button><div id="membersList"></div></div></section>
 
+<section id="news" class="panel hidden"><div class="card">
+  <div class="sectionhead"><div><h3>📰 News — Economic Calendar</h3><p class="muted">Kab news hai, kis pair par asar hoga — Pakistan time aur New York time dono mein. High aur Medium impact news (USD, EUR, GBP).</p></div><span class="chip">NEWS</span></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+    <button type="button" class="btn secondary small" id="newsRefreshBtn" style="margin:0">↻ Refresh calendar</button>
+    <button type="button" class="btn small hidden" id="newsAnalyseNextBtn" style="margin:0">Analyse next major USD news (admin)</button>
+  </div>
+  <p class="muted" id="newsStatus" style="margin:0 0 10px">Calendar load ho raha hai…</p>
+  <div id="newsList"><div class="empty">Loading news calendar…</div></div>
+  <div id="newsAdminBox" class="hidden" style="margin-top:14px"></div>
+  <p class="muted" id="newsAdminMsg" aria-live="polite"></p>
+  <div class="sectionhead" style="margin-top:18px"><div><h3>Published news analysis</h3><p class="muted">Admin jo analysis publish karega, woh yahan sab approved members ko nazar aayega. Publish se pehle analysis sirf admin ko dikhta hai.</p></div><span class="chip">ADMIN PUBLISHED</span></div>
+  <div id="newsPublishedList"><div class="empty">Abhi koi published news analysis nahi hai.</div></div>
+  <p class="muted" style="margin-top:12px"><strong>News warning:</strong> News par price dono taraf tez spike kar sakti hai aur spread barh jata hai. Analysis sirf bias hai, guarantee nahi. News se pehle entry na lein — release ke baad candle close aur structure confirmation ka intezaar karein, chhota lot rakhein, aur agar direction confirm na ho to trade skip kar dein. Har news par loss se bachne ka yehi tareeqa hai: confirmation ke baghair entry nahi.</p>
+</div></section>
+
 <section id="settings" class="panel hidden"><div class="card">
   <div class="sectionhead"><div><h3>Settings</h3><p class="muted">Apna account password change karein.</p></div><span class="chip">ACCOUNT</span></div>
   <div class="muted" id="settingsAccount" style="margin-bottom:6px"></div>
@@ -514,12 +539,12 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
 <div class="notice"><strong>Important:</strong> This website automatically activates Buy Limit / Sell Limit orders when live price reaches the limit entry, and detects TP1, TP2, TP3, TP4 and SL hits from live market prices while the admin page is open. Pending limit signals wait for entry (SMC limits expire after 12 hours if entry is not hit). Live prices may differ slightly from your broker, so always confirm on your own chart before trading. <span id="dataNotice">Your account view is protected by Firestore rules.</span></div>
 <div class="notice"><button class="btn secondary small" id="signOutBtn">Sign Out</button> <span id="roleLabel" class="muted"></span></div>
 </main></div>
-<footer>© Suleman Trade Pro · Version 0.5 · Trade journal with live prices and automatic TP/SL tracking</footer>
+<footer>© Suleman Trade Pro · Version 0.6 · Trade journal with live prices and automatic TP/SL tracking</footer>
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence, EmailAuthProvider, reauthenticateWithCredential, updatePassword } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-import { getFirestore, doc, setDoc, getDoc, collection, addDoc, getDocs, updateDoc, deleteDoc, query, orderBy, serverTimestamp, writeBatch, onSnapshot, arrayUnion } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import { getFirestore, doc, setDoc, getDoc, collection, addDoc, getDocs, updateDoc, deleteDoc, query, orderBy, where, serverTimestamp, writeBatch, onSnapshot, arrayUnion } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 import { getMessaging, getToken, onMessage } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js';
 import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js';
 
@@ -657,7 +682,7 @@ function tradeMarkup(t){
     }
     actions+=`<button class="btn danger small" data-action="delete" data-id="${esc(t.id)}">Delete trade</button>`;
   }
-  const liveHtml=liveItems.some(x=>x.key===t.market)
+  const liveHtml=(t.status==='OPEN'||t.status==='PENDING')&&liveItems.some(x=>x.key===t.market)
     ?`<div class="trade-live" data-live-market="${esc(t.market)}" data-entry="${t.entry}" data-direction="${esc(t.direction)}" data-sl="${t.sl}" data-tp1="${t.tp1??''}" data-status="${esc(t.status||'')}" data-order-type="${esc(t.orderType||'Market')}"><span class="muted">Live ${esc(t.market)}:</span> <b class="tl-price">—</b> <span class="tl-detail muted">waiting for live price…</span></div>`
     :'';
   const weakWarn=(t.status==='OPEN'&&weakeningIds.has(t.id))
@@ -2337,6 +2362,7 @@ $('smcGenerateBtn').addEventListener('click',()=>generateSmcSignal());
 $('smcCancelBtn').addEventListener('click',()=>{if(smcBusy)smcCancelRequested=true;});
 $('smcPublishBtn').addEventListener('click',async()=>{
   if(!isAdmin||!currentUser||!lastSmcSignal||lastSmcSignal.noTrade){alert('No publishable signal — weak setups are not published.');return;}
+  if(isWeekendClosedMarket(lastSmcSignal.market)){alert('Weekend: Gold, Silver, EURUSD aur GBPUSD par Saturday/Sunday koi signal publish nahi hota — market band hai. Signal Monday se resume hoga.');lastSmcSignal=null;updateSmcGenerateBtn();return;}
   const s2=lastSmcSignal;
   if(!confirm('Publish this '+s2.market+' '+orderLabel(s2)+' signal for members?'))return;
   try{
@@ -2428,6 +2454,7 @@ function tradeTimeMs(t){
   const v=Number(t.created);return Number.isFinite(v)?v:0;
 }
 async function publishSmcTrade(sig,auto){
+  if(isWeekendClosedMarket(sig.market))throw new Error('Weekend — no Gold/Silver/Forex signal on Saturday/Sunday.');
   await addDoc(collection(db,'trades'),{
     market:sig.market,direction:sig.direction,orderType:sig.orderType||'Market',setupType:sig.setupType||setupLabel(sig),source:'smc',
     entry:sig.entry,sl:sig.sl,
@@ -2692,5 +2719,294 @@ $('clearAll').addEventListener('click',async()=>{
     await batch.commit();await refreshAdmin();
   }catch(e){alert('Could not clear trades: '+e.message);}
 });
+
+/* ---------- News: economic calendar + admin analysis + publish control ----------
+   Calendar: ForexFactory weekly JSON (faireconomy mirror). The mirror sends no
+   CORS header, so the browser may block the direct fetch; fallbacks are public
+   CORS proxies, then a clearly-labelled recurring-schedule template (no fake
+   dates). Analysis is admin-only until the admin presses "Publish to members";
+   only then is it written to Firestore (newsAnalysis) for approved members. */
+let newsEvents=[], newsLoadedAt=0, newsSourceNote='', newsDraft=null;
+let newsPublished=[], newsListenerUnsub=null, newsListenerRole='', newsKnownIds=new Set(), newsListenerInitial=true;
+const NEWS_PAIRS={USD:'Gold · Silver · BTC · EURUSD · GBPUSD',EUR:'EURUSD (Gold/BTC par bhi asar ho sakta hai)',GBP:'GBPUSD (Gold/BTC par bhi asar ho sakta hai)'};
+function newsFmtTZ(ms,tz){
+  try{return new Intl.DateTimeFormat('en-GB',{timeZone:tz,weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit',hour12:true}).format(new Date(ms));}
+  catch(e){return new Date(ms).toLocaleString();}
+}
+function newsCountdown(ms){
+  const diff=ms-Date.now(), abs=Math.abs(diff);
+  const d=Math.floor(abs/86400000),h=Math.floor(abs%86400000/3600000),m=Math.floor(abs%3600000/60000);
+  const txt=d>0?(d+'d '+h+'h'):h>0?(h+'h '+m+'m'):(m+' min');
+  return diff>=0?('in '+txt):('released '+txt+' pehle');
+}
+function newsEventKey(ev){return ev.country+'|'+ev.title+'|'+ev.date;}
+async function fetchNewsCalendarRaw(){
+  const target='https://nfs.faireconomy.media/ff_calendar_thisweek.json';
+  const urls=[target,
+    'https://api.allorigins.win/raw?url='+encodeURIComponent(target),
+    'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(target)];
+  for(const u of urls){
+    try{
+      const r=await fetch(u);
+      if(!r.ok)continue;
+      const d=await r.json();
+      if(Array.isArray(d)&&d.length&&d[0]&&d[0].title&&d[0].date)return d;
+    }catch(e){}
+  }
+  return null;
+}
+const NEWS_TEMPLATE=[
+ {title:'US CPI / Core CPI (inflation)',country:'USD',impact:'High',ny:'8:30 AM',note:'Har month, date badalti hai'},
+ {title:'US Non-Farm Payrolls (NFP) + Unemployment Rate',country:'USD',impact:'High',ny:'8:30 AM',note:'Aam tor par month ka pehla Friday'},
+ {title:'US PPI / Retail Sales / GDP',country:'USD',impact:'High',ny:'8:30 AM',note:'Har month, date badalti hai'},
+ {title:'FOMC Interest Rate Decision + Press Conference',country:'USD',impact:'High',ny:'2:00 PM (press conference 2:30 PM)',note:'Saal mein 8 dafa'},
+ {title:'US Unemployment Claims',country:'USD',impact:'Medium',ny:'8:30 AM',note:'Har Thursday'},
+ {title:'ISM Manufacturing / Services PMI',country:'USD',impact:'Medium',ny:'10:00 AM',note:'Month ke shuru mein'},
+ {title:'ECB Interest Rate Decision',country:'EUR',impact:'High',ny:'8:15 AM',note:'Saal mein 8 dafa'},
+ {title:'Bank of England Interest Rate Decision',country:'GBP',impact:'High',ny:'7:00 AM',note:'Saal mein 8 dafa'}
+];
+function newsTemplateHtml(reason){
+  // Pakistan is 9-10 hours ahead of New York depending on US daylight saving.
+  let pkNote='Pakistan time New York se taqreeban 9-10 ghante aage hota hai (8:30 AM New York = shaam 5:30 ya 6:30 Pakistan).';
+  return '<p class="muted" style="margin:0 0 10px"><strong>'+esc(reason)+'</strong> Neeche aam (recurring) high-impact news ka schedule hai — ye template hai, pakki date nahi. '+esc(pkNote)+' Pakki date/time ke liye calendar refresh karein ya ForexFactory par confirm karein.</p>'
+    +NEWS_TEMPLATE.map(ev=>'<div class="news-item"><div class="news-top"><div><div class="news-title">'+esc(ev.title)+'</div>'
+      +'<div class="muted">'+esc(ev.country)+' · Asar: '+esc(NEWS_PAIRS[ev.country]||ev.country)+' · '+esc(ev.note)+'</div></div>'
+      +'<span class="badge '+(ev.impact==='High'?'impact-high':'impact-medium')+'">'+esc(ev.impact.toUpperCase())+' IMPACT</span></div>'
+      +'<div class="news-times"><span class="order-chip">🇺🇸 New York: '+esc(ev.ny)+'</span><span class="order-chip limit">🇵🇰 Pakistan: New York se 9-10 ghante aage</span></div></div>').join('');
+}
+function renderNewsList(){
+  const host=$('newsList');if(!host)return;
+  $('newsStatus').textContent=newsSourceNote;
+  const analyseBtn=$('newsAnalyseNextBtn');
+  if(analyseBtn)analyseBtn.classList.toggle('hidden',!isAdmin);
+  if(!newsEvents.length){
+    host.innerHTML=newsTemplateHtml(newsLoadedAt?'Is hafte ki calendar news khatam ho gayi hai (weekend) — nayi week ki news Monday ko load hogi.':'Live calendar abhi load nahi ho saka (data source band/block hai).');
+    return;
+  }
+  host.innerHTML=newsEvents.map((ev,i)=>{
+    const ms=Date.parse(ev.date), released=ms<Date.now();
+    return '<div class="news-item'+(released?' released':'')+'"><div class="news-top"><div>'
+      +'<div class="news-title">'+esc(ev.title)+'</div>'
+      +'<div class="muted">'+esc(ev.country)+' · Asar: '+esc(NEWS_PAIRS[ev.country]||ev.country)
+      +(ev.forecast?' · Forecast: '+esc(ev.forecast):'')+(ev.previous?' · Previous: '+esc(ev.previous):'')+'</div></div>'
+      +'<span class="badge '+(ev.impact==='High'?'impact-high':'impact-medium')+'">'+esc(String(ev.impact).toUpperCase())+' IMPACT</span></div>'
+      +'<div class="news-times"><span class="order-chip limit">🇵🇰 Pakistan: '+esc(newsFmtTZ(ms,'Asia/Karachi'))+'</span>'
+      +'<span class="order-chip">🇺🇸 New York: '+esc(newsFmtTZ(ms,'America/New_York'))+'</span>'
+      +'<span class="order-chip">'+esc(newsCountdown(ms))+'</span></div>'
+      +(isAdmin?'<div class="actions"><button type="button" class="btn secondary small" data-news-analyse="'+i+'">Analyse news (admin only)</button></div>':'')
+      +'</div>';
+  }).join('');
+  host.querySelectorAll('[data-news-analyse]').forEach(b=>b.addEventListener('click',()=>analyseNewsEvent(newsEvents[Number(b.dataset.newsAnalyse)])));
+}
+async function loadNewsCalendar(force){
+  if(!force&&newsLoadedAt&&Date.now()-newsLoadedAt<30*60*1000){renderNewsList();return;}
+  $('newsStatus').textContent='Calendar load ho raha hai…';
+  const raw=await fetchNewsCalendarRaw();
+  newsLoadedAt=Date.now();
+  if(!raw){
+    newsEvents=[];
+    newsSourceNote='Live calendar source se data nahi mila — neeche recurring schedule template hai (pakki date nahi).';
+  }else{
+    const cutoff=Date.now()-2*60*60*1000;
+    newsEvents=raw.filter(ev=>['USD','EUR','GBP'].includes(ev.country)
+        &&(ev.impact==='High'||ev.impact==='Medium')
+        &&Date.parse(ev.date)>=cutoff)
+      .sort((a,b)=>Date.parse(a.date)-Date.parse(b.date)).slice(0,30);
+    newsSourceNote=newsEvents.length
+      ?('Live calendar (ForexFactory weekly feed) · Updated '+new Date().toLocaleTimeString()+' · Sirf High/Medium impact USD, EUR, GBP news.')
+      :'Is hafte ki High/Medium news khatam ho chuki hai — nayi week ki news Monday ko aayegi.';
+  }
+  renderNewsList();
+}
+function newsPctChange(candles,n){
+  if(!candles||candles.length<n+1)return null;
+  const last=candles[candles.length-1].c, prev=candles[candles.length-1-n].c;
+  return prev>0?(last-prev)/prev*100:null;
+}
+function newsDirWord(v){return v===null?'data nahi':v>0.03?'upar':v<-0.03?'neeche':'flat';}
+async function analyseNewsEvent(ev){
+  if(!isAdmin||!currentUser){alert('News analysis sirf admin ke liye hai. Members ko sirf published analysis nazar aata hai.');return;}
+  if(!ev){alert('Koi upcoming major USD news nahi mili. Pehle calendar refresh karein.');return;}
+  const box=$('newsAdminBox');box.classList.remove('hidden');
+  box.innerHTML='<div class="news-analysis"><strong>Analysis ho raha hai…</strong><p class="muted" style="margin:6px 0 0">Dollar strength (EURUSD/GBPUSD), Gold aur BTC ka trend (H1/H4) aur buyers vs sellers pressure check ho raha hai. Ye analysis abhi sirf aap (admin) ko nazar aa raha hai — members ko nahi.</p></div>';
+  try{
+    const [eurM15,gbpM15,goldM15,goldH1,goldH4,btcM15,btcH1,btcH4,goldBook,btcBook]=await Promise.all([
+      fetchMarketKlines('EURUSD','15m',60),fetchMarketKlines('GBPUSD','15m',60),
+      fetchMarketKlines('XAUUSD','15m',60),fetchMarketKlines('XAUUSD','1h',120),fetchMarketKlines('XAUUSD','4h',120),
+      fetchMarketKlines('BTCUSD','15m',60),fetchMarketKlines('BTCUSD','1h',120),fetchMarketKlines('BTCUSD','4h',120),
+      fetchOrderBook('PAXGUSDT'),fetchOrderBook('BTCUSDT')
+    ]);
+    const eurChg=newsPctChange(eurM15,16), gbpChg=newsPctChange(gbpM15,16);
+    const goldChg=newsPctChange(goldM15,16), btcChg=newsPctChange(btcM15,16);
+    const dollarMoves=[eurChg,gbpChg].filter(v=>v!==null);
+    const dollarScore=dollarMoves.length?-(dollarMoves.reduce((a,b)=>a+b,0)/dollarMoves.length):null; // EUR/GBP up = dollar weak
+    const dollarBias=dollarScore===null?'data nahi':dollarScore>0.05?'Dollar mazboot ho raha hai':dollarScore<-0.05?'Dollar kamzor ho raha hai':'Dollar flat / range mein hai';
+    const goldBias=smcBias(goldH4)||smcBias(goldH1), btcBias=smcBias(btcH4)||smcBias(btcH1);
+    const goldPressure=pressureSummary({m15:goldM15||[],m1:[],pressure:{bidPct:goldBook?goldBook.bidPct:null}});
+    const btcPressure=pressureSummary({m15:btcM15||[],m1:[],pressure:{bidPct:btcBook?btcBook.bidPct:null}});
+    // Bias scoring: dollar direction is the main driver for Gold/BTC around USD news.
+    let points=0;const why=[];
+    if(dollarScore!==null&&Math.abs(dollarScore)>0.05){points+=dollarScore<0?2:-2;why.push(dollarBias+' (EURUSD 4h '+newsDirWord(eurChg)+', GBPUSD 4h '+newsDirWord(gbpChg)+')');}
+    if(goldBias){points+=goldBias==='BUY'?1:-1;why.push('Gold H4/H1 trend '+(goldBias==='BUY'?'upar (bullish)':'neeche (bearish)'));}
+    if(btcBias){points+=btcBias==='BUY'?1:-1;why.push('BTC H4/H1 trend '+(btcBias==='BUY'?'upar (bullish)':'neeche (bearish)'));}
+    if(goldPressure.buyPct>=55){points+=0.5;why.push('Gold par buyers zyada hain ('+Math.round(goldPressure.buyPct)+'%)');}
+    else if(goldPressure.buyPct<=45){points-=0.5;why.push('Gold par sellers zyada hain ('+Math.round(goldPressure.sellPct)+'%)');}
+    if(btcPressure.buyPct>=55){points+=0.5;why.push('BTC par buyers zyada hain ('+Math.round(btcPressure.buyPct)+'%)');}
+    else if(btcPressure.buyPct<=45){points-=0.5;why.push('BTC par sellers zyada hain ('+Math.round(btcPressure.sellPct)+'%)');}
+    const confidence=Math.max(35,Math.min(80,Math.round(50+Math.abs(points)*7)));
+    const bias=points>=1.5?'Gold/BTC upar ki taraf bias (dollar kamzor)':points<=-1.5?'Gold/BTC neeche ki taraf bias (dollar mazboot)':'Koi clear bias nahi — WAIT, trade skip karein';
+    const ms=Date.parse(ev.date);
+    const lines=[
+      '📰 '+ev.title+' ('+ev.country+', '+ev.impact+' impact)',
+      '🇵🇰 Pakistan time: '+newsFmtTZ(ms,'Asia/Karachi')+' · 🇺🇸 New York time: '+newsFmtTZ(ms,'America/New_York')+' ('+newsCountdown(ms)+')',
+      (ev.forecast?'Forecast: '+ev.forecast+' · ':'')+(ev.previous?'Previous: '+ev.previous:''),
+      '',
+      'Current bias: '+bias+' — confidence '+confidence+'% (ye sirf bias hai, guarantee nahi)',
+      'Wajah: '+(why.length?why.join('; '):'data mixed hai, koi wazeh direction nahi')+'.',
+      'Abhi ki harkat (pichhle ~4 ghante): EURUSD '+newsDirWord(eurChg)+', GBPUSD '+newsDirWord(gbpChg)+', Gold '+newsDirWord(goldChg)+', BTC '+newsDirWord(btcChg)+'. '+dollarBias+'.',
+      '',
+      'Scenario samjhein:',
+      '• Agar news dollar ko KAMZOR kare (actual forecast se kharab aaye, masalan CPI/NFP kam) → Gold aam tor par UPAR, BTC bhi aam tor par UPAR, EURUSD/GBPUSD upar.',
+      '• Agar news dollar ko MAZBOOT kare (actual forecast se behtar/zyada aaye) → Gold aam tor par NEECHE, BTC bhi dabao mein, EURUSD/GBPUSD neeche.',
+      '• Pehli spike aksar ulta bhi ja sakti hai (fake move / liquidity grab) — pehli candle par entry sab se zyada loss deti hai.',
+      '',
+      'Confirmation plan (har news par loss se bachne ke liye):',
+      '1) News se pehle entry NA lein. Release ke baad kam az kam M5/M15 candle CLOSE ka intezaar karein.',
+      '2) Sirf tab entry lein jab price bias ki direction mein structure confirm kare (MSS/CHoCH ya zone tap + rejection) — direction confirm na ho to trade SKIP.',
+      '3) Chhota lot, SL hamesha, aur spread normal hone ka intezaar karein. Agar dono taraf spike ho to us din news trade hi na karein.',
+      '',
+      '⚠ News trading risky hai. Ye analysis confirmation ke baghair entry ka signal nahi hai.'
+    ].filter(x=>x!=='');
+    newsDraft={eventTitle:ev.title,country:ev.country,impact:ev.impact,eventDateMs:ms,
+      bias,confidence,analysisText:lines.join('\n'),createdAtMs:Date.now()};
+    box.innerHTML='<div class="news-analysis"><div class="news-top"><strong>Admin analysis — abhi publish NAHI hua</strong><span class="chip">SIRF ADMIN</span></div>'
+      +'<pre>'+esc(newsDraft.analysisText)+'</pre>'
+      +'<p class="muted" style="margin:0 0 8px">Members ko ye abhi nazar nahi aa raha. Jab aap "Publish to members" dabayenge, tab approved members ko ye analysis News section mein nazar aayega aur notification jayegi.</p>'
+      +'<div class="actions"><button type="button" class="btn small" id="newsPublishBtn">Publish to members</button>'
+      +'<button type="button" class="btn secondary small" id="newsDiscardBtn">Discard</button></div></div>';
+    $('newsPublishBtn').addEventListener('click',publishNewsDraft);
+    $('newsDiscardBtn').addEventListener('click',()=>{newsDraft=null;box.classList.add('hidden');box.innerHTML='';});
+  }catch(e){
+    box.innerHTML='<div class="news-analysis"><strong>Analysis nahi ho saka:</strong> '+esc(e.message)+'<p class="muted" style="margin:6px 0 0">Data feed ka masla ho sakta hai. Thodi dair baad dobara try karein — missing data par koi prediction nahi di jati.</p></div>';
+  }
+}
+async function publishNewsDraft(){
+  if(!isAdmin||!currentUser||!newsDraft){alert('Sirf admin publish kar sakta hai, aur pehle analysis banana zaroori hai.');return;}
+  if(!confirm('Ye news analysis approved members ko publish kar dein?'))return;
+  const btn=$('newsPublishBtn');if(btn){btn.disabled=true;btn.textContent='Publishing…';}
+  try{
+    await addDoc(collection(db,'newsAnalysis'),{
+      eventTitle:newsDraft.eventTitle,country:newsDraft.country,impact:newsDraft.impact,
+      eventDateMs:newsDraft.eventDateMs,bias:newsDraft.bias,confidence:newsDraft.confidence,
+      analysisText:newsDraft.analysisText,published:true,
+      publishedAt:serverTimestamp(),publishedBy:currentUser.uid
+    });
+    newsDraft=null;$('newsAdminBox').classList.add('hidden');$('newsAdminBox').innerHTML='';
+    $('newsAdminMsg').textContent='News analysis publish ho gaya hai — approved members ko News section mein nazar aayega aur notification jayegi.';
+    $('newsAdminMsg').style.color='#79e0bd';
+  }catch(e){
+    // Likely Firestore rules do not cover the new collection yet.
+    $('newsAdminMsg').textContent='Publish nahi ho saka: '+e.message+' — Agar "permission" error hai to Firebase Console > Firestore > Rules mein newsAnalysis collection ki permission add karni hogi (admin write, approved members read). Tab tak analysis sirf aap ko nazar aayega, baqi website bilkul theek chalegi.';
+    $('newsAdminMsg').style.color='#ffb0b5';
+    if(btn){btn.disabled=false;btn.textContent='Publish to members';}
+  }
+}
+function showNewsToast(item){
+  let host=$('toastHost');
+  if(!host){host=document.createElement('div');host.id='toastHost';document.body.appendChild(host);}
+  const el=document.createElement('div');el.className='toast';
+  el.innerHTML='<strong>📰 News analysis published</strong><div class="muted">'+esc(item.eventTitle||'News')+' — '+esc(item.bias||'')+'</div>';
+  el.addEventListener('click',()=>{window.focus();switchTab('news');el.remove();});
+  host.appendChild(el);setTimeout(()=>el.remove(),12000);
+  if('Notification' in window&&Notification.permission==='granted'&&!isAdmin){
+    try{const n=new Notification('📰 News analysis published',{body:(item.eventTitle||'News')+' — '+(item.bias||''),tag:'news-'+item.id});
+      n.onclick=()=>{window.focus();switchTab('news');n.close();};}catch(e){}
+  }
+}
+function renderPublishedNews(){
+  const host=$('newsPublishedList');if(!host)return;
+  if(!isAdmin&&!isApproved){
+    host.innerHTML='<div class="empty">Published news analysis approved members ke liye hai. Admin approval ke baad yahan nazar aayega.</div>';
+    return;
+  }
+  const items=newsPublished.filter(x=>isAdmin||x.published===true);
+  if(!items.length){host.innerHTML='<div class="empty">Abhi koi published news analysis nahi hai.</div>';return;}
+  host.innerHTML=items.map(item=>'<div class="news-analysis"><div class="news-top"><strong>'+esc(item.eventTitle||'News analysis')+'</strong>'
+    +'<span class="chip">'+(item.published?'PUBLISHED':'UNPUBLISHED — sirf admin')+'</span></div>'
+    +'<pre>'+esc(item.analysisText||'')+'</pre>'
+    +(isAdmin?'<div class="actions">'
+      +(item.published?'<button type="button" class="btn secondary small" data-news-unpublish="'+esc(item.id)+'">Unpublish</button>'
+                      :'<button type="button" class="btn small" data-news-republish="'+esc(item.id)+'">Publish again</button>')
+      +'<button type="button" class="btn danger small" data-news-delete="'+esc(item.id)+'">Delete</button></div>':'')
+    +'</div>').join('');
+  if(isAdmin){
+    host.querySelectorAll('[data-news-unpublish]').forEach(b=>b.addEventListener('click',()=>setNewsPublished(b.dataset.newsUnpublish,false)));
+    host.querySelectorAll('[data-news-republish]').forEach(b=>b.addEventListener('click',()=>setNewsPublished(b.dataset.newsRepublish,true)));
+    host.querySelectorAll('[data-news-delete]').forEach(b=>b.addEventListener('click',()=>deleteNewsItem(b.dataset.newsDelete)));
+  }
+}
+async function setNewsPublished(id,published){
+  if(!isAdmin||!currentUser){alert('Admin only');return;}
+  try{await updateDoc(doc(db,'newsAnalysis',id),{published});}
+  catch(e){alert('Could not update: '+e.message);}
+}
+async function deleteNewsItem(id){
+  if(!isAdmin||!currentUser){alert('Admin only');return;}
+  if(!confirm('Ye news analysis delete kar dein?'))return;
+  try{await deleteDoc(doc(db,'newsAnalysis',id));}
+  catch(e){alert('Could not delete: '+e.message);}
+}
+function startNewsListener(){
+  if(!currentUser||(!isAdmin&&!isApproved))return;
+  const role=isAdmin?'admin':'member';
+  if(newsListenerUnsub&&newsListenerRole===role)return;
+  if(newsListenerUnsub){newsListenerUnsub();newsListenerUnsub=null;}
+  newsListenerRole=role;newsListenerInitial=true;newsKnownIds=new Set();
+  const q=isAdmin?collection(db,'newsAnalysis')
+                 :query(collection(db,'newsAnalysis'),where('published','==',true));
+  newsListenerUnsub=onSnapshot(q,snap=>{
+    const docs=snap.docs.map(d=>({id:d.id,...d.data()}))
+      .sort((a,b)=>((b.publishedAt&&b.publishedAt.toMillis)?b.publishedAt.toMillis():0)-((a.publishedAt&&a.publishedAt.toMillis)?a.publishedAt.toMillis():0));
+    if(newsListenerInitial){
+      docs.forEach(x=>newsKnownIds.add(x.id));newsListenerInitial=false;
+    }else{
+      for(const change of snap.docChanges()){
+        const item={id:change.doc.id,...change.doc.data()};
+        if(change.type==='added'&&!newsKnownIds.has(change.doc.id)&&item.published===true)showNewsToast(item);
+        if(change.type==='modified'&&item.published===true&&!newsKnownIds.has(change.doc.id))showNewsToast(item);
+        if(change.type==='removed')newsKnownIds.delete(change.doc.id);else newsKnownIds.add(change.doc.id);
+      }
+    }
+    newsPublished=docs;renderPublishedNews();
+  },err=>{
+    console.warn('News listener failed',err);
+    const host=$('newsPublishedList');
+    if(host)host.innerHTML='<div class="empty">'+(isAdmin
+      ?'Published news analysis load nahi ho saka: '+esc(err.message)+' — Firebase Firestore Rules mein newsAnalysis collection ki permission check karein (admin write, approved members read). Baqi website theek chalegi.'
+      :'Published news analysis abhi load nahi ho saka. Thodi dair baad dobara dekhein.')+'</div>';
+  });
+}
+function stopNewsListener(){
+  if(newsListenerUnsub){newsListenerUnsub();newsListenerUnsub=null;}
+  newsListenerRole='';newsPublished=[];newsKnownIds=new Set();newsListenerInitial=true;
+}
+function openNewsSection(){loadNewsCalendar(false);startNewsListener();renderPublishedNews();renderNewsList();}
+if($('newsTab'))$('newsTab').addEventListener('click',openNewsSection);
+if($('newsRefreshBtn'))$('newsRefreshBtn').addEventListener('click',()=>loadNewsCalendar(true));
+if($('newsAnalyseNextBtn'))$('newsAnalyseNextBtn').addEventListener('click',async()=>{
+  if(!isAdmin){alert('Admin only');return;}
+  await loadNewsCalendar(false);
+  const next=newsEvents.find(ev=>ev.country==='USD'&&ev.impact==='High'&&Date.parse(ev.date)>=Date.now())
+          ||newsEvents.find(ev=>ev.country==='USD'&&Date.parse(ev.date)>=Date.now())
+          ||newsEvents[0];
+  analyseNewsEvent(next);
+});
+// Start/stop the published-news listener with login state (members get the
+// notification even if they are not on the News tab).
+setInterval(()=>{
+  if(currentUser&&(isAdmin||isApproved))startNewsListener();
+  else if(!currentUser&&newsListenerUnsub)stopNewsListener();
+},5000);
+
 </script>
 </body></html>
