@@ -323,6 +323,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
   border-radius:10px;padding:7px 11px;font-size:12px;font-weight:800}
 .sl-badge{display:inline-block;margin-top:9px;margin-left:6px;border:1px solid rgba(56,201,149,.6);color:#79e0bd;background:rgba(18,60,50,.75);
   border-radius:10px;padding:7px 11px;font-size:12px;font-weight:800}
+.marking-pending{margin-top:9px}
 .seen-box{margin-top:10px;border:1px solid rgba(105,170,255,.4);background:rgba(23,40,60,.55);border-radius:12px;padding:9px 12px;font-size:13px}
 .seen-box summary{cursor:pointer;font-weight:800;color:#a9ccff}
 .seen-box ul{margin:8px 0 2px;padding-left:18px}
@@ -430,7 +431,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
  <div class="chartwrap" id="chartWrap"><iframe id="tvChart" title="Live chart" loading="lazy" allowfullscreen></iframe></div></div>
  <div class="card smcbar hidden" id="smcCard"><div class="livehead"><h3 style="margin:0;font-size:16px">Auto SMC Signal</h3></div><div class="smc-concepts"><span>W1</span><span>D1</span><span>H4</span><span>H1</span><span>M30</span><span>M15</span><span>M5</span><span>M1</span><span>OB</span><span>FVG</span><span>IFVG</span><span>BPR</span><span>QM</span><span>MSS</span><span>SMT</span><span>Liquidity Sweep</span><span>BOS/CHoCH</span><span>Premium/Discount</span><span>Breaker/Mitigation</span><span>Inducement</span><span>CISD</span><span>CRT</span><span>ICT</span><span>Price Action</span><span>Buyers vs Sellers</span><span>Big Player Volume</span></div>
  <div class="smc-controls">
-  <select id="smcSymbol"><option value="XAUUSD">Gold (XAUUSD)</option><option value="XAGUSD">Silver (XAGUSD)</option><option value="BTCUSD">BTC (BTCUSD)</option><option value="EURUSD">Euro (EURUSD)</option></select>
+  <select id="smcSymbol"><option value="XAUUSD">Gold (XAUUSD)</option><option value="XAGUSD">Silver (XAGUSD)</option><option value="BTCUSD">BTC (BTCUSD)</option><option value="ETHUSD">Ethereum (ETHUSD)</option><option value="EURUSD">Euro (EURUSD)</option></select>
   <button type="button" class="btn" id="smcGenerateBtn" style="margin-top:0">Generate SMC Signal</button>
   <button type="button" class="btn danger" id="smcCancelBtn" style="margin-top:0;display:none">Cancel analysis</button>
   <button type="button" class="btn secondary" id="smcPublishBtn" style="margin-top:0" disabled>Publish this signal</button>
@@ -438,7 +439,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
   <button type="button" class="btn secondary" id="autoSlToggle" style="margin-top:0" disabled>Auto SL Improve: ON</button>
  </div>
  <p class="muted" id="smcWaitNote" style="margin:0 0 11px;display:none"></p>
- <div class="smc-result" id="smcResult"><p class="muted" style="margin:0">Press “Generate SMC Signal” for a full ALL-timeframe SMC analysis (M1, M5, M15, M30, H1, H4, D1 and W1 — structure, order blocks/FVGs, zone taps and liquidity sweeps are checked on every timeframe, not only M15/H1). Manual analysis takes about 2 minutes, step by step, with fresh prices checked again at the end before the signal is given — not only order blocks: liquidity sweep/stop hunt, equal highs/lows, inducement, premium/discount, order block, FVG/IFVG, BPR, QM, breaker &amp; mitigation blocks, rejection block, BOS/CHoCH, M1 MSS with displacement, CISD, SMT, session high/low, kill-zone timing, CRT (Candle Range Theory), ICT concepts (OTE, Judas swing, Silver Bullet, PO3/AMD, NWOG/NDOG, liquidity void), price action (engulfing, pin bar, inside bar, S/R flip, double top/bottom, trendline break) buyers vs sellers pressure (taker volume, order-book bids/asks, long/short ratio where available) and big player / whale volume (unusually large volume candles, taker volume spikes and order-book walls — signal is stronger where big players invest). Every concept found is listed in the signal reason, and the signal clearly shows its <strong>Base</strong> — kis base par di hai: SMC, CRT, ICT, Price Action (e.g. “Base: SMC + CRT” with per-base breakdown). If the setup is weak, it will say NO TRADE instead of forcing a signal. Admin can also turn <strong>Auto Signals ON</strong>: while the admin page stays open it checks Gold, Silver, BTC and EURUSD only (in that order) every 60 seconds in the background (separate from the 2-minute manual analysis) and publishes automatically only high-quality setups (score 8/10 or more, meaning at least 80% confirmed, with HTF zone tap or liquidity sweep + M1 MSS/CHoCH), maximum 20 per day. <strong>Gold priority:</strong> jab XAUUSD market open ho to zyada tar koshish XAUUSD mein hi signal dene ki hoti hai — Gold setup qareeb ho (score 6.5/10 ya zyada) to doosre pair ka signal rok kar Gold ka intezaar kiya jata hai; doosra pair sirf tab diya jata hai jab Gold setup wazeh tor par kamzor ho. <strong>Weekend guard:</strong> on Saturday &amp; Sunday (Pakistan time) Gold, Silver and EURUSD give NO TRADE because their real market is closed — signals for them resume Monday; BTC keeps working on the weekend. Trading is only in XAUUSD, XAGUSD, BTCUSD and EURUSD. If Gold/Silver/Forex data is stale (latest M1 candle over 30 minutes old, e.g. Friday-night close or a holiday), NO TRADE is also given.</p></div>
+ <div class="smc-result" id="smcResult"><p class="muted" style="margin:0">Press “Generate SMC Signal” for a full ALL-timeframe SMC analysis (M1, M5, M15, M30, H1, H4, D1 and W1 — structure, order blocks/FVGs, zone taps and liquidity sweeps are checked on every timeframe, not only M15/H1). Manual analysis takes about 2 minutes, step by step, with fresh prices checked again at the end before the signal is given — not only order blocks: liquidity sweep/stop hunt, equal highs/lows, inducement, premium/discount, order block, FVG/IFVG, BPR, QM, breaker &amp; mitigation blocks, rejection block, BOS/CHoCH, M1 MSS with displacement, CISD, SMT, session high/low, kill-zone timing, CRT (Candle Range Theory), ICT concepts (OTE, Judas swing, Silver Bullet, PO3/AMD, NWOG/NDOG, liquidity void), price action (engulfing, pin bar, inside bar, S/R flip, double top/bottom, trendline break) buyers vs sellers pressure (taker volume, order-book bids/asks, long/short ratio where available) and big player / whale volume (unusually large volume candles, taker volume spikes and order-book walls — signal is stronger where big players invest). Every concept found is listed in the signal reason, and the signal clearly shows its <strong>Base</strong> — kis base par di hai: SMC, CRT, ICT, Price Action (e.g. “Base: SMC + CRT” with per-base breakdown). If the setup is weak, it will say NO TRADE instead of forcing a signal. Admin can also turn <strong>Auto Signals ON</strong>: while the admin page stays open it checks Gold, Silver, BTC, Ethereum and EURUSD only (in that order) every 60 seconds in the background (separate from the 2-minute manual analysis) and publishes automatically only high-quality setups (score 8/10 or more, meaning at least 80% confirmed, with HTF zone tap or liquidity sweep + M1 MSS/CHoCH), maximum 20 per day. <strong>Gold priority:</strong> jab XAUUSD market open ho to zyada tar koshish XAUUSD mein hi signal dene ki hoti hai — Gold setup qareeb ho (score 6.5/10 ya zyada) to doosre pair ka signal rok kar Gold ka intezaar kiya jata hai; doosra pair sirf tab diya jata hai jab Gold setup wazeh tor par kamzor ho. <strong>Weekend guard:</strong> on Saturday &amp; Sunday (Pakistan time) Gold, Silver and EURUSD give NO TRADE because their real market is closed — signals for them resume Monday; BTC and Ethereum keep working on the weekend. Trading is only in XAUUSD, XAGUSD, BTCUSD, ETHUSD and EURUSD. If Gold/Silver/Forex data is stale (latest M1 candle over 30 minutes old, e.g. Friday-night close or a holiday), NO TRADE is also given.</p></div>
  <p class="muted" id="autoSignalStatus" style="margin:10px 0 0">Auto Signals are OFF.</p>
  <p class="muted" id="autoSlStatus" style="margin:10px 0 0">Auto SL Improve is ON: while the admin page stays open, every 2–3 minutes each running (OPEN) trade is re-checked. If a better/correct SL place is found (new swing, order block/FVG edge or liquidity sweep extreme), the SL is moved there automatically — only in the favourable direction, never widened, and never too close to the current price. After TP2 the SL locks at least at TP1, after TP3 at least at TP2. Pending limit trades are not touched.</p>
  <p class="muted" style="margin:10px 0 0">Gold analysis uses a gold-linked proxy price (PAXG). Silver has no free direct candle feed, so its candles are derived from Gold scaled by the live price ratio (real silver price level, proxy structure) — always confirm the levels on your own broker chart before trading. This is analysis, not a guarantee — trading carries risk.</p></div>
@@ -461,7 +462,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
 <section id="add" class="panel hidden"><div class="card">
   <div class="sectionhead"><div><h3>Add a trade</h3><p class="muted">Enter the plan before the market moves — entry, stop loss and targets.</p></div><span class="chip">TRADE PLAN</span></div>
   <form id="tradeForm"><div class="formgrid">
-    <div><label>Market</label><select id="market"><option>XAUUSD</option><option>XAGUSD</option><option>BTCUSD</option><option>EURUSD</option></select></div>
+    <div><label>Market</label><select id="market"><option>XAUUSD</option><option>XAGUSD</option><option>BTCUSD</option><option>ETHUSD</option><option>EURUSD</option></select></div>
     <div><label>Order Type</label>
       <div class="choice-row" id="orderChoiceRow">
         <button type="button" class="choice-btn active" data-order-choice="BUY|Market">Buy</button>
@@ -497,7 +498,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
 <section id="losses" class="panel hidden"><div class="card"><div class="sectionhead"><h3>Losing Trades</h3><span class="chip">SL HIT</span></div><div id="lossesList"></div></div></section>
 <section id="all" class="panel hidden"><div class="card"><div class="sectionhead"><h3>All Trades</h3><button class="btn danger small" id="clearAll" style="margin:0">Clear all</button></div><div id="allList"></div></div></section>
 
-<section id="members" class="panel hidden"><div class="card"><div class="sectionhead"><h3>Member management</h3><span class="chip">ADMIN ONLY</span></div><p class="muted">New registrations appear here as PENDING. Approve members to show complete trade details. Blocked members cannot access trade data.</p><p class="muted">🟢 Online / last online aur signal-news "dekha" ki maloomat sirf admin ko nazar aati hai. Agar online/seen update na ho to Firebase Firestore Rules mein ijazat chahiye: member apni profile (users) mein online/lastOnlineAt update kar sake, aur approved member trades/newsAnalysis mein sirf seenBy/seenNames field update kar sake.</p><button class="btn secondary small" id="refreshMembersBtn" type="button">Refresh registrations</button><div id="membersList"></div></div></section>
+<section id="members" class="panel hidden"><div class="card"><div class="sectionhead"><h3>Member management</h3><span class="chip">ADMIN ONLY</span></div><p class="muted">New registrations appear here as PENDING. Approve members to show complete trade details. Blocked members cannot access trade data.</p><p class="muted">🟢 Online / last online aur signal-news "dekha" ki maloomat sirf admin ko nazar aati hai. Agar online/seen update na ho to Firebase Firestore Rules mein ijazat chahiye: member apni profile (users) mein online/lastOnlineAt update kar sake, aur approved member trades/newsAnalysis mein sirf seenBy/seenNames field update kar sake.</p><p class="muted">⚠ TP/SL marking ab admin ya kisi bhi online approved member ke mobile se ho sakti hai — jo online hoga, usi ke page se SL/TP/limit activation mark ho jayega. Is ke liye Firestore Rules mein approved members ko trades ke sirf result fields update karne ki ijazat chahiye, masalan: <code>allow update: if isApprovedMember() &amp;&amp; request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','outcome','tpHits','hitAtMs','slHitAtMs','tpHitAtMs','closedPrice','sl','breakEven','slAutoImproved','activatedAt','activatedAtMs','expiresAtMs','cancelledAt','notes','seenBy','seenNames']);</code> Agar ye rule na ho to member ke mobile se marking khamoshi se ruk jayegi (member ko error nahi aayega) aur marking sirf admin ke online hone par hogi.</p><button class="btn secondary small" id="refreshMembersBtn" type="button">Refresh registrations</button><div id="membersList"></div></div></section>
 
 <section id="news" class="panel hidden"><div class="card">
   <div class="sectionhead"><div><h3>📰 News — Economic Calendar</h3><p class="muted">News kis date ko aur kis exact time par hai — pehle 🇵🇰 Pakistan ka date/time, phir 🇺🇸 New York ka. Kis pair par asar hoga ye bhi likha hai. High aur Medium impact news (USD, EUR, GBP). Admin news se pehle (1-2 din ya 1 ghanta pehle) Gold/BTC ki BUY ya SELL side prediction bana sakta hai; members ko woh sirf admin ke Publish karne ke baad nazar aati hai. Admin apni news khud bhi upload kar sakta hai (neeche "Apni News Upload Karein") — apna data/analysis likh kar Gold BUY ya SELL ki apni call members ko de sakta hai.</p></div><span class="chip">NEWS</span></div>
@@ -515,7 +516,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
     <div class="formgrid" style="margin-top:10px">
       <div><label>News title *</label><input id="mnTitle" type="text" placeholder="Misal: CPI news — Gold analysis"></div>
       <div><label>Date + time (Pakistan time) *</label><input id="mnDateTime" type="datetime-local"></div>
-      <div><label>Pair / Currency</label><select id="mnPair"><option>Gold (XAUUSD)</option><option>BTC (BTCUSD)</option><option>USD</option><option>EURUSD</option><option>Silver (XAGUSD)</option></select></div>
+      <div><label>Pair / Currency</label><select id="mnPair"><option>Gold (XAUUSD)</option><option>BTC (BTCUSD)</option><option>USD</option><option>EURUSD</option><option>Silver (XAGUSD)</option><option>Ethereum (ETHUSD)</option></select></div>
       <div><label>Gold direction — meri call *</label><select id="mnGoldDir"><option value="BUY">Gold BUY hai</option><option value="SELL">Gold SELL hai</option><option value="WAIT">WAIT — abhi koi side nahi</option></select></div>
       <div><label>BTC direction (optional)</label><select id="mnBtcDir"><option value="">— nahi batana —</option><option value="BUY">BTC BUY hai</option><option value="SELL">BTC SELL hai</option><option value="WAIT">BTC WAIT</option></select></div>
     </div>
@@ -555,7 +556,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
  <div class="edit-box">
   <div class="sectionhead"><div><h3 id="editTradeTitle">Modify trade</h3><p class="muted" id="editTradeInfo">Ghalti theek karein — entry, SL, TP ya notes badal kar Save karein. TP hit history aur status reset nahi hoga.</p></div><button type="button" class="drawer-close" id="editCloseBtn" aria-label="Close modify trade">✕</button></div>
   <form id="editTradeForm"><div class="formgrid">
-    <div><label>Market</label><select id="editMarket"><option>XAUUSD</option><option>XAGUSD</option><option>BTCUSD</option><option>EURUSD</option></select></div>
+    <div><label>Market</label><select id="editMarket"><option>XAUUSD</option><option>XAGUSD</option><option>BTCUSD</option><option>ETHUSD</option><option>EURUSD</option></select></div>
     <div><label>Order Type</label>
       <div class="choice-row">
         <button type="button" class="choice-btn" data-edit-order-choice="BUY|Market">Buy</button>
@@ -590,15 +591,15 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
  </div>
 </div>
 
-<div class="notice"><strong>Important:</strong> This website automatically activates Buy Limit / Sell Limit orders when live price reaches the limit entry, and detects TP1, TP2, TP3, TP4 and SL hits from live market prices while the admin page is open. Pending limit signals wait for entry (SMC limits expire after 12 hours if entry is not hit). Live prices may differ slightly from your broker, so always confirm on your own chart before trading. <span id="dataNotice">Your account view is protected by Firestore rules.</span></div>
+<div class="notice"><strong>Important:</strong> This website automatically activates Buy Limit / Sell Limit orders when live price reaches the limit entry, and detects TP1, TP2, TP3, TP4 and SL hits from live market prices while the admin or any approved member page is open — jo bhi online hoga, usi ke mobile se TP/SL mark ho jayega. Agar sab offline hon aur us doran TP/SL hit ho jaye, to admin ya koi approved member ke wapas online aate hi website pichli M1 candles check karke woh hit khud mark kar deti hai (hit ka asal time bhi likha hota hai) — koi SL/TP chhupaya nahi jata. Pending limit signals wait for entry (SMC limits expire after 12 hours if entry is not hit). Live prices may differ slightly from your broker, so always confirm on your own chart before trading. <span id="dataNotice">Your account view is protected by Firestore rules.</span></div>
 <div class="notice"><button class="btn secondary small" id="signOutBtn">Sign Out</button> <span id="roleLabel" class="muted"></span></div>
 </main></div>
-<footer>© Suleman Trade Pro · Version 1.7 · Trade journal with live prices and automatic TP/SL tracking</footer>
+<footer>© Suleman Trade Pro · Version 0.3 · Trade journal with live prices and automatic TP/SL tracking</footer>
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence, EmailAuthProvider, reauthenticateWithCredential, updatePassword } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-import { getFirestore, doc, setDoc, getDoc, collection, addDoc, getDocs, updateDoc, deleteDoc, query, orderBy, where, serverTimestamp, writeBatch, onSnapshot, arrayUnion } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import { getFirestore, doc, setDoc, getDoc, collection, addDoc, getDocs, updateDoc, deleteDoc, query, orderBy, where, serverTimestamp, writeBatch, onSnapshot, arrayUnion, runTransaction } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 import { getMessaging, getToken, onMessage } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js';
 import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js';
 
@@ -957,9 +958,14 @@ function tradeMarkup(t){
     ?'<div><span class="weak-badge">⚠ Setup weakening — consider close / break even</span></div>':'';
   const beBadge=(Number(t.sl)===Number(t.entry))?'<div><span class="be-badge">SL moved to break even (entry price)</span></div>':'';
   const slBadge=(t.slAutoImproved&&t.status==='OPEN')?'<div><span class="sl-badge">SL auto-improved → '+esc(fmt(t.sl))+(t.slImprovedLabel?' ('+esc(t.slImprovedLabel)+')':'')+'</span></div>':'';
+  const hitMs=Number(t.hitAtMs)||tsMs(t.hitAt);
+  const hitTimeHtml=(hitMs&&(t.status==='WIN'||t.status==='LOSS'||hits.length))
+    ?'<div class="muted" style="margin-top:8px">⏱ '+(t.status==='LOSS'?'SL':('TP'+Math.max(...hits,0)))+' hit time: '+esc(fmtPkTime(hitMs))+'</div>':'';
+  const markingPendingHtml=(t.status==='OPEN'||t.status==='PENDING')
+    ?`<div class="marking-pending" data-mp-market="${esc(t.market)}" data-mp-direction="${esc(t.direction)}" data-mp-status="${esc(t.status)}" data-mp-entry="${t.entry}" data-mp-sl="${t.sl}" data-mp-hits="${hits.join(',')}" data-mp-tp1="${t.tp1??''}" data-mp-tp2="${t.tp2??''}" data-mp-tp3="${t.tp3??''}" data-mp-tp4="${t.tp4??''}" style="display:none"><span class="weak-badge"></span></div>`:'';
   const orderChips=`<div class="order-chips"><span class="order-chip${isLimitOrder(t)?' limit':''}">${esc(orderLabel(t))}</span><span class="order-chip">${esc(setupLabel(t))}</span>${t.status==='PENDING'?'<span class="order-chip limit">Waiting for entry</span>':''}</div>`;
   const tb=tradeBasis(t);const basisHtml=basisChipsHtml(tb.primary,tb.breakdown);
-  return `<article class="trade"${(t.status==='OPEN'||t.status==='PENDING')?` data-seen-trade="${esc(t.id)}"`:''}><div class="trade-top"><div><div class="trade-title">${esc(t.market)} · <span class="${side}">${esc(orderLabel(t))}</span></div>${orderChips}<div class="muted">${t.created?.toDate ? t.created.toDate().toLocaleString() : new Date(t.created||Date.now()).toLocaleString()}</div></div><span class="badge ${sc}">${esc(st)}</span></div>${basisHtml}${weakWarn}${beBadge}${slBadge}${liveHtml}${tradeResultHtml(t,hits)}<div class="levels">${levels}</div>${rr!==null && Number.isFinite(rr)?`<div class="muted">Recorded reward/risk: 1:${rr.toFixed(2)}</div>`:''}${t.notes?`<p class="muted">${esc(t.notes)}</p>`:''}${seenBoxHtml(t)}${t.image?`<div style="margin-top:10px"><img src="${esc(t.image)}" alt="Trade picture" loading="lazy" style="max-width:100%;max-height:420px;border-radius:12px;border:1px solid var(--line);cursor:pointer" onclick="window.open(this.src,'_blank')"></div>`:''}<div class="actions">${actions}</div></article>`;
+  return `<article class="trade"${(t.status==='OPEN'||t.status==='PENDING')?` data-seen-trade="${esc(t.id)}"`:''}><div class="trade-top"><div><div class="trade-title">${esc(t.market)} · <span class="${side}">${esc(orderLabel(t))}</span></div>${orderChips}<div class="muted">${t.created?.toDate ? t.created.toDate().toLocaleString() : new Date(t.created||Date.now()).toLocaleString()}</div></div><span class="badge ${sc}">${esc(st)}</span></div>${basisHtml}${weakWarn}${beBadge}${slBadge}${markingPendingHtml}${liveHtml}${hitTimeHtml}${tradeResultHtml(t,hits)}<div class="levels">${levels}</div>${rr!==null && Number.isFinite(rr)?`<div class="muted">Recorded reward/risk: 1:${rr.toFixed(2)}</div>`:''}${t.notes?`<p class="muted">${esc(t.notes)}</p>`:''}${seenBoxHtml(t)}${t.image?`<div style="margin-top:10px"><img src="${esc(t.image)}" alt="Trade picture" loading="lazy" style="max-width:100%;max-height:420px;border-radius:12px;border:1px solid var(--line);cursor:pointer" onclick="window.open(this.src,'_blank')"></div>`:''}<div class="actions">${actions}</div></article>`;
 }
 function listInto(id,arr){ $(id).innerHTML=arr.length ? arr.slice().reverse().map(tradeMarkup).join('') : '<div class="empty">No trades here yet.</div>'; }
 
@@ -1148,6 +1154,9 @@ async function refreshAdmin(){
   await loadTrades();
   await publishPublicStats();
   await loadMembers();
+  // Offline catch-up: admin wapas online aaya hai — pichli candles se
+  // woh TP/SL/limit hits mark karo jo offline doran hue thay.
+  if((isAdmin||isApproved)&&typeof catchUpOfflineHits==='function')catchUpOfflineHits().catch(e=>console.warn('Offline catch-up failed',e));
 }
 $('reviewRegistrationsBtn').addEventListener('click',()=>switchTab('members'));
 $('refreshRegistrationsBtn').addEventListener('click',async()=>{try{await loadMembers();}catch(e){alert('Could not refresh registrations: '+e.message);}});
@@ -1263,6 +1272,9 @@ onAuthStateChanged(auth,async user=>{
       switchTab('overview');
       await loadTrades();
       render();
+      // Approved member online hai: offline doran hit hue TP/SL isi ke
+      // mobile se mark ho jayein (admin offline ho tab bhi).
+      if(typeof catchUpOfflineHits==='function')catchUpOfflineHits().catch(e=>console.warn('Offline catch-up failed',e));
     }else{
       switchTab('overview');
       await loadPublicStats();
@@ -1312,8 +1324,8 @@ function setOrderChoice(direction,orderType){
   const limit=orderType==='Limit';
   $('entryLabel').textContent=limit?(direction==='BUY'?'Buy Limit Entry Price':'Sell Limit Entry Price'):'Entry Price';
   $('orderTypeNote').textContent=limit
-    ?(direction==='BUY'?'Buy Limit: entry current price se neeche honi chahiye. Trade PENDING rahega, price entry par aate hi OPEN ho jayega (admin page open ho to).'
-      :'Sell Limit: entry current price se upar honi chahiye. Trade PENDING rahega, price entry par aate hi OPEN ho jayega (admin page open ho to).')
+    ?(direction==='BUY'?'Buy Limit: entry current price se neeche honi chahiye. Trade PENDING rahega, price entry par aate hi OPEN ho jayega (admin ya kisi approved member ka page open ho to).'
+      :'Sell Limit: entry current price se upar honi chahiye. Trade PENDING rahega, price entry par aate hi OPEN ho jayega (admin ya kisi approved member ka page open ho to).')
     :'Market order: trade opens immediately (OPEN).';
 }
 document.querySelectorAll('[data-order-choice]').forEach(b=>b.addEventListener('click',()=>{
@@ -1323,7 +1335,7 @@ document.querySelectorAll('[data-setup-choice]').forEach(b=>b.addEventListener('
 setOrderChoice('BUY','Market');
 $('tradeForm').addEventListener('submit',async e=>{
   e.preventDefault();if(!isAdmin){alert('Admin only');return;}
-  if(!['XAUUSD','XAGUSD','BTCUSD','EURUSD'].includes($('market').value)){alert('Trade sirf XAUUSD, XAGUSD, BTCUSD aur EURUSD mein hota hai.');return;}
+  if(!['XAUUSD','XAGUSD','BTCUSD','ETHUSD','EURUSD'].includes($('market').value)){alert('Trade sirf XAUUSD, XAGUSD, BTCUSD, ETHUSD aur EURUSD mein hota hai.');return;}
   const direction=$('direction').value,orderType=$('orderType').value,setupType=$('setupType').value,entry=num($('entry').value),sl=num($('sl').value),tps=[1,2,3,4].map(i=>num($('tp'+i).value));
   if(entry===null||sl===null||!Number.isFinite(entry)||!Number.isFinite(sl)){alert('Enter valid Entry and SL prices.');return;}
   if(direction==='BUY'&&sl>=entry){alert('For a BUY trade, SL should be below Entry.');return;}
@@ -1358,7 +1370,7 @@ function setEditOrderChoice(direction,orderType){
   const limit=orderType==='Limit';
   $('editEntryLabel').textContent=limit?(direction==='BUY'?'Buy Limit Entry Price':'Sell Limit Entry Price'):'Entry Price';
   $('editOrderNote').textContent=limit
-    ?'Limit: trade PENDING rahega, price entry par aate hi OPEN ho jayega (admin page open ho to).'
+    ?'Limit: trade PENDING rahega, price entry par aate hi OPEN ho jayega (admin ya kisi approved member ka page open ho to).'
     :'Market: trade OPEN rahega.';
 }
 document.querySelectorAll('[data-edit-order-choice]').forEach(b=>b.addEventListener('click',()=>{
@@ -1536,11 +1548,11 @@ document.addEventListener('click',async e=>{
         const hits=tpHitsOf(t), available=[1,2,3,4].filter(i=>t['tp'+i]!==null && t['tp'+i]!==undefined);
         const nextTp=available.find(i=>!hits.includes(i)), tp=Number(b.dataset.tp);
         if(tp!==nextTp){alert('Please mark TP'+nextTp+' hit first.');return;}
-        patch.tpHits=[...hits,tp];patch.outcome='TP'+tp;
+        patch.tpHits=[...hits,tp];patch.outcome='TP'+tp;patch.hitAtMs=Date.now();patch['tpHitAtMs.'+tp]=Date.now();
         if(tp===1){patch.sl=t.entry;patch.breakEven=true;patch.slAutoImproved=false;}
         patch.status=tp===available[available.length-1]?'WIN':'OPEN';
       }
-      if(b.dataset.action==='sl'){if(tpHitsOf(t).includes(1)){alert('TP1 already hit — SL is protected, no loss now. Remaining TPs will wait for their hit.');return;}patch.status='LOSS';patch.outcome='SL';}
+      if(b.dataset.action==='sl'){if(tpHitsOf(t).includes(1)){alert('TP1 already hit — SL is protected, no loss now. Remaining TPs will wait for their hit.');return;}patch.status='LOSS';patch.outcome='SL';patch.hitAtMs=Date.now();patch.slHitAtMs=Date.now();}
       if(b.dataset.action==='breakEven'){
         if(t.breakEven||tpHitsOf(t).includes(1)||Number(t.sl)===Number(t.entry)){alert('Break Even already done — SL is at the entry price.');return;}
         if(!confirm('Move SL to break even (entry price '+fmt(t.entry)+')?'))return;
@@ -1666,6 +1678,30 @@ function updateTradeLivePrices(onlyKey){
     detail.textContent=txt;
     detail.className='tl-detail '+(el.dataset.status==='PENDING'?'muted':diff>0?'tl-up':diff<0?'tl-down':'muted');
   });
+  document.querySelectorAll('.marking-pending').forEach(el=>{
+    const market=el.dataset.mpMarket;
+    if(onlyKey&&market!==onlyKey)return;
+    const st=liveState[market];if(!st){el.style.display='none';return;}
+    const price=st.price,buy=el.dataset.mpDirection==='BUY';
+    const entry=Number(el.dataset.mpEntry),sl=Number(el.dataset.mpSl);
+    const hits=(el.dataset.mpHits||'').split(',').filter(Boolean).map(Number);
+    let label='';
+    if(el.dataset.mpStatus==='PENDING'){
+      if(buy?price<=entry:price>=entry)label='⚠ Entry level cross ho gaya hai — limit activation marking pending hai (admin ya koi approved member online hote hi mark ho jayega)';
+    }else if(!hits.includes(1)&&(buy?price<=sl:price>=sl)){
+      label='⚠ SL level cross ho gaya hai — SL marking pending hai (admin ya koi approved member online hote hi SL mark ho jayega, chhupaya nahi jayega)';
+    }else{
+      const nextTp=[1,2,3,4].find(i=>!hits.includes(i)&&el.dataset['mpTp'+i]);
+      const tpPx=nextTp?Number(el.dataset['mpTp'+nextTp]):null;
+      if(tpPx&&(buy?price>=tpPx:price<=tpPx))label='⚠ TP'+nextTp+' level cross ho gaya hai — TP marking pending hai (admin ya koi approved member online hote hi mark ho jayega)';
+      else if(hits.includes(1)){
+        const prot=buy?Math.max(sl,entry):Math.min(sl,entry);
+        if(buy?price<=prot:price>=prot)label='⚠ Break-even level cross ho gaya hai — result marking pending hai (admin ya koi approved member online hote hi mark ho jayega)';
+      }
+    }
+    el.style.display=label?'block':'none';
+    if(label)el.querySelector('.weak-badge').textContent=label;
+  });
   document.querySelectorAll('.tl-live-pips').forEach(el=>{
     const market=el.dataset.pipsMarket;
     if(onlyKey&&market!==onlyKey)return;
@@ -1683,30 +1719,93 @@ function updateTradeLivePrices(onlyKey){
   });
 }
 const autoHitBusy=new Set();
+/* ---------- TP/SL marking: admin YA koi bhi online approved member ----------
+   Suleman ki hidayat: jo bhi online ho (admin ya approved member), SL/TP
+   hit usi ke mobile se mark ho jaye — admin offline ho to member ke page
+   se, member offline ho to admin ke page se. Pending/blocked kabhi nahi.
+   Duplicate/conflict rokne ke liye har marking Firestore transaction mein
+   hoti hai: pehle fresh trade doc dobara parha jata hai, aur sirf tab
+   likha jata hai jab status abhi OPEN/PENDING ho aur hit state asal mein
+   badli ho. Do devices ek saath mark karein to pehla jeet-ta hai, doosra
+   fresh status dekh kar ruk jata hai. Member sirf result fields likhta
+   hai (status/outcome/tpHits/hit times/notes waghera) — signal banana,
+   Modify, Break Even, Close waghera sirf admin ke paas rehte hain.
+   Agar Firestore Rules member ko ye fields update karne ki ijazat na dein
+   to member ke page par khamoshi se ruk jata hai (error nahi aata);
+   Members panel mein admin ke liye rules hint likha hai. */
+function canMarkResults(){return !!currentUser&&(isAdmin||isApproved);}
+function showSimpleToast(title,sub){
+  let host=$('toastHost');
+  if(!host){host=document.createElement('div');host.id='toastHost';document.body.appendChild(host);}
+  const el=document.createElement('div');el.className='toast';
+  el.innerHTML='<strong>'+esc(title)+'</strong>'+(sub?'<div class="muted">'+esc(sub)+'</div>':'');
+  el.addEventListener('click',()=>{window.focus();switchTab('overview');el.remove();});
+  host.appendChild(el);
+  setTimeout(()=>el.remove(),12000);
+}
+/* buildPatch(freshTrade) -> {patch, meta} ya null (kuch mark nahi karna).
+   Transaction ke andar fresh doc par chalta hai, is liye purani local
+   copy par kabhi nahi likha jata. */
+async function markTradeResult(id,buildPatch){
+  if(!canMarkResults()||!id)return null;
+  const ref=doc(db,'trades',id);
+  let applied=null;
+  await runTransaction(db,async tx=>{
+    const snap=await tx.get(ref);
+    if(!snap.exists())return;
+    const fresh={id:snap.id,...snap.data()};
+    if(fresh.status!=='OPEN'&&fresh.status!=='PENDING')return;
+    const built=buildPatch(fresh);
+    if(!built||!built.patch||!Object.keys(built.patch).length)return;
+    tx.update(ref,built.patch);
+    applied={fresh,patch:built.patch,meta:built.meta||{}};
+  });
+  if(applied){
+    // Local copy foran update karo (listener bhi baad mein confirm karega),
+    // taake yehi device dobara wohi hit mark karne ki koshish na kare.
+    const idx=trades.findIndex(x=>x.id===id);
+    if(idx>=0){
+      const merged={...trades[idx]};
+      for(const [k,v] of Object.entries(applied.patch)){
+        if(k.startsWith('tpHitAtMs.')){merged.tpHitAtMs={...(merged.tpHitAtMs||{}),[k.slice(10)]:v};}
+        else merged[k]=v;
+      }
+      trades[idx]=merged;
+    }
+    if(applied.patch.status)knownTradeStatus.set(id,applied.patch.status);
+    render();
+    if(isAdmin)publishPublicStats().catch(()=>{});
+  }
+  return applied;
+}
+function appendNote(t,note){return ((t.notes||'')+' '+note).trim();}
 function limitExpired(t){
   if(t.status!=='PENDING')return false;
   const exp=Number(t.expiresAtMs);
   return Number.isFinite(exp)&&exp>0&&Date.now()>=exp;
 }
 async function expirePendingLimits(){
-  if(!isAdmin||!currentUser)return;
-  for(const t of trades){
+  if(!canMarkResults())return;
+  for(const t of trades.slice()){
     if(!limitExpired(t)||autoHitBusy.has(t.id))continue;
     autoHitBusy.add(t.id);
     try{
-      await updateDoc(doc(db,'trades',t.id),{status:'CANCELLED',outcome:'Expired (12h, entry not hit)',cancelledAt:serverTimestamp()});
-      showTradeToast({...t,status:'CANCELLED',toastTitle:'Limit signal expired: '+t.market+' '+orderLabel(t)});
-      await refreshAdmin();
+      const applied=await markTradeResult(t.id,fresh=>{
+        if(fresh.status!=='PENDING'||!limitExpired(fresh))return null;
+        return {patch:{status:'CANCELLED',outcome:'Expired (12h, entry not hit)',cancelledAt:serverTimestamp(),
+          notes:appendNote(fresh,'[Limit expired — auto-marked]')},meta:{type:'EXPIRED'}};
+      });
+      if(applied)showTradeToast({...applied.fresh,status:'CANCELLED',toastTitle:'Limit signal expired: '+applied.fresh.market+' '+orderLabel(applied.fresh)});
     }catch(e){console.warn('Limit expiry failed',e);}
     finally{autoHitBusy.delete(t.id);}
   }
 }
 setInterval(expirePendingLimits,60000);
 async function checkAutoHits(symbol,price){
-  if(!isAdmin||!currentUser)return;
+  if(!canMarkResults())return;
   // 1) Pending limit orders: expiry first, then activation. TP/SL never
   //    trigger before activation.
-  for(const t of trades){
+  for(const t of trades.slice()){
     if(t.status!=='PENDING'||t.market!==symbol||autoHitBusy.has(t.id))continue;
     if(limitExpired(t)){expirePendingLimits();continue;}
     const buy=t.direction==='BUY';
@@ -1714,20 +1813,27 @@ async function checkAutoHits(symbol,price){
     if(!reached)continue;
     autoHitBusy.add(t.id);
     try{
-      await updateDoc(doc(db,'trades',t.id),{status:'OPEN',activatedAt:serverTimestamp(),outcome:null});
-      notifyNewTrade({...t,status:'OPEN',toastTitle:'Limit order activated: '+t.market+' '+orderLabel(t)});
-      await refreshAdmin();
+      const applied=await markTradeResult(t.id,fresh=>{
+        if(fresh.status!=='PENDING'||fresh.market!==symbol||limitExpired(fresh))return null;
+        const fbuy=fresh.direction==='BUY';
+        if(!(fbuy?price<=Number(fresh.entry):price>=Number(fresh.entry)))return null;
+        return {patch:{status:'OPEN',activatedAt:serverTimestamp(),activatedAtMs:Date.now(),outcome:null,
+          notes:appendNote(fresh,'[Limit auto-activated]')},meta:{type:'ACTIVATED'}};
+      });
+      if(applied){
+        if(isAdmin)notifyNewTrade({...applied.fresh,status:'OPEN',toastTitle:'Limit order activated: '+applied.fresh.market+' '+orderLabel(applied.fresh)});
+        else showSimpleToast('Limit order activated mark ho gaya: '+applied.fresh.market,orderLabel(applied.fresh)+' · Entry '+fmt(applied.fresh.entry));
+      }
     }catch(e){console.warn('Limit activation failed',e);}
     finally{autoHitBusy.delete(t.id);}
   }
-  // 2) Open trades: automatic TP/SL marking (unchanged).
-  for(const t of trades){
+  // 2) Open trades: automatic TP/SL marking — admin ya approved member,
+  //    jo bhi online ho.
+  for(const t of trades.slice()){
     if(t.status!=='OPEN'||t.market!==symbol||autoHitBusy.has(t.id))continue;
     const buy=t.direction==='BUY';
     const hits=tpHitsOf(t);
     const slHit=!hits.includes(1)&&(buy?price<=t.sl:price>=t.sl);
-    // After TP1 the protected level is the SL itself if Auto SL Improve has
-    // trailed it beyond entry (profit locked), otherwise the entry price.
     const protectedLevel=buy?Math.max(Number(t.sl),Number(t.entry)):Math.min(Number(t.sl),Number(t.entry));
     const beHit=hits.includes(1)&&(buy?price<=protectedLevel:price>=protectedLevel);
     const available=[1,2,3,4].filter(i=>t['tp'+i]!==null&&t['tp'+i]!==undefined);
@@ -1735,20 +1841,46 @@ async function checkAutoHits(symbol,price){
     if(!slHit&&!beHit&&!newHits.length)continue;
     autoHitBusy.add(t.id);
     try{
-      const patch={};
-      if(slHit&&!newHits.length){
-        patch.status='LOSS';patch.outcome='SL';
-      }else if(beHit&&!newHits.length){
-        patch.status='WIN';patch.outcome='TP'+Math.max(...hits);patch.closedPrice=protectedLevel;
-      }else{
-        const allHits=[...hits,...newHits].sort((a,b)=>a-b);
-        patch.tpHits=allHits;
-        patch.outcome='TP'+Math.max(...allHits);
-        patch.status=allHits.length>=available.length?'WIN':'OPEN';
-        if(newHits.includes(1)){patch.sl=t.entry;patch.breakEven=true;patch.slAutoImproved=false;}
+      const applied=await markTradeResult(t.id,fresh=>{
+        if(fresh.status!=='OPEN'||fresh.market!==symbol)return null;
+        const fbuy=fresh.direction==='BUY';
+        const fhits=tpHitsOf(fresh);
+        const fslHit=!fhits.includes(1)&&(fbuy?price<=fresh.sl:price>=fresh.sl);
+        // After TP1 the protected level is the SL itself if Auto SL Improve
+        // has trailed it beyond entry (profit locked), otherwise entry.
+        const fprot=fbuy?Math.max(Number(fresh.sl),Number(fresh.entry)):Math.min(Number(fresh.sl),Number(fresh.entry));
+        const fbeHit=fhits.includes(1)&&(fbuy?price<=fprot:price>=fprot);
+        const favailable=[1,2,3,4].filter(i=>fresh['tp'+i]!==null&&fresh['tp'+i]!==undefined);
+        const fnew=favailable.filter(i=>!fhits.includes(i)&&(fbuy?price>=fresh['tp'+i]:price<=fresh['tp'+i]));
+        if(!fslHit&&!fbeHit&&!fnew.length)return null;
+        const nowMs=Date.now();
+        const patch={hitAtMs:nowMs};
+        let metaType='';
+        if(fslHit&&!fnew.length){
+          patch.status='LOSS';patch.outcome='SL';patch.slHitAtMs=nowMs;
+          patch.notes=appendNote(fresh,'[SL auto-marked]');
+          metaType='SL';
+        }else if(fbeHit&&!fnew.length){
+          patch.status='WIN';patch.outcome='TP'+Math.max(...fhits);patch.closedPrice=fprot;
+          patch.notes=appendNote(fresh,'[Break-even close auto-marked]');
+          metaType='BE_CLOSE';
+        }else{
+          for(const n of fnew)patch['tpHitAtMs.'+n]=nowMs;
+          const allHits=[...fhits,...fnew].sort((a,b)=>a-b);
+          patch.tpHits=allHits;
+          patch.outcome='TP'+Math.max(...allHits);
+          patch.status=allHits.length>=favailable.length?'WIN':'OPEN';
+          if(fnew.includes(1)){patch.sl=fresh.entry;patch.breakEven=true;patch.slAutoImproved=false;}
+          patch.notes=appendNote(fresh,'[TP'+Math.max(...fnew)+' auto-marked]');
+          metaType='TP'+Math.max(...fnew);
+        }
+        return {patch,meta:{type:metaType}};
+      });
+      if(applied){
+        const ty=applied.meta.type||'Result';
+        const label=ty==='SL'?'SL hit mark ho gaya':ty==='BE_CLOSE'?'Break-even close mark ho gaya':(ty+' hit mark ho gaya');
+        showSimpleToast(label+': '+applied.fresh.market,orderLabel(applied.fresh)+' · Entry '+fmt(applied.fresh.entry));
       }
-      await updateDoc(doc(db,'trades',t.id),patch);
-      await refreshAdmin();
     }catch(e){console.warn('Auto TP/SL update failed',e);}
     finally{autoHitBusy.delete(t.id);}
   }
@@ -1846,7 +1978,7 @@ setChartSymbol('OANDA:XAUUSD');
 // and GBPUSD first try Yahoo Finance candles (SI=F / GBPUSD=X, may be blocked by
 // CORS in the browser) and otherwise derive candles from Gold / EURUSD scaled by
 // the live price ratio — real price level, proxy structure, labelled as such.
-const SMC_ORDER=['XAUUSD','XAGUSD','BTCUSD','EURUSD']; // trading only in these 4 pairs
+const SMC_ORDER=['XAUUSD','XAGUSD','BTCUSD','ETHUSD','EURUSD']; // trading only in these 5 pairs
 const TRADING_PAIRS=SMC_ORDER;
 const SMC_MARKETS={
  XAUUSD:{label:'Gold',binance:'PAXGUSDT',corr:'BTCUSD',dec:2,pip:0.1,ls:['XAUUSDT','PAXGUSDT']},
@@ -2021,6 +2153,228 @@ async function fetchMarketKlines(market,interval,limit){
   }
   return null;
 }
+
+/* ---------- Offline TP/SL catch-up (trust fix) ----------
+   Admin offline ho (data off / app band) aur us doran SL ya TP hit ho
+   jaye to pehle woh mark nahi hota tha — members samajh sakte thay ke
+   SL chhupaya ja raha hai. Ab admin ya kisi approved member ke wapas online aate hi (login, page
+   open, internet wapas, tab visible, aur har 5 minute) har OPEN/PENDING
+   trade ki pichli M1 candles (trade banne se ab tak, zyada se zyada 7
+   din) time order mein check hoti hain: pehle limit activation, phir
+   TP1→TP4 aur SL — jo pehle hit hua wohi result. Ek hi candle mein TP
+   aur SL dono hon to ehtiyaat se SL pehle gina jata hai (nuqsan kabhi
+   chhupaya nahi jata), siwaye jab TP1 pehle wali candle mein hit ho
+   chuka ho — phir SL entry (break even) par protected hota hai.
+   Gold PAXG proxy, Silver gold-scaled proxy, EUR EURUSDT, BTC BTCUSDT.
+   NOTE: admin bilkul offline ho to usi lamhe marking sirf server
+   (Firebase scheduled Cloud Function, Blaze plan) kar sakta hai —
+   cloud-function/tpsl-catchup.js mein woh optional code tayyar hai. */
+const CATCHUP_PAIRS=['XAUUSD','XAGUSD','BTCUSD','ETHUSD','EURUSD'];
+const CATCHUP_MAX_MS=7*24*60*60*1000;
+let catchUpBusy=false,lastCatchUpAt=0;
+async function fetchKlinesRange(symbol,startMs,endMs){
+  const out=[];let cursor=startMs;
+  for(let page=0;page<12&&cursor<endMs;page++){
+    let rows=null;
+    for(const host of ['https://data-api.binance.vision','https://api.binance.com']){
+      try{
+        const r=await fetch(host+'/api/v3/klines?symbol='+symbol+'&interval=1m&limit=1000&startTime='+cursor+'&endTime='+endMs);
+        const d=await r.json();
+        if(Array.isArray(d)){rows=d;break;}
+      }catch(e){}
+    }
+    if(!rows||!rows.length)break;
+    for(const k of rows)out.push({t:+k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5],tb:+k[9]});
+    const lastT=+rows[rows.length-1][0];
+    if(rows.length<1000||lastT<=cursor)break;
+    cursor=lastT+60000;
+  }
+  return out;
+}
+async function fetchCatchUpCandles(market,startMs,endMs){
+  const cfg=SMC_MARKETS[market];if(!cfg)return null;
+  if(cfg.binance)return fetchKlinesRange(cfg.binance,startMs,endMs);
+  if(market==='XAGUSD'){
+    // Silver: gold (PAXG) candles scaled to live silver price level.
+    const base=await fetchKlinesRange('PAXGUSDT',startMs,endMs);
+    if(!base||!base.length)return null;
+    const mine=await liveRatioPrice('XAGUSD');
+    const baseClose=base[base.length-1].c;
+    if(!(mine>0&&baseClose>0))return null;
+    const f=mine/baseClose;
+    return base.map(k=>({t:k.t,o:k.o*f,h:k.h*f,l:k.l*f,c:k.c*f,v:k.v,tb:k.tb}));
+  }
+  return null;
+}
+/* Pure candle-walk: trade + M1 candles -> events in time order.
+   Returns null if nothing happened, else {patch-ish fields, events}. */
+function reconcileTradeCandles(t,candles,nowMs){
+  const buy=String(t.direction||'').toUpperCase()==='BUY';
+  const entry=Number(t.entry);let sl=Number(t.sl);
+  if(!Number.isFinite(entry)||!Number.isFinite(sl))return null;
+  const available=[1,2,3,4].filter(i=>t['tp'+i]!==null&&t['tp'+i]!==undefined&&Number.isFinite(Number(t['tp'+i])));
+  let hits=tpHitsOf(t).slice();
+  let status=t.status;
+  const events=[];
+  // TP1 pehle se hit tha aur uska time maloom nahi: break-even close
+  // sirf tab lagao jab TP1 is walk mein dobara confirm ho ya hit time
+  // maloom ho — warna purani dip par ghalat close ho sakta hai.
+  let tp1Confirmed=!hits.includes(1)||!!Number(t.hitAtMs)||!!(t.tpHitAtMs&&Number(t.tpHitAtMs[1]||t.tpHitAtMs['1']));
+  const tpHitAtMs={};const prevTpHit=(t.tpHitAtMs&&typeof t.tpHitAtMs==='object')?t.tpHitAtMs:{};
+  for(const n of hits)if(Number(prevTpHit[n]))tpHitAtMs[n]=Number(prevTpHit[n]);
+  let closed=null; // {status,outcome,atMs,closedPrice}
+  for(const k of candles){
+    if(closed)break;
+    if(status==='PENDING'){
+      const exp=Number(t.expiresAtMs);
+      if(Number.isFinite(exp)&&exp>0&&k.t>=exp){
+        closed={status:'CANCELLED',outcome:'Expired (12h, entry not hit)',atMs:exp};
+        events.push({type:'EXPIRED',atMs:exp});break;
+      }
+      const reached=buy?k.l<=entry:k.h>=entry;
+      if(!reached)continue;
+      status='OPEN';events.push({type:'ACTIVATED',atMs:k.t});
+      // Activation wali candle mein TP/SL bhi check hoga (neeche).
+    }
+    if(status!=='OPEN')continue;
+    const tpReached=available.filter(i=>!hits.includes(i)&&(buy?k.h>=Number(t['tp'+i]):k.l<=Number(t['tp'+i])));
+    if(!hits.includes(1)){
+      const slReached=buy?k.l<=sl:k.h>=sl;
+      if(slReached){
+        // Ek hi candle mein TP bhi ho to ehtiyaat: SL pehle (honest).
+        closed={status:'LOSS',outcome:'SL',atMs:k.t,closedPrice:sl};
+        events.push({type:'SL',atMs:k.t,sameCandleTp:tpReached.length>0});
+        break;
+      }
+      if(tpReached.length){
+        for(const n of tpReached){hits.push(n);tpHitAtMs[n]=k.t;events.push({type:'TP'+n,atMs:k.t});}
+        hits.sort((a,b)=>a-b);
+        if(hits.includes(1)){tp1Confirmed=true;sl=entry;}
+        if(available.length&&hits.length>=available.length){
+          closed={status:'WIN',outcome:'TP'+Math.max(...hits),atMs:k.t,closedPrice:Number(t['tp'+Math.max(...hits)])};
+        }
+      }
+    }else{
+      // TP1 hit: SL protected — break-even (ya trailed SL) level.
+      const prot=buy?Math.max(sl,entry):Math.min(sl,entry);
+      const beReached=tp1Confirmed&&(buy?k.l<=prot:k.h>=prot);
+      if(beReached){
+        // Ehtiyaat: ek hi candle mein agla TP bhi ho to pehle protected
+        // close gina jata hai — munafa barha kar nahi dikhaya jata.
+        closed={status:'WIN',outcome:'TP'+Math.max(...hits),atMs:k.t,closedPrice:prot};
+        events.push({type:'BE_CLOSE',atMs:k.t});
+        break;
+      }
+      if(tpReached.length){
+        for(const n of tpReached){hits.push(n);tpHitAtMs[n]=k.t;events.push({type:'TP'+n,atMs:k.t});}
+        hits.sort((a,b)=>a-b);
+        if(available.length&&hits.length>=available.length){
+          closed={status:'WIN',outcome:'TP'+Math.max(...hits),atMs:k.t,closedPrice:Number(t['tp'+Math.max(...hits)])};
+        }
+      }
+    }
+  }
+  if(!events.length)return null;
+  const lastEv=events[events.length-1];
+  const out={events,hits,status:closed?closed.status:status,
+    outcome:closed?closed.outcome:(hits.length?'TP'+Math.max(...hits):null),
+    hitAtMs:lastEv.atMs,tpHitAtMs,sl,
+    breakEven:hits.includes(1)?true:!!t.breakEven};
+  if(closed&&closed.closedPrice!==undefined)out.closedPrice=closed.closedPrice;
+  const act=events.find(e=>e.type==='ACTIVATED');
+  if(act)out.activatedAtMs=act.atMs;
+  return out;
+}
+async function catchUpOfflineHits(){
+  if(!canMarkResults()||catchUpBusy)return;
+  if(!trades.some(t=>(t.status==='OPEN'||t.status==='PENDING')&&CATCHUP_PAIRS.includes(t.market)))return;
+  catchUpBusy=true;
+  const now=Date.now();lastCatchUpAt=now;
+  let slCount=0,tpCount=0,actCount=0,changedAny=false;
+  try{
+    for(const t of trades.slice()){
+      if(t.status!=='OPEN'&&t.status!=='PENDING')continue;
+      if(!CATCHUP_PAIRS.includes(t.market)||autoHitBusy.has(t.id))continue;
+      const createdMs=tsMs(t.created)||Number(t.createdAtMs)||0;
+      let startMs=Number(t.catchUpCheckedAtMs)||createdMs||(now-CATCHUP_MAX_MS);
+      // Pehli dafa poori history (7 din tak) taake offline hit na chhoote.
+      if(!Number(t.catchUpCheckedAtMs)&&createdMs)startMs=createdMs;
+      startMs=Math.max(startMs-60000,now-CATCHUP_MAX_MS);
+      if(startMs>=now)continue;
+      let candles=null;
+      try{candles=await fetchCatchUpCandles(t.market,startMs,now);}catch(e){}
+      if(!candles||!candles.length)continue;
+      if(Number(t.catchUpCheckedAtMs)){
+        const floorB=Math.floor(Number(t.catchUpCheckedAtMs)/60000)*60000;
+        candles=candles.filter(k=>k.t>=floorB);
+      }else if(createdMs){
+        // Trade banne wali adhoori candle skip: uski range entry se pehle ki bhi ho sakti hai.
+        candles=candles.filter(k=>k.t>=createdMs);
+      }
+      if(!candles.length)continue;
+      const localRes=reconcileTradeCandles(t,candles,now);
+      const tsDue=isAdmin&&(!Number(t.catchUpCheckedAtMs)||now-Number(t.catchUpCheckedAtMs)>=55*60*1000);
+      if(!localRes&&!tsDue)continue;
+      autoHitBusy.add(t.id);
+      try{
+        const applied=await markTradeResult(t.id,fresh=>{
+          // Status badal gaya hai (kisi aur device ne mark kar diya):
+          // is cycle mein ruk jao, listener local copy update kar dega.
+          if(fresh.status!==t.status)return null;
+          const res=reconcileTradeCandles(fresh,candles,now);
+          if(!res){
+            if(!isAdmin)return null; // member sirf asal hit par likhta hai
+            if(Number(fresh.catchUpCheckedAtMs)&&now-Number(fresh.catchUpCheckedAtMs)<55*60*1000)return null;
+            return {patch:{catchUpCheckedAtMs:Math.floor(now/60000)*60000},meta:{type:'CHECKED'}};
+          }
+          const patch={};
+          if(isAdmin)patch.catchUpCheckedAtMs=Math.floor(now/60000)*60000;
+          patch.status=res.status;patch.outcome=res.outcome;patch.tpHits=res.hits;
+          patch.hitAtMs=res.hitAtMs;patch.sl=res.sl;patch.breakEven=res.breakEven;
+          if(res.closedPrice!==undefined)patch.closedPrice=res.closedPrice;
+          if(res.activatedAtMs){patch.activatedAtMs=res.activatedAtMs;patch.expiresAtMs=null;}
+          for(const n of Object.keys(res.tpHitAtMs))patch['tpHitAtMs.'+n]=res.tpHitAtMs[n];
+          const slEv=res.events.find(e=>e.type==='SL');
+          if(slEv)patch.slHitAtMs=slEv.atMs;
+          const notes=[];
+          for(const e of res.events){
+            const old=now-e.atMs>10*60*1000;
+            const when=fmtPkTime(e.atMs),marked=fmtPkTime(now);
+            if(e.type==='SL')notes.push('[SL hit'+(old?' pehle hua tha':'')+' — hit time '+when+'; auto-marked at '+marked+']');
+            else if(e.type.startsWith('TP'))notes.push('['+e.type+' hit'+(old?' pehle hua tha':'')+' — hit time '+when+'; auto-marked at '+marked+']');
+            else if(e.type==='ACTIVATED')notes.push('[Limit entry hit — activation time '+when+'; auto-marked at '+marked+']');
+            else if(e.type==='BE_CLOSE')notes.push('[Break-even level hit — time '+when+'; auto-marked at '+marked+']');
+            else if(e.type==='EXPIRED')notes.push('[Limit expired — auto-marked at '+marked+']');
+          }
+          patch.notes=appendNote(fresh,notes.join(' '));
+          return {patch,meta:{type:'CATCHUP',events:res.events}};
+        });
+        if(applied&&applied.meta.events){
+          changedAny=true;
+          slCount+=applied.meta.events.filter(e=>e.type==='SL').length;
+          tpCount+=applied.meta.events.filter(e=>e.type.startsWith('TP')).length;
+          actCount+=applied.meta.events.filter(e=>e.type==='ACTIVATED').length;
+        }
+      }catch(e){console.warn('Offline catch-up update failed',e);}
+      finally{autoHitBusy.delete(t.id);}
+    }
+    if(changedAny){
+      await loadTrades();render();publishPublicStats().catch(()=>{});
+      const parts=[];
+      if(slCount)parts.push(slCount+' SL');
+      if(tpCount)parts.push(tpCount+' TP');
+      if(actCount)parts.push(actCount+' limit activation');
+      showTradeToast({market:'Offline catch-up',direction:'',entry:'',sl:'',tp1:'',
+        toastTitle:(parts.join(' aur ')||'Result')+' hit mark kar diya hai'});
+    }
+  }finally{catchUpBusy=false;}
+}
+setInterval(()=>{catchUpOfflineHits().catch(()=>{});},5*60*1000);
+window.addEventListener('online',()=>{catchUpOfflineHits().catch(()=>{});});
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible'&&Date.now()-lastCatchUpAt>60000)catchUpOfflineHits().catch(()=>{});
+});
+
 async function fetchSmcData(market){
   const cfg=SMC_MARKETS[market]||SMC_MARKETS.XAUUSD;
   const bookSymbol=cfg.binance||(cfg.derivedFrom&&SMC_MARKETS[cfg.derivedFrom].binance)||null;
@@ -2828,8 +3182,8 @@ $('smcPublishBtn').addEventListener('click',async()=>{
     await refreshAdmin();
     updateSmcGenerateBtn();
     alert(s2.orderType==='Limit'
-      ?'Limit signal published (PENDING — waiting for entry). Price entry par aate hi ye OPEN ho jayega, phir TP/SL auto mark honge — jab tak admin page open rahe. 12 ghante mein entry na aaye to expire ho jayega.'
-      :'Signal published. TP/SL will be marked automatically from live prices while this admin page stays open.');
+      ?'Limit signal published (PENDING — waiting for entry). Price entry par aate hi ye OPEN ho jayega, phir TP/SL auto mark honge — jab tak admin ya kisi approved member ka page open rahe. 12 ghante mein entry na aaye to expire ho jayega.'
+      :'Signal published. TP/SL will be marked automatically from live prices while the admin or any approved member page stays open.');
   }catch(e){alert('Could not publish signal: '+e.message);}
 });
 updateSmcPublishBtn();
@@ -2889,7 +3243,7 @@ function updateAutoToggle(){
   b.textContent='Auto Signals: '+(autoSignalsOn?'ON':'OFF')+(isAdmin?'':' (admin only)');
   b.className='btn '+(autoSignalsOn?'':'secondary');
   b.style.marginTop='0';
-  if(!autoSignalsOn)$('autoSignalStatus').textContent='Auto Signals are OFF. Turn ON to auto-check Gold, Silver, BTC and EURUSD only (in that order) every 60 seconds in the background (manual Generate separately takes about 2 minutes) and auto-publish only high-quality setups (score 8/10+, at least 80% confirmed, HTF tap or liquidity sweep + M1 MSS/CHoCH), max 20/day. Gold priority: XAUUSD open ho to pehle Gold, doosra pair sirf Gold kamzor ho tab.';
+  if(!autoSignalsOn)$('autoSignalStatus').textContent='Auto Signals are OFF. Turn ON to auto-check Gold, Silver, BTC, Ethereum and EURUSD only (in that order) every 60 seconds in the background (manual Generate separately takes about 2 minutes) and auto-publish only high-quality setups (score 8/10+, at least 80% confirmed, HTF tap or liquidity sweep + M1 MSS/CHoCH), max 20/day. Gold priority: XAUUSD open ho to pehle Gold, doosra pair sirf Gold kamzor ho tab.';
 }
 $('autoSignalToggle').addEventListener('click',()=>{
   if(!isAdmin||!currentUser){alert('Admin only');return;}
@@ -2904,7 +3258,7 @@ function tradeTimeMs(t){
   const v=Number(t.created);return Number.isFinite(v)?v:0;
 }
 async function publishSmcTrade(sig,auto){
-  if(!SMC_ORDER.includes(sig.market))throw new Error('Trade sirf XAUUSD, XAGUSD, BTCUSD aur EURUSD mein hota hai.');
+  if(!SMC_ORDER.includes(sig.market))throw new Error('Trade sirf XAUUSD, XAGUSD, BTCUSD, ETHUSD aur EURUSD mein hota hai.');
   if(isWeekendClosedMarket(sig.market))throw new Error('Weekend — no Gold/Silver/Forex signal on Saturday/Sunday.');
   await addDoc(collection(db,'trades'),{
     market:sig.market,direction:sig.direction,orderType:sig.orderType||'Market',setupType:sig.setupType||setupLabel(sig),source:'smc',
@@ -2931,7 +3285,7 @@ async function runAutoSignals(){
     if(autoToday>=20){status.textContent='Last auto-check '+now.toLocaleTimeString()+': daily limit of 20 auto signals reached.';return;}
     let published=null,checked=[];
     // Fetch all markets in parallel (60s cycle), then judge in priority order:
-    // Gold first, then Silver, BTC, EURUSD — only these 4 pairs are traded.
+    // Gold first, then Silver, BTC, Ethereum, EURUSD — only these 5 pairs are traded.
     const weekend=isWeekendKarachi();
     const marketsToCheck=weekend?SMC_ORDER.filter(m=>!WEEKEND_CLOSED_MARKETS.includes(m)):SMC_ORDER;
     const fetched=await Promise.all(marketsToCheck.map(async market=>{
@@ -2984,7 +3338,7 @@ async function runAutoSignals(){
         +(weekend?' Weekend: Gold, Silver and EURUSD were skipped (market closed Sat/Sun).':(published.market==='XAUUSD'?' Gold priority: XAUUSD setup qualify kar gaya.':' Gold setup clearly weak tha, is liye doosra pair diya gaya.'));
     }else{
       status.textContent='Last auto-check '+now.toLocaleTimeString()+': No high-quality setup ('+checked.join(' · ')+').'
-        +(weekend?' Weekend: Gold, Silver and EURUSD skipped (market closed Sat/Sun) — only BTC checked.':' Gold priority ON hai: XAUUSD open ho to pehle Gold ka setup dekha jata hai.')
+        +(weekend?' Weekend: Gold, Silver and EURUSD skipped (market closed Sat/Sun) — only BTC and Ethereum checked.':' Gold priority ON hai: XAUUSD open ho to pehle Gold ka setup dekha jata hai.')
         +' Checking again in 60 seconds.';
     }
   }finally{autoBusy=false;updateAutoToggle();updateSmcGenerateBtn();}
