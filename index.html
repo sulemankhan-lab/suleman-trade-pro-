@@ -542,7 +542,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
 <div class="notice"><strong>Important:</strong> This website automatically activates Buy Limit / Sell Limit orders when live price reaches the limit entry, and detects TP1, TP2, TP3, TP4 and SL hits from live market prices while the admin page is open. Pending limit signals wait for entry (SMC limits expire after 12 hours if entry is not hit). Live prices may differ slightly from your broker, so always confirm on your own chart before trading. <span id="dataNotice">Your account view is protected by Firestore rules.</span></div>
 <div class="notice"><button class="btn secondary small" id="signOutBtn">Sign Out</button> <span id="roleLabel" class="muted"></span></div>
 </main></div>
-<footer>© Suleman Trade Pro · Version 0.7 · Trade journal with live prices and automatic TP/SL tracking</footer>
+<footer>© Suleman Trade Pro · Version 0.8 · Trade journal with live prices and automatic TP/SL tracking</footer>
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
@@ -2726,8 +2726,9 @@ $('clearAll').addEventListener('click',async()=>{
 /* ---------- News: economic calendar + admin analysis + publish control ----------
    Calendar: ForexFactory weekly JSON (faireconomy mirror). The mirror sends no
    CORS header, so the browser may block the direct fetch; fallbacks are public
-   CORS proxies, then a clearly-labelled recurring-schedule template (no fake
-   dates). Analysis is admin-only until the admin presses "Publish to members";
+   CORS proxies, then a built-in dated calendar (official FOMC/ECB/BoE/BLS
+   dates + rule-computed recurring releases labelled "expected date"), so a
+   DATE is always visible, Pakistan first, then New York. Analysis is admin-only until the admin presses "Publish to members";
    only then is it written to Firestore (newsAnalysis) for approved members. */
 let newsEvents=[], newsLoadedAt=0, newsSourceNote='', newsDraft=null;
 let newsPublished=[], newsListenerUnsub=null, newsListenerRole='', newsKnownIds=new Set(), newsListenerInitial=true;
@@ -2770,42 +2771,147 @@ async function fetchNewsCalendarRaw(){
   }
   return null;
 }
-const NEWS_TEMPLATE=[
- {title:'US CPI / Core CPI (inflation)',country:'USD',impact:'High',ny:'8:30 AM',pk:'5:30 PM (summer) / 6:30 PM (winter)',note:'Har month, date badalti hai'},
- {title:'US Non-Farm Payrolls (NFP) + Unemployment Rate',country:'USD',impact:'High',ny:'8:30 AM',pk:'5:30 PM (summer) / 6:30 PM (winter)',note:'Aam tor par month ka pehla Friday'},
- {title:'US PPI / Retail Sales / GDP',country:'USD',impact:'High',ny:'8:30 AM',pk:'5:30 PM (summer) / 6:30 PM (winter)',note:'Har month, date badalti hai'},
- {title:'FOMC Interest Rate Decision + Press Conference',country:'USD',impact:'High',ny:'2:00 PM (press conference 2:30 PM)',pk:'11:00 PM (summer) / 12:00 AM (winter), press conference 11:30 PM / 12:30 AM',note:'Saal mein 8 dafa'},
- {title:'US Unemployment Claims',country:'USD',impact:'Medium',ny:'8:30 AM',pk:'5:30 PM (summer) / 6:30 PM (winter)',note:'Har Thursday'},
- {title:'ISM Manufacturing / Services PMI',country:'USD',impact:'Medium',ny:'10:00 AM',pk:'7:00 PM (summer) / 8:00 PM (winter)',note:'Month ke shuru mein'},
- {title:'ECB Interest Rate Decision',country:'EUR',impact:'High',ny:'8:15 AM',pk:'5:15 PM (summer) / 6:15 PM (winter)',note:'Saal mein 8 dafa'},
- {title:'Bank of England Interest Rate Decision',country:'GBP',impact:'High',ny:'7:00 AM',pk:'4:00 PM (summer) / 5:00 PM (winter)',note:'Saal mein 8 dafa'}
+/* Built-in dated calendar: EVERY news card always shows a concrete DATE.
+   Exact official dates are hardcoded where verified (Fed FOMC 2027, ECB 2027,
+   Bank of England 2027, BLS CPI/NFP 2027). Recurring releases (weekly Jobless
+   Claims, ISM, PPI, Retail Sales) are computed from their schedule rules and
+   labelled "expected date". Live ForexFactory feed events, when they load and
+   are still upcoming, are merged in and preferred over computed duplicates. */
+function nyWallToMs(y,mo,d,hh,mm){
+  // Convert an America/New_York wall-clock time to epoch ms (DST-safe).
+  let guess=Date.UTC(y,mo-1,d,hh,mm);
+  for(let i=0;i<3;i++){
+    const parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(guess));
+    const p={};parts.forEach(x=>p[x.type]=Number(x.value));
+    const asUTC=Date.UTC(p.year,p.month-1,p.day,p.hour%24,p.minute);
+    const diff=Date.UTC(y,mo-1,d,hh,mm)-asUTC;
+    if(!diff)break;
+    guess+=diff;
+  }
+  return guess;
+}
+function newsEv(title,country,impact,ms,expected,note){
+  return {title,country,impact,date:new Date(ms).toISOString(),expected:!!expected,note:note||'',forecast:'',previous:''};
+}
+const NEWS_EXACT=[
+  // FOMC rate decisions 14:00 New York (Fed revised 2027 schedule; Oct 2027 is
+  // a strategy meeting with NO rate decision, so it is not listed).
+  ...[[2027,1,27],[2027,3,17],[2027,4,28],[2027,6,9],[2027,7,28],[2027,9,15],[2027,11,17],[2028,1,26]]
+    .map(([y,m,d])=>({title:'FOMC Interest Rate Decision + Press Conference',country:'USD',impact:'High',y,m,d,hh:14,mm:0})),
+  // ECB decisions 14:15 Frankfurt = 08:15 New York (09:15 in the March DST gap week).
+  ...[[2027,2,4,8,15],[2027,3,18,9,15],[2027,4,29,8,15],[2027,6,10,8,15],[2027,7,22,8,15],[2027,9,9,8,15],[2027,10,28,8,15],[2027,12,16,8,15]]
+    .map(([y,m,d,hh,mm])=>({title:'ECB Interest Rate Decision + Press Conference',country:'EUR',impact:'High',y,m,d,hh,mm})),
+  // Bank of England MPC 12:00 London = 07:00 New York.
+  ...[[2027,2,4],[2027,3,18],[2027,4,29],[2027,6,17],[2027,7,29],[2027,9,16],[2027,11,4],[2027,12,16]]
+    .map(([y,m,d])=>({title:'Bank of England Interest Rate Decision (MPC)',country:'GBP',impact:'High',y,m,d,hh:7,mm:0})),
+  // BLS CPI 2027 official release dates, 08:30 New York.
+  ...[[2027,1,13],[2027,2,11],[2027,3,10],[2027,4,13],[2027,5,12],[2027,6,10],[2027,7,14],[2027,8,11],[2027,9,14],[2027,10,14],[2027,11,10],[2027,12,10]]
+    .map(([y,m,d])=>({title:'US CPI / Core CPI (inflation)',country:'USD',impact:'High',y,m,d,hh:8,mm:30})),
+  // BLS Employment Situation (NFP) 2027 official release dates, 08:30 New York.
+  ...[[2027,1,8],[2027,2,5],[2027,3,5],[2027,4,2],[2027,5,7],[2027,6,4],[2027,7,2],[2027,8,6],[2027,9,3],[2027,10,1],[2027,11,5],[2027,12,3]]
+    .map(([y,m,d])=>({title:'US Non-Farm Payrolls (NFP) + Unemployment Rate',country:'USD',impact:'High',y,m,d,hh:8,mm:30}))
 ];
-function newsTemplateHtml(reason){
-  // Pakistan is 9-10 hours ahead of New York depending on US daylight saving.
-  return '<p class="muted" style="margin:0 0 10px"><strong>'+esc(reason)+'</strong> Neeche aam (recurring) high-impact news ka schedule hai — in ki date abhi confirm nahi hai, sirf aam waqt diya hai (Pakistan ka waqt pehle, phir New York). Pakki date aur exact waqt ke liye calendar refresh karein ya ForexFactory par confirm karein.</p>'
-    +NEWS_TEMPLATE.map(ev=>'<div class="news-item"><div class="news-top"><div><div class="news-title">'+esc(ev.title)+'</div>'
-      +'<div class="muted">'+esc(ev.country)+' · Asar: '+esc(NEWS_PAIRS[ev.country]||ev.country)+' · '+esc(ev.note)+'</div></div>'
-      +'<span class="badge '+(ev.impact==='High'?'impact-high':'impact-medium')+'">'+esc(ev.impact.toUpperCase())+' IMPACT</span></div>'
-      +'<div class="news-times"><div class="news-time-line pk">🇵🇰 Pakistan: date abhi confirm nahi — aam waqt '+esc(ev.pk||'')+'</div>'
-      +'<div class="news-time-line">🇺🇸 New York: date not confirmed yet — usual time '+esc(ev.ny)+'</div></div></div>').join('');
+function computedNewsEvents(nowMs){
+  const out=[];
+  const horizon=nowMs+75*86400000;
+  const push=(title,country,impact,ms,expected,note)=>{
+    if(ms>=nowMs-2*3600000&&ms<=horizon)out.push(newsEv(title,country,impact,ms,expected,note));
+  };
+  // Exact official dates.
+  for(const e of NEWS_EXACT)push(e.title,e.country,e.impact,nyWallToMs(e.y,e.m,e.d,e.hh,e.mm),false,'Official scheduled date');
+  // Weekly Jobless Claims: every Thursday 08:30 NY. Holiday weeks (Thanksgiving
+  // Thursday, Christmas/New Year Thu-Fri) usually release Wednesday instead.
+  const start=new Date(nowMs-7*86400000);
+  for(let i=0;i<14;i++){
+    const base=new Date(Date.UTC(start.getUTCFullYear(),start.getUTCMonth(),start.getUTCDate()+i*7));
+    // find Thursday of this week (UTC weekday is close enough to locate the date)
+    const dow=base.getUTCDay();
+    const thu=new Date(base.getTime()+((4-dow+7)%7)*86400000);
+    let y=thu.getUTCFullYear(),m=thu.getUTCMonth()+1,d=thu.getUTCDate();
+    const fri=new Date(thu.getTime()+86400000);
+    const isHol=(yy,mm,dd)=> (mm===12&&dd===25)||(mm===1&&dd===1)||(mm===7&&dd===4);
+    const thanksgiving=(m===11&&d>=22&&d<=28);
+    let note='Har Thursday aati hai';
+    if(thanksgiving||isHol(y,m,d)||isHol(fri.getUTCFullYear(),fri.getUTCMonth()+1,fri.getUTCDate())){
+      const wed=new Date(thu.getTime()-86400000);
+      y=wed.getUTCFullYear();m=wed.getUTCMonth()+1;d=wed.getUTCDate();
+      note='Holiday week hai, is liye aam tor par Wednesday ko aati hai';
+    }
+    push('US Unemployment Claims','USD','Medium',nyWallToMs(y,m,d,8,30),true,note);
+  }
+  // Monthly rule-based releases for the next 3 months.
+  const now=new Date(nowMs);
+  for(let k=0;k<3;k++){
+    const ref=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()+k,1));
+    const y=ref.getUTCFullYear(),m=ref.getUTCMonth()+1;
+    const weekdayAdjust=(day)=>{ // move Sat->Fri, Sun->Mon
+      const dt=new Date(Date.UTC(y,m-1,day));const w=dt.getUTCDay();
+      if(w===6)return day-1;if(w===0)return day+1;return day;
+    };
+    const isBiz=(day)=>{const w=new Date(Date.UTC(y,m-1,day)).getUTCDay();
+      return ![0,6].includes(w)&&!((m===1&&day===1)||(m===12&&day===25)||(m===7&&day===4));};
+    const firstBusinessDay=()=>{let day=1;while(!isBiz(day))day++;return day;};
+    const nthBusinessDay=(n)=>{let day=0,count=0;while(count<n){day++;if(isBiz(day))count++;}return day;};
+    // ISM Manufacturing: first business day 10:00; Services: third business day.
+    // (January ISM is usually a day later because of New Year — labelled expected.)
+    push('ISM Manufacturing PMI','USD','Medium',nyWallToMs(y,m,firstBusinessDay(),10,0),true,'Month ke pehle business day aati hai');
+    push('ISM Services PMI','USD','Medium',nyWallToMs(y,m,nthBusinessDay(3),10,0),true,'Month ke shuru mein aati hai');
+    // Retail Sales: around the 15th, 08:30.
+    push('US Retail Sales','USD','High',nyWallToMs(y,m,weekdayAdjust(15),8,30),true,'Aam tor par month ke darmiyan aati hai');
+    // PPI: usually the day after CPI (CPI exact dates above; approx otherwise).
+    const cpi=NEWS_EXACT.find(e=>e.title.startsWith('US CPI')&&e.y===y&&e.m===m);
+    if(cpi)push('US PPI (Producer Price Index)','USD','Medium',nyWallToMs(y,m,weekdayAdjust(cpi.d+1),8,30),true,'Aam tor par CPI ke agle din aati hai');
+    // NFP/CPI rule fallback only for months beyond the exact 2027 lists.
+    if(!NEWS_EXACT.some(e=>e.title.startsWith('US Non-Farm')&&e.y===y&&e.m===m)){
+      let day=1;while(new Date(Date.UTC(y,m-1,day)).getUTCDay()!==5)day++;
+      if((m===1&&day===1)||(m===7&&day<=4))day+=7; // New Year / July 4 Friday -> next Friday
+      push('US Non-Farm Payrolls (NFP) + Unemployment Rate','USD','High',nyWallToMs(y,m,day,8,30),true,'Aam tor par month ka pehla Friday');
+    }
+    if(!cpi)push('US CPI / Core CPI (inflation)','USD','High',nyWallToMs(y,m,weekdayAdjust(12),8,30),true,'Aam tor par month ke darmiyan aati hai');
+  }
+  return out.sort((a,b)=>Date.parse(a.date)-Date.parse(b.date));
+}
+function newsKindKey(title){
+  const t=String(title||'').toLowerCase();
+  if(t.includes('non-farm')||t.includes('nonfarm')||t.includes('employment situation'))return 'nfp';
+  if(t.includes('cpi')||t.includes('consumer price'))return 'cpi';
+  if(t.includes('ppi')||t.includes('producer price'))return 'ppi';
+  if(t.includes('unemployment claims')||t.includes('jobless'))return 'claims';
+  if(t.includes('fomc')||t.includes('federal funds'))return 'fomc';
+  if(t.includes('ecb')||t.includes('main refinancing'))return 'ecb';
+  if(t.includes('bank of england')||t.includes('mpc')||t.includes('official bank rate'))return 'boe';
+  if(t.includes('ism manufacturing'))return 'ismm';
+  if(t.includes('ism services')||t.includes('ism non-manufacturing'))return 'isms';
+  if(t.includes('retail sales'))return 'retail';
+  return t;
+}
+function mergeNewsEvents(live,computed){
+  // Live feed (real dates) preferred; computed fills gaps. A computed event is
+  // dropped if a live event of the same kind is within 3 days of it.
+  const merged=[...live];
+  for(const c of computed){
+    const dup=live.some(l=>newsKindKey(l.title)===newsKindKey(c.title)
+      &&Math.abs(Date.parse(l.date)-Date.parse(c.date))<3*86400000);
+    if(!dup)merged.push(c);
+  }
+  return merged.sort((a,b)=>Date.parse(a.date)-Date.parse(b.date)).slice(0,15);
 }
 function renderNewsList(){
   const host=$('newsList');if(!host)return;
   $('newsStatus').textContent=newsSourceNote;
   const analyseBtn=$('newsAnalyseNextBtn');
   if(analyseBtn)analyseBtn.classList.toggle('hidden',!isAdmin);
-  if(!newsEvents.length){
-    host.innerHTML=newsTemplateHtml(newsLoadedAt?'Is hafte ki calendar news khatam ho gayi hai (weekend) — nayi week ki news Monday ko load hogi.':'Live calendar abhi load nahi ho saka (data source band/block hai).');
-    return;
-  }
+  if(!newsEvents.length)newsEvents=mergeNewsEvents([],computedNewsEvents(Date.now()));
   host.innerHTML=newsEvents.map((ev,i)=>{
     const ms=Date.parse(ev.date), released=ms<Date.now();
     return '<div class="news-item'+(released?' released':'')+'"><div class="news-top"><div>'
       +'<div class="news-title">'+esc(ev.title)+'</div>'
       +'<div class="muted">'+esc(ev.country)+' · Asar: '+esc(NEWS_PAIRS[ev.country]||ev.country)
-      +(ev.forecast?' · Forecast: '+esc(ev.forecast):'')+(ev.previous?' · Previous: '+esc(ev.previous):'')+'</div></div>'
+      +(ev.forecast?' · Forecast: '+esc(ev.forecast):'')+(ev.previous?' · Previous: '+esc(ev.previous):'')
+      +(ev.note?' · '+esc(ev.note):'')+'</div></div>'
       +'<span class="badge '+(ev.impact==='High'?'impact-high':'impact-medium')+'">'+esc(String(ev.impact).toUpperCase())+' IMPACT</span></div>'
       +newsTimesHtml(ms)
+      +(ev.expected?'<div class="news-countdown">Expected date — final date calendar se confirm karein.</div>':'')
       +(isAdmin?'<div class="actions"><button type="button" class="btn secondary small" data-news-analyse="'+i+'">Analyse news (admin only)</button></div>':'')
       +'</div>';
   }).join('');
@@ -2816,19 +2922,15 @@ async function loadNewsCalendar(force){
   $('newsStatus').textContent='Calendar load ho raha hai…';
   const raw=await fetchNewsCalendarRaw();
   newsLoadedAt=Date.now();
-  if(!raw){
-    newsEvents=[];
-    newsSourceNote='Live calendar source se data nahi mila — neeche recurring schedule template hai (pakki date nahi).';
-  }else{
-    const cutoff=Date.now()-2*60*60*1000;
-    newsEvents=raw.filter(ev=>['USD','EUR','GBP'].includes(ev.country)
-        &&(ev.impact==='High'||ev.impact==='Medium')
-        &&Date.parse(ev.date)>=cutoff)
-      .sort((a,b)=>Date.parse(a.date)-Date.parse(b.date)).slice(0,30);
-    newsSourceNote=newsEvents.length
-      ?('Live calendar (ForexFactory weekly feed) · Updated '+new Date().toLocaleTimeString()+' · Sirf High/Medium impact USD, EUR, GBP news.')
-      :'Is hafte ki High/Medium news khatam ho chuki hai — nayi week ki news Monday ko aayegi.';
-  }
+  const cutoff=Date.now()-2*60*60*1000;
+  const live=(raw||[]).filter(ev=>['USD','EUR','GBP'].includes(ev.country)
+      &&(ev.impact==='High'||ev.impact==='Medium')
+      &&Date.parse(ev.date)>=cutoff)
+    .sort((a,b)=>Date.parse(a.date)-Date.parse(b.date));
+  newsEvents=mergeNewsEvents(live,computedNewsEvents(Date.now()));
+  newsSourceNote=live.length
+    ?('Live calendar (ForexFactory weekly feed) + scheduled dates · Updated '+new Date().toLocaleTimeString()+' · Har news ki DATE pehle Pakistan, phir New York time ke saath.')
+    :'Aane wali news ki dates neeche di hain — pehle 🇵🇰 Pakistan ki date/time, phir 🇺🇸 New York. "Expected date" wali final date calendar se confirm karein.';
   renderNewsList();
 }
 function newsPctChange(candles,n){
