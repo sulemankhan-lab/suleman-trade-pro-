@@ -687,7 +687,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
 <div class="notice"><strong>Important:</strong> This website automatically activates Buy Limit / Sell Limit orders when live price reaches the limit entry, and detects TP1, TP2, TP3, TP4 and SL hits from live market prices while the admin or any approved member page is open — jo bhi online hoga, usi ke mobile se TP/SL mark ho jayega. Agar sab offline hon aur us doran TP/SL hit ho jaye, to admin ya koi approved member ke wapas online aate hi website pichli M1 candles check karke woh hit khud mark kar deti hai (hit ka asal time bhi likha hota hai) — koi SL/TP chhupaya nahi jata. Pending limit signals wait for entry (SMC limits expire after 12 hours if entry is not hit). TP1 hit ho jaye to woh trade WINNING trade hai — baad mein SL ya break-even par close ho jaye to bhi Winning Trades mein rahegi, Losing Trades mein kabhi nahi jayegi. Live prices may differ slightly from your broker, so always confirm on your own chart before trading. <span id="dataNotice">Your account view is protected by Firestore rules.</span></div>
 <div class="notice"><button class="btn secondary small" id="signOutBtn">Sign Out</button> <span id="roleLabel" class="muted"></span></div>
 </main></div>
-<footer>© Suleman Trade Pro · Version 1.08 · Trade journal with live prices and automatic TP/SL tracking</footer>
+<footer>© Suleman Trade Pro · Version 1.09 · Trade journal with live prices and automatic TP/SL tracking</footer>
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
@@ -1655,6 +1655,7 @@ async function loadTrades(){
   trades=snap.docs.map(d=>({id:d.id,...d.data()}));
   render();
   startTradeListener();
+  startAdminActivityListener();
 }
 /* ---------- New signal notifications ---------- */
 let tradeListenerUnsub=null, knownTradeIds=new Set(), knownTradeStatus=new Map(), tradeListenerInitial=true;
@@ -1700,6 +1701,46 @@ function notifyNewTrade(t){
       n.onclick=()=>{window.focus();switchTab('overview');n.close();};
     }catch(e){}
   }
+}
+/* ---------- Admin activity notifications (new member / payment) ---------- */
+let adminActivityUnsubs=[], adminActivityInitial={users:true,payments:true};
+function showAdminToast(title,body){
+  let host=$('toastHost');
+  if(!host){host=document.createElement('div');host.id='toastHost';document.body.appendChild(host);}
+  const el=document.createElement('div');el.className='toast';
+  el.innerHTML='<strong>'+esc(title)+'</strong><div class="muted">'+esc(body)+'</div>';
+  el.addEventListener('click',()=>{window.focus();switchTab('members');el.remove();});
+  host.appendChild(el);setTimeout(()=>el.remove(),15000);
+  if('Notification' in window&&Notification.permission==='granted'){
+    try{const n=new Notification(title,{body,tag:'admin-'+title});n.onclick=()=>{window.focus();switchTab('members');n.close();};}catch(e){}
+  }
+}
+function startAdminActivityListener(){
+  if(!isAdmin||adminActivityUnsubs.length)return;
+  adminActivityInitial={users:true,payments:true};
+  try{
+    adminActivityUnsubs.push(onSnapshot(collection(db,'users'),snap=>{
+      if(adminActivityInitial.users){adminActivityInitial.users=false;return;}
+      snap.docChanges().forEach(ch=>{
+        if(ch.type!=='added'||ch.doc.id===ADMIN_UID)return;
+        const u=ch.doc.data()||{};
+        showAdminToast('👤 Naya member register hua: '+(u.fullName||u.email||'Naya member'),
+          (u.email||'')+' — Members mein ja kar approve karein.');
+        loadMembers().catch(()=>{});
+      });
+    },()=>{}));
+    adminActivityUnsubs.push(onSnapshot(collection(db,'paymentRequests'),snap=>{
+      if(adminActivityInitial.payments){adminActivityInitial.payments=false;return;}
+      snap.docChanges().forEach(ch=>{
+        if(ch.type!=='added')return;
+        const r=ch.doc.data()||{};
+        if(r.status!=='pending')return;
+        showAdminToast('💰 Payment request aayi: '+(r.name||r.email||'Member'),
+          planName(r.plan)+' · '+fmtRs(r.amount||0)+' — screenshot check karke approve karein.');
+        loadPaymentRequests().catch(()=>{});
+      });
+    },()=>{}));
+  }catch(e){}
 }
 function startTradeListener(){
   if(tradeListenerUnsub||(!isAdmin&&!isApproved))return;
