@@ -687,7 +687,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
 <div class="notice"><strong>Important:</strong> This website automatically activates Buy Limit / Sell Limit orders when live price reaches the limit entry, and detects TP1, TP2, TP3, TP4 and SL hits from live market prices while the admin or any approved member page is open — jo bhi online hoga, usi ke mobile se TP/SL mark ho jayega. Agar sab offline hon aur us doran TP/SL hit ho jaye, to admin ya koi approved member ke wapas online aate hi website pichli M1 candles check karke woh hit khud mark kar deti hai (hit ka asal time bhi likha hota hai) — koi SL/TP chhupaya nahi jata. Pending limit signals wait for entry (SMC limits expire after 12 hours if entry is not hit). TP1 hit ho jaye to woh trade WINNING trade hai — baad mein SL ya break-even par close ho jaye to bhi Winning Trades mein rahegi, Losing Trades mein kabhi nahi jayegi. Live prices may differ slightly from your broker, so always confirm on your own chart before trading. <span id="dataNotice">Your account view is protected by Firestore rules.</span></div>
 <div class="notice"><button class="btn secondary small" id="signOutBtn">Sign Out</button> <span id="roleLabel" class="muted"></span></div>
 </main></div>
-<footer>© Suleman Trade Pro · Version 1.11 · Trade journal with live prices and automatic TP/SL tracking</footer>
+<footer>© Suleman Trade Pro · Version 1.12 · Trade journal with live prices and automatic TP/SL tracking</footer>
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
@@ -1200,12 +1200,15 @@ function renderMembershipCard(){
   if(!card||!body)return;
   const payCard=$('paymentUploadCard');
   if(!currentUser||isAdmin){card.classList.add('hidden');if(payCard)payCard.classList.add('hidden');return;}
-  if(payCard)payCard.classList.remove('hidden');
   startMyPaymentRequestsSync();
   const info=membershipInfo(currentMembership);
-  // Expiry/renewal: payment upload hamesha member ko dikhe — expired ho ya
-  // expiry mein 3 din ya kam baqi hon to card ko Renew ke tor par numayan karein.
+  // Payment approve ho jaye aur membership active ho (3 din se zyada baqi)
+  // to payment upload card bilkul hide — dobara sirf expiry par ya expiry
+  // mein 3 din ya kam baqi hon to renew ke liye dikhega. Active membership
+  // na ho (expiry set nahi) to payment card dikhega.
   const renewDue=info.expired||(info.expiryMs&&info.daysLeft!==null&&info.daysLeft<=3);
+  const showPayCard=!info.expiryMs||renewDue;
+  if(payCard)payCard.classList.toggle('hidden',!showPayCard);
   if(payCard){
     payCard.style.borderColor=renewDue?'rgba(251,122,134,.75)':'';
     payCard.style.boxShadow=renewDue?'0 0 0 1px rgba(251,122,134,.35)':'';
@@ -1221,7 +1224,7 @@ function renderMembershipCard(){
   card.classList.remove('hidden');
   card.classList.toggle('expired',info.expired);
   if(badge)badge.textContent=info.badge.toUpperCase();
-  const renew=paymentBoxHtml();
+  const renew=showPayCard?paymentBoxHtml():'';
   if(info.status==='unset'){
     body.innerHTML='<p class="muted" style="margin:6px 0 0">Aap ki membership expiry abhi set nahi hai — aap ki access abhi chal rahi hai. Expiry set hone par woh date yahan nazar aayegi.</p>'+renew;
     return;
@@ -1485,8 +1488,24 @@ function tpHitsOf(t){
    ho jaye to bhi ye WIN hai, LOSS kabhi nahi — purani stored LOSS entry
    bhi (agar TP1 hit tha) Winning mein dikhegi, Losing mein nahi. */
 function hasTp1(t){return tpHitsOf(t).includes(1);}
-function isWinTrade(t){return !['PENDING','CANCELLED'].includes(t.status)&&(t.status==='WIN'||hasTp1(t));}
-function isLossTrade(t){return t.status==='LOSS'&&!hasTp1(t);}
+/* Profit mein close = WINNING trade, hamesha — SL (trailing SL) profit
+   mein hit ho, close early profit mein ho, ya stored status LOSS ho lekin
+   closedPrice entry se profit side par ho, ye WIN hai, LOSS kabhi nahi.
+   LOSS sirf tab jab net loss mein close ho aur TP1 hit na hua ho. */
+function closedNetPips(t){
+  if(t.status!=='WIN'&&t.status!=='LOSS')return null;
+  let px=(t.closedPrice!==null&&t.closedPrice!==undefined)?t.closedPrice:null;
+  if(px===null&&t.status==='LOSS')px=t.sl;
+  if(px===null){const h=tpHitsOf(t);if(h.length)px=t['tp'+Math.max(...h)];}
+  return px===null||px===undefined?null:pipsAt(t,px);
+}
+function closedInProfit(t){const v=closedNetPips(t);return v!==null&&v>0;}
+function isWinTrade(t){return !['PENDING','CANCELLED'].includes(t.status)&&(t.status==='WIN'||hasTp1(t)||closedInProfit(t));}
+function isLossTrade(t){
+  if(t.status!=='LOSS'||hasTp1(t))return false;
+  const v=closedNetPips(t);
+  return v===null||v<0;
+}
 function isLimitOrder(t){return String(t.orderType||'Market').toLowerCase()==='limit';}
 function orderLabel(t){
   const dir=String(t.direction||'').toUpperCase();
@@ -1521,6 +1540,9 @@ function tradeResultHtml(t,hits){
   }
   if(t.status==='LOSS'&&hasTp1(t)){
     parts.push('<span class="pips-win">WIN · TP1 hit, phir break even/SL par close</span>');
+  }else if(t.status==='LOSS'&&closedInProfit(t)){
+    const px=(t.closedPrice!==null&&t.closedPrice!==undefined)?t.closedPrice:t.sl;
+    parts.push('<span class="pips-win">WIN · profit mein close · '+esc(fmtPips(t,px))+' profit</span>');
   }else if(t.status==='LOSS'){
     const px=(t.closedPrice!==null&&t.closedPrice!==undefined)?t.closedPrice:t.sl;
     const v=pipsAt(t,px);
@@ -1558,11 +1580,11 @@ function closedResultPips(t){
 function tradeMarkup(t){
   const hits=tpHitsOf(t), hitText=hits.map(n=>'TP'+n+' HIT').join(' · ');
   const side=t.direction==='BUY'?'buy':'sell';
-  const sc=isLossTrade(t)?'loss':t.status==='PENDING'?'pending':t.status==='CANCELLED'?'cancelled':(t.status==='WIN'||hits.length)?'win':'open';
+  const sc=isLossTrade(t)?'loss':t.status==='PENDING'?'pending':t.status==='CANCELLED'?'cancelled':(isWinTrade(t)||hits.length)?'win':'open';
   const st=t.status==='OPEN'?(hits.length?'OPEN · '+hitText:'OPEN')
     :t.status==='PENDING'?'PENDING · '+orderLabel(t)+' · waiting for entry'
     :t.status==='CANCELLED'?'CANCELLED'+(t.outcome?' · '+t.outcome:'')
-    :isWinTrade(t)?'WIN · '+(hasTp1(t)&&t.status==='LOSS'?'TP1 hit, phir break even/SL par close':(hitText||t.outcome)):'LOSS · '+(t.outcome||'SL');
+    :isWinTrade(t)?'WIN · '+(hasTp1(t)&&t.status==='LOSS'?'TP1 hit, phir break even/SL par close':(closedInProfit(t)&&!hits.length?'profit mein close':(hitText||t.outcome))):'LOSS · '+(t.outcome||'SL');
   const levels=[['Entry',t.entry],['SL',t.sl],['TP1',t.tp1],['TP2',t.tp2],['TP3',t.tp3],['TP4',t.tp4]]
     .filter(x=>x[1]!==null && x[1]!==undefined).map(x=>{const n=x[0].startsWith('TP')?Number(x[0].slice(2)):0;return `<span class="level">${x[0]}: ${fmt(x[1])}${hits.includes(n)?' ✓ HIT':''}</span>`;}).join('');
   const rr=hasTp1(t)?rrFor(t,t['tp'+Math.max(...hits)]):(t.outcome && t.outcome.startsWith('TP') ? rrFor(t,t[t.outcome.toLowerCase()]) : null);
@@ -1600,7 +1622,7 @@ function tradeMarkup(t){
   const slBadge=(t.slAutoImproved&&t.status==='OPEN')?'<div><span class="sl-badge">SL auto-improved → '+esc(fmt(t.sl))+(t.slImprovedLabel?' ('+esc(t.slImprovedLabel)+')':'')+'</span></div>':'';
   const hitMs=Number(t.hitAtMs)||tsMs(t.hitAt);
   const hitTimeHtml=(hitMs&&(t.status==='WIN'||t.status==='LOSS'||hits.length))
-    ?'<div class="muted" style="margin-top:8px">⏱ '+(isLossTrade(t)?'SL':(hasTp1(t)&&t.status==='LOSS'?'Close':('TP'+Math.max(...hits,0))))+' hit time: '+esc(fmtPkTime(hitMs))+'</div>':'';
+    ?'<div class="muted" style="margin-top:8px">⏱ '+(isLossTrade(t)?'SL':((hasTp1(t)&&t.status==='LOSS')||!hits.length?'Close':('TP'+Math.max(...hits))))+' hit time: '+esc(fmtPkTime(hitMs))+'</div>':'';
   const markingPendingHtml=(t.status==='OPEN'||t.status==='PENDING')
     ?`<div class="marking-pending" data-mp-market="${esc(t.market)}" data-mp-direction="${esc(t.direction)}" data-mp-status="${esc(t.status)}" data-mp-entry="${esc(t.entry)}" data-mp-sl="${esc(t.sl)}" data-mp-hits="${hits.join(',')}" data-mp-tp1="${esc(t.tp1??'')}" data-mp-tp2="${esc(t.tp2??'')}" data-mp-tp3="${esc(t.tp3??'')}" data-mp-tp4="${esc(t.tp4??'')}" style="display:none"><span class="weak-badge"></span></div>`:'';
   const orderChips=`<div class="order-chips"><span class="order-chip${isLimitOrder(t)?' limit':''}">${esc(orderLabel(t))}</span><span class="order-chip">${esc(setupLabel(t))}</span>${t.status==='PENDING'?'<span class="order-chip limit">Waiting for entry</span>':''}</div>`;
@@ -2631,7 +2653,7 @@ document.addEventListener('click',async e=>{
         if(tp===1){patch.sl=t.entry;patch.breakEven=true;patch.slAutoImproved=false;}
         patch.status=tp===available[available.length-1]?'WIN':'OPEN';
       }
-      if(b.dataset.action==='sl'){if(tpHitsOf(t).includes(1)){alert('TP1 already hit — SL is protected, no loss now. Remaining TPs will wait for their hit.');return;}patch.status='LOSS';patch.outcome='SL';patch.hitAtMs=Date.now();patch.slHitAtMs=Date.now();}
+      if(b.dataset.action==='sl'){if(tpHitsOf(t).includes(1)){alert('TP1 already hit — SL is protected, no loss now. Remaining TPs will wait for their hit.');return;}const slProfit=pipsAt(t,t.sl)>0;patch.status=slProfit?'WIN':'LOSS';patch.outcome='SL';patch.closedPrice=t.sl;patch.hitAtMs=Date.now();patch.slHitAtMs=Date.now();if(slProfit)alert('SL profit mein hai — ye winning trade hai, WIN mark kar diya hai.');}
       if(b.dataset.action==='breakEven'){
         if(t.breakEven||tpHitsOf(t).includes(1)||Number(t.sl)===Number(t.entry)){alert('Break Even already done — SL is at the entry price.');return;}
         if(!confirm('Move SL to break even (entry price '+fmt(t.entry)+')?'))return;
@@ -2995,7 +3017,8 @@ async function checkAutoHits(symbol,price){
         const patch={hitAtMs:nowMs};
         let metaType='';
         if(fslHit&&!fnew.length){
-          patch.status='LOSS';patch.outcome='SL';patch.slHitAtMs=nowMs;
+          const slProfit=pipsAt(fresh,fresh.sl)>0;
+          patch.status=slProfit?'WIN':'LOSS';patch.outcome='SL';patch.slHitAtMs=nowMs;patch.closedPrice=fresh.sl;
           patch.notes=appendNote(fresh,'[SL auto-marked]');
           metaType='SL';
         }else if(fbeHit&&!fnew.length){
@@ -3389,7 +3412,7 @@ function generatedDailyGuard(nowMs){
   // Ginti published trades ke record se hai — page band karke kholne se reset nahi hoti.
   const todayGen=gen.filter(t=>tradeCreatedMs(t)&&pkDateKey(tradeCreatedMs(t))===today);
   const slToday=gen.filter(t=>{const ms=Number(t.slHitAtMs)||0;
-    return ms&&pkDateKey(ms)===today&&t.status==='LOSS'&&!hasTp1(t);});
+    return ms&&pkDateKey(ms)===today&&isLossTrade(t);});
   let reason=null;
   if(slToday.length>=3)
     reason='Aaj 3 SL lag chuke hain — aaj generated signals band hain, kal fresh setup dekhenge.';
@@ -3901,7 +3924,7 @@ function reconcileTradeCandles(t,candles,nowMs){
       const slReached=buy?k.l<=sl:k.h>=sl;
       if(slReached){
         // Ek hi candle mein TP bhi ho to ehtiyaat: SL pehle (honest).
-        closed={status:'LOSS',outcome:'SL',atMs:k.t,closedPrice:sl};
+        closed={status:(buy?sl>entry:sl<entry)?'WIN':'LOSS',outcome:'SL',atMs:k.t,closedPrice:sl};
         events.push({type:'SL',atMs:k.t,sameCandleTp:tpReached.length>0});
         break;
       }
