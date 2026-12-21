@@ -438,8 +438,8 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
  <p class="muted" style="margin:0 0 10px">Fees Easypaisa par bhejne ke baad screenshot ki picture yahan upload karein. Admin check karke approve karega to membership chal jayegi — WhatsApp par screenshot bhejne ki zaroorat nahi.</p>
  <div class="mem-form">
   <div><label>Plan chunein</label><select id="payPlan">
-   <option value="monthly">Monthly — Rs 3,000</option>
-   <option value="quarterly">3 Months — Rs 7,500</option>
+   <option value="monthly">Monthly</option>
+   <option value="quarterly">3 Months</option>
   </select></div>
   <div><label>Payment screenshot (picture)</label><input id="payScreenshot" type="file" accept="image/png,image/jpeg,image/webp"></div>
  </div>
@@ -556,7 +556,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
 <section id="losses" class="panel hidden"><div class="card"><div class="sectionhead"><h3>Losing Trades</h3><span class="chip">SL HIT</span></div><div id="lossesList"></div></div></section>
 <section id="all" class="panel hidden"><div class="card"><div class="sectionhead"><h3>All Trades</h3><button class="btn danger small" id="clearAll" style="margin:0">Clear all</button></div><div id="allList"></div></div></section>
 
-<section id="members" class="panel hidden"><div class="card"><div class="sectionhead"><h3>Member management</h3><span class="chip">ADMIN ONLY</span></div><p class="muted">New registrations appear here as PENDING. Approve members to show complete trade details. Blocked members cannot access trade data. Har member ki membership (plan, payment aur expiry) neeche usi ke card mein set hoti hai — <strong>Free Trial admin ki setting ke mutabiq (neeche Free Trial control se ON/OFF aur din tay karein), Monthly Rs 3,000, 3 Months Rs 7,500</strong>. Expiry guzar jaye to us member ko full signals band ho jate hain (sirf public stats dikhte hain) aur notifications bhi nahi jati. Jin purane members ki expiry abhi set nahi, un ki access chalti rahegi — un par &quot;Expiry set nahi&quot; badge aayega, aap wahan se expiry set kar dein. Membership/payment fields sirf admin badal sakta hai; is ki asal hifazat ke liye Settings &gt; Security mein di gayi nayi Firestore Rules Firebase Console mein dobara Publish karna zaroori hai.</p><p class="muted">🟢 Online / last online aur signal-news "dekha" ki maloomat sirf admin ko nazar aati hai. Agar online/seen update na ho to Firebase Firestore Rules mein ijazat chahiye: member apni profile (users) mein online/lastOnlineAt update kar sake, aur approved member trades/newsAnalysis mein sirf seenBy/seenNames field update kar sake.</p><p class="muted">⚠ TP/SL marking ab admin ya kisi bhi online approved member ke mobile se ho sakti hai — jo online hoga, usi ke page se SL/TP/limit activation mark ho jayega. Is ke liye Firestore Rules mein approved members ko trades ke sirf result fields update karne ki ijazat chahiye, masalan: <code>allow update: if isApprovedMember() &amp;&amp; request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','outcome','tpHits','hitAtMs','slHitAtMs','tpHitAtMs','closedPrice','sl','breakEven','slAutoImproved','activatedAt','activatedAtMs','expiresAtMs','cancelledAt','notes','seenBy','seenNames']);</code> Agar ye rule na ho to member ke mobile se marking khamoshi se ruk jayegi (member ko error nahi aayega) aur marking sirf admin ke online hone par hogi.</p><button class="btn secondary small" id="refreshMembersBtn" type="button">Refresh registrations</button><div class="mem-box" id="freeTrialControl"><strong>🎁 Free Trial control</strong><div class="muted" id="trialControlState">Free Trial setting load ho rahi hai…</div><div class="actions"><button class="btn small" type="button" id="trialOnBtn">Free Trial ON</button><button class="btn secondary small" type="button" id="trialOffBtn">Free Trial OFF (rokein)</button></div><div class="mem-form"><div><label>Trial kitne din ka ho (1 se 90 din)</label><input id="trialDaysInput" type="number" min="1" max="90" step="1" value="7"></div></div><div class="actions"><button class="btn small" type="button" id="trialSaveBtn">Trial din save karein</button></div><p class="muted" id="trialControlMsg" aria-live="polite" style="margin:6px 0 0"></p><p class="muted" style="margin:6px 0 0">OFF karne se naya free trial nahi milega aur member ko trial ki peshkash nazar nahi aayegi. Jin ka trial pehle se chal raha hai, un ka trial band nahi hoga. Kisi ek member ka trial rokna ho to us ke card mein &quot;Trial rokein&quot; button hai.</p></div><div id="membershipSummary"></div><h3 style="margin:16px 0 8px">🧾 Payment Requests</h3><div id="paymentRequestsList"><div class="empty">Payment requests load ho rahi hain…</div></div><div id="membersList"></div></div></section>
+<section id="members" class="panel hidden"><div class="card"><div class="sectionhead"><h3>Member management</h3><span class="chip">ADMIN ONLY</span></div><p class="muted">New registrations appear here as PENDING. Approve members to show complete trade details. Blocked members cannot access trade data. Har member ki membership (plan, payment aur expiry) neeche usi ke card mein set hoti hai — <strong>Free Trial admin ki setting ke mutabiq (neeche Free Trial control se ON/OFF aur din tay karein), <span id="membershipPricesIntro">Monthly aur 3 Months ki qeemat neeche Qeemat control se tay karein</span></strong>. Expiry guzar jaye to us member ko full signals band ho jate hain (sirf public stats dikhte hain) aur notifications bhi nahi jati. Jin purane members ki expiry abhi set nahi, un ki access chalti rahegi — un par &quot;Expiry set nahi&quot; badge aayega, aap wahan se expiry set kar dein. Membership/payment fields sirf admin badal sakta hai; is ki asal hifazat ke liye Settings &gt; Security mein di gayi nayi Firestore Rules Firebase Console mein dobara Publish karna zaroori hai.</p><p class="muted">🟢 Online / last online aur signal-news "dekha" ki maloomat sirf admin ko nazar aati hai. Agar online/seen update na ho to Firebase Firestore Rules mein ijazat chahiye: member apni profile (users) mein online/lastOnlineAt update kar sake, aur approved member trades/newsAnalysis mein sirf seenBy/seenNames field update kar sake.</p><p class="muted">⚠ TP/SL marking ab admin ya kisi bhi online approved member ke mobile se ho sakti hai — jo online hoga, usi ke page se SL/TP/limit activation mark ho jayega. Is ke liye Firestore Rules mein approved members ko trades ke sirf result fields update karne ki ijazat chahiye, masalan: <code>allow update: if isApprovedMember() &amp;&amp; request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','outcome','tpHits','hitAtMs','slHitAtMs','tpHitAtMs','closedPrice','sl','breakEven','slAutoImproved','activatedAt','activatedAtMs','expiresAtMs','cancelledAt','notes','seenBy','seenNames']);</code> Agar ye rule na ho to member ke mobile se marking khamoshi se ruk jayegi (member ko error nahi aayega) aur marking sirf admin ke online hone par hogi.</p><button class="btn secondary small" id="refreshMembersBtn" type="button">Refresh registrations</button><div class="mem-box" id="freeTrialControl"><strong>🎁 Free Trial control</strong><div class="muted" id="trialControlState">Free Trial setting load ho rahi hai…</div><div class="actions"><button class="btn small" type="button" id="trialOnBtn">Free Trial ON</button><button class="btn secondary small" type="button" id="trialOffBtn">Free Trial OFF (rokein)</button></div><div class="mem-form"><div><label>Trial kitne din ka ho (1 se 90 din)</label><input id="trialDaysInput" type="number" min="1" max="90" step="1" value="7"></div></div><div class="actions"><button class="btn small" type="button" id="trialSaveBtn">Trial din save karein</button></div><p class="muted" id="trialControlMsg" aria-live="polite" style="margin:6px 0 0"></p><p class="muted" style="margin:6px 0 0">OFF karne se naya free trial nahi milega aur member ko trial ki peshkash nazar nahi aayegi. Jin ka trial pehle se chal raha hai, un ka trial band nahi hoga. Kisi ek member ka trial rokna ho to us ke card mein &quot;Trial rokein&quot; button hai.</p></div><div class="mem-box" id="membershipPriceControl"><strong>💰 Membership qeemat control</strong><div class="muted" id="priceControlState">Qeemat setting load ho rahi hai…</div><div class="mem-form"><div><label>Monthly qeemat (Rs)</label><input id="monthlyPriceInput" type="number" min="0" max="1000000" step="1"></div><div><label>3 Months qeemat (Rs)</label><input id="quarterlyPriceInput" type="number" min="0" max="1000000" step="1"></div></div><div class="actions"><button class="btn small" type="button" id="priceSaveBtn">Qeemat save karein</button></div><p class="muted" id="priceControlMsg" aria-live="polite" style="margin:6px 0 0"></p><p class="muted" style="margin:6px 0 0">Qeemat badalne se chal rahi memberships par asar nahi hoga — nayi qeemat nayi payment aur renewal par lagegi. Purani payment history bhi nahi badlegi.</p></div><div id="membershipSummary"></div><h3 style="margin:16px 0 8px">🧾 Payment Requests</h3><div id="paymentRequestsList"><div class="empty">Payment requests load ho rahi hain…</div></div><div id="membersList"></div></div></section>
 
 <section id="news" class="panel hidden"><div class="card">
   <div class="sectionhead"><div><h3>📰 News — Economic Calendar</h3><p class="muted">News kis date ko aur kis exact time par hai — pehle 🇵🇰 Pakistan ka date/time, phir 🇺🇸 New York ka. Kis pair par asar hoga ye bhi likha hai. High aur Medium impact news (USD, EUR, GBP). Admin news se pehle (1-2 din ya 1 ghanta pehle) Gold/BTC ki BUY ya SELL side prediction bana sakta hai; members ko woh sirf admin ke Publish karne ke baad nazar aati hai. Admin apni news khud bhi upload kar sakta hai (neeche "Apni News Upload Karein") — apna data/analysis likh kar Gold BUY ya SELL ki apni call members ko de sakta hai.</p></div><span class="chip">NEWS</span></div>
@@ -670,7 +670,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
 <div class="notice"><strong>Important:</strong> This website automatically activates Buy Limit / Sell Limit orders when live price reaches the limit entry, and detects TP1, TP2, TP3, TP4 and SL hits from live market prices while the admin or any approved member page is open — jo bhi online hoga, usi ke mobile se TP/SL mark ho jayega. Agar sab offline hon aur us doran TP/SL hit ho jaye, to admin ya koi approved member ke wapas online aate hi website pichli M1 candles check karke woh hit khud mark kar deti hai (hit ka asal time bhi likha hota hai) — koi SL/TP chhupaya nahi jata. Pending limit signals wait for entry (SMC limits expire after 12 hours if entry is not hit). TP1 hit ho jaye to woh trade WINNING trade hai — baad mein SL ya break-even par close ho jaye to bhi Winning Trades mein rahegi, Losing Trades mein kabhi nahi jayegi. Live prices may differ slightly from your broker, so always confirm on your own chart before trading. <span id="dataNotice">Your account view is protected by Firestore rules.</span></div>
 <div class="notice"><button class="btn secondary small" id="signOutBtn">Sign Out</button> <span id="roleLabel" class="muted"></span></div>
 </main></div>
-<footer>© Suleman Trade Pro · Version 1.04 · Trade journal with live prices and automatic TP/SL tracking</footer>
+<footer>© Suleman Trade Pro · Version 1.05 · Trade journal with live prices and automatic TP/SL tracking</footer>
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
@@ -841,7 +841,7 @@ async function loadWhatsAppChannel(){
   try{
     const snap=await getDoc(doc(db,'settings','app'));
     if(snap.exists()){
-      applyFreeTrialSettings(snap.data());
+      applyFreeTrialSettings(snap.data());applyMembershipPriceSettings(snap.data());
       const v=String(snap.data().whatsappChannel||'').trim();
       whatsappChannelLink=v;
       try{if(v)localStorage.setItem('stpWhatsappChannel',v);else localStorage.removeItem('stpWhatsappChannel');}catch(e){}
@@ -899,7 +899,7 @@ function startServerAutoSync(){
   serverAutoSyncStarted=true;
   try{
     onSnapshot(doc(db,'settings','app'),snap=>{
-      if(snap.exists()){applyServerAutoSettings(snap.data());applyFreeTrialSettings(snap.data());}
+      if(snap.exists()){applyServerAutoSettings(snap.data());applyFreeTrialSettings(snap.data());applyMembershipPriceSettings(snap.data());}
     },()=>{});
   }catch(e){}
   renderServerAuto();
@@ -934,17 +934,107 @@ function num(v){ return v===null || v===undefined || v==='' ? null : Number(v); 
 function fmt(v){ return v===null || v===undefined ? '—' : Number(v).toLocaleString(undefined,{maximumFractionDigits:5}); }
 
 /* ---------- Membership expiry + payment ----------
-   Plans: Free Trial (din admin setting se, default 7, Rs 0), Monthly Rs 3,000, 3 Months Rs 7,500.
+   Plans: Free Trial (din admin setting se, default 7, Rs 0), Monthly aur
+   3 Months (qeemat admin setting se, default Monthly Rs 3,000 /
+   3 Months Rs 7,500 — admin Members hisse ke Qeemat control se jitni
+   chahe rakh sakta hai; Firestore settings/app mein monthlyPrice /
+   quarterlyPrice save hoti hai, sirf admin badal sakta hai).
    Admin Members card se plan/payment save karta hai; expiry auto banti hai
    (renewal baqi expiry se aage barhta hai). Expiry set ho aur guzar jaye
    to member ko full signals/notifications band — sirf public stats.
    Jin purane members ki expiry set nahi, un ki access band nahi hoti.
    Membership fields sirf admin likh sakta hai (Firestore Rules). */
 const MEMBERSHIP_PLANS={
-  trial:{label:'Trial — free',amount:0,days:7,months:0},
-  monthly:{label:'Monthly — Rs 3,000',amount:3000,days:0,months:1},
-  quarterly:{label:'3 Months — Rs 7,500',amount:7500,days:0,months:3}
+  trial:{name:'Trial',days:7,months:0},
+  monthly:{name:'Monthly',days:0,months:1},
+  quarterly:{name:'3 Months',days:0,months:3}
 };
+const DEFAULT_MEMBERSHIP_PRICES={monthly:3000,quarterly:7500};
+let membershipPrices={...DEFAULT_MEMBERSHIP_PRICES};
+function validateMembershipPrice(v){
+  if(v===null||v===undefined||String(v).trim()==='')return null;
+  const n=Number(v);
+  if(!Number.isFinite(n)||n<0||n>1000000)return null;
+  return Math.round(n);
+}
+function planAmount(planKey){
+  if(planKey==='trial')return 0;
+  const v=validateMembershipPrice(membershipPrices[planKey]);
+  return v===null?(DEFAULT_MEMBERSHIP_PRICES[planKey]||0):v;
+}
+function planName(planKey){
+  return MEMBERSHIP_PLANS[planKey]?MEMBERSHIP_PLANS[planKey].name:(planKey||'Payment');
+}
+function planPriceLabel(planKey){
+  if(planKey==='trial')return 'Trial — free (Rs 0)';
+  return planName(planKey)+' — '+fmtRs(planAmount(planKey));
+}
+function renderMembershipPriceControl(){
+  const state=$('priceControlState');
+  if(state)state.textContent='Abhi qeemat: Monthly '+fmtRs(planAmount('monthly'))
+    +' · 3 Months '+fmtRs(planAmount('quarterly'))+'. Nayi qeemat likh kar save karein, member ko wahi nazar aayegi.';
+  const mi=$('monthlyPriceInput'),qi=$('quarterlyPriceInput');
+  if(mi&&document.activeElement!==mi)mi.value=planAmount('monthly');
+  if(qi&&document.activeElement!==qi)qi.value=planAmount('quarterly');
+  const intro=$('membershipPricesIntro');
+  if(intro)intro.textContent='Monthly '+fmtRs(planAmount('monthly'))+', 3 Months '+fmtRs(planAmount('quarterly'));
+  const payPlan=$('payPlan');
+  if(payPlan){
+    const mo=payPlan.querySelector('option[value="monthly"]');
+    const qo=payPlan.querySelector('option[value="quarterly"]');
+    if(mo)mo.textContent=planPriceLabel('monthly');
+    if(qo)qo.textContent=planPriceLabel('quarterly');
+  }
+  // Admin member cards: plan options aur amount prefill taaza kar do,
+  // lekin jo amount admin khud likh chuka hai (custom) woh na mitao.
+  document.querySelectorAll('select.mem-plan').forEach(sel=>{
+    const mo=sel.querySelector('option[value="monthly"]');
+    const qo=sel.querySelector('option[value="quarterly"]');
+    if(mo)mo.textContent=planPriceLabel('monthly');
+    if(qo)qo.textContent=planPriceLabel('quarterly');
+    const card=sel.closest('article');
+    const amt=card?card.querySelector('.mem-amount'):null;
+    if(amt&&!amt.dataset.touched&&document.activeElement!==amt)amt.value=planAmount(sel.value);
+  });
+}
+function applyMembershipPriceSettings(data){
+  if(!data)return;
+  const mp=validateMembershipPrice(data.monthlyPrice);
+  const qp=validateMembershipPrice(data.quarterlyPrice);
+  if(mp!==null)membershipPrices.monthly=mp;
+  if(qp!==null)membershipPrices.quarterly=qp;
+  renderMembershipPriceControl();
+  if(typeof renderMembershipCard==='function')renderMembershipCard();
+}
+async function saveMembershipPrices(){
+  const m=$('priceControlMsg');
+  const say=(t,ok)=>{if(m){m.textContent=t;m.style.color=ok?'#79e0bd':'#ffb0b5';}};
+  if(!currentUser||!isAdmin){say('Sirf admin membership qeemat badal sakta hai.',false);return;}
+  const monthly=validateMembershipPrice($('monthlyPriceInput')?$('monthlyPriceInput').value:'');
+  const quarterly=validateMembershipPrice($('quarterlyPriceInput')?$('quarterlyPriceInput').value:'');
+  if(monthly===null||quarterly===null){
+    say('Qeemat sahi likhein — Rs mein 0 se 1,000,000 ke darmiyan number hona chahiye, negative nahi.',false);
+    return;
+  }
+  const btn=$('priceSaveBtn');
+  if(btn){btn.disabled=true;btn.textContent='Save ho raha hai…';}
+  try{
+    await setDoc(doc(db,'settings','app'),
+      {monthlyPrice:monthly,quarterlyPrice:quarterly,
+       membershipPriceUpdatedAtMs:Date.now(),updatedBy:currentUser.uid},{merge:true});
+    membershipPrices={monthly,quarterly};
+    renderMembershipPriceControl();
+    if(typeof renderMembershipCard==='function')renderMembershipCard();
+    say('Qeemat save ho gayi hai — ab Monthly '+fmtRs(monthly)+' aur 3 Months '+fmtRs(quarterly)
+      +' hai. Chal rahi memberships aur purani payment history par asar nahi hoga.',true);
+  }catch(e){
+    say('Qeemat save nahi hui: '+e.message+' — Firestore Rules publish hain ya nahi, check karein (Settings > Security).',false);
+  }finally{
+    if(btn){btn.disabled=false;btn.textContent='Qeemat save karein';}
+  }
+}
+if($('priceSaveBtn'))$('priceSaveBtn').addEventListener('click',saveMembershipPrices);
+renderMembershipPriceControl();
 const MEMBERSHIP_METHODS=['Easypaisa','JazzCash','Bank','Cash','Other'];
 /* Membership payment details (sirf logged-in members ko dikhti hain). */
 const PAYMENT_DETAILS={method:'Easypaisa',accountName:'Abid Ali Khan',number:'0347-9255933'};
@@ -961,6 +1051,7 @@ function clampTrialDays(v){
 }
 function trialPlanLabel(days){return 'Trial ('+clampTrialDays(days)+' din) free';}
 function renderFreeTrialControl(){
+  renderMembershipPriceControl();
   const state=$('trialControlState'),on=$('trialOnBtn'),off=$('trialOffBtn'),inp=$('trialDaysInput');
   if(state)state.textContent=freeTrialEnabled
     ?'Free Trial ON hai — naya trial '+freeTrialDays+' din ka milega (Rs 0).'
@@ -1019,7 +1110,7 @@ function paymentBoxHtml(){
     +'<br>'+esc(PAYMENT_DETAILS.method)+' — Account name: <strong>'+esc(PAYMENT_DETAILS.accountName)+'</strong>'
     +'<br>Number: <strong>'+esc(PAYMENT_DETAILS.number)+'</strong> '
     +'<button type="button" class="btn secondary small" data-copy-payment style="margin-top:0">Copy number</button>'
-    +'<br><span class="muted">'+(freeTrialEnabled?'Trial '+freeTrialDays+' din free · ':'')+'Monthly Rs 3,000 · 3 Months Rs 7,500. Fees is number par bhejein, phir neeche app mein hi payment screenshot upload karke "Payment bhej di hai" dabayein — admin check karke approve karega to membership chal jayegi.</span></div>';
+    +'<br><span class="muted">'+(freeTrialEnabled?'Trial '+freeTrialDays+' din free · ':'')+'Monthly '+fmtRs(planAmount('monthly'))+' · 3 Months '+fmtRs(planAmount('quarterly'))+'. Fees is number par bhejein, phir neeche app mein hi payment screenshot upload karke "Payment bhej di hai" dabayein — admin check karke approve karega to membership chal jayegi.</span></div>';
 }
 document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-copy-payment]');if(!b)return;
@@ -1057,7 +1148,7 @@ function membershipInfo(m,nowMs){
       :(paidAtMs0&&expiryMs>paidAtMs0?clampTrialDays(Math.round((expiryMs-paidAtMs0)/86400000)):freeTrialDays))
     :null;
   return {expiryMs,planKey,trialDays,
-    planLabel:planKey==='trial'?trialPlanLabel(trialDays):(planKey?MEMBERSHIP_PLANS[planKey].label:'—'),
+    planLabel:planKey==='trial'?trialPlanLabel(trialDays):(planKey?planName(planKey):'—'),
     amount:m&&m.membershipAmount!==undefined&&m.membershipAmount!==null?Number(m.membershipAmount):null,
     method:(m&&m.membershipMethod)||'',note:(m&&m.membershipNote)||'',
     paidAtMs:m?(Number(m.membershipPaidAtMs)||tsMs(m.membershipPaidAt)||0):0,
@@ -1282,6 +1373,16 @@ function firestoreRulesText(){
 "        && onlyFields(['seenBy','seenNames']));",
 "    }",
 "",
+"    function membershipPrice(plan) {",
+"      // Qeemat admin settings/app mein rakhta hai (monthlyPrice /",
+"      // quarterlyPrice); setting na ho to default qeemat lagegi.",
+"      return exists(/databases/$(database)/documents/settings/app)",
+"        ? get(/databases/$(database)/documents/settings/app).data",
+"            .get(plan == 'monthly' ? 'monthlyPrice' : 'quarterlyPrice',",
+"                 plan == 'monthly' ? 3000 : 7500)",
+"        : (plan == 'monthly' ? 3000 : 7500);",
+"    }",
+"",
 "    // Payment requests: member sirf apni request bana/parh sakta hai, status",
 "    // hamesha pending se shuru hoga — khud approve nahi kar sakta.",
 "    // Approve/reject aur membership activate sirf admin karta hai.",
@@ -1291,8 +1392,8 @@ function firestoreRulesText(){
 "        && request.resource.data.uid == request.auth.uid",
 "        && request.resource.data.status == 'pending'",
 "        && request.resource.data.method == 'Easypaisa'",
-"        && ((request.resource.data.plan == 'monthly' && request.resource.data.amount == 3000)",
-"            || (request.resource.data.plan == 'quarterly' && request.resource.data.amount == 7500))",
+"        && (request.resource.data.plan == 'monthly' || request.resource.data.plan == 'quarterly')",
+"        && request.resource.data.amount == membershipPrice(request.resource.data.plan)",
 "        && request.resource.data.screenshot is string",
 "        && request.resource.data.screenshot.size() < 900000",
 "        && request.resource.data.keys().hasOnly(['uid','name','email','whatsapp',",
@@ -1300,7 +1401,7 @@ function firestoreRulesText(){
 "      allow update, delete: if isAdmin();",
 "    }",
 "",
-"    // Settings (WhatsApp Channel link, Free Trial ON/OFF aur trial din, Server Auto mode):",
+"    // Settings (WhatsApp Channel link, Free Trial ON/OFF aur trial din, membership qeemat, Server Auto mode):",
 "    // sab logged-in parh sakte hain, sirf admin badal sakta hai.",
 "    match /settings/{id} {",
 "      allow read: if isSignedIn();",
@@ -1666,7 +1767,7 @@ async function loadMembers(){
     const memBadge=`<span class="badge ${mem.badgeClass}">${esc(mem.badge)}</span>`;
     const pays=paymentsOf(m);
     const memHistory=pays.length
-      ?`<details class="mem-history"><summary>Payment history (${pays.length}) — dekhne ke liye tap karein</summary><ul>${pays.slice(0,10).map(pay=>`<li>${esc(fmtPkTime(Number(pay.paidAtMs)||0))} · ${esc(pay.plan==='trial'?trialPlanLabel(pay.trialDays||freeTrialDays):(MEMBERSHIP_PLANS[pay.plan]?MEMBERSHIP_PLANS[pay.plan].label:(pay.plan||'Payment')))} · ${esc(fmtRs(pay.amount||0))}${pay.method?' · '+esc(pay.method):''}${pay.note?' · '+esc(pay.note):''}${pay.expiryAfterMs?'<br><span class="muted">Expiry is payment ke baad: '+esc(fmtPkTime(Number(pay.expiryAfterMs)))+'</span>':''}</li>`).join('')}</ul></details>`
+      ?`<details class="mem-history"><summary>Payment history (${pays.length}) — dekhne ke liye tap karein</summary><ul>${pays.slice(0,10).map(pay=>`<li>${esc(fmtPkTime(Number(pay.paidAtMs)||0))} · ${esc(pay.plan==='trial'?trialPlanLabel(pay.trialDays||freeTrialDays):planName(pay.plan))} · ${esc(fmtRs(pay.amount||0))}${pay.method?' · '+esc(pay.method):''}${pay.note?' · '+esc(pay.note):''}${pay.expiryAfterMs?'<br><span class="muted">Expiry is payment ke baad: '+esc(fmtPkTime(Number(pay.expiryAfterMs)))+'</span>':''}</li>`).join('')}</ul></details>`
       :'<div class="muted">Payment history: abhi koi payment record nahi.</div>';
     const memHtml=`<div class="mem-box"><strong>🎫 Membership</strong> ${memBadge}
       <div class="muted">Plan: ${esc(mem.planLabel)}${mem.amount!==null?' · Payment: '+esc(fmtRs(mem.amount)):''}${mem.method?' · Method: '+esc(mem.method):''}</div>
@@ -1676,10 +1777,10 @@ async function loadMembers(){
       <div class="mem-form">
         <div><label>Plan</label><select class="mem-plan" data-uid="${esc(m.uid)}">
           <option value="trial"${mem.planKey==='trial'?' selected':''}${freeTrialEnabled?'':' disabled'}>Trial — ${freeTrialDays} din free (Rs 0)${freeTrialEnabled?'':' — band hai'}</option>
-          <option value="monthly"${mem.planKey==='monthly'||!mem.planKey?' selected':''}>Monthly — Rs 3,000</option>
-          <option value="quarterly"${mem.planKey==='quarterly'?' selected':''}>3 Months — Rs 7,500</option>
+          <option value="monthly"${mem.planKey==='monthly'||!mem.planKey?' selected':''}>${esc(planPriceLabel('monthly'))}</option>
+          <option value="quarterly"${mem.planKey==='quarterly'?' selected':''}>${esc(planPriceLabel('quarterly'))}</option>
         </select></div>
-        <div><label>Amount (Rs)</label><input class="mem-amount" type="number" min="0" step="1" value="${mem.planKey?MEMBERSHIP_PLANS[mem.planKey].amount:3000}"></div>
+        <div><label>Amount (Rs)</label><input class="mem-amount" type="number" min="0" step="1" value="${planAmount(mem.planKey||'monthly')}"></div>
         <div class="mem-trial-days-wrap" style="display:${mem.planKey==='trial'?'block':'none'}"><label>Trial kitne din (sirf is member ke liye, 1-90)</label><input class="mem-trial-days" type="number" min="1" max="90" step="1" value="${mem.trialDays||freeTrialDays}"></div>
         <div><label>Payment method</label><select class="mem-method">${MEMBERSHIP_METHODS.map(x=>`<option${x===mem.method?' selected':''}>${x}</option>`).join('')}</select></div>
         <div><label>Note / reference (optional)</label><input class="mem-note" type="text" maxlength="120" placeholder="Misal: Easypaisa screenshot mila"></div>
@@ -2159,7 +2260,7 @@ if($('paySubmitBtn'))$('paySubmitBtn').addEventListener('click',async()=>{
   const say=(t,ok)=>{if(msgEl){msgEl.textContent=t;msgEl.style.color=ok?'#79e0bd':'#ffb0b5';}};
   if(!currentUser||isAdmin){say('Sirf logged-in member payment request bhej sakta hai.',false);return;}
   const planKey=$('payPlan').value,plan=MEMBERSHIP_PLANS[planKey];
-  if(!plan||planKey==='trial'){say('Plan chunein: Monthly Rs 3,000 ya 3 Months Rs 7,500.',false);return;}
+  if(!plan||planKey==='trial'){say('Plan chunein: '+planPriceLabel('monthly')+' ya '+planPriceLabel('quarterly')+'.',false);return;}
   const btn=$('paySubmitBtn');btn.disabled=true;btn.textContent='Bhej raha hai…';
   try{
     const screenshot=await readPaymentScreenshot($('payScreenshot').files[0]);
@@ -2171,7 +2272,7 @@ if($('paySubmitBtn'))$('paySubmitBtn').addEventListener('click',async()=>{
       name:currentUserName||m.fullName||'',
       email:currentUser.email||m.email||'',
       whatsapp,
-      plan:planKey,amount:plan.amount,method:PAYMENT_DETAILS.method,
+      plan:planKey,amount:planAmount(planKey),method:PAYMENT_DETAILS.method,
       screenshot,status:'pending',
       createdAt:serverTimestamp(),createdAtMs:Date.now()
     });
@@ -2184,7 +2285,7 @@ if($('paySubmitBtn'))$('paySubmitBtn').addEventListener('click',async()=>{
 });
 function paymentRequestStatusText(req){
   if(!req)return '';
-  const plan=MEMBERSHIP_PLANS[req.plan]?MEMBERSHIP_PLANS[req.plan].label:req.plan;
+  const plan=planName(req.plan);
   const when=Number(req.createdAtMs)?fmtPkTime(Number(req.createdAtMs)):'';
   if(req.status==='pending')return '⏳ Aap ki payment request pending hai ('+plan+' · '+fmtRs(req.amount)+(when?' · '+when:'')+') — admin check kar raha hai.';
   if(req.status==='approved')return '✅ Payment approve ho gayi hai ('+plan+' · '+fmtRs(req.amount)+') — membership chal gayi hai.';
@@ -2220,7 +2321,7 @@ async function loadPaymentRequests(){
   }
   if(!adminPayRequests.length){host.innerHTML='<div class="empty">Abhi koi payment request nahi aayi.</div>';return;}
   host.innerHTML=adminPayRequests.map(req=>{
-    const plan=MEMBERSHIP_PLANS[req.plan]?MEMBERSHIP_PLANS[req.plan].label:(req.plan||'—');
+    const plan=planName(req.plan);
     const badge=req.status==='pending'?'<span class="badge pending">PENDING</span>'
       :req.status==='approved'?'<span class="badge win">APPROVED</span>':'<span class="badge loss">REJECTED</span>';
     const shot=safeImageSrc(req.screenshot);
@@ -2249,7 +2350,7 @@ document.addEventListener('click',async e=>{
   const plan=MEMBERSHIP_PLANS[req.plan];
   if(approveBtn&&!plan){alert('Is request ka plan samajh nahi aaya.');return;}
   if(!confirm(approveBtn
-    ?((req.name||req.email||'Member')+' ki payment approve kar dein?\nPlan: '+plan.label+' · '+fmtRs(req.amount)+'\nMembership isi plan se activate/renew ho jayegi.')
+    ?((req.name||req.email||'Member')+' ki payment approve kar dein?\nPlan: '+planName(req.plan)+' · '+fmtRs(req.amount)+'\nMembership isi plan se activate/renew ho jayegi.')
     :((req.name||req.email||'Member')+' ki payment request reject kar dein? Membership nahi chalegi.')))return;
   btn.disabled=true;btn.textContent=approveBtn?'Approve ho raha hai…':'Reject ho raha hai…';
   try{
@@ -2270,7 +2371,7 @@ document.addEventListener('click',async e=>{
       if(!userSnap.exists())throw new Error('Member record nahi mila.');
       const member=userSnap.data();
       expiryMs=computeMembershipExpiry(membershipInfo(member,now).expiryMs,freshReq.plan,now);
-      const entry={plan:freshReq.plan,amount:Number(freshReq.amount)||plan.amount,
+      const entry={plan:freshReq.plan,amount:Number(freshReq.amount)||planAmount(freshReq.plan),
         method:freshReq.method||PAYMENT_DETAILS.method,
         note:'App payment screenshot approve kiya (request '+reqId+')',
         paidAtMs:now,expiryAfterMs:expiryMs,recordedBy:currentUser.uid};
@@ -2286,7 +2387,7 @@ document.addEventListener('click',async e=>{
     });
     await loadMembers();
     alert(approveBtn
-      ?('Payment approve ho gayi hai aur membership chal gayi hai.\nPlan: '+plan.label+'\nExpiry: '+fmtPkTime(expiryMs))
+      ?('Payment approve ho gayi hai aur membership chal gayi hai.\nPlan: '+planName(req.plan)+'\nExpiry: '+fmtPkTime(expiryMs))
       :'Payment request reject kar di gayi hai. Membership nahi chali.');
   }catch(err){
     alert('Kaam nahi hua: '+err.message+' — Agar "permission" error hai to Settings > Security wali Firestore Rules Firebase Console mein dobara Publish karein.');
@@ -2301,12 +2402,13 @@ document.addEventListener('change',e=>{
   if(!isAdmin)return;
   const card=sel.closest('article');if(!card)return;
   const amt=card.querySelector('.mem-amount');
-  if(amt&&MEMBERSHIP_PLANS[sel.value])amt.value=MEMBERSHIP_PLANS[sel.value].amount;
+  if(amt&&MEMBERSHIP_PLANS[sel.value]){amt.value=planAmount(sel.value);delete amt.dataset.touched;}
   const wrap=card.querySelector('.mem-trial-days-wrap');
   if(wrap)wrap.style.display=sel.value==='trial'?'block':'none';
 });
 document.addEventListener('input',e=>{
   const i=e.target.closest('.mem-trial-days');if(i)i.dataset.touched='1';
+  const a=e.target.closest('.mem-amount');if(a)a.dataset.touched='1';
 });
 document.addEventListener('click',async e=>{
   const saveBtn=e.target.closest('button[data-mem-save]');
@@ -2337,7 +2439,7 @@ document.addEventListener('click',async e=>{
       if(!Number.isFinite(amount)||amount<0){say('Amount sahi likhein (Rs mein, 0 ya zyada).',false);return;}
       const method=planKey==='trial'?'Free Trial':card.querySelector('.mem-method').value;
       const note=card.querySelector('.mem-note').value.trim();
-      const planLabel=planKey==='trial'?trialPlanLabel(trialDays):plan.label;
+      const planLabel=planKey==='trial'?trialPlanLabel(trialDays):planPriceLabel(planKey);
       const now=Date.now();
       const expiryMs=computeMembershipExpiry(membershipInfo(member,now).expiryMs,planKey,now,trialDays);
       if(!confirm((member.fullName||member.email||'Member')+' ke liye '+planLabel+' save kar dein?\nAmount: '+fmtRs(amount)+' · Method: '+method+'\nNayi expiry: '+fmtPkTime(expiryMs)+'\nMember approve/active ho jayega.'))return;
