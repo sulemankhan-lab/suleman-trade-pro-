@@ -425,7 +425,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
  <div class="card livebar"><div class="livehead"><h3 style="margin:0;font-size:16px">Live Prices</h3><span class="livedot">LIVE</span><span class="muted" id="liveAgo" style="font-size:11px;font-weight:700">connecting…</span></div>
  <div class="tvbox"><div class="tvbox-head"><strong style="font-size:14px">📈 TradingView live price</strong><span class="chip">DIRECT TRADINGVIEW</span></div>
  <div class="tradingview-widget-container" id="tvTape"><div class="tradingview-widget-container__widget"></div><p class="muted tvloading" id="tvTapeNote">TradingView live price load ho raha hai… agar load na ho to neeche wali signal price phir bhi chalti rahegi.</p></div>
- <p class="muted" style="margin:6px 0 0;font-size:12px">Upar wali price seedha <strong>TradingView (OANDA)</strong> se live aati hai — Gold, Silver, BTC, Ethereum aur EURUSD. TradingView apni price website ke code ko nahi deta, is liye TP/SL marking neeche wali <strong>signal price</strong> par hoti hai. Dono prices mein thora farq ho sakta hai — asal chart price upar TradingView wali hai, levels hamesha apne broker chart par confirm karein.</p></div>
+ <p class="muted" style="margin:6px 0 0;font-size:12px">Upar wali price seedha <strong>TradingView (OANDA)</strong> se live aati hai — Gold, Silver, BTC, Ethereum aur EURUSD. TradingView apni price website ke code ko nahi deta, is liye TP/SL marking neeche wali <strong>signal price</strong> par hoti hai. Publish karte hi Market entry usi waqt ki fresh live price par set kar di jati hai (TradingView wali live satah ke qareeb tareen anchor), taake entry purani analysis price par na reh jaye. Dono prices mein thora farq ho sakta hai — asal chart price upar TradingView wali hai, levels hamesha apne broker chart par confirm karein.</p></div>
  <p class="signalprice-label"><strong>Signal price</strong> <span class="muted">— entry, TP aur SL marking isi price par hoti hai</span></p>
  <div class="livegrid" id="liveGrid"></div>
  <p class="muted" id="liveUpdated" style="margin:10px 0 0">Connecting to live prices…</p></div>
@@ -462,7 +462,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
  <div class="smc-result" id="smcAllResult" style="margin-top:11px;display:none"></div>
  <p class="muted" id="autoSignalStatus" style="margin:10px 0 0">Auto Signals are OFF.</p>
  <p class="muted" id="autoSlStatus" style="margin:10px 0 0">Auto SL Improve is ON: while the admin page stays open, every 2–3 minutes each running (OPEN) trade is re-checked. If a better/correct SL place is found (new swing, order block/FVG edge or liquidity sweep extreme), the SL is moved there automatically — only in the favourable direction, never widened, and never too close to the current price. After TP2 the SL locks at least at TP1, after TP3 at least at TP2. Pending limit trades are not touched.</p>
- <p class="muted" style="margin:10px 0 0">Gold/Silver analysis candles are calibrated to the live spot price (proxy structure shifted by the spot offset), so entry, SL and TP are in real spot terms — phir bhi levels apne broker chart par confirm karein. Agar entry live price se door ho ya TP/SL pehle hi cross ho chuka ho to signal rok diya jata hai (NO TRADE — price mismatch). This is analysis, not a guarantee — trading carries risk.</p></div>
+ <p class="muted" style="margin:10px 0 0">Gold/Silver analysis candles are calibrated to the live spot price (proxy structure shifted by the spot offset), so entry, SL and TP are in real spot terms — phir bhi levels apne broker chart par confirm karein. Publish ke lamhe fresh live price dobara li jati hai aur Market entry usi live price par set hoti hai (SL/TP distances waisi hi shift ho jati hain; Limit entry zone level par fixed rehti hai). Analysis ke baad price bohat move ho chuki ho (Gold 100 pips se zyada) to publish rok kar dobara analyse karne ko kaha jata hai. Agar entry live price se door ho ya TP/SL pehle hi cross ho chuka ho to signal rok diya jata hai (NO TRADE — price mismatch). This is analysis, not a guarantee — trading carries risk.</p></div>
  <div id="adminRegistrationAlert" class="card hidden" style="margin-bottom:14px;border-color:rgba(240,199,94,.45);background:linear-gradient(150deg,rgba(74,58,24,.55),rgba(18,27,44,.96))"><div class="sectionhead"><div><h3>New Registration Alerts</h3><p class="muted">New accounts waiting for your approval.</p></div><span id="pendingCount" class="badge open">0 pending</span></div><p id="pendingSummary" class="muted">No pending registrations.</p><button class="btn" id="reviewRegistrationsBtn" type="button">Review New Users</button><button class="btn secondary" id="refreshRegistrationsBtn" type="button">Refresh</button></div>
  <div class="stats">
   <div class="stat" id="totalStat"><small>Total Trades</small><strong id="total">0</strong><div class="sub">All recorded trades</div></div>
@@ -632,7 +632,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
 <div class="notice"><strong>Important:</strong> This website automatically activates Buy Limit / Sell Limit orders when live price reaches the limit entry, and detects TP1, TP2, TP3, TP4 and SL hits from live market prices while the admin or any approved member page is open — jo bhi online hoga, usi ke mobile se TP/SL mark ho jayega. Agar sab offline hon aur us doran TP/SL hit ho jaye, to admin ya koi approved member ke wapas online aate hi website pichli M1 candles check karke woh hit khud mark kar deti hai (hit ka asal time bhi likha hota hai) — koi SL/TP chhupaya nahi jata. Pending limit signals wait for entry (SMC limits expire after 12 hours if entry is not hit). Live prices may differ slightly from your broker, so always confirm on your own chart before trading. <span id="dataNotice">Your account view is protected by Firestore rules.</span></div>
 <div class="notice"><button class="btn secondary small" id="signOutBtn">Sign Out</button> <span id="roleLabel" class="muted"></span></div>
 </main></div>
-<footer>© Suleman Trade Pro · Version 0.7 · Trade journal with live prices and automatic TP/SL tracking</footer>
+<footer>© Suleman Trade Pro · Version 0.8 · Trade journal with live prices and automatic TP/SL tracking</footer>
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
@@ -1103,7 +1103,7 @@ function tradeMarkup(t){
     ?`<div class="marking-pending" data-mp-market="${esc(t.market)}" data-mp-direction="${esc(t.direction)}" data-mp-status="${esc(t.status)}" data-mp-entry="${esc(t.entry)}" data-mp-sl="${esc(t.sl)}" data-mp-hits="${hits.join(',')}" data-mp-tp1="${esc(t.tp1??'')}" data-mp-tp2="${esc(t.tp2??'')}" data-mp-tp3="${esc(t.tp3??'')}" data-mp-tp4="${esc(t.tp4??'')}" style="display:none"><span class="weak-badge"></span></div>`:'';
   const orderChips=`<div class="order-chips"><span class="order-chip${isLimitOrder(t)?' limit':''}">${esc(orderLabel(t))}</span><span class="order-chip">${esc(setupLabel(t))}</span>${t.status==='PENDING'?'<span class="order-chip limit">Waiting for entry</span>':''}</div>`;
   const tb=tradeBasis(t);const basisHtml=basisChipsHtml(tb.primary,tb.breakdown);
-  return `<article class="trade"${(t.status==='OPEN'||t.status==='PENDING')?` data-seen-trade="${esc(t.id)}"`:''}><div class="trade-top"><div><div class="trade-title">${esc(t.market)} · <span class="${side}">${esc(orderLabel(t))}</span></div>${orderChips}<div class="muted">${t.created?.toDate ? t.created.toDate().toLocaleString() : new Date(t.created||Date.now()).toLocaleString()}</div></div><span class="badge ${sc}">${esc(st)}</span></div>${basisHtml}${weakWarn}${beBadge}${slBadge}${markingPendingHtml}${liveHtml}${hitTimeHtml}${tradeResultHtml(t,hits)}<div class="levels">${levels}</div>${rr!==null && Number.isFinite(rr)?`<div class="muted">Recorded reward/risk: 1:${rr.toFixed(2)}</div>`:''}${t.notes?`<p class="muted">${esc(t.notes)}</p>`:''}${seenBoxHtml(t)}${safeImageSrc(t.image)?`<div style="margin-top:10px"><img src="${esc(safeImageSrc(t.image))}" alt="Trade picture" loading="lazy" referrerpolicy="no-referrer" style="max-width:100%;max-height:420px;border-radius:12px;border:1px solid var(--line);cursor:pointer" onclick="window.open(this.src,'_blank','noopener')"></div>`:''}<div class="actions">${actions}</div></article>`;
+  return `<article class="trade"${(t.status==='OPEN'||t.status==='PENDING')?` data-seen-trade="${esc(t.id)}"`:''}><div class="trade-top"><div><div class="trade-title">${esc(t.market)} · <span class="${side}">${esc(orderLabel(t))}</span></div>${orderChips}<div class="muted">${t.created?.toDate ? t.created.toDate().toLocaleString() : new Date(t.created||Date.now()).toLocaleString()}</div></div><span class="badge ${sc}">${esc(st)}</span></div>${basisHtml}${tradeEntryAnchorHtml(t)}${weakWarn}${beBadge}${slBadge}${markingPendingHtml}${liveHtml}${hitTimeHtml}${tradeResultHtml(t,hits)}<div class="levels">${levels}</div>${rr!==null && Number.isFinite(rr)?`<div class="muted">Recorded reward/risk: 1:${rr.toFixed(2)}</div>`:''}${t.notes?`<p class="muted">${esc(t.notes)}</p>`:''}${seenBoxHtml(t)}${safeImageSrc(t.image)?`<div style="margin-top:10px"><img src="${esc(safeImageSrc(t.image))}" alt="Trade picture" loading="lazy" referrerpolicy="no-referrer" style="max-width:100%;max-height:420px;border-radius:12px;border:1px solid var(--line);cursor:pointer" onclick="window.open(this.src,'_blank','noopener')"></div>`:''}<div class="actions">${actions}</div></article>`;
 }
 function listInto(id,arr){ $(id).innerHTML=arr.length ? arr.slice().reverse().map(tradeMarkup).join('') : '<div class="empty">No trades here yet.</div>'; }
 
@@ -2554,6 +2554,126 @@ async function calibrateCandles(market,candles){
   calibrationInfo[market]={spot,offset,at:Date.now()};
   return shiftCandles(candles,offset);
 }
+
+/* ---------- Entry live-price anchoring at publish (2026-12-21) ----------
+   Suleman: "jab entry do gy to price TradingView live prices se utha kar
+   do gy." TradingView widget ki price website code parh nahi sakta (koi
+   free TV tick API nahi), is liye sab se qareebi jaiz barabar ye hai:
+   Publish ke exact lamhe fresh live spot/tick dobara fetch karke Market
+   entry ko usi live price par set kar diya jata hai (SL/TP distances
+   waisi ki waisi shift ho jati hain), taake entry TradingView
+   OANDA:XAUUSD wali live satah par ho, analysis ke purane price par
+   nahi. Limit entry jaan boojh kar zone level hoti hai — woh shift
+   nahi hoti, sirf side fresh live ke muqable mein validate hoti hai.
+   Analysis ke baad price bohat move ho chuki ho (Gold 100 pips se
+   zyada, baqi 0.25% se zyada) to publish rok kar dobara analyse karne
+   ko kaha jata hai — purane setup par entry nahi di jati. */
+const TV_SYMBOL={XAUUSD:'OANDA:XAUUSD',XAGUSD:'OANDA:XAGUSD',BTCUSD:'BINANCE:BTCUSDT',ETHUSD:'BINANCE:ETHUSDT',EURUSD:'OANDA:EURUSD'};
+function entryAnchorLineHtml(sig){
+  const dec=(sig.dec!==undefined?sig.dec:2);
+  const live=liveState[sig.market]&&liveState[sig.market].price;
+  const tv=TV_SYMBOL[sig.market]||sig.market;
+  if(sig.orderType==='Limit')
+    return '<p class="muted" style="margin:0 0 8px"><strong>Limit entry fixed rahegi:</strong> '+smcFmt(sig.entry,dec)
+      +' (zone level hai, live price par shift nahi hogi). Publish par fresh live price se sirf side confirm hogi — '
+      +fmtPkTime(Date.now())+' (Pakistan). TradingView '+esc(tv)+' se confirm karein.</p>';
+  return '<p class="muted" style="margin:0 0 8px"><strong>Entry live price par set ki gayi:</strong> Publish dabate hi entry usi waqt ki fresh live price par set ho jayegi'
+    +(live?(' (abhi live '+smcFmt(live,dec)+')'):'')
+    +' — '+fmtPkTime(Date.now())+' (Pakistan). TradingView '+esc(tv)+' se confirm karein.</p>';
+}
+function tradeEntryAnchorHtml(t){
+  if(!(Number(t.entryAnchorPrice)>0))return '';
+  const tv=TV_SYMBOL[t.market]||t.market;
+  const when=Number(t.entryAnchorAtMs)?fmtPkTime(Number(t.entryAnchorAtMs)):'';
+  return '<div class="muted" style="margin-top:8px">🎯 Entry live price par set ki gayi: <strong>'+esc(fmt(t.entryAnchorPrice))+'</strong>'
+    +(t.entryAnchorSource?' ('+esc(t.entryAnchorSource)+')':'')
+    +(when?' — '+esc(when)+' (Pakistan)':'')
+    +'. TradingView '+esc(tv)+' se confirm karein.</div>';
+}
+/* Pure delta-shift: analysis 3660, fresh live 3665 -> entry 3665,
+   SL/TP sab +5, distances bilkul waisi. Limit entry shift nahi hoti.
+   Price analysis ke baad bohat move ho to Error (publish block). */
+function anchorSignalToLive(sig,freshLive,sourceLabel,nowMs){
+  const analysisPrice=Number(sig.currentPrice!==undefined&&sig.currentPrice!==null?sig.currentPrice:sig.entry);
+  const fresh=Number(freshLive);
+  if(!Number.isFinite(analysisPrice)||analysisPrice<=0||!Number.isFinite(fresh)||fresh<=0)
+    throw new Error('Live price confirm nahi hui — entry live price par set nahi ho saki, signal roka gaya. Dobara try karein.');
+  const delta=fresh-analysisPrice;
+  const maxMove=sig.market==='XAUUSD'?10:analysisPrice*0.0025; // Gold 100 pips; baqi 0.25%
+  if(Math.abs(delta)>maxMove)
+    throw new Error('Price analysis ke baad bohat move ho gayi hai (analysis '+analysisPrice+', ab live '+fresh+') — purane setup par entry nahi di jayegi. Dobara Generate/analyse karein.');
+  const dec=(sig.dec!==undefined?sig.dec:2),round=v=>Number(Number(v).toFixed(dec));
+  const buy=String(sig.direction||'').toUpperCase()==='BUY';
+  const base={...sig,currentPrice:round(fresh),spotPrice:round(fresh),
+    entryAnchorPrice:round(fresh),entryAnchorAtMs:nowMs||Date.now(),
+    entryAnchorSource:sourceLabel||'fresh live price',analysisPrice:round(analysisPrice)};
+  if(sig.orderType==='Limit'){
+    if(buy&&Number(sig.entry)>=fresh)
+      throw new Error('Buy Limit entry ab live price ('+fresh+') se neeche nahi rahi — signal roka gaya, dobara analyse karein.');
+    if(!buy&&Number(sig.entry)<=fresh)
+      throw new Error('Sell Limit entry ab live price ('+fresh+') se oopar nahi rahi — signal roka gaya, dobara analyse karein.');
+    return {...base,entry:round(sig.entry),sl:round(sig.sl),
+      tp1:round(sig.tp1),tp2:round(sig.tp2),tp3:round(sig.tp3),tp4:round(sig.tp4),entryAnchorDelta:0};
+  }
+  return {...base,entry:round(Number(sig.entry)+delta),sl:round(Number(sig.sl)+delta),
+    tp1:round(Number(sig.tp1)+delta),tp2:round(Number(sig.tp2)+delta),
+    tp3:round(Number(sig.tp3)+delta),tp4:round(Number(sig.tp4)+delta),
+    entryAnchorDelta:round(delta)};
+}
+/* Publish ke lamhe ki fresh live price: Gold/Silver spot (gold-api,
+   no-store, koi cache-buster nahi) primary; spot 20s se purana ho to
+   Gold calibrated PAXG/XAUT tick anchor banta hai (label ke saath).
+   BTC/ETH/EUR fresh Binance ticker tick. TradingView widget ki price
+   code parh nahi sakta — ye usi live satah ka sab se qareebi anchor hai. */
+async function freshLiveForPublish(market){
+  if(market==='XAUUSD'||market==='XAGUSD'){
+    const sym=market==='XAUUSD'?'XAU':'XAG';
+    let px=null,apiTs=0;
+    try{
+      const r=await fetch('https://api.gold-api.com/price/'+sym,{cache:'no-store'});
+      if(r.ok){const d=await r.json();px=Number(d.price);
+        const upd=Date.parse(d.updatedAt||'');apiTs=Number.isFinite(upd)?upd:Date.now();}
+    }catch(e){}
+    const ageSec=apiTs?Math.round((Date.now()-apiTs)/1000):null;
+    if(px>0&&ageSec!==null&&ageSec<=20){
+      const lastApi=market==='XAUUSD'?goldTick.lastSpotApiTs:silverSpot.apiTs;
+      if(apiTs<=lastApi&&metalsSpotCache[market])
+        return {price:metalsSpotCache[market].price,source:'live spot (gold-api, fresh cached reading)'};
+      acceptMetalSpot(market,px,apiTs);
+      // Consistency check: calibrated tick spot se bohat door ho to label mein batao.
+      let note='';
+      if(market==='XAUUSD'&&liveState.XAUUSD&&Math.abs(liveState.XAUUSD.price-px)>3)
+        note='; calibrated tick se farq tha, spot ko anchor rakha gaya';
+      return {price:px,source:'live spot (gold-api)'+note};
+    }
+    if(market==='XAUUSD'){
+      const st=liveState.XAUUSD;
+      if(st&&st.price>0&&Date.now()-st.ts<10000&&Date.now()-goldTick.offsetTs<60000)
+        return {price:st.price,source:'calibrated PAXG/XAUT tick (spot '+(ageSec===null?'nahi mila':ageSec+'s purana tha')+')'};
+      if(px>0){acceptMetalSpot(market,px,apiTs||Date.now());
+        return {price:px,source:'live spot (gold-api, '+(ageSec===null?'age maloom nahi':ageSec+'s purana')+')'};}
+    }else{
+      if(px>0){acceptMetalSpot(market,px,apiTs||Date.now());
+        return {price:px,source:'silver spot (gold-api, '+(ageSec===null?'age maloom nahi':ageSec+'s purana — source slow hai')+')'};}
+      const st=liveState.XAGUSD;
+      if(st&&st.price>0&&Date.now()-st.ts<30000)
+        return {price:st.price,source:'silver spot (aakhri live reading)'};
+    }
+    throw new Error('Gold/Silver live price confirm nahi hui — entry live price par set nahi ho saki, signal roka gaya. Dobara try karein.');
+  }
+  const binSym={BTCUSD:'BTCUSDT',ETHUSD:'ETHUSDT',EURUSD:'EURUSDT'}[market];
+  if(binSym){
+    try{
+      const r=await fetch('https://data-api.binance.vision/api/v3/ticker/price?symbol='+binSym,{cache:'no-store'});
+      if(r.ok){const d=await r.json();const px=Number(d.price);
+        if(px>0){setLivePrice(market,px,null);return {price:px,source:'live tick (Binance '+binSym+')'};}}
+    }catch(e){}
+  }
+  const st=liveState[market];
+  if(st&&st.price>0&&Date.now()-st.ts<15000)
+    return {price:st.price,source:'live tick (aakhri fresh reading)'};
+  throw new Error('Live price confirm nahi hui — entry live price par set nahi ho saki, signal roka gaya. Dobara try karein.');
+}
 function priceMismatchReason(market,direction,orderType,entry,sl,tp1,live){
   // Sanity guard: never show/publish a signal whose levels are already
   // crossed by, or far from, the live spot price (proxy-mismatch bug).
@@ -3647,6 +3767,7 @@ async function generateSmcSignal(resume){
       '<div class="smc-dir '+dirClass+'">'+sig.market+' · '+orderLabel(sig)+' <span class="chip">Score '+sig.score+'/10</span> <span class="chip">'+esc(sig.setupType)+'</span></div>'
       +basisChipsHtml(sig.basisPrimary,sig.basisBreakdown)
       +(sig.orderType==='Limit'?'<p class="muted" style="margin:0 0 8px"><strong>'+(sig.direction==='BUY'?'Buy':'Sell')+' Limit — waiting for entry.</strong> Current price '+smcFmt(sig.currentPrice,sig.dec)+', limit entry '+smcFmt(sig.entry,sig.dec)+'. Publish karne par signal PENDING rahega; price entry par aate hi OPEN ho jayega. 12 ghante mein entry na aaye to limit expire/cancel ho jayega.</p>':'')
+      +entryAnchorLineHtml(sig)
       +'<div class="smc-grid">'
       +'<div><small>'+(sig.orderType==='Limit'?'LIMIT ENTRY':'ENTRY')+'</small><strong>'+smcFmt(sig.entry,sig.dec)+'</strong></div>'
       +'<div><small>SL'+(sig.slPips?' ('+sig.slPips+' pips)':'')+'</small><strong>'+smcFmt(sig.sl,sig.dec)+'</strong></div>'
@@ -3737,6 +3858,7 @@ function allPairCardHtml(r,rec,active){
       +(isBest?' <span class="chip">★ Sab se behtar setup</span>':'')
       +(isRecommended?' <span class="chip">Recommended</span>':'')+'</div>';
     body=basisChipsHtml(sig.basisPrimary,sig.basisBreakdown)
+      +entryAnchorLineHtml(sig)
       +'<div class="smc-grid">'
       +'<div><small>'+(sig.orderType==='Limit'?'LIMIT ENTRY':'ENTRY')+'</small><strong>'+smcFmt(sig.entry,sig.dec)+'</strong></div>'
       +'<div><small>SL'+(sig.slPips?' ('+sig.slPips+' pips)':'')+'</small><strong>'+smcFmt(sig.sl,sig.dec)+'</strong></div>'
@@ -3868,21 +3990,13 @@ $('smcPublishBtn').addEventListener('click',async()=>{
   const s2=lastSmcSignal;
   if(!confirm('Publish this '+s2.market+' '+orderLabel(s2)+' signal for members?'))return;
   try{
-    await addDoc(collection(db,'trades'),{
-      market:s2.market,direction:s2.direction,orderType:s2.orderType||'Market',setupType:s2.setupType||setupLabel(s2),source:'smc',
-      basisPrimary:s2.basisPrimary||null,basisBreakdown:s2.basisBreakdown||null,
-      entry:s2.entry,sl:s2.sl,
-      tp1:s2.tp1,tp2:s2.tp2,tp3:s2.tp3,tp4:s2.tp4,
-      notes:s2.reason,status:s2.orderType==='Limit'?'PENDING':'OPEN',outcome:null,tpHits:[],image:null,
-      expiresAtMs:s2.orderType==='Limit'?Date.now()+12*60*60*1000:null,
-      created:serverTimestamp(),createdBy:currentUser.uid
-    });
+    const anchored=await publishSmcTrade(s2,false);
     lastSmcSignal=null;clearSmcRequest();
     await refreshAdmin();
     updateSmcGenerateBtn();
     alert(s2.orderType==='Limit'
       ?'Limit signal published (PENDING — waiting for entry). Price entry par aate hi ye OPEN ho jayega, phir TP/SL auto mark honge — jab tak admin ya kisi approved member ka page open rahe. 12 ghante mein entry na aaye to expire ho jayega.'
-      :'Signal published. TP/SL will be marked automatically from live prices while the admin or any approved member page stays open.');
+      :'Signal published. Entry live price '+anchored.entryAnchorPrice+' par set ki gayi hai. TP/SL will be marked automatically from live prices while the admin or any approved member page stays open.');
   }catch(e){alert('Could not publish signal: '+e.message);}
 });
 updateSmcPublishBtn();
@@ -3960,18 +4074,27 @@ async function publishSmcTrade(sig,auto){
   if(!isAdmin||!currentUser)throw new Error('Admin only — sirf admin signal publish kar sakta hai.');
   if(!SMC_ORDER.includes(sig.market))throw new Error('Trade sirf XAUUSD, XAGUSD, BTCUSD, ETHUSD aur EURUSD mein hota hai.');
   if(isWeekendClosedMarket(sig.market))throw new Error('Weekend — no Gold/Silver/Forex signal on Saturday/Sunday.');
-  const liveNow=liveState[sig.market]&&liveState[sig.market].price;
-  const mismatch=priceMismatchReason(sig.market,sig.direction,sig.orderType||'Market',sig.entry,sig.sl,sig.tp1,liveNow);
+  // Entry publish ke exact lamhe ki fresh live price par anchor hoti hai
+  // (TradingView widget ki price code parh nahi sakta — ye usi live
+  // satah ka anchor hai). Market entry = live price; Limit entry fixed.
+  const fresh=await freshLiveForPublish(sig.market);
+  const anchored=anchorSignalToLive(sig,fresh.price,fresh.source,Date.now());
+  const mismatch=priceMismatchReason(anchored.market,anchored.direction,anchored.orderType||'Market',anchored.entry,anchored.sl,anchored.tp1,fresh.price);
   if(mismatch)throw new Error(mismatch+' Dobara Generate karein taake fresh calibrated levels aayein.');
+  const anchorNote='[Entry live price '+anchored.entryAnchorPrice+' par set ki gayi — '+anchored.entryAnchorSource+', '
+    +fmtPkTime(anchored.entryAnchorAtMs)+' (Pakistan); TradingView '+(TV_SYMBOL[anchored.market]||anchored.market)+' se confirm karein]';
   await addDoc(collection(db,'trades'),{
-    market:sig.market,direction:sig.direction,orderType:sig.orderType||'Market',setupType:sig.setupType||setupLabel(sig),source:'smc',
-    basisPrimary:sig.basisPrimary||null,basisBreakdown:sig.basisBreakdown||null,
-    entry:sig.entry,sl:sig.sl,
-    tp1:sig.tp1,tp2:sig.tp2,tp3:sig.tp3,tp4:sig.tp4,
-    notes:(auto?'Auto SMC: ':'')+sig.reason,status:sig.orderType==='Limit'?'PENDING':'OPEN',outcome:null,tpHits:[],image:null,
-    expiresAtMs:sig.orderType==='Limit'?Date.now()+12*60*60*1000:null,
+    market:anchored.market,direction:anchored.direction,orderType:anchored.orderType||'Market',setupType:anchored.setupType||setupLabel(anchored),source:'smc',
+    basisPrimary:anchored.basisPrimary||null,basisBreakdown:anchored.basisBreakdown||null,
+    entry:anchored.entry,sl:anchored.sl,
+    tp1:anchored.tp1,tp2:anchored.tp2,tp3:anchored.tp3,tp4:anchored.tp4,
+    entryAnchorPrice:anchored.entryAnchorPrice,entryAnchorAtMs:anchored.entryAnchorAtMs,
+    entryAnchorSource:anchored.entryAnchorSource,analysisPrice:anchored.analysisPrice,
+    notes:((auto?'Auto SMC: ':'')+anchored.reason+' '+anchorNote).trim(),status:anchored.orderType==='Limit'?'PENDING':'OPEN',outcome:null,tpHits:[],image:null,
+    expiresAtMs:anchored.orderType==='Limit'?Date.now()+12*60*60*1000:null,
     created:serverTimestamp(),createdBy:currentUser.uid
   });
+  return anchored;
 }
 async function runAutoSignals(){
   if(autoBusy||!autoSignalsOn||!isAdmin||!currentUser)return;
@@ -4018,8 +4141,7 @@ async function runAutoSignals(){
         &&Math.abs(Number(t.entry)-sig.entry)/sig.entry<0.001
         &&Date.now()-tradeTimeMs(t)<60*60*1000);
       if(duplicate){checked.push(sig.market+' duplicate skipped');return false;}
-      await publishSmcTrade(sig,true);
-      published=sig;
+      published=await publishSmcTrade(sig,true);
       return true;
     };
     if(goldOpen){
