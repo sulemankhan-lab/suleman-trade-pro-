@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://sulemankhan-lab.github.io/suleman-trade-pro-/sitemap.xml
