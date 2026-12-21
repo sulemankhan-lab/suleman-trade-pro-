@@ -617,7 +617,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
 <div class="notice"><strong>Important:</strong> This website automatically activates Buy Limit / Sell Limit orders when live price reaches the limit entry, and detects TP1, TP2, TP3, TP4 and SL hits from live market prices while the admin or any approved member page is open — jo bhi online hoga, usi ke mobile se TP/SL mark ho jayega. Agar sab offline hon aur us doran TP/SL hit ho jaye, to admin ya koi approved member ke wapas online aate hi website pichli M1 candles check karke woh hit khud mark kar deti hai (hit ka asal time bhi likha hota hai) — koi SL/TP chhupaya nahi jata. Pending limit signals wait for entry (SMC limits expire after 12 hours if entry is not hit). Live prices may differ slightly from your broker, so always confirm on your own chart before trading. <span id="dataNotice">Your account view is protected by Firestore rules.</span></div>
 <div class="notice"><button class="btn secondary small" id="signOutBtn">Sign Out</button> <span id="roleLabel" class="muted"></span></div>
 </main></div>
-<footer>© Suleman Trade Pro · Version 0.4 · Trade journal with live prices and automatic TP/SL tracking</footer>
+<footer>© Suleman Trade Pro · Version 0.5 · Trade journal with live prices and automatic TP/SL tracking</footer>
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
@@ -1766,17 +1766,19 @@ const liveItems=[
 ];
 const liveState={};let lastAnyPriceTs=0;
 const metalsApiTs={};const metalsSpotCache={}; // gold-api updatedAt + spot cache (calibration)
-/* Gold tick-by-tick (2026-12-21 stale-price fix): free spot source
-   (gold-api) itself only refreshes every ~10-20s and browsers/proxies
-   cache it, so the display sat at 3661.25 "stale 169s" while market was
-   ~3655. Now: spot polls use cache:'no-store' + cache-buster and stale
-   regressions (older updatedAt) are ignored; between spot polls the
-   display moves every PAXG WebSocket tick as tick + offset
-   (offset = live spot - PAXG), refreshed on every accepted spot poll.
-   TP/SL marking runs on that calibrated tick while the offset is fresh
-   (<60s). Honest limit: tick movement is proxy-calibrated — the free
-   spot anchor itself still updates only every ~10-20s. */
-const goldTick={paxg:null,ts:0,offset:null,offsetTs:0,pendingOffset:null,lastSpotApiTs:0,lastSpotPrice:null,confirm:{}};
+/* Gold tick-by-tick: free spot source (gold-api) itself only refreshes
+   every ~10-30s, so spot alone made the display move only every ~30s.
+   Now the display moves every second: PAXG ticks arrive by WebSocket
+   AND by a 1-second REST ticker poll (backup for networks where the
+   WebSocket never connects), shown as tick + offset (offset = live
+   spot - PAXG, refreshed on every accepted spot poll, spot anchor
+   polled every 2s with cache:'no-store'; NO query cache-buster —
+   that broke gold-api). Stale regressions (older updatedAt) ignored.
+   TP/SL marking runs on the calibrated tick while offset is fresh
+   (<60s), with the marginal-cross guard. Silver spot polls every 1s.
+   Honest limit: movement between spot anchors is proxy-calibrated. */
+const goldTick={paxg:null,xaut:null,ts:0,offset:null,offsetXaut:null,offsetTs:0,pendingOffset:null,lastSpotApiTs:0,lastSpotPrice:null,confirm:{},lastChangeTs:0,lastForceTs:0};
+try{const co=Number(localStorage.getItem('stpGoldOffset'));if(Number.isFinite(co)&&co!==0)goldTick.offset=co;}catch(e){} // last offset: first tick can display at once (marking stays off until fresh spot, offsetTs=0)
 const silverSpot={apiTs:0,price:null};
 setInterval(()=>{const a=$('liveAgo');if(!a)return;if(!lastAnyPriceTs){a.textContent='connecting…';return;}
   const now=Date.now(),sec=Math.max(0,Math.round((now-lastAnyPriceTs)/1000));
@@ -1784,7 +1786,13 @@ setInterval(()=>{const a=$('liveAgo');if(!a)return;if(!lastAnyPriceTs){a.textCon
   const tickAge=goldTick.ts?Math.round((now-goldTick.ts)/1000):null;
   const silverAge=silverSpot.apiTs?Math.round((now-silverSpot.apiTs)/1000):null;
   let note='',red=sec>20;
-  if(tickAge!==null&&tickAge<=10)note=' · Gold tick live · spot '+(spotAge===null?'—':spotAge)+'s ago';
+  const goldStuck=!isWeekendKarachi()&&goldTick.ts>0&&tickAge!==null&&tickAge>10;
+  if(goldStuck){note=' · ⚠ Gold tick ruk gaya hai — dobara connect ho raha hai';red=true;
+    if(now-goldTick.lastForceTs>15000){goldTick.lastForceTs=now;
+      try{pollPaxgRest(true);}catch(e){}
+      try{fetchMetals();}catch(e){}
+      try{if(wsConn)wsConn.close();}catch(e){}}}
+  else if(tickAge!==null&&tickAge<=10)note=' · Gold tick live · spot '+(spotAge===null?'—':spotAge)+'s ago';
   else if(spotAge!==null&&spotAge>30&&(tickAge===null||tickAge>30)){note=' · ⚠ Gold price stale '+spotAge+'s';red=true;}
   else if(spotAge!==null&&spotAge>15)note=' · Gold spot '+spotAge+'s ago';
   if(silverAge!==null&&silverAge>20)note+=' · Silver spot '+silverAge+'s ago';
@@ -1806,12 +1814,14 @@ function setLivePrice(key,price,changePct,markPrice){ // markPrice: TP/SL markin
     ch.textContent=(pct>=0?'▲ ':'▼ ')+Math.abs(pct).toFixed(3)+'%';
     ch.className='livechange '+(pct>=0?'up':'down');
   }else{ch.textContent='Live';ch.className='livechange';}
+  const prevMark=liveState[key]?.markPrice;
   const mp=markPrice===undefined?price:markPrice;
+  if(key==='XAUUSD'&&price!==prev)goldTick.lastChangeTs=Date.now();
   liveState[key]={price,markPrice:mp,ts:Date.now()};
   lastAnyPriceTs=Date.now();
   updateTradeLivePrices(key);
-  $('liveUpdated').textContent='Updated '+new Date().toLocaleTimeString()+' · Crypto/EUR tick-by-tick live · Gold tick-by-tick (spot-calibrated) · Silver spot har ~2 second · TP/SL hit hote hi foran mark hota hai';
-  if(mp!==null&&Number.isFinite(mp)&&(prev===undefined||price!==prev||mp!==prev)){checkAutoHits(key,mp);checkWeakening(key,mp);}
+  $('liveUpdated').textContent='Updated '+new Date().toLocaleTimeString()+' · Crypto/EUR tick-by-tick live · Gold tick-by-tick (spot-calibrated) · Silver spot har ~1 second · TP/SL hit hote hi foran mark hota hai';
+  if(mp!==null&&Number.isFinite(mp)&&(prev===undefined||price!==prev||mp!==prevMark)){checkAutoHits(key,mp);checkWeakening(key,mp);}
 }
 function checkWeakening(symbol,price){
   if(!isAdmin)return;
@@ -2107,21 +2117,30 @@ function goldTickMarkPrice(display){
   goldTick.confirm={};for(const k of crossed)goldTick.confirm[k]=1;
   return marginal?null:display;
 }
-function onPaxgTick(paxg){
-  if(!(paxg>0))return;
-  goldTick.paxg=paxg;goldTick.ts=Date.now();
-  if(goldTick.offset===null){nudgeMetals();return;}
-  const display=paxg+goldTick.offset; // second-by-second calibrated movement
+function onGoldProxyTick(src,px){ // src: 'paxg' | 'xaut' — dono gold proxies, jo hile wahi display chalaye
+  if(!(px>0))return;
+  const same=px===goldTick[src];
+  goldTick[src]=px;goldTick.ts=Date.now(); // heartbeat even if price unchanged
+  const off=src==='paxg'?goldTick.offset:goldTick.offsetXaut;
+  if(off===null){nudgeMetals();return;}
+  const display=px+off; // second-by-second calibrated movement
+  // Source price unchanged aur display screen wali nahi: kuch na karo
+  // (dono proxies ke darmiyan flip-flop na ho, confirm state bhi na bigde).
+  if(same&&display!==liveState['XAUUSD']?.price)return;
   let mark=null;
   if(Date.now()-goldTick.offsetTs<60000)mark=goldTickMarkPrice(display);
+  if(same&&!(mark!==null&&liveState['XAUUSD']?.markPrice===null))return;
+  if(display===liveState['XAUUSD']?.price&&(mark===null||mark===liveState['XAUUSD']?.markPrice))return;
   setLivePrice('XAUUSD',display,null,mark);
-  nudgeMetals();
+  if(!same)nudgeMetals();
 }
+function onPaxgTick(paxg){onGoldProxyTick('paxg',paxg);}
 function acceptMetalSpot(key,px,apiTs){
   if(key==='XAGUSD'){
     if(apiTs<=silverSpot.apiTs)return; // stale regression — ignore
     silverSpot.apiTs=apiTs;silverSpot.price=px;
     metalsApiTs[key]=apiTs;metalsSpotCache[key]={price:px,ts:Date.now()};
+    try{localStorage.setItem('stpSilverPrice',String(px));}catch(e){}
     setLivePrice(key,px,null);
     return;
   }
@@ -2144,6 +2163,8 @@ function acceptMetalSpot(key,px,apiTs){
     }
     if(mark!==null&&Date.now()-goldTick.ts<5000){display=goldTick.paxg+goldTick.offset;mark=display;}
   }
+  if(goldTick.xaut>0)goldTick.offsetXaut=px-goldTick.xaut;
+  if(goldTick.offset!==null&&goldTick.offsetTs>0){try{localStorage.setItem('stpGoldOffset',String(goldTick.offset));}catch(e){}}
   setLivePrice(key,display,null,mark);
 }
 async function fetchMetalSpot(sym,key){
@@ -2156,16 +2177,45 @@ async function fetchMetalSpot(sym,key){
     return true;
   }catch(e){return false;}
 }
-async function fetchMetals(){
+let goldSpotEver=false,silverEver=false,silverDelay=1000,silverTimer=null,silverBusy=false;
+async function fetchGoldAnchor(){ // spot anchor har ~2s; pehli kamyabi tak 1s retry
   if(metalsBusy)return;metalsBusy=true;lastMetalsFetch=Date.now();
-  const res=await Promise.all([fetchMetalSpot('XAU','XAUUSD'),fetchMetalSpot('XAG','XAGUSD')]);
-  const ok=res.every(Boolean);
+  const ok=await fetchMetalSpot('XAU','XAUUSD');
+  if(ok)goldSpotEver=true;
   metalsBusy=false;
-  metalsDelay=ok?2000:Math.min(15000,Math.max(8000,metalsDelay*2)); // rate-limit par slow, warna har ~2s
-  clearTimeout(metalsTimer);metalsTimer=setTimeout(fetchMetals,metalsDelay);
+  metalsDelay=ok?2000:(!goldSpotEver?1000:Math.min(15000,Math.max(8000,metalsDelay*2)));
+  clearTimeout(metalsTimer);metalsTimer=setTimeout(fetchGoldAnchor,metalsDelay);
 }
-function nudgeMetals(){ // PAXG tick hila to spot foran dobara check (throttle 1.5s; backoff mein nahi)
-  if(metalsDelay<=2000&&Date.now()-lastMetalsFetch>=1500&&!metalsBusy){clearTimeout(metalsTimer);fetchMetals();}
+async function fetchSilverSpot(){ // silver spot har ~1s, no-store, koi cache-buster nahi
+  if(silverBusy)return;silverBusy=true;
+  const ok=await fetchMetalSpot('XAG','XAGUSD');
+  if(ok)silverEver=true;
+  silverBusy=false;
+  silverDelay=ok?1000:(!silverEver?1000:Math.min(5000,Math.max(2000,silverDelay*2)));
+  clearTimeout(silverTimer);silverTimer=setTimeout(fetchSilverSpot,silverDelay);
+}
+function fetchMetals(){fetchGoldAnchor();fetchSilverSpot();}
+/* PAXG REST tick poller (1s): WebSocket jis network par na chale, wahan bhi
+   gold har second hile. WS primary hai, ye backup hamesha chalta hai;
+   identical price dedupe onPaxgTick mein hota hai. 429/error par 5s tak
+   backoff, theek hote hi wapas 1s. */
+let paxgRestDelay=1000,paxgRestTimer=null,paxgRestBusy=false;
+async function pollPaxgRest(force){
+  if(paxgRestBusy&&!force)return;
+  paxgRestBusy=true;
+  let ok=false;
+  try{
+    const r=await fetch('https://data-api.binance.vision/api/v3/ticker/price?symbols=%5B%22PAXGUSDT%22,%22XAUTUSDT%22%5D',{cache:'no-store'});
+    if(r.ok){const arr=await r.json();
+      for(const d of (Array.isArray(arr)?arr:[arr])){const px=Number(d.price);
+        if(px>0){ok=true;onGoldProxyTick(d.symbol==='XAUTUSDT'?'xaut':'paxg',px);}}}
+  }catch(e){}
+  paxgRestBusy=false;
+  paxgRestDelay=ok?1000:Math.min(5000,Math.max(2000,paxgRestDelay*2));
+  clearTimeout(paxgRestTimer);paxgRestTimer=setTimeout(()=>pollPaxgRest(),paxgRestDelay);
+}
+function nudgeMetals(){ // PAXG tick hila to spot anchor foran dobara check (throttle 1.5s; backoff mein nahi)
+  if(metalsDelay<=2000&&Date.now()-lastMetalsFetch>=1500&&!metalsBusy){clearTimeout(metalsTimer);fetchGoldAnchor();}
 }
 async function fetchCrypto(){
   try{
@@ -2184,7 +2234,8 @@ async function fetchForex(){
     if(d.rates?.GBP)setLivePrice('GBPUSD',1/d.rates.GBP,null);
   }catch(e){}
 }
-fetchMetals();fetchCrypto();fetchForex();
+try{const cs=Number(localStorage.getItem('stpSilverPrice'));if(cs>0)setLivePrice('XAGUSD',cs,null,null);}catch(e){} // last known, marking fresh price par hi
+fetchMetals();pollPaxgRest();fetchCrypto();fetchForex();
 setInterval(()=>{if(!wsLive)fetchCrypto();},10000);      // WS band ho to crypto polling fallback
 setInterval(fetchCrypto,60000);                            // 24h % change refresh
 setInterval(fetchForex,30000);                             // EUR/GBP free API limit ke andar
@@ -2198,7 +2249,7 @@ const WS_HOSTS=['wss://data-stream.binance.vision','wss://stream.binance.com:944
 const WS_MAP={BTCUSDT:'BTCUSD',ETHUSDT:'ETHUSD',SOLUSDT:'SOLUSD',XRPUSDT:'XRPUSD',EURUSDT:'EURUSD'};
 function connectPriceWs(){
   try{
-    const streams=['btcusdt','ethusdt','solusdt','xrpusdt','eurusdt','paxgusdt'].map(x=>x+'@miniTicker').join('/');
+    const streams=['btcusdt','ethusdt','solusdt','xrpusdt','eurusdt','paxgusdt','xautusdt'].map(x=>x+'@miniTicker').join('/');
     const ws=new WebSocket(WS_HOSTS[wsHostIdx]+'/stream?streams='+streams);
     wsConn=ws;
     let lastMsg=Date.now();
@@ -2209,7 +2260,7 @@ function connectPriceWs(){
         const m=JSON.parse(ev.data),d=m.data||m;
         if(!d||!d.s)return;
         const price=Number(d.c);
-        if(d.s==='PAXGUSDT'){onPaxgTick(price);return;}
+        if(d.s==='PAXGUSDT'||d.s==='XAUTUSDT'){onGoldProxyTick(d.s==='XAUTUSDT'?'xaut':'paxg',price);return;}
         const key=WS_MAP[d.s];
         if(key&&Number.isFinite(price)){
           const open=Number(d.o);
@@ -2224,7 +2275,7 @@ function connectPriceWs(){
   }catch(e){wsLive=false;setTimeout(connectPriceWs,wsRetryMs);wsRetryMs=Math.min(30000,wsRetryMs*2);}
 }
 connectPriceWs();
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){fetchMetals();fetchForex();if(!wsLive)fetchCrypto();}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){fetchMetals();pollPaxgRest(true);fetchForex();if(!wsLive)fetchCrypto();}});
 
 /* ---------- Live chart (TradingView) ---------- */
 function setChartSymbol(symbol){
