@@ -451,8 +451,8 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
  <div id="liveSignalList"><div class="empty">No live signal right now.</div></div></div>
  <div class="card membership-card hidden" id="membershipCard"><div class="livehead"><h3 style="margin:0;font-size:16px">🎫 Meri Membership</h3><span class="chip" id="membershipBadge">MEMBERSHIP</span></div>
  <div id="membershipCardBody"></div></div>
- <div class="card hidden" id="paymentUploadCard"><div class="livehead"><h3 style="margin:0;font-size:16px">🧾 Payment Screenshot Bhejein</h3><span class="chip">EASYPAISA</span></div>
- <p class="muted" style="margin:0 0 10px">Fees Easypaisa par bhejne ke baad screenshot ki picture yahan upload karein. Admin check karke approve karega to membership chal jayegi — WhatsApp par screenshot bhejne ki zaroorat nahi.</p>
+ <div class="card hidden" id="paymentUploadCard"><div class="livehead"><h3 style="margin:0;font-size:16px" id="paymentUploadTitle">🧾 Payment Screenshot Bhejein</h3><span class="chip">EASYPAISA</span></div>
+ <p class="muted" id="paymentUploadIntro" style="margin:0 0 10px">Fees Easypaisa par bhejne ke baad screenshot ki picture yahan upload karein. Admin check karke approve karega to membership chal jayegi — WhatsApp par screenshot bhejne ki zaroorat nahi.</p>
  <div class="mem-form">
   <div><label>Plan chunein</label><select id="payPlan">
    <option value="monthly">Monthly</option>
@@ -573,7 +573,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
 <section id="losses" class="panel hidden"><div class="card"><div class="sectionhead"><h3>Losing Trades</h3><span class="chip">SL HIT</span></div><div id="lossesList"></div></div></section>
 <section id="all" class="panel hidden"><div class="card"><div class="sectionhead"><h3>All Trades</h3><button class="btn danger small" id="clearAll" style="margin:0">Clear all</button></div><div id="allList"></div></div></section>
 
-<section id="members" class="panel hidden"><div class="card"><div class="sectionhead"><h3>Member management</h3><span class="chip">ADMIN ONLY</span></div><p class="muted">New registrations appear here as PENDING. Approve members to show complete trade details. Blocked members cannot access trade data. Har member ki membership (plan, payment aur expiry) neeche usi ke card mein set hoti hai — <strong>Free Trial admin ki setting ke mutabiq (neeche Free Trial control se ON/OFF aur din tay karein), <span id="membershipPricesIntro">Monthly aur 3 Months ki qeemat neeche Qeemat control se tay karein</span></strong>. Expiry guzar jaye to us member ko full signals band ho jate hain (sirf public stats dikhte hain) aur notifications bhi nahi jati. Jin purane members ki expiry abhi set nahi, un ki access chalti rahegi — un par &quot;Expiry set nahi&quot; badge aayega, aap wahan se expiry set kar dein. Membership/payment fields sirf admin badal sakta hai; is ki asal hifazat ke liye Settings &gt; Security mein di gayi nayi Firestore Rules Firebase Console mein dobara Publish karna zaroori hai.</p><p class="muted">🟢 Online / last online aur signal-news "dekha" ki maloomat sirf admin ko nazar aati hai. Agar online/seen update na ho to Firebase Firestore Rules mein ijazat chahiye: member apni profile (users) mein online/lastOnlineAt update kar sake, aur approved member trades/newsAnalysis mein sirf seenBy/seenNames field update kar sake.</p><p class="muted">⚠ TP/SL marking ab admin ya kisi bhi online approved member ke mobile se ho sakti hai — jo online hoga, usi ke page se SL/TP/limit activation mark ho jayega. Is ke liye Firestore Rules mein approved members ko trades ke sirf result fields update karne ki ijazat chahiye, masalan: <code>allow update: if isApprovedMember() &amp;&amp; request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','outcome','tpHits','hitAtMs','slHitAtMs','tpHitAtMs','closedPrice','sl','breakEven','slAutoImproved','activatedAt','activatedAtMs','expiresAtMs','cancelledAt','notes','seenBy','seenNames']);</code> Agar ye rule na ho to member ke mobile se marking khamoshi se ruk jayegi (member ko error nahi aayega) aur marking sirf admin ke online hone par hogi.</p><button class="btn secondary small" id="refreshMembersBtn" type="button">Refresh registrations</button><div class="mem-box" id="freeTrialControl"><strong>🎁 Free Trial control</strong><div class="muted" id="trialControlState">Free Trial setting load ho rahi hai…</div><div class="actions"><button class="btn small" type="button" id="trialOnBtn">Free Trial ON</button><button class="btn secondary small" type="button" id="trialOffBtn">Free Trial OFF (rokein)</button></div><div class="mem-form"><div><label>Trial kitne din ka ho (1 se 90 din)</label><input id="trialDaysInput" type="number" min="1" max="90" step="1" value="7"></div></div><div class="actions"><button class="btn small" type="button" id="trialSaveBtn">Trial din save karein</button></div><p class="muted" id="trialControlMsg" aria-live="polite" style="margin:6px 0 0"></p><p class="muted" style="margin:6px 0 0">OFF karne se naya free trial nahi milega aur member ko trial ki peshkash nazar nahi aayegi. Jin ka trial pehle se chal raha hai, un ka trial band nahi hoga. Kisi ek member ka trial rokna ho to us ke card mein &quot;Trial rokein&quot; button hai.</p></div><div class="mem-box" id="membershipPriceControl"><strong>💰 Membership qeemat control</strong><div class="muted" id="priceControlState">Qeemat setting load ho rahi hai…</div><div class="mem-form"><div><label>Monthly qeemat (Rs)</label><input id="monthlyPriceInput" type="number" min="0" max="1000000" step="1"></div><div><label>3 Months qeemat (Rs)</label><input id="quarterlyPriceInput" type="number" min="0" max="1000000" step="1"></div></div><div class="actions"><button class="btn small" type="button" id="priceSaveBtn">Qeemat save karein</button></div><p class="muted" id="priceControlMsg" aria-live="polite" style="margin:6px 0 0"></p><p class="muted" style="margin:6px 0 0">Qeemat badalne se chal rahi memberships par asar nahi hoga — nayi qeemat nayi payment aur renewal par lagegi. Purani payment history bhi nahi badlegi.</p></div><div id="membershipSummary"></div><h3 style="margin:16px 0 8px">🧾 Payment Requests</h3><div id="paymentRequestsList"><div class="empty">Payment requests load ho rahi hain…</div></div><div id="membersList"></div></div></section>
+<section id="members" class="panel hidden"><div class="card"><div class="sectionhead"><h3>Member management</h3><span class="chip">ADMIN ONLY</span></div><p class="muted">New registrations appear here as PENDING. Approve members to show complete trade details. Blocked members cannot access trade data. Har member ki membership (plan, payment aur expiry) neeche usi ke card mein set hoti hai — <strong>Free Trial admin ki setting ke mutabiq (neeche Free Trial control se ON/OFF aur din tay karein), <span id="membershipPricesIntro">Monthly aur 3 Months ki qeemat neeche Qeemat control se tay karein</span></strong>. Expiry guzar jaye to us member ko full signals band ho jate hain (sirf public stats dikhte hain) aur notifications bhi nahi jati. Jin purane members ki expiry abhi set nahi, un ki access chalti rahegi — un par &quot;Expiry set nahi&quot; badge aayega, aap wahan se expiry set kar dein. Membership/payment fields sirf admin badal sakta hai; is ki asal hifazat ke liye Settings &gt; Security mein di gayi nayi Firestore Rules Firebase Console mein dobara Publish karna zaroori hai.</p><p class="muted">🟢 Online / last online aur signal-news "dekha" ki maloomat sirf admin ko nazar aati hai. Agar online/seen update na ho to Firebase Firestore Rules mein ijazat chahiye: member apni profile (users) mein online/lastOnlineAt update kar sake, aur approved member trades/newsAnalysis mein sirf seenBy/seenNames field update kar sake.</p><p class="muted">⚠ TP/SL marking ab admin ya kisi bhi online approved member ke mobile se ho sakti hai — jo online hoga, usi ke page se SL/TP/limit activation mark ho jayega. Is ke liye Firestore Rules mein approved members ko trades ke sirf result fields update karne ki ijazat chahiye, masalan: <code>allow update: if isApprovedMember() &amp;&amp; request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','outcome','tpHits','hitAtMs','slHitAtMs','tpHitAtMs','closedPrice','sl','breakEven','slAutoImproved','activatedAt','activatedAtMs','expiresAtMs','cancelledAt','notes','seenBy','seenNames']);</code> Agar ye rule na ho to member ke mobile se marking khamoshi se ruk jayegi (member ko error nahi aayega) aur marking sirf admin ke online hone par hogi.</p><button class="btn secondary small" id="refreshMembersBtn" type="button">Refresh registrations</button><div class="mem-box" id="freeTrialControl"><strong>🎁 Free Trial control</strong><div class="muted" id="trialControlState">Free Trial setting load ho rahi hai…</div><div class="actions"><button class="btn small" type="button" id="trialOnBtn">Free Trial ON</button><button class="btn secondary small" type="button" id="trialOffBtn">Free Trial OFF (rokein)</button></div><div class="mem-form"><div><label>Trial kitne din ka ho (1 se 90 din)</label><input id="trialDaysInput" type="number" min="1" max="90" step="1" value="7"></div></div><div class="actions"><button class="btn small" type="button" id="trialSaveBtn">Trial din save karein</button></div><p class="muted" id="trialControlMsg" aria-live="polite" style="margin:6px 0 0"></p><p class="muted" style="margin:6px 0 0">OFF karne se naya free trial nahi milega aur member ko trial ki peshkash nazar nahi aayegi. Jin ka trial pehle se chal raha hai, un ka trial band nahi hoga. Kisi ek member ka trial rokna ho to us ke card mein &quot;Trial rokein&quot; button hai.</p></div><div class="mem-box" id="membershipPriceControl"><strong>💰 Membership qeemat control</strong><div class="muted" id="priceControlState">Qeemat setting load ho rahi hai…</div><div class="mem-form"><div><label>Monthly qeemat (Rs)</label><input id="monthlyPriceInput" type="number" min="0" max="1000000" step="1"></div><div><label>3 Months qeemat (Rs)</label><input id="quarterlyPriceInput" type="number" min="0" max="1000000" step="1"></div></div><div class="actions"><button class="btn small" type="button" id="priceSaveBtn">Qeemat save karein</button></div><p class="muted" id="priceControlMsg" aria-live="polite" style="margin:6px 0 0"></p><p class="muted" style="margin:6px 0 0">Qeemat badalne se chal rahi memberships par asar nahi hoga — nayi qeemat nayi payment aur renewal par lagegi. Purani payment history bhi nahi badlegi.</p></div><div id="membershipSummary"></div><h3 style="margin:16px 0 8px">🧾 Payment Requests (sirf pending)</h3><div id="paymentRequestsList"><div class="empty">Payment requests load ho rahi hain…</div></div><div id="membersList"></div></div></section>
 
 <section id="news" class="panel hidden"><div class="card">
   <div class="sectionhead"><div><h3>📰 News — Economic Calendar</h3><p class="muted">News kis date ko aur kis exact time par hai — pehle 🇵🇰 Pakistan ka date/time, phir 🇺🇸 New York ka. Kis pair par asar hoga ye bhi likha hai. High aur Medium impact news (USD, EUR, GBP). Admin news se pehle (1-2 din ya 1 ghanta pehle) Gold/BTC ki BUY ya SELL side prediction bana sakta hai; members ko woh sirf admin ke Publish karne ke baad nazar aati hai. Admin apni news khud bhi upload kar sakta hai (neeche "Apni News Upload Karein") — apna data/analysis likh kar Gold BUY ya SELL ki apni call members ko de sakta hai.</p></div><span class="chip">NEWS</span></div>
@@ -687,7 +687,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
 <div class="notice"><strong>Important:</strong> This website automatically activates Buy Limit / Sell Limit orders when live price reaches the limit entry, and detects TP1, TP2, TP3, TP4 and SL hits from live market prices while the admin or any approved member page is open — jo bhi online hoga, usi ke mobile se TP/SL mark ho jayega. Agar sab offline hon aur us doran TP/SL hit ho jaye, to admin ya koi approved member ke wapas online aate hi website pichli M1 candles check karke woh hit khud mark kar deti hai (hit ka asal time bhi likha hota hai) — koi SL/TP chhupaya nahi jata. Pending limit signals wait for entry (SMC limits expire after 12 hours if entry is not hit). TP1 hit ho jaye to woh trade WINNING trade hai — baad mein SL ya break-even par close ho jaye to bhi Winning Trades mein rahegi, Losing Trades mein kabhi nahi jayegi. Live prices may differ slightly from your broker, so always confirm on your own chart before trading. <span id="dataNotice">Your account view is protected by Firestore rules.</span></div>
 <div class="notice"><button class="btn secondary small" id="signOutBtn">Sign Out</button> <span id="roleLabel" class="muted"></span></div>
 </main></div>
-<footer>© Suleman Trade Pro · Version 1.09 · Trade journal with live prices and automatic TP/SL tracking</footer>
+<footer>© Suleman Trade Pro · Version 1.11 · Trade journal with live prices and automatic TP/SL tracking</footer>
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
@@ -1156,7 +1156,7 @@ function membershipInfo(m,nowMs){
   const daysLeft=expiryMs?Math.ceil((expiryMs-now)/86400000):null;
   let status='unset',badge='Expiry set nahi',badgeClass='cancelled';
   if(expiryMs&&expiryMs<=now){status='expired';badge='Expired';badgeClass='loss';}
-  else if(expiryMs&&daysLeft<=2){status='expiring';badge='Expiring soon';badgeClass='pending';}
+  else if(expiryMs&&daysLeft<=3){status='expiring';badge='Expiring soon';badgeClass='pending';}
   else if(expiryMs&&planKey==='trial'){status='trial';badge='Trial';badgeClass='open';}
   else if(expiryMs){status='active';badge='Active';badgeClass='win';}
   const paidAtMs0=m?(Number(m.membershipPaidAtMs)||tsMs(m.membershipPaidAt)||0):0;
@@ -1203,6 +1203,21 @@ function renderMembershipCard(){
   if(payCard)payCard.classList.remove('hidden');
   startMyPaymentRequestsSync();
   const info=membershipInfo(currentMembership);
+  // Expiry/renewal: payment upload hamesha member ko dikhe — expired ho ya
+  // expiry mein 3 din ya kam baqi hon to card ko Renew ke tor par numayan karein.
+  const renewDue=info.expired||(info.expiryMs&&info.daysLeft!==null&&info.daysLeft<=3);
+  if(payCard){
+    payCard.style.borderColor=renewDue?'rgba(251,122,134,.75)':'';
+    payCard.style.boxShadow=renewDue?'0 0 0 1px rgba(251,122,134,.35)':'';
+    const payTitle=$('paymentUploadTitle'),payIntro=$('paymentUploadIntro'),payBtn=$('paySubmitBtn');
+    if(payTitle)payTitle.textContent=info.expired?'🧾 Membership Renew Karein — Payment Screenshot Bhejein'
+      :(renewDue?'🧾 Membership Renew Karein — Expiry Qareeb Hai':'🧾 Payment Screenshot Bhejein');
+    if(payIntro)payIntro.textContent=info.expired
+      ?'Aap ki membership expire ho chuki hai. Renew karne ke liye plan chunein, fees Easypaisa par bhejein aur screenshot ki picture yahan upload karein. Admin approve karega to membership aur signals dobara chal jayenge.'
+      :(renewDue?'Aap ki membership expiry mein 3 din ya kam baqi hain. Waqt par renew karne ke liye plan chunein, fees Easypaisa par bhejein aur screenshot yahan upload karein — nayi expiry purani expiry se aage barhegi, signals band nahi honge.'
+      :'Fees Easypaisa par bhejne ke baad screenshot ki picture yahan upload karein. Admin check karke approve karega to membership chal jayegi — WhatsApp par screenshot bhejne ki zaroorat nahi.');
+    if(payBtn&&!payBtn.disabled)payBtn.textContent=renewDue?'Renewal payment bhej di hai':'Payment bhej di hai';
+  }
   card.classList.remove('hidden');
   card.classList.toggle('expired',info.expired);
   if(badge)badge.textContent=info.badge.toUpperCase();
@@ -1218,8 +1233,8 @@ function renderMembershipCard(){
     +'<br><strong>'+esc(daysText)+'</strong>'
     +(info.paidAtMs?'<br><span class="muted">Aakhri payment: '+esc(fmtRs(info.amount||0))+(info.method?' · '+esc(info.method):'')+' · '+esc(fmtPkTime(info.paidAtMs))+'</span>':'')
     +'</p>'
-    +(info.expired?'<p class="mem-msg" style="color:#ffb3ba;margin:8px 0 0">Membership expired hai — full signals band hain, sirf public stats nazar aayenge. Renew karein taake signals dobara milen.</p>':'')
-    +(info.status==='expiring'?'<p class="mem-msg" style="color:#ffe9a8;margin:8px 0 0">Membership jald khatam hone wali hai — waqt par renew kar lein taake signals band na hon.</p>':'')
+    +(info.expired?'<p class="mem-msg" style="color:#ffb3ba;margin:8px 0 0">Membership expired hai — full signals band hain, sirf public stats nazar aayenge. Neeche plan chun kar payment screenshot bhejein, admin approve karega to signals dobara milenge.</p>':'')
+    +(info.status==='expiring'?'<p class="mem-msg" style="color:#ffe9a8;margin:8px 0 0">Membership expiry mein 3 din ya kam baqi hain — neeche payment screenshot bhej kar waqt par renew kar lein taake signals band na hon.</p>':'')
     +renew;
 }
 function renderMembershipSummary(){
@@ -2379,16 +2394,15 @@ async function loadPaymentRequests(){
   if(!host||!isAdmin)return;
   try{
     const snap=await getDocs(collection(db,'paymentRequests'));
+    // Sirf pending requests dikhayein — approve/reject ke baad request list se hat jati hai.
     adminPayRequests=snap.docs.map(d=>({id:d.id,...d.data()}))
-      .sort((a,b)=>{
-        const rank=r=>r.status==='pending'?0:1;
-        return rank(a)-rank(b)||(Number(b.createdAtMs)||0)-(Number(a.createdAtMs)||0);
-      });
+      .filter(r=>r.status==='pending')
+      .sort((a,b)=>(Number(b.createdAtMs)||0)-(Number(a.createdAtMs)||0));
   }catch(e){
     host.innerHTML='<div class="empty">Payment requests load nahi huin: '+esc(e.message)+' — Firestore Rules dobara Publish karein (Settings &gt; Security &gt; Copy Firestore Rules).</div>';
     return;
   }
-  if(!adminPayRequests.length){host.innerHTML='<div class="empty">Abhi koi payment request nahi aayi.</div>';return;}
+  if(!adminPayRequests.length){host.innerHTML='<div class="empty">Koi pending payment request nahi hai. Approve/reject ki hui requests yahan nahi dikhti.</div>';return;}
   host.innerHTML=adminPayRequests.map(req=>{
     const plan=planName(req.plan);
     const badge=req.status==='pending'?'<span class="badge pending">PENDING</span>'
