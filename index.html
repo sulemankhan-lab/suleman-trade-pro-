@@ -399,7 +399,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
 <h2>Suleman <span>Trade Pro</span></h2><p class="muted" style="margin:0">Professional trade plans, clear targets and honest results — all in one place. Choose an option to continue.</p>
 <div id="authChoices"><button class="btn" id="showLoginBtn" type="button">Login</button><button class="btn secondary" id="showRegistrationBtn" type="button">Create Account</button></div>
 <div id="loginFields" class="hidden"><label>Email</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com"><label>Password</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Your password"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="signInBtn" type="button">Login</button><button class="btn secondary" id="backToChoicesBtn" type="button">Back</button></div></div>
-<form id="registrationForm" class="hidden"><div class="formgrid"><div><label>Full Name *</label><input id="regName" required maxlength="80" autocomplete="name"></div><div><label>Email *</label><input id="regEmail" type="email" required autocomplete="email"></div><div><label>Password *</label><input id="regPassword" type="password" minlength="6" required autocomplete="new-password"></div><div style="grid-column:1/-1"><label>WhatsApp Number with Country Code *</label><input id="regWhatsapp" type="tel" required inputmode="tel" autocomplete="tel" value="+92 " placeholder="+92 3xx-xxxxxxx (write country code + WhatsApp number)"></div><div style="grid-column:1/-1"><label>Nationality *</label><input id="regNationality" required maxlength="60" value="Pakistani" placeholder="e.g. Pakistani"></div></div><div id="otpBox" style="margin-top:6px;display:none"><label>WhatsApp Verification Code *</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="regOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" style="flex:1;min-width:140px"><button class="btn secondary" id="sendOtpBtn" type="button" style="margin-top:0">Send WhatsApp Code</button></div><p class="muted" id="otpStatus" aria-live="polite">First press “Send WhatsApp Code”. A 6-digit code will come on your WhatsApp. Write that code here, then press Create Account. If your number has no WhatsApp, the code will not come and the account will not be created.</p></div>
+<form id="registrationForm" class="hidden"><div class="formgrid"><div><label>Full Name *</label><input id="regName" required maxlength="80" autocomplete="name"></div><div><label>Email *</label><input id="regEmail" type="email" required autocomplete="email"></div><div><label>Password *</label><input id="regPassword" type="password" minlength="8" required autocomplete="new-password"></div><div style="grid-column:1/-1"><label>WhatsApp Number with Country Code *</label><input id="regWhatsapp" type="tel" required inputmode="tel" autocomplete="tel" value="+92 " placeholder="+92 3xx-xxxxxxx (write country code + WhatsApp number)"></div><div style="grid-column:1/-1"><label>Nationality *</label><input id="regNationality" required maxlength="60" value="Pakistani" placeholder="e.g. Pakistani"></div></div><div id="otpBox" style="margin-top:6px;display:none"><label>WhatsApp Verification Code *</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="regOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" style="flex:1;min-width:140px"><button class="btn secondary" id="sendOtpBtn" type="button" style="margin-top:0">Send WhatsApp Code</button></div><p class="muted" id="otpStatus" aria-live="polite">First press “Send WhatsApp Code”. A 6-digit code will come on your WhatsApp. Write that code here, then press Create Account. If your number has no WhatsApp, the code will not come and the account will not be created.</p></div>
 <p class="muted">Your account will be created only after your WhatsApp number is verified and you submit this completed form. Admin approval is required before viewing trade signals.</p><button class="btn" type="submit">Continue / Create Account</button><button class="btn secondary" id="cancelRegistrationBtn" type="button">Back to Login</button></form>
 <p id="authMessage" class="muted" aria-live="polite"></p>
 <div class="auth-points"><div class="auth-point"><b>Clear Plans</b><small>Entry, SL &amp; TP levels</small></div><div class="auth-point"><b>Honest Results</b><small>Wins &amp; losses recorded</small></div><div class="auth-point"><b>Member Access</b><small>Admin-approved signals</small></div></div>
@@ -447,7 +447,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
  <div class="smc-result" id="smcAllResult" style="margin-top:11px;display:none"></div>
  <p class="muted" id="autoSignalStatus" style="margin:10px 0 0">Auto Signals are OFF.</p>
  <p class="muted" id="autoSlStatus" style="margin:10px 0 0">Auto SL Improve is ON: while the admin page stays open, every 2–3 minutes each running (OPEN) trade is re-checked. If a better/correct SL place is found (new swing, order block/FVG edge or liquidity sweep extreme), the SL is moved there automatically — only in the favourable direction, never widened, and never too close to the current price. After TP2 the SL locks at least at TP1, after TP3 at least at TP2. Pending limit trades are not touched.</p>
- <p class="muted" style="margin:10px 0 0">Gold analysis uses a gold-linked proxy price (PAXG). Silver has no free direct candle feed, so its candles are derived from Gold scaled by the live price ratio (real silver price level, proxy structure) — always confirm the levels on your own broker chart before trading. This is analysis, not a guarantee — trading carries risk.</p></div>
+ <p class="muted" style="margin:10px 0 0">Gold/Silver analysis candles are calibrated to the live spot price (proxy structure shifted by the spot offset), so entry, SL and TP are in real spot terms — phir bhi levels apne broker chart par confirm karein. Agar entry live price se door ho ya TP/SL pehle hi cross ho chuka ho to signal rok diya jata hai (NO TRADE — price mismatch). This is analysis, not a guarantee — trading carries risk.</p></div>
  <div id="adminRegistrationAlert" class="card hidden" style="margin-bottom:14px;border-color:rgba(240,199,94,.45);background:linear-gradient(150deg,rgba(74,58,24,.55),rgba(18,27,44,.96))"><div class="sectionhead"><div><h3>New Registration Alerts</h3><p class="muted">New accounts waiting for your approval.</p></div><span id="pendingCount" class="badge open">0 pending</span></div><p id="pendingSummary" class="muted">No pending registrations.</p><button class="btn" id="reviewRegistrationsBtn" type="button">Review New Users</button><button class="btn secondary" id="refreshRegistrationsBtn" type="button">Refresh</button></div>
  <div class="stats">
   <div class="stat" id="totalStat"><small>Total Trades</small><strong id="total">0</strong><div class="sub">All recorded trades</div></div>
@@ -494,7 +494,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
     <div><label>TP1</label><input id="tp1" type="number" step="any"></div><div><label>TP2</label><input id="tp2" type="number" step="any"></div><div><label>TP3</label><input id="tp3" type="number" step="any"></div><div><label>TP4</label><input id="tp4" type="number" step="any"></div>
    </div>
    <label>Trade notes (optional)</label><textarea id="notes" placeholder="Setup notes..."></textarea>
-   <label>Trade picture / chart (optional)</label><input id="tradeImage" type="file" accept="image/*">
+   <label>Trade picture / chart (optional)</label><input id="tradeImage" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
    <img id="tradeImagePreview" alt="Trade picture preview" style="display:none;max-width:100%;max-height:320px;border-radius:12px;margin-top:10px;border:1px solid var(--line)">
    <button class="btn" type="submit">Save Trade</button>
   </form></div></section>
@@ -543,8 +543,10 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
 <section id="settings" class="panel hidden"><div class="card">
   <div class="sectionhead"><div><h3>Settings</h3><p class="muted">Apna account password change karein.</p></div><span class="chip">ACCOUNT</span></div>
   <div class="muted" id="settingsAccount" style="margin-bottom:6px"></div>
+  <div class="muted" id="lastLoginInfo" style="margin-bottom:6px"></div>
+  <button class="btn secondary small" id="settingsSignOutBtn" type="button">Sign Out (this device)</button>
   <label>Current Password *</label><input id="currentPassword" type="password" autocomplete="current-password" placeholder="Your current password">
-  <label>New Password *</label><input id="newPassword" type="password" autocomplete="new-password" minlength="6" placeholder="New password (at least 6 characters)">
+  <label>New Password *</label><input id="newPassword" type="password" autocomplete="new-password" minlength="8" placeholder="New password (at least 8 characters)">
   <label>Confirm New Password *</label><input id="confirmPassword" type="password" autocomplete="new-password" placeholder="Write the new password again">
   <button class="btn" id="changePasswordBtn" type="button">Change Password</button>
   <p class="muted" id="passwordMessage" aria-live="polite"></p>
@@ -554,6 +556,22 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
    <input id="waChannelLinkInput" type="url" inputmode="url" placeholder="https://whatsapp.com/channel/xxxxxxxxxxxxxxxxxxxx">
    <button class="btn" id="waChannelSaveBtn" type="button" style="background:linear-gradient(92deg,#25d366,#128c7e);color:#fff">Save WhatsApp Channel Link</button>
    <p class="muted" id="waChannelMsg" aria-live="polite"></p>
+  </div>
+  <div id="securityBox" class="hidden" style="margin-top:22px;border-top:1px solid var(--line);padding-top:16px">
+   <div class="sectionhead"><div><h3>🔒 Security (Admin)</h3><p class="muted">Website ki asal security Firebase Firestore Rules se hoti hai. Neeche ready-made Rules hain — Copy karke Firebase Console &gt; Firestore Database &gt; Rules mein paste karke Publish kar dein.</p></div><span class="chip">ADMIN ONLY</span></div>
+   <p class="muted"><strong>Security checklist:</strong></p>
+   <ul class="muted" style="margin:6px 0 12px;padding-left:18px;line-height:1.7">
+    <li>☐ Neeche wali Firestore Rules Firebase Console mein Publish ki hain (sab se zaroori).</li>
+    <li>☐ Admin account ka password mazboot hai (kam az kam 8 characters, kisi aur jagah istemal na ho).</li>
+    <li>☐ Google / Firebase account par 2-Step Verification (2FA) ON hai.</li>
+    <li>☐ Sirf bharosay walay members Approve kiye hain; shak ho to Block kar dein.</li>
+    <li>☐ WhatsApp Channel link sahi hai; koi ajnabi link save nahi kiya.</li>
+   </ul>
+   <p class="muted">Note: Firebase web config (apiKey waghera) website ke code mein nazar aana <strong>normal</strong> hai — ye password nahi hai. Asal hifazat Firestore Rules karti hain: kaun kya parh/likh sakta hai, ye Rules tay karte hain. Login lockout (5 ghalat koshish = 5 minute band) is device par lagta hai; asal account protection Firebase Auth + mazboot password + 2FA hai.</p>
+   <label>Firestore Rules (ready to paste)</label>
+   <textarea id="firestoreRulesText" readonly rows="18" style="width:100%;font-family:monospace;font-size:12px"></textarea>
+   <button class="btn" id="copyRulesBtn" type="button">Copy Firestore Rules</button>
+   <p class="muted" id="copyRulesMsg" aria-live="polite"></p>
   </div>
 </div></section>
 
@@ -630,7 +648,7 @@ const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestor
 // Stay logged in on this device until the user presses Sign Out.
 setPersistence(auth, browserLocalPersistence).catch(()=>{});
 const $ = id => document.getElementById(id);
-let trades = [], members = [], currentUser = null, isAdmin = false, isApproved = false, currentUserName = '';
+let trades = [], members = [], currentUser = null, isAdmin = false, isApproved = false, currentUserName = '', lastLoginText = '';
 const weakeningIds = new Set();
 /* ---------- Presence (online) + Seen tracking ----------
    Admin ko pata chale: konsa member kab online tha, aur signal/news
@@ -779,6 +797,12 @@ async function loadWhatsAppChannel(){
 
 function msg(t){ $('authMessage').textContent = t; }
 function esc(s){ return String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function safeImageSrc(v){
+  const u=String(v||'').trim();
+  if(/^data:image\/(png|jpeg|webp|gif);base64,/i.test(u))return u;
+  if(/^https:\/\//i.test(u))return u;
+  return '';
+}
 function num(v){ return v===null || v===undefined || v==='' ? null : Number(v); }
 function fmt(v){ return v===null || v===undefined ? '—' : Number(v).toLocaleString(undefined,{maximumFractionDigits:5}); }
 function rrFor(t,tp){ const risk=Math.abs(t.entry-t.sl), reward=Math.abs(tp-t.entry); return risk>0 ? reward/risk : null; }
@@ -805,6 +829,8 @@ function updateMenuAccount(){
   $('menuAccountRole').textContent=role;
   const sa=$('settingsAccount');
   if(sa)sa.textContent=currentUser?('Logged in as '+(currentUserName?currentUserName+' · ':'')+(currentUser.email||'')+' · '+role):'';
+  const ll=$('lastLoginInfo');if(ll)ll.textContent=lastLoginText;
+  syncSecurityPanel();
 }
 document.querySelectorAll('.tab[data-tab]').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
 $('menuBtn').addEventListener('click',openDrawer);
@@ -817,7 +843,7 @@ $('changePasswordBtn').addEventListener('click',async()=>{
   const fail=t=>{msgEl.textContent=t;msgEl.style.color='#ffb0b5';};
   if(!currentUser){fail('Please log in first.');return;}
   if(!cur){fail('Please write your current password.');return;}
-  if(!nw||nw.length<6){fail('New password must be at least 6 characters.');return;}
+  if(!nw||nw.length<8){fail('New password must be at least 8 characters.');return;}
   if(nw!==cf){fail('New password and confirm password do not match.');return;}
   if(nw===cur){fail('New password is the same as the current password.');return;}
   const btn=$('changePasswordBtn');btn.disabled=true;btn.textContent='Changing…';
@@ -853,6 +879,98 @@ $('waChannelSaveBtn').addEventListener('click',async()=>{
   }catch(e){
     fail('Link is device par save ho gaya hai, lekin Firestore mein save nahi ho saka: '+e.message+' — Agar "permission" error hai to Firebase Console > Firestore > Rules mein settings collection ki permission add karni hogi (admin write, logged-in members read). Tab tak button sirf aap ke is device par nazar aayega, members ke phone par nahi.');
   }finally{btn.disabled=false;btn.textContent='Save WhatsApp Channel Link';}
+});
+
+
+/* ---------- Security panel (admin): checklist + ready Firestore Rules ---------- */
+function firestoreRulesText(){
+  return [
+"rules_version = '2';",
+"service cloud.firestore {",
+"  match /databases/{database}/documents {",
+"    function isSignedIn() { return request.auth != null; }",
+"    function isAdmin() { return isSignedIn() && request.auth.uid == '" + ADMIN_UID + "'; }",
+"    function myData() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }",
+"    function isApproved() {",
+"      return isAdmin() || (isSignedIn()",
+"        && exists(/databases/$(database)/documents/users/$(request.auth.uid))",
+"        && myData().approved == true && myData().blocked != true);",
+"    }",
+"    function onlyFields(fields) {",
+"      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);",
+"    }",
+"",
+"    // Members: apni profile parh sakta hai, admin sab dekh sakta hai.",
+"    match /users/{uid} {",
+"      allow get: if isAdmin() || (isSignedIn() && request.auth.uid == uid);",
+"      allow list: if isAdmin();",
+"      // Naya account: sirf pending halat mein ban sakta hai (khud ko approve nahi kar sakta).",
+"      allow create: if isAdmin() || (isSignedIn() && request.auth.uid == uid",
+"        && request.resource.data.approved == false",
+"        && request.resource.data.blocked == false);",
+"      // Member sirf apni online/last-login/notification fields badal sakta hai.",
+"      allow update: if isAdmin() || (isSignedIn() && request.auth.uid == uid",
+"        && onlyFields(['online','lastOnlineAt','lastLoginAt','fcmTokens']));",
+"      allow delete: if isAdmin();",
+"    }",
+"",
+"    // Trades/signals: sirf approved members parh sakte hain, sirf admin bana/badla sakta hai.",
+"    // Approved member sirf TP/SL result fields likh sakta hai (jo online ho, usi ke mobile se hit mark ho).",
+"    match /trades/{id} {",
+"      allow read: if isApproved();",
+"      allow create, delete: if isAdmin();",
+"      allow update: if isAdmin() || (isApproved() && onlyFields([",
+"        'status','outcome','tpHits','hitAtMs','slHitAtMs','tpHitAtMs','closedPrice',",
+"        'sl','breakEven','slAutoImproved','activatedAt','activatedAtMs','expiresAtMs',",
+"        'cancelledAt','notes','seenBy','seenNames']));",
+"    }",
+"",
+"    // News analysis: admin likhta/publish karta hai; approved member sirf published parhta hai,",
+"    // aur sirf 'seen' (dekha) record kar sakta hai.",
+"    match /newsAnalysis/{id} {",
+"      allow read: if isAdmin() || (isApproved() && resource.data.published == true);",
+"      allow create, delete: if isAdmin();",
+"      allow update: if isAdmin() || (isApproved() && resource.data.published == true",
+"        && onlyFields(['seenBy','seenNames']));",
+"    }",
+"",
+"    // Settings (WhatsApp Channel link): sab logged-in parh sakte hain, sirf admin badal sakta hai.",
+"    match /settings/{id} {",
+"      allow read: if isSignedIn();",
+"      allow write: if isAdmin();",
+"    }",
+"",
+"    // Public summary stats (sirf total/wins/losses): sab parh sakte hain, sirf admin likhta hai.",
+"    match /publicStats/{id} {",
+"      allow read: if true;",
+"      allow write: if isAdmin();",
+"    }",
+"",
+"    // Baqi sab band.",
+"    match /{document=**} { allow read, write: if false; }",
+"  }",
+"}"
+  ].join("\n");
+}
+function syncSecurityPanel(){
+  const box=$('securityBox');if(!box)return;
+  box.classList.toggle('hidden',!(currentUser&&isAdmin));
+  if(currentUser&&isAdmin){
+    const ta=$('firestoreRulesText');
+    if(ta&&!ta.value)ta.value=firestoreRulesText();
+  }
+}
+if($('copyRulesBtn'))$('copyRulesBtn').addEventListener('click',async()=>{
+  if(!isAdmin){alert('Admin only');return;}
+  const ta=$('firestoreRulesText'), m=$('copyRulesMsg');
+  if(ta&&!ta.value)ta.value=firestoreRulesText();
+  try{
+    await navigator.clipboard.writeText(ta.value);
+    if(m){m.textContent='Firestore Rules copy ho gaye hain. Ab Firebase Console > Firestore Database > Rules mein paste karke Publish kar dein.';m.style.color='#79e0bd';}
+  }catch(e){
+    if(ta){ta.focus();ta.select();}
+    if(m){m.textContent='Copy button kaam nahi kiya — upar wala text select karke khud copy kar lein, phir Firebase Console > Firestore > Rules mein paste karke Publish karein.';m.style.color='#ffb0b5';}
+  }
 });
 
 function tpHitsOf(t){
@@ -957,7 +1075,7 @@ function tradeMarkup(t){
     actions+=`<button class="btn danger small" data-action="delete" data-id="${esc(t.id)}">Delete trade</button>`;
   }
   const liveHtml=(t.status==='OPEN'||t.status==='PENDING')&&liveItems.some(x=>x.key===t.market)
-    ?`<div class="trade-live" data-live-market="${esc(t.market)}" data-entry="${t.entry}" data-direction="${esc(t.direction)}" data-sl="${t.sl}" data-tp1="${t.tp1??''}" data-status="${esc(t.status||'')}" data-order-type="${esc(t.orderType||'Market')}"><span class="muted">Live ${esc(t.market)}:</span> <b class="tl-price">—</b> <span class="tl-detail muted">waiting for live price…</span></div>`
+    ?`<div class="trade-live" data-live-market="${esc(t.market)}" data-entry="${esc(t.entry)}" data-direction="${esc(t.direction)}" data-sl="${esc(t.sl)}" data-tp1="${esc(t.tp1??'')}" data-status="${esc(t.status||'')}" data-order-type="${esc(t.orderType||'Market')}"><span class="muted">Live ${esc(t.market)}:</span> <b class="tl-price">—</b> <span class="tl-detail muted">waiting for live price…</span></div>`
     :'';
   const weakWarn=(t.status==='OPEN'&&weakeningIds.has(t.id))
     ?'<div><span class="weak-badge">⚠ Setup weakening — consider close / break even</span></div>':'';
@@ -967,10 +1085,10 @@ function tradeMarkup(t){
   const hitTimeHtml=(hitMs&&(t.status==='WIN'||t.status==='LOSS'||hits.length))
     ?'<div class="muted" style="margin-top:8px">⏱ '+(t.status==='LOSS'?'SL':('TP'+Math.max(...hits,0)))+' hit time: '+esc(fmtPkTime(hitMs))+'</div>':'';
   const markingPendingHtml=(t.status==='OPEN'||t.status==='PENDING')
-    ?`<div class="marking-pending" data-mp-market="${esc(t.market)}" data-mp-direction="${esc(t.direction)}" data-mp-status="${esc(t.status)}" data-mp-entry="${t.entry}" data-mp-sl="${t.sl}" data-mp-hits="${hits.join(',')}" data-mp-tp1="${t.tp1??''}" data-mp-tp2="${t.tp2??''}" data-mp-tp3="${t.tp3??''}" data-mp-tp4="${t.tp4??''}" style="display:none"><span class="weak-badge"></span></div>`:'';
+    ?`<div class="marking-pending" data-mp-market="${esc(t.market)}" data-mp-direction="${esc(t.direction)}" data-mp-status="${esc(t.status)}" data-mp-entry="${esc(t.entry)}" data-mp-sl="${esc(t.sl)}" data-mp-hits="${hits.join(',')}" data-mp-tp1="${esc(t.tp1??'')}" data-mp-tp2="${esc(t.tp2??'')}" data-mp-tp3="${esc(t.tp3??'')}" data-mp-tp4="${esc(t.tp4??'')}" style="display:none"><span class="weak-badge"></span></div>`:'';
   const orderChips=`<div class="order-chips"><span class="order-chip${isLimitOrder(t)?' limit':''}">${esc(orderLabel(t))}</span><span class="order-chip">${esc(setupLabel(t))}</span>${t.status==='PENDING'?'<span class="order-chip limit">Waiting for entry</span>':''}</div>`;
   const tb=tradeBasis(t);const basisHtml=basisChipsHtml(tb.primary,tb.breakdown);
-  return `<article class="trade"${(t.status==='OPEN'||t.status==='PENDING')?` data-seen-trade="${esc(t.id)}"`:''}><div class="trade-top"><div><div class="trade-title">${esc(t.market)} · <span class="${side}">${esc(orderLabel(t))}</span></div>${orderChips}<div class="muted">${t.created?.toDate ? t.created.toDate().toLocaleString() : new Date(t.created||Date.now()).toLocaleString()}</div></div><span class="badge ${sc}">${esc(st)}</span></div>${basisHtml}${weakWarn}${beBadge}${slBadge}${markingPendingHtml}${liveHtml}${hitTimeHtml}${tradeResultHtml(t,hits)}<div class="levels">${levels}</div>${rr!==null && Number.isFinite(rr)?`<div class="muted">Recorded reward/risk: 1:${rr.toFixed(2)}</div>`:''}${t.notes?`<p class="muted">${esc(t.notes)}</p>`:''}${seenBoxHtml(t)}${t.image?`<div style="margin-top:10px"><img src="${esc(t.image)}" alt="Trade picture" loading="lazy" style="max-width:100%;max-height:420px;border-radius:12px;border:1px solid var(--line);cursor:pointer" onclick="window.open(this.src,'_blank')"></div>`:''}<div class="actions">${actions}</div></article>`;
+  return `<article class="trade"${(t.status==='OPEN'||t.status==='PENDING')?` data-seen-trade="${esc(t.id)}"`:''}><div class="trade-top"><div><div class="trade-title">${esc(t.market)} · <span class="${side}">${esc(orderLabel(t))}</span></div>${orderChips}<div class="muted">${t.created?.toDate ? t.created.toDate().toLocaleString() : new Date(t.created||Date.now()).toLocaleString()}</div></div><span class="badge ${sc}">${esc(st)}</span></div>${basisHtml}${weakWarn}${beBadge}${slBadge}${markingPendingHtml}${liveHtml}${hitTimeHtml}${tradeResultHtml(t,hits)}<div class="levels">${levels}</div>${rr!==null && Number.isFinite(rr)?`<div class="muted">Recorded reward/risk: 1:${rr.toFixed(2)}</div>`:''}${t.notes?`<p class="muted">${esc(t.notes)}</p>`:''}${seenBoxHtml(t)}${safeImageSrc(t.image)?`<div style="margin-top:10px"><img src="${esc(safeImageSrc(t.image))}" alt="Trade picture" loading="lazy" referrerpolicy="no-referrer" style="max-width:100%;max-height:420px;border-radius:12px;border:1px solid var(--line);cursor:pointer" onclick="window.open(this.src,'_blank','noopener')"></div>`:''}<div class="actions">${actions}</div></article>`;
 }
 function listInto(id,arr){ $(id).innerHTML=arr.length ? arr.slice().reverse().map(tradeMarkup).join('') : '<div class="empty">No trades here yet.</div>'; }
 
@@ -1223,7 +1341,8 @@ $('sendOtpBtn').addEventListener('click',async()=>{
 });
 $('registrationForm').addEventListener('submit',async e=>{
  e.preventDefault();const name=$('regName').value.trim(),email=$('regEmail').value.trim(),password=$('regPassword').value,nationality=$('regNationality').value.trim();
- if(!name||!email||password.length<6||!nationality){msg('Please complete every required field.');return;}
+ if(!name||!email||!nationality){msg('Please complete every required field.');return;}
+ if(password.length<8){msg('Password kam az kam 8 characters ka hona chahiye. Mazboot password rakhein.');return;}
  const info=regPhoneInfo(); if(!info)return;
  const {code,waDigits,phone}=info;
  let whatsappVerified=false;
@@ -1241,11 +1360,45 @@ $('registrationForm').addEventListener('submit',async e=>{
  try{const c=await createUserWithEmailAndPassword(auth,email,password);await setDoc(doc(db,'users',c.user.uid),{fullName:name,email,whatsappCountryCode:code,whatsappNumber:waDigits,whatsappVerified,nationality,approved:false,blocked:false,role:'user',createdAt:serverTimestamp()});msg('Account created successfully. Your access is pending admin approval.');$('registrationForm').classList.add('hidden');$('authChoices').classList.remove('hidden');}
  catch(err){msg(err.message);}
 });
+/* ---------- Login protection: 5 failed attempts = 5 minute lock (this device) ---------- */
+const LOGIN_GUARD_KEY='stpLoginGuard';
+let loginLockTimer=null;
+function loginGuardState(){
+  try{const g=JSON.parse(localStorage.getItem(LOGIN_GUARD_KEY)||'{}');
+    return {fails:Number(g.fails)||0,lockUntil:Number(g.lockUntil)||0};}catch(e){return {fails:0,lockUntil:0};}
+}
+function saveLoginGuard(g){try{localStorage.setItem(LOGIN_GUARD_KEY,JSON.stringify(g));}catch(e){}}
+function loginLockRemainingSec(){return Math.max(0,Math.ceil((loginGuardState().lockUntil-Date.now())/1000));}
+function refreshLoginLock(){
+  const left=loginLockRemainingSec(), btn=$('signInBtn');
+  if(!btn)return left;
+  if(left>0){
+    btn.disabled=true;
+    const m=Math.floor(left/60), sec=String(left%60).padStart(2,'0');
+    msg('Bohat zyada ghalat login koshishen. Security ke liye login '+m+':'+sec+' minute ke liye band hai. Thodi dair baad sahi password se try karein.');
+    if(!loginLockTimer)loginLockTimer=setInterval(()=>{if(refreshLoginLock()<=0){clearInterval(loginLockTimer);loginLockTimer=null;msg('');}},1000);
+  }else{
+    btn.disabled=false;
+    if(loginLockTimer){clearInterval(loginLockTimer);loginLockTimer=null;}
+  }
+  return left;
+}
+refreshLoginLock();
 $('signInBtn').addEventListener('click',async()=>{
-  try{await signInWithEmailAndPassword(auth,$('authEmail').value.trim(),$('authPassword').value);msg('Signed in. Checking access...');}
-  catch(e){msg(e.message);}
+  if(refreshLoginLock()>0)return;
+  const btn=$('signInBtn');btn.disabled=true;
+  try{
+    await signInWithEmailAndPassword(auth,$('authEmail').value.trim(),$('authPassword').value);
+    saveLoginGuard({fails:0,lockUntil:0});
+    msg('Signed in. Checking access...');
+  }catch(e){
+    const g=loginGuardState();g.fails+=1;
+    if(g.fails>=5){g.lockUntil=Date.now()+5*60*1000;g.fails=0;saveLoginGuard(g);refreshLoginLock();}
+    else{saveLoginGuard(g);msg('Login nahi hua. Email/password check karein. ('+g.fails+'/5 ghalat koshish — 5 par login 5 minute band ho jayega)');}
+  }finally{if(loginLockRemainingSec()<=0)btn.disabled=false;}
 });
 $('signOutBtn').addEventListener('click',()=>signOutWithPresence());
+if($('settingsSignOutBtn'))$('settingsSignOutBtn').addEventListener('click',()=>signOutWithPresence());
 
 onAuthStateChanged(auth,async user=>{
   currentUser=user; trades=[]; members=[]; isAdmin=false; isApproved=false;
@@ -1260,6 +1413,9 @@ onAuthStateChanged(auth,async user=>{
     }
     const ud=usnap.exists()?usnap.data():{};
     currentUserName=ud.fullName||'';
+    const prevLoginMs=tsMs(ud.lastLoginAt);
+    lastLoginText=prevLoginMs?('Aakhri login (is se pehle): '+fmtPkTime(prevLoginMs)+' (Pakistan)'):'Ye is account ka pehla login record hai.';
+    setDoc(uref,{lastLoginAt:serverTimestamp()},{merge:true}).catch(()=>{});
     $('menuBtn').classList.remove('hidden');
     isApproved=isAdmin || (ud.approved===true && ud.blocked!==true);
     if(!isAdmin && ud.blocked===true){
@@ -1293,7 +1449,8 @@ onAuthStateChanged(auth,async user=>{
 function readTradeImage(file){
   return new Promise((resolve,reject)=>{
     if(!file){resolve(null);return;}
-    if(!file.type.startsWith('image/')){reject(new Error('Please choose a picture file.'));return;}
+    if(!['image/png','image/jpeg','image/webp','image/gif'].includes(file.type)){reject(new Error('Sirf PNG, JPG, WebP ya GIF picture allowed hai.'));return;}
+    if(file.size>5*1024*1024){reject(new Error('Picture bohat bari hai — 5 MB se chhoti picture choose karein.'));return;}
     const reader=new FileReader();
     reader.onerror=()=>reject(new Error('Could not read the picture.'));
     reader.onload=()=>{
@@ -1313,6 +1470,10 @@ function readTradeImage(file){
 }
 $('tradeImage').addEventListener('change',()=>{
   const f=$('tradeImage').files[0], prev=$('tradeImagePreview');
+  if(f&&(!['image/png','image/jpeg','image/webp','image/gif'].includes(f.type)||f.size>5*1024*1024)){
+    alert('Sirf PNG/JPG/WebP/GIF picture, 5 MB se chhoti, allowed hai.');
+    $('tradeImage').value='';prev.removeAttribute('src');prev.style.display='none';return;
+  }
   if(f){prev.src=URL.createObjectURL(f);prev.style.display='block';}
   else{prev.removeAttribute('src');prev.style.display='none';}
 });
@@ -1523,7 +1684,9 @@ document.addEventListener('click',async e=>{
       catch(err){alert('Member delete failed: '+err.message);}
       return;
     }
-    const patch={updatedAt:serverTimestamp()};
+    if(action==='block'&&!confirm('Is member ko BLOCK kar dein? Woh login karke bhi signals nahi dekh sakega.'))return;
+    if(action==='pending'&&!confirm('Is member ki access wapas le lein (pending kar dein)?'))return;
+    const patch={updatedAt:serverTimestamp(),updatedBy:currentUser?currentUser.uid:null};
     if(action==='approve')Object.assign(patch,{approved:true,blocked:false});
     if(action==='pending')Object.assign(patch,{approved:false});
     if(action==='block')Object.assign(patch,{blocked:true});
@@ -1602,7 +1765,8 @@ const liveItems=[
  {key:'GBPUSD',name:'Pound / Dollar',dec:4}
 ];
 const liveState={};let lastAnyPriceTs=0;
-setInterval(()=>{const a=$('liveAgo');if(!a)return;if(!lastAnyPriceTs){a.textContent='connecting…';return;}const sec=Math.max(0,Math.round((Date.now()-lastAnyPriceTs)/1000));a.textContent=sec<=1?'updated just now':'updated '+sec+'s ago';a.style.color=sec>20?'#f1767d':'';},1000);
+const metalsApiTs={};const metalsSpotCache={}; // gold-api updatedAt + spot cache (calibration)
+setInterval(()=>{const a=$('liveAgo');if(!a)return;if(!lastAnyPriceTs){a.textContent='connecting…';return;}const sec=Math.max(0,Math.round((Date.now()-lastAnyPriceTs)/1000));const goldAge=metalsApiTs.XAUUSD?Math.round((Date.now()-metalsApiTs.XAUUSD)/1000):null;const stale=goldAge!==null&&goldAge>15;a.textContent=(sec<=1?'updated just now':'updated '+sec+'s ago')+(stale?' · ⚠ Gold price stale '+goldAge+'s':'');a.style.color=(sec>20||stale)?'#f1767d':'';},1000);
 $('liveGrid').innerHTML=liveItems.map(it=>`<div class="livecard${it.gold?' gold':''}"><small>${it.key} · ${it.name}</small><div class="liveprice" id="lp-${it.key}">—</div><div class="livechange" id="lc-${it.key}">Loading…</div></div>`).join('');
 function setLivePrice(key,price,changePct){
   const it=liveItems.find(x=>x.key===key);if(!it||!Number.isFinite(price))return;
@@ -1621,7 +1785,7 @@ function setLivePrice(key,price,changePct){
   liveState[key]={price,ts:Date.now()};
   lastAnyPriceTs=Date.now();
   updateTradeLivePrices(key);
-  $('liveUpdated').textContent='Updated '+new Date().toLocaleTimeString()+' · Crypto/EUR tick-by-tick live · Gold/Silver har ~3 second · TP/SL hit hote hi foran mark hota hai';
+  $('liveUpdated').textContent='Updated '+new Date().toLocaleTimeString()+' · Crypto/EUR tick-by-tick live · Gold/Silver har ~2 second · TP/SL hit hote hi foran mark hota hai';
   if(prev===undefined||price!==prev){checkAutoHits(key,price);checkWeakening(key,price);}
 }
 function checkWeakening(symbol,price){
@@ -1890,22 +2054,22 @@ async function checkAutoHits(symbol,price){
     finally{autoHitBusy.delete(t.id);}
   }
 }
-let metalsDelay=3000,metalsTimer=null,metalsBusy=false,lastMetalsFetch=0;
+let metalsDelay=2000,metalsTimer=null,metalsBusy=false,lastMetalsFetch=0;
 async function fetchMetals(){
   if(metalsBusy)return;metalsBusy=true;lastMetalsFetch=Date.now();
   let ok=true;
   for(const [sym,key] of [['XAU','XAUUSD'],['XAG','XAGUSD']]){
     try{const r=await fetch('https://api.gold-api.com/price/'+sym);
       if(r.status===429||!r.ok){ok=false;continue;}
-      const d=await r.json();setLivePrice(key,Number(d.price),null);
+      const d=await r.json();const px=Number(d.price);if(px>0){metalsSpotCache[key]={price:px,ts:Date.now()};const upd=Date.parse(d.updatedAt||'');metalsApiTs[key]=Number.isFinite(upd)?upd:Date.now();}setLivePrice(key,px,null);
     }catch(e){ok=false;}
   }
   metalsBusy=false;
-  metalsDelay=ok?3000:Math.min(15000,Math.max(8000,metalsDelay*2)); // rate-limit par slow, warna har ~3s
+  metalsDelay=ok?2000:Math.min(15000,Math.max(8000,metalsDelay*2)); // rate-limit par slow, warna har ~2s
   clearTimeout(metalsTimer);metalsTimer=setTimeout(fetchMetals,metalsDelay);
 }
-function nudgeMetals(){ // PAXG tick hila to spot foran dobara check (throttle 2.5s)
-  if(Date.now()-lastMetalsFetch>=2500&&!metalsBusy){clearTimeout(metalsTimer);fetchMetals();}
+function nudgeMetals(){ // PAXG tick hila to spot foran dobara check (throttle 1.5s)
+  if(Date.now()-lastMetalsFetch>=1500&&!metalsBusy){clearTimeout(metalsTimer);fetchMetals();}
 }
 async function fetchCrypto(){
   try{
@@ -2134,11 +2298,19 @@ async function fetchYahooKlines(symbol,interval,limit){
   }catch(e){return null;}
 }
 async function liveRatioPrice(market){
-  // Fresh spot price for ratio scaling (falls back to dashboard live price).
+  // Fresh spot price for ratio scaling / calibration (8s cache so the
+  // 8 timeframe fetches share one spot reading; falls back to live price).
+  if(market==='XAUUSD'||market==='XAGUSD'){
+    const c=metalsSpotCache[market];
+    if(c&&Date.now()-c.ts<8000)return c.price;
+  }
   try{
     if(market==='XAUUSD'||market==='XAGUSD'){
       const r=await fetch('https://api.gold-api.com/price/'+(market==='XAUUSD'?'XAU':'XAG'));
-      const d=await r.json();if(Number(d.price)>0)return Number(d.price);
+      const d=await r.json();const px=Number(d.price);
+      if(px>0){metalsSpotCache[market]={price:px,ts:Date.now()};
+        const upd=Date.parse(d.updatedAt||'');metalsApiTs[market]=Number.isFinite(upd)?upd:Date.now();
+        return px;}
     }else if(market==='EURUSD'||market==='GBPUSD'){
       const r=await fetch('https://open.er-api.com/v6/latest/USD');const d=await r.json();
       const rate=d.rates&&d.rates[market.slice(0,3)];if(rate>0)return 1/rate;
@@ -2146,12 +2318,57 @@ async function liveRatioPrice(market){
   }catch(e){}
   return liveState[market]&&liveState[market].price?liveState[market].price:null;
 }
+/* Price calibration (2026-12-21 bug fix): PAXG proxy traded ~$30 BELOW
+   spot gold, so proxy-candle entries (~3632) sat 300 pips under the live
+   spot price (~3669) and every TP instantly "hit". Proxy/futures candles
+   are now shifted by offset = live spot - proxy latest close, so entry,
+   SL and TP are in real spot terms — the same basis live TP/SL marking
+   uses. Silver derived candles are ratio-scaled to spot already. */
+const calibrationInfo={};
+function shiftCandles(candles,offset){
+  if(!candles||!offset)return candles;
+  return candles.map(k=>({t:k.t,o:k.o+offset,h:k.h+offset,l:k.l+offset,c:k.c+offset,v:k.v,tb:k.tb}));
+}
+async function calibrateCandles(market,candles){
+  if(!candles||!candles.length)return candles;
+  if(market!=='XAUUSD'&&market!=='XAGUSD')return candles;
+  const spot=await liveRatioPrice(market);
+  const refClose=candles[candles.length-1].c;
+  if(!(spot>0&&refClose>0))return candles;
+  const offset=spot-refClose;
+  calibrationInfo[market]={spot,offset,at:Date.now()};
+  return shiftCandles(candles,offset);
+}
+function priceMismatchReason(market,direction,orderType,entry,sl,tp1,live){
+  // Sanity guard: never show/publish a signal whose levels are already
+  // crossed by, or far from, the live spot price (proxy-mismatch bug).
+  entry=Number(entry);sl=Number(sl);tp1=Number(tp1);live=Number(live);
+  if(!Number.isFinite(live)||live<=0||!Number.isFinite(entry))
+    return 'Price mismatch — live price confirm nahi hui, signal roka gaya';
+  const buy=String(direction||'').toUpperCase()==='BUY';
+  if(orderType==='Limit'){
+    if(buy&&entry>=live)return 'Price mismatch — Buy Limit entry live price se neeche nahi hai, signal roka gaya';
+    if(!buy&&entry<=live)return 'Price mismatch — Sell Limit entry live price se oopar nahi hai, signal roka gaya';
+    return null;
+  }
+  const maxDist=market==='XAUUSD'?15:live*0.0035; // Gold 150 pips; others 0.35%
+  if(Math.abs(entry-live)>maxDist)
+    return 'Price mismatch — entry live price se door hai (entry '+entry+', live '+live+'), signal roka gaya';
+  if(Number.isFinite(tp1)&&(buy?tp1<=live:tp1>=live))
+    return 'Price mismatch — TP1 live price se pehle hi cross ho chuka hai, signal roka gaya';
+  if(Number.isFinite(sl)&&(buy?sl>=live:sl<=live))
+    return 'Price mismatch — SL live price se pehle hi cross ho chuka hai, signal roka gaya';
+  return null;
+}
 async function fetchMarketKlines(market,interval,limit){
   const cfg=SMC_MARKETS[market];if(!cfg)return null;
-  if(cfg.binance)return fetchKlines(cfg.binance,interval,limit);
+  if(cfg.binance){
+    const raw=await fetchKlines(cfg.binance,interval,limit);
+    return calibrateCandles(market,raw);
+  }
   if(cfg.yahoo){
     const y=await fetchYahooKlines(cfg.yahoo,interval,limit);
-    if(y)return y;
+    if(y)return calibrateCandles(market,y);
   }
   if(cfg.derivedFrom){
     const base=await fetchMarketKlines(cfg.derivedFrom,interval,limit);
@@ -2206,7 +2423,13 @@ async function fetchKlinesRange(symbol,startMs,endMs){
 }
 async function fetchCatchUpCandles(market,startMs,endMs){
   const cfg=SMC_MARKETS[market];if(!cfg)return null;
-  if(cfg.binance)return fetchKlinesRange(cfg.binance,startMs,endMs);
+  if(cfg.binance){
+    const raw=await fetchKlinesRange(cfg.binance,startMs,endMs);
+    // Same calibrated basis as entry/live marking: shift PAXG range
+    // candles by today's spot offset so old proxy levels cannot
+    // instantly mark TPs against a spot-based entry.
+    return calibrateCandles(market,raw);
+  }
   if(market==='XAGUSD'){
     // Silver: gold (PAXG) candles scaled to live silver price level.
     const base=await fetchKlinesRange('PAXGUSDT',startMs,endMs);
@@ -2402,12 +2625,15 @@ async function fetchSmcData(market){
   const pressure={bidPct:book?book.bidPct:null,askPct:book?book.askPct:null,
     bidWallPct:book?book.bidWallPct:null,askWallPct:book?book.askWallPct:null,
     longPct:ls?ls.longPct:null,shortPct:ls?ls.shortPct:null,lsSymbol:ls?ls.lsSymbol:null};
-  const sourceNote=market==='XAUUSD'?'gold-linked proxy (PAXG)'
-    :market==='XAGUSD'?'silver (Yahoo SI=F if available, else gold-scaled proxy at live silver price)'
+  const calib=calibrationInfo[market]||null;
+  const spotPrice=(calib&&calib.spot)||((market==='XAUUSD'||market==='XAGUSD')?await liveRatioPrice(market):null)
+    ||(m15&&m15.length?m15[m15.length-1].c:null);
+  const sourceNote=market==='XAUUSD'?('Gold price calibrated to live spot '+(spotPrice?Number(spotPrice).toFixed(2):'—')+' (PAXG structure, offset '+(calib?(calib.offset>=0?'+':'')+calib.offset.toFixed(2):'—')+')')
+    :market==='XAGUSD'?('Silver price calibrated to live spot '+(spotPrice?Number(spotPrice).toFixed(3):'—')+' (proxy structure)')
     :market==='GBPUSD'?'pound (Yahoo GBPUSD if available, else EURUSD-scaled proxy at live pound price)'
     :cfg.label+' (Binance spot)';
   if(h1&&m15&&m1)
-    return {h1,m15,m1,m5,m30,h4,d1,w1,corrM15,pressure,source:sourceNote+' M1/M5/M15/M30/H1/H4/D1/W1 candles'};
+    return {h1,m15,m1,m5,m30,h4,d1,w1,corrM15,pressure,spotPrice,calibrationOffset:calib?calib.offset:0,source:sourceNote+' M1/M5/M15/M30/H1/H4/D1/W1 candles'};
   if(market==='BTCUSD'){
     try{
       const r=await fetch('https://api.coingecko.com/api/v3/coins/bitcoin/ohlc?vs_currency=usd&days=1');
@@ -3050,9 +3276,12 @@ function analyseSmc(data,market){
   const basis=basisFromReasons(best.reasons);
   const closedReason=marketClosedReason(market,data);
   if(closedReason)missing.push(closedReason);
-  const noTrade=missing.length>0;
+  let noTrade=missing.length>0;
   const tpDist=isGold?[6,10,15,25]:[0.0015,0.0025,0.00375,0.00625].map(x=>price*x); // Gold TP 60/100/150/250 pips; others same % of price (TP1 ~0.15%)
   const sign=buy?1:-1,dec=(cfg.dec!==undefined?cfg.dec:2),round=v=>Number(v.toFixed(dec));
+  const liveRef=Number(data.spotPrice)>0?Number(data.spotPrice):price;
+  const mismatch=priceMismatchReason(market,direction,orderType,entry,entry-sign*slDist,entry+sign*tpDist[0],liveRef);
+  if(mismatch){missing.push(mismatch);noTrade=true;}
   return {
     market,direction,orderType,setupType,currentPrice:round(price),entry:round(entry),sl:round(entry-sign*slDist),
     tp1:round(entry+sign*tpDist[0]),tp2:round(entry+sign*tpDist[1]),
@@ -3061,8 +3290,9 @@ function analyseSmc(data,market){
     score:best.score,htfTap:best.htfTap,m1Mss:best.mss,liquiditySweep:best.sweep,choch:best.choch,crt:best.crt,
     htfOpposition:best.htfOpposition,tfAgree:best.tfAgree,tfTotal:best.tfTotal,tfText:best.tfText,
     noTrade,missing,marketClosed:!!closedReason,closedReason,pressure:pressureSummary(data),
+    spotPrice:round(liveRef),calibrationOffset:data.calibrationOffset||0,priceMismatch:!!mismatch,
     basisPrimary:basis.primary,basisBreakdown:basis.breakdown,basisMissing:basis.missing,
-    reason:(noTrade?'NO TRADE — weak setup. ':'')+'Base: '+(basis.primary||'koi strong base nahi')+(basis.breakdown?' ('+basis.breakdown+')':'')+'. '+(buy?'Bullish':'Bearish')+' setup (score '+best.score+'/10): '+(best.reasons.length?best.reasons.join(', '):'no strong confluence yet')+'. '+slReason+orderNote
+    reason:(noTrade?(mismatch?'NO TRADE — price mismatch. ':'NO TRADE — weak setup. '):'')+'Base: '+(basis.primary||'koi strong base nahi')+(basis.breakdown?' ('+basis.breakdown+')':'')+'. '+(buy?'Bullish':'Bearish')+' setup (score '+best.score+'/10): '+(best.reasons.length?best.reasons.join(', '):'no strong confluence yet')+'. '+slReason+orderNote
   };
 }
 async function generateSmcSignal(resume){
@@ -3167,7 +3397,7 @@ async function generateSmcSignal(resume){
       +'<p class="muted" style="margin:0"><strong>Reason (kis base par di hai):</strong> '+esc(sig.reason)+'</p>'
       +(resumedNote?'<p class="muted" style="margin:6px 0 0"><strong>'+esc(resumedNote)+'</strong></p>':'')
       +'<p class="muted" style="margin:6px 0 0">Source: '+esc(source)+' · Generated '+new Date().toLocaleTimeString()
-      +(market==='XAUUSD'?' · Gold levels use a gold-linked proxy — confirm on your broker chart.':market==='XAGUSD'?' · Silver structure may be a gold-scaled proxy — confirm on your broker chart.':market==='GBPUSD'?' · Pound structure may be a EURUSD-scaled proxy — confirm on your broker chart.':'')
+      +(market==='XAUUSD'?' · Gold levels live spot par calibrated hain — broker chart par confirm karein.':market==='XAGUSD'?' · Silver levels live spot par calibrated hain — broker chart par confirm karein.':market==='GBPUSD'?' · Pound structure may be a EURUSD-scaled proxy — confirm on your broker chart.':'')
       +' Analysis only, not a guarantee. '+(isAdmin?'Press “Publish this signal” to add it for members.':'Only the admin can publish this signal.')+'</p>';
   }catch(e){
     lastSmcSignal=null;
@@ -3281,7 +3511,7 @@ function renderAllPairsResults(){
   box.innerHTML='<div class="smc-dir">All Pairs Analysis</div>'
     +'<p class="muted" style="margin:8px 0 0">'+summary+'</p>'
     +rankAllPairsResults(allPairsResults).map(r=>allPairCardHtml(r,rec,active)).join('')
-    +'<p class="muted" style="margin:10px 0 0">Checked '+new Date().toLocaleTimeString()+' · Analysis only, not a guarantee. Gold/Silver levels proxy par hain — broker chart par confirm karein.</p>';
+    +'<p class="muted" style="margin:10px 0 0">Checked '+new Date().toLocaleTimeString()+' · Analysis only, not a guarantee. Gold/Silver levels live spot par calibrated hain — broker chart par confirm karein.</p>';
 }
 async function generateSmcAllPairs(){
   if(!isAdmin||!currentUser)return;
@@ -3457,8 +3687,12 @@ function tradeTimeMs(t){
   const v=Number(t.created);return Number.isFinite(v)?v:0;
 }
 async function publishSmcTrade(sig,auto){
+  if(!isAdmin||!currentUser)throw new Error('Admin only — sirf admin signal publish kar sakta hai.');
   if(!SMC_ORDER.includes(sig.market))throw new Error('Trade sirf XAUUSD, XAGUSD, BTCUSD, ETHUSD aur EURUSD mein hota hai.');
   if(isWeekendClosedMarket(sig.market))throw new Error('Weekend — no Gold/Silver/Forex signal on Saturday/Sunday.');
+  const liveNow=liveState[sig.market]&&liveState[sig.market].price;
+  const mismatch=priceMismatchReason(sig.market,sig.direction,sig.orderType||'Market',sig.entry,sig.sl,sig.tp1,liveNow);
+  if(mismatch)throw new Error(mismatch+' Dobara Generate karein taake fresh calibrated levels aayein.');
   await addDoc(collection(db,'trades'),{
     market:sig.market,direction:sig.direction,orderType:sig.orderType||'Market',setupType:sig.setupType||setupLabel(sig),source:'smc',
     basisPrimary:sig.basisPrimary||null,basisBreakdown:sig.basisBreakdown||null,
@@ -4035,8 +4269,8 @@ function newsPredictionHtml(goldPred,btcPred,timing){
     const cls=pr.side==='BUY'?'win':pr.side==='SELL'?'loss':'open';
     const label=pr.side==='WAIT'?'WAIT — koi clear side nahi':pr.side+' side';
     return '<div style="flex:1;min-width:150px"><div class="muted" style="font-size:12px">'+name+' prediction</div>'
-      +'<span class="badge '+cls+'" style="font-size:15px;padding:7px 16px">'+label+'</span>'
-      +(pr.confidence?'<div class="muted" style="font-size:12px;margin-top:4px">Confidence '+pr.confidence+'%</div>':'')+'</div>';
+      +'<span class="badge '+cls+'" style="font-size:15px;padding:7px 16px">'+esc(label)+'</span>'
+      +(pr.confidence?'<div class="muted" style="font-size:12px;margin-top:4px">Confidence '+esc(pr.confidence)+'%</div>':'')+'</div>';
   };
   if(!goldPred&&!btcPred)return '';
   return '<div style="display:flex;gap:14px;flex-wrap:wrap;margin:10px 0">'+box('Gold',goldPred)+box('BTC',btcPred)+'</div>'
@@ -4277,7 +4511,7 @@ function manualCallHtml(item){
     const cls=pr.side==='BUY'?'win':pr.side==='SELL'?'loss':'open';
     const label=pr.side==='WAIT'?'WAIT — koi side nahi':name+' '+pr.side+' hai';
     return '<div style="flex:1;min-width:150px"><div class="muted" style="font-size:12px">Admin ki call</div>'
-      +'<span class="badge '+cls+'" style="font-size:16px;padding:8px 18px">'+label+'</span></div>';
+      +'<span class="badge '+cls+'" style="font-size:16px;padding:8px 18px">'+esc(label)+'</span></div>';
   };
   if(!item.goldPrediction&&!item.btcPrediction)return '';
   return '<div style="display:flex;gap:14px;flex-wrap:wrap;margin:10px 0">'
