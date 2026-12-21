@@ -617,7 +617,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
 <div class="notice"><strong>Important:</strong> This website automatically activates Buy Limit / Sell Limit orders when live price reaches the limit entry, and detects TP1, TP2, TP3, TP4 and SL hits from live market prices while the admin or any approved member page is open — jo bhi online hoga, usi ke mobile se TP/SL mark ho jayega. Agar sab offline hon aur us doran TP/SL hit ho jaye, to admin ya koi approved member ke wapas online aate hi website pichli M1 candles check karke woh hit khud mark kar deti hai (hit ka asal time bhi likha hota hai) — koi SL/TP chhupaya nahi jata. Pending limit signals wait for entry (SMC limits expire after 12 hours if entry is not hit). Live prices may differ slightly from your broker, so always confirm on your own chart before trading. <span id="dataNotice">Your account view is protected by Firestore rules.</span></div>
 <div class="notice"><button class="btn secondary small" id="signOutBtn">Sign Out</button> <span id="roleLabel" class="muted"></span></div>
 </main></div>
-<footer>© Suleman Trade Pro · Version 0.3 · Trade journal with live prices and automatic TP/SL tracking</footer>
+<footer>© Suleman Trade Pro · Version 0.4 · Trade journal with live prices and automatic TP/SL tracking</footer>
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
@@ -1766,9 +1766,33 @@ const liveItems=[
 ];
 const liveState={};let lastAnyPriceTs=0;
 const metalsApiTs={};const metalsSpotCache={}; // gold-api updatedAt + spot cache (calibration)
-setInterval(()=>{const a=$('liveAgo');if(!a)return;if(!lastAnyPriceTs){a.textContent='connecting…';return;}const sec=Math.max(0,Math.round((Date.now()-lastAnyPriceTs)/1000));const goldAge=metalsApiTs.XAUUSD?Math.round((Date.now()-metalsApiTs.XAUUSD)/1000):null;const stale=goldAge!==null&&goldAge>15;a.textContent=(sec<=1?'updated just now':'updated '+sec+'s ago')+(stale?' · ⚠ Gold price stale '+goldAge+'s':'');a.style.color=(sec>20||stale)?'#f1767d':'';},1000);
+/* Gold tick-by-tick (2026-12-21 stale-price fix): free spot source
+   (gold-api) itself only refreshes every ~10-20s and browsers/proxies
+   cache it, so the display sat at 3661.25 "stale 169s" while market was
+   ~3655. Now: spot polls use cache:'no-store' + cache-buster and stale
+   regressions (older updatedAt) are ignored; between spot polls the
+   display moves every PAXG WebSocket tick as tick + offset
+   (offset = live spot - PAXG), refreshed on every accepted spot poll.
+   TP/SL marking runs on that calibrated tick while the offset is fresh
+   (<60s). Honest limit: tick movement is proxy-calibrated — the free
+   spot anchor itself still updates only every ~10-20s. */
+const goldTick={paxg:null,ts:0,offset:null,offsetTs:0,pendingOffset:null,lastSpotApiTs:0,lastSpotPrice:null,confirm:{}};
+const silverSpot={apiTs:0,price:null};
+setInterval(()=>{const a=$('liveAgo');if(!a)return;if(!lastAnyPriceTs){a.textContent='connecting…';return;}
+  const now=Date.now(),sec=Math.max(0,Math.round((now-lastAnyPriceTs)/1000));
+  const spotAge=goldTick.lastSpotApiTs?Math.round((now-goldTick.lastSpotApiTs)/1000):null;
+  const tickAge=goldTick.ts?Math.round((now-goldTick.ts)/1000):null;
+  const silverAge=silverSpot.apiTs?Math.round((now-silverSpot.apiTs)/1000):null;
+  let note='',red=sec>20;
+  if(tickAge!==null&&tickAge<=10)note=' · Gold tick live · spot '+(spotAge===null?'—':spotAge)+'s ago';
+  else if(spotAge!==null&&spotAge>30&&(tickAge===null||tickAge>30)){note=' · ⚠ Gold price stale '+spotAge+'s';red=true;}
+  else if(spotAge!==null&&spotAge>15)note=' · Gold spot '+spotAge+'s ago';
+  if(silverAge!==null&&silverAge>20)note+=' · Silver spot '+silverAge+'s ago';
+  a.textContent=(sec<=1?'updated just now':'updated '+sec+'s ago')+note;
+  a.style.color=red?'#f1767d':'';
+},1000);
 $('liveGrid').innerHTML=liveItems.map(it=>`<div class="livecard${it.gold?' gold':''}"><small>${it.key} · ${it.name}</small><div class="liveprice" id="lp-${it.key}">—</div><div class="livechange" id="lc-${it.key}">Loading…</div></div>`).join('');
-function setLivePrice(key,price,changePct){
+function setLivePrice(key,price,changePct,markPrice){ // markPrice: TP/SL marking price (null = display only, no marking)
   const it=liveItems.find(x=>x.key===key);if(!it||!Number.isFinite(price))return;
   const prev=liveState[key]?.price, el=$('lp-'+key), ch=$('lc-'+key);
   el.textContent=price.toLocaleString(undefined,{minimumFractionDigits:it.dec,maximumFractionDigits:it.dec});
@@ -1782,11 +1806,12 @@ function setLivePrice(key,price,changePct){
     ch.textContent=(pct>=0?'▲ ':'▼ ')+Math.abs(pct).toFixed(3)+'%';
     ch.className='livechange '+(pct>=0?'up':'down');
   }else{ch.textContent='Live';ch.className='livechange';}
-  liveState[key]={price,ts:Date.now()};
+  const mp=markPrice===undefined?price:markPrice;
+  liveState[key]={price,markPrice:mp,ts:Date.now()};
   lastAnyPriceTs=Date.now();
   updateTradeLivePrices(key);
-  $('liveUpdated').textContent='Updated '+new Date().toLocaleTimeString()+' · Crypto/EUR tick-by-tick live · Gold/Silver har ~2 second · TP/SL hit hote hi foran mark hota hai';
-  if(prev===undefined||price!==prev){checkAutoHits(key,price);checkWeakening(key,price);}
+  $('liveUpdated').textContent='Updated '+new Date().toLocaleTimeString()+' · Crypto/EUR tick-by-tick live · Gold tick-by-tick (spot-calibrated) · Silver spot har ~2 second · TP/SL hit hote hi foran mark hota hai';
+  if(mp!==null&&Number.isFinite(mp)&&(prev===undefined||price!==prev||mp!==prev)){checkAutoHits(key,mp);checkWeakening(key,mp);}
 }
 function checkWeakening(symbol,price){
   if(!isAdmin)return;
@@ -2055,21 +2080,92 @@ async function checkAutoHits(symbol,price){
   }
 }
 let metalsDelay=2000,metalsTimer=null,metalsBusy=false,lastMetalsFetch=0;
+/* Marginal-crossing guard for calibrated-tick marking: if a tick crosses
+   a TP/SL/entry level by <=2 pips ($0.20 gold), wait for a second
+   consecutive tick beyond the same level before marking — an offset
+   wobble must not create a false hit. Deeper crossings mark at once. */
+function goldTickMarkPrice(display){
+  const crossed=[];
+  let marginal=false;
+  for(const t of trades){
+    if(t.market!=='XAUUSD'||(t.status!=='OPEN'&&t.status!=='PENDING'))continue;
+    const buy=t.direction==='BUY';
+    const levels=[['entry',Number(t.entry)],['sl',Number(t.sl)],['tp1',Number(t.tp1)],['tp2',Number(t.tp2)],['tp3',Number(t.tp3)],['tp4',Number(t.tp4)]];
+    for(const [name,lv] of levels){
+      if(!Number.isFinite(lv)||!lv)continue;
+      // Crossing in the direction that would trigger this level.
+      let depth=null;
+      if(name==='entry'&&t.status==='PENDING')depth=buy?(lv-display):(display-lv);
+      else if(name==='sl'&&t.status==='OPEN')depth=buy?(lv-display):(display-lv);
+      else if(name.startsWith('tp')&&t.status==='OPEN')depth=buy?(display-lv):(lv-display);
+      if(depth!==null&&depth>=0){
+        const k=t.id+':'+name;crossed.push(k);
+        if(depth<=0.2&&!goldTick.confirm[k])marginal=true;
+      }
+    }
+  }
+  goldTick.confirm={};for(const k of crossed)goldTick.confirm[k]=1;
+  return marginal?null:display;
+}
+function onPaxgTick(paxg){
+  if(!(paxg>0))return;
+  goldTick.paxg=paxg;goldTick.ts=Date.now();
+  if(goldTick.offset===null){nudgeMetals();return;}
+  const display=paxg+goldTick.offset; // second-by-second calibrated movement
+  let mark=null;
+  if(Date.now()-goldTick.offsetTs<60000)mark=goldTickMarkPrice(display);
+  setLivePrice('XAUUSD',display,null,mark);
+  nudgeMetals();
+}
+function acceptMetalSpot(key,px,apiTs){
+  if(key==='XAGUSD'){
+    if(apiTs<=silverSpot.apiTs)return; // stale regression — ignore
+    silverSpot.apiTs=apiTs;silverSpot.price=px;
+    metalsApiTs[key]=apiTs;metalsSpotCache[key]={price:px,ts:Date.now()};
+    setLivePrice(key,px,null);
+    return;
+  }
+  // Gold
+  if(apiTs<=goldTick.lastSpotApiTs)return; // stale regression — ignore, ticks keep display moving
+  goldTick.lastSpotApiTs=apiTs;goldTick.lastSpotPrice=px;
+  metalsApiTs[key]=apiTs;metalsSpotCache[key]={price:px,ts:Date.now()};
+  let display=px,mark=px;
+  if(goldTick.paxg>0){
+    const newOffset=px-goldTick.paxg;
+    if(goldTick.offset===null){goldTick.offset=newOffset;goldTick.offsetTs=Date.now();}
+    else if(Math.abs(newOffset-goldTick.offset)<=3){goldTick.offset=newOffset;goldTick.offsetTs=Date.now();goldTick.pendingOffset=null;}
+    else if(goldTick.pendingOffset!==null&&Math.abs(newOffset-goldTick.pendingOffset)<=1){
+      // Big offset jump confirmed by a second poll — now apply it.
+      goldTick.offset=newOffset;goldTick.offsetTs=Date.now();goldTick.pendingOffset=null;
+    }else{
+      // Offset jumped >$3: display updates to new spot, but TP/SL marking
+      // waits for the next poll to confirm (no false hit from a jump).
+      goldTick.pendingOffset=newOffset;mark=null;
+    }
+    if(mark!==null&&Date.now()-goldTick.ts<5000){display=goldTick.paxg+goldTick.offset;mark=display;}
+  }
+  setLivePrice(key,display,null,mark);
+}
+async function fetchMetalSpot(sym,key){
+  try{
+    const r=await fetch('https://api.gold-api.com/price/'+sym+'?t='+Date.now(),{cache:'no-store'});
+    if(r.status===429||!r.ok)return false;
+    const d=await r.json();const px=Number(d.price);if(!(px>0))return false;
+    const upd=Date.parse(d.updatedAt||'');
+    acceptMetalSpot(key,px,Number.isFinite(upd)?upd:Date.now());
+    return true;
+  }catch(e){return false;}
+}
 async function fetchMetals(){
   if(metalsBusy)return;metalsBusy=true;lastMetalsFetch=Date.now();
-  let ok=true;
-  for(const [sym,key] of [['XAU','XAUUSD'],['XAG','XAGUSD']]){
-    try{const r=await fetch('https://api.gold-api.com/price/'+sym);
-      if(r.status===429||!r.ok){ok=false;continue;}
-      const d=await r.json();const px=Number(d.price);if(px>0){metalsSpotCache[key]={price:px,ts:Date.now()};const upd=Date.parse(d.updatedAt||'');metalsApiTs[key]=Number.isFinite(upd)?upd:Date.now();}setLivePrice(key,px,null);
-    }catch(e){ok=false;}
-  }
+  const res=await Promise.all([fetchMetalSpot('XAU','XAUUSD'),fetchMetalSpot('XAG','XAGUSD')]);
+  const ok=res.every(Boolean);
   metalsBusy=false;
   metalsDelay=ok?2000:Math.min(15000,Math.max(8000,metalsDelay*2)); // rate-limit par slow, warna har ~2s
   clearTimeout(metalsTimer);metalsTimer=setTimeout(fetchMetals,metalsDelay);
 }
-function nudgeMetals(){ // PAXG tick hila to spot foran dobara check (throttle 1.5s)
-  if(Date.now()-lastMetalsFetch>=1500&&!metalsBusy){clearTimeout(metalsTimer);fetchMetals();}
+function nudgeMetals(){ // PAXG tick hila to spot foran dobara check (throttle 1.5s; backoff mein nahi)
+  if(metalsDelay<=2000&&Date.now()-lastMetalsFetch>=1500&&!metalsBusy){clearTimeout(metalsTimer);fetchMetals();}
 }
 async function fetchCrypto(){
   try{
@@ -2113,7 +2209,7 @@ function connectPriceWs(){
         const m=JSON.parse(ev.data),d=m.data||m;
         if(!d||!d.s)return;
         const price=Number(d.c);
-        if(d.s==='PAXGUSDT'){nudgeMetals();return;}
+        if(d.s==='PAXGUSDT'){onPaxgTick(price);return;}
         const key=WS_MAP[d.s];
         if(key&&Number.isFinite(price)){
           const open=Number(d.o);
@@ -2306,10 +2402,15 @@ async function liveRatioPrice(market){
   }
   try{
     if(market==='XAUUSD'||market==='XAGUSD'){
-      const r=await fetch('https://api.gold-api.com/price/'+(market==='XAUUSD'?'XAU':'XAG'));
+      const r=await fetch('https://api.gold-api.com/price/'+(market==='XAUUSD'?'XAU':'XAG')+'?t='+Date.now(),{cache:'no-store'});
       const d=await r.json();const px=Number(d.price);
-      if(px>0){metalsSpotCache[market]={price:px,ts:Date.now()};
-        const upd=Date.parse(d.updatedAt||'');metalsApiTs[market]=Number.isFinite(upd)?upd:Date.now();
+      if(px>0){
+        const upd=Date.parse(d.updatedAt||'');const apiTs=Number.isFinite(upd)?upd:Date.now();
+        const lastApi=market==='XAUUSD'?goldTick.lastSpotApiTs:silverSpot.apiTs;
+        if(apiTs<=lastApi&&metalsSpotCache[market])return metalsSpotCache[market].price; // stale regression
+        metalsSpotCache[market]={price:px,ts:Date.now()};metalsApiTs[market]=apiTs;
+        if(market==='XAUUSD'){goldTick.lastSpotApiTs=apiTs;goldTick.lastSpotPrice=px;}
+        else{silverSpot.apiTs=apiTs;silverSpot.price=px;}
         return px;}
     }else if(market==='EURUSD'||market==='GBPUSD'){
       const r=await fetch('https://open.er-api.com/v6/latest/USD');const d=await r.json();
