@@ -450,7 +450,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
  <div class="card wa-card hidden" id="waChannelCard"><div class="livehead"><h3 style="margin:0;font-size:16px">💬 WhatsApp Channel</h3><span class="chip">JOIN</span></div>
  <p class="muted" style="margin:0 0 10px">Hamare WhatsApp Channel ko join karein — signals aur news updates wahan bhi milenge.</p>
  <a class="wa-btn" id="waChannelDashBtn" href="#" target="_blank" rel="noopener noreferrer">💬 WhatsApp Channel Join Karein</a></div>
- <div class="card notifbar"><div><strong>Signal Notifications</strong><div class="muted">Get an alert here when a new trade/signal is published. Notifications work while this website is open in your browser.</div><div class="muted" id="pushNote"></div></div>
+ <div class="card notifbar"><div><strong>Signal Notifications</strong><div class="muted">Get an alert when a new trade/signal is published. Push notifications ON karein to website band ho tab bhi mobile ke ooper notification aayegi (data/Wi-Fi on hona chahiye).</div><div class="muted" id="pushNote"></div></div>
  <div style="display:flex;gap:9px;align-items:center"><span class="chip" id="notifState">Off</span><button type="button" class="btn" id="notifBtn" style="margin-top:0">Enable Notifications</button></div></div>
  <div class="card livebar"><div class="livehead"><h3 style="margin:0;font-size:16px">Live Prices</h3><span class="livedot">LIVE</span><span class="muted" id="liveAgo" style="font-size:11px;font-weight:700">connecting…</span></div>
  <div class="tvbox"><div class="tvbox-head"><strong style="font-size:14px">📈 TradingView live price</strong><span class="chip">DIRECT TRADINGVIEW</span></div>
@@ -670,7 +670,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
 <div class="notice"><strong>Important:</strong> This website automatically activates Buy Limit / Sell Limit orders when live price reaches the limit entry, and detects TP1, TP2, TP3, TP4 and SL hits from live market prices while the admin or any approved member page is open — jo bhi online hoga, usi ke mobile se TP/SL mark ho jayega. Agar sab offline hon aur us doran TP/SL hit ho jaye, to admin ya koi approved member ke wapas online aate hi website pichli M1 candles check karke woh hit khud mark kar deti hai (hit ka asal time bhi likha hota hai) — koi SL/TP chhupaya nahi jata. Pending limit signals wait for entry (SMC limits expire after 12 hours if entry is not hit). TP1 hit ho jaye to woh trade WINNING trade hai — baad mein SL ya break-even par close ho jaye to bhi Winning Trades mein rahegi, Losing Trades mein kabhi nahi jayegi. Live prices may differ slightly from your broker, so always confirm on your own chart before trading. <span id="dataNotice">Your account view is protected by Firestore rules.</span></div>
 <div class="notice"><button class="btn secondary small" id="signOutBtn">Sign Out</button> <span id="roleLabel" class="muted"></span></div>
 </main></div>
-<footer>© Suleman Trade Pro · Version 1.06 · Trade journal with live prices and automatic TP/SL tracking</footer>
+<footer>© Suleman Trade Pro · Version 1.07 · Trade journal with live prices and automatic TP/SL tracking</footer>
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
@@ -692,7 +692,7 @@ const ADMIN_UID = "phC8MI9VcFamZOVIumyNpbxYKG73";
 // === PUSH NOTIFICATIONS ===
 // Paste the Web Push (VAPID) public key from Firebase Console here:
 // Project settings > Cloud Messaging > Web Push certificates > Generate key pair.
-const FCM_VAPID_KEY = "PASTE_YOUR_WEB_PUSH_VAPID_KEY_HERE";
+const FCM_VAPID_KEY = "BEgDgBgbmNp-KnihK3TB_GrGq16JRHrtsTdjyrqxNo9vXescgoqbtINOpHBWr9t7tjasXwgnDxR_NiKgz2lMghc";
 // === WHATSAPP OTP VERIFICATION ===
 // true  = new account is created only after the WhatsApp code is verified.
 // false = old flow without WhatsApp code (temporary use only, see WHATSAPP-OTP-SETUP-URDU.md).
