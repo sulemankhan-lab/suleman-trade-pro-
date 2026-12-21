@@ -59,6 +59,11 @@ h1,h2,h3{font-family:Manrope,Inter,"Segoe UI",system-ui,sans-serif;letter-spacin
 .livechange{font-size:11px;font-weight:700;margin-top:2px;color:var(--muted)}
 .livechange.up{color:#38c995}.livechange.down{color:#f1767d}
 @media(max-width:720px){.livegrid{grid-template-columns:repeat(2,1fr)}.liveprice{font-size:17px}}
+.tvbox{border:1px solid rgba(240,199,94,.45);background:linear-gradient(150deg,rgba(84,64,20,.45),#0e1828);border-radius:14px;padding:12px 14px;margin-bottom:12px;min-height:74px}
+.tvbox-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px;flex-wrap:wrap}
+.tvbox .tradingview-widget-container{min-height:46px}
+.tvloading{font-size:12px;margin:4px 0}
+.signalprice-label{margin:0 0 8px;font-size:12.5px}
 .chartbar,.smcbar{margin-bottom:14px}
 .chartbtns{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:11px}
 .chartbtn{border:1px solid var(--line);background:#132136;color:var(--muted);border-radius:999px;padding:8px 14px;cursor:pointer;font-weight:700;font-size:12.5px}
@@ -418,9 +423,13 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
  <div class="card notifbar"><div><strong>Signal Notifications</strong><div class="muted">Get an alert here when a new trade/signal is published. Notifications work while this website is open in your browser.</div><div class="muted" id="pushNote"></div></div>
  <div style="display:flex;gap:9px;align-items:center"><span class="chip" id="notifState">Off</span><button type="button" class="btn" id="notifBtn" style="margin-top:0">Enable Notifications</button></div></div>
  <div class="card livebar"><div class="livehead"><h3 style="margin:0;font-size:16px">Live Prices</h3><span class="livedot">LIVE</span><span class="muted" id="liveAgo" style="font-size:11px;font-weight:700">connecting…</span></div>
+ <div class="tvbox"><div class="tvbox-head"><strong style="font-size:14px">📈 TradingView live price</strong><span class="chip">DIRECT TRADINGVIEW</span></div>
+ <div class="tradingview-widget-container" id="tvTape"><div class="tradingview-widget-container__widget"></div><p class="muted tvloading" id="tvTapeNote">TradingView live price load ho raha hai… agar load na ho to neeche wali signal price phir bhi chalti rahegi.</p></div>
+ <p class="muted" style="margin:6px 0 0;font-size:12px">Upar wali price seedha <strong>TradingView (OANDA)</strong> se live aati hai — Gold, Silver, BTC, Ethereum aur EURUSD. TradingView apni price website ke code ko nahi deta, is liye TP/SL marking neeche wali <strong>signal price</strong> par hoti hai. Dono prices mein thora farq ho sakta hai — asal chart price upar TradingView wali hai, levels hamesha apne broker chart par confirm karein.</p></div>
+ <p class="signalprice-label"><strong>Signal price</strong> <span class="muted">— entry, TP aur SL marking isi price par hoti hai</span></p>
  <div class="livegrid" id="liveGrid"></div>
  <p class="muted" id="liveUpdated" style="margin:10px 0 0">Connecting to live prices…</p></div>
- <div class="card chartbar"><div class="livehead"><h3 style="margin:0;font-size:16px">Live Chart</h3><div style="display:flex;gap:8px;align-items:center"><span class="chip">15 MIN</span><button type="button" class="btn secondary small" id="chartFullscreenBtn" style="margin:0">⛶ Full Screen</button></div></div>
+ <div class="card chartbar"><div class="livehead"><h3 style="margin:0;font-size:16px">Live Chart</h3><div style="display:flex;gap:8px;align-items:center"><span class="chip" id="chartTfChip">15 MIN</span><button type="button" class="btn secondary small" id="chartFullscreenBtn" style="margin:0">⛶ Full Screen</button></div></div>
  <div class="chartbtns" id="chartBtns">
   <button type="button" class="chartbtn active" data-symbol="OANDA:XAUUSD">Gold</button>
   <button type="button" class="chartbtn" data-symbol="OANDA:XAGUSD">Silver</button>
@@ -430,6 +439,12 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
   <button type="button" class="chartbtn" data-symbol="BINANCE:XRPUSDT">XRP</button>
   <button type="button" class="chartbtn" data-symbol="OANDA:EURUSD">EURUSD</button>
   <button type="button" class="chartbtn" data-symbol="OANDA:GBPUSD">GBPUSD</button>
+ </div>
+ <div class="chartbtns" id="chartTfBtns">
+  <button type="button" class="chartbtn" data-interval="1">1m</button>
+  <button type="button" class="chartbtn" data-interval="5">5m</button>
+  <button type="button" class="chartbtn active" data-interval="15">15m</button>
+  <button type="button" class="chartbtn" data-interval="60">H1</button>
  </div>
  <div class="chartwrap" id="chartWrap"><iframe id="tvChart" title="Live chart" loading="lazy" allowfullscreen></iframe></div></div>
  <div class="card smcbar hidden" id="smcCard"><div class="livehead"><h3 style="margin:0;font-size:16px">Auto SMC Signal</h3></div><div class="smc-concepts"><span>W1</span><span>D1</span><span>H4</span><span>H1</span><span>M30</span><span>M15</span><span>M5</span><span>M1</span><span>OB</span><span>FVG</span><span>IFVG</span><span>BPR</span><span>QM</span><span>MSS</span><span>SMT</span><span>Liquidity Sweep</span><span>BOS/CHoCH</span><span>Premium/Discount</span><span>Breaker/Mitigation</span><span>Inducement</span><span>CISD</span><span>CRT</span><span>ICT</span><span>Price Action</span><span>Buyers vs Sellers</span><span>Big Player Volume</span></div>
@@ -617,7 +632,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
 <div class="notice"><strong>Important:</strong> This website automatically activates Buy Limit / Sell Limit orders when live price reaches the limit entry, and detects TP1, TP2, TP3, TP4 and SL hits from live market prices while the admin or any approved member page is open — jo bhi online hoga, usi ke mobile se TP/SL mark ho jayega. Agar sab offline hon aur us doran TP/SL hit ho jaye, to admin ya koi approved member ke wapas online aate hi website pichli M1 candles check karke woh hit khud mark kar deti hai (hit ka asal time bhi likha hota hai) — koi SL/TP chhupaya nahi jata. Pending limit signals wait for entry (SMC limits expire after 12 hours if entry is not hit). Live prices may differ slightly from your broker, so always confirm on your own chart before trading. <span id="dataNotice">Your account view is protected by Firestore rules.</span></div>
 <div class="notice"><button class="btn secondary small" id="signOutBtn">Sign Out</button> <span id="roleLabel" class="muted"></span></div>
 </main></div>
-<footer>© Suleman Trade Pro · Version 0.6 · Trade journal with live prices and automatic TP/SL tracking</footer>
+<footer>© Suleman Trade Pro · Version 0.7 · Trade journal with live prices and automatic TP/SL tracking</footer>
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
@@ -1820,7 +1835,7 @@ function setLivePrice(key,price,changePct,markPrice){ // markPrice: TP/SL markin
   liveState[key]={price,markPrice:mp,ts:Date.now()};
   lastAnyPriceTs=Date.now();
   updateTradeLivePrices(key);
-  $('liveUpdated').textContent='Updated '+new Date().toLocaleTimeString()+' · Crypto/EUR tick-by-tick live · Gold tick-by-tick (spot-calibrated) · Silver spot har ~1 second · TP/SL hit hote hi foran mark hota hai';
+  $('liveUpdated').textContent='Updated '+new Date().toLocaleTimeString()+' · Crypto/EUR tick-by-tick live · TradingView live price upar direct TradingView se · Signal price: Gold tick-by-tick (spot-calibrated), Silver spot har ~1 second · TP/SL hit hote hi foran mark hota hai';
   if(mp!==null&&Number.isFinite(mp)&&(prev===undefined||price!==prev||mp!==prevMark)){checkAutoHits(key,mp);checkWeakening(key,mp);}
 }
 function checkWeakening(symbol,price){
@@ -2277,15 +2292,63 @@ function connectPriceWs(){
 connectPriceWs();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){fetchMetals();pollPaxgRest(true);fetchForex();if(!wsLive)fetchCrypto();}});
 
-/* ---------- Live chart (TradingView) ---------- */
-function setChartSymbol(symbol){
-  $('tvChart').src='https://s.tradingview.com/widgetembed/?symbol='+encodeURIComponent(symbol)
-    +'&interval=15&theme=dark&style=1&locale=en&timezone=Asia%2FKarachi'
+/* ---------- Live chart + live price tape (TradingView) ---------- */
+/* TradingView has no free public price API for website code: its widgets
+   are display-only, so the tape below shows TradingView's own live price
+   directly from TradingView, while signal/TP-SL marking keeps using our
+   calibrated signal price (labelled as such in the UI). No scraping. */
+let chartSymbol='OANDA:XAUUSD', chartInterval='15';
+function setChartSymbol(symbol,interval){
+  if(symbol)chartSymbol=symbol;
+  if(interval)chartInterval=String(interval);
+  $('tvChart').src='https://s.tradingview.com/widgetembed/?symbol='+encodeURIComponent(chartSymbol)
+    +'&interval='+encodeURIComponent(chartInterval)+'&theme=dark&style=1&locale=en&timezone=Asia%2FKarachi'
     +'&hide_side_toolbar=0&allow_symbol_change=0&save_image=0&withdateranges=1';
-  document.querySelectorAll('#chartBtns .chartbtn').forEach(b=>b.classList.toggle('active',b.dataset.symbol===symbol));
+  document.querySelectorAll('#chartBtns .chartbtn').forEach(b=>b.classList.toggle('active',b.dataset.symbol===chartSymbol));
+  document.querySelectorAll('#chartTfBtns .chartbtn').forEach(b=>b.classList.toggle('active',b.dataset.interval===chartInterval));
+  const chip=$('chartTfChip');
+  if(chip)chip.textContent=chartInterval==='60'?'H1':chartInterval+' MIN';
 }
 document.querySelectorAll('#chartBtns .chartbtn').forEach(b=>b.addEventListener('click',()=>setChartSymbol(b.dataset.symbol)));
-setChartSymbol('OANDA:XAUUSD');
+document.querySelectorAll('#chartTfBtns .chartbtn').forEach(b=>b.addEventListener('click',()=>setChartSymbol(null,b.dataset.interval)));
+setChartSymbol('OANDA:XAUUSD','15');
+let tvTapeStarted=false;
+function initTvTape(){
+  if(tvTapeStarted)return;
+  const box=$('tvTape');if(!box)return;
+  tvTapeStarted=true;
+  const script=document.createElement('script');
+  script.src='https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js';
+  script.async=true;
+  script.textContent=JSON.stringify({
+    symbols:[
+      {proName:'OANDA:XAUUSD',title:'Gold'},
+      {proName:'OANDA:XAGUSD',title:'Silver'},
+      {proName:'BINANCE:BTCUSDT',title:'BTC'},
+      {proName:'BINANCE:ETHUSDT',title:'Ethereum'},
+      {proName:'OANDA:EURUSD',title:'EURUSD'}
+    ],
+    showSymbolLogo:true,colorTheme:'dark',isTransparent:true,displayMode:'adaptive',locale:'en'
+  });
+  script.onerror=()=>{
+    const note=$('tvTapeNote');
+    if(note)note.textContent='TradingView live price load nahi hui (network/block) — neeche wali signal price chal rahi hai, page dobara kholne par TradingView phir try hoga.';
+  };
+  box.appendChild(script);
+  setTimeout(()=>{
+    const note=$('tvTapeNote');
+    if(!note)return;
+    if(box.querySelector('iframe'))note.remove();
+    else note.textContent='TradingView live price abhi load nahi hui — neeche wali signal price chal rahi hai. Internet check karke page dobara kholein.';
+  },9000);
+}
+/* Start the tape once the dashboard is actually visible (correct width),
+   so it never renders squeezed inside the hidden login shell. */
+const tvTapeWait=setInterval(()=>{
+  const box=$('tvTape');
+  if(box&&box.offsetParent!==null){clearInterval(tvTapeWait);initTvTape();}
+},700);
+/* keep waiting until login shows the dashboard, however long that takes */
 
 /* ---------- Auto SMC signal (Gold, Silver, BTC, ETH, SOL, XRP, EUR, GBP) ---------- */
 // Data sources (tested 2026-12-20): Binance spot via data-api.binance.vision has
