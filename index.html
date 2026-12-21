@@ -443,7 +443,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
   <button type="button" class="btn secondary" id="autoSlToggle" style="margin-top:0" disabled>Auto SL Improve: ON</button>
  </div>
  <p class="muted" id="smcWaitNote" style="margin:0 0 11px;display:none"></p>
- <div class="smc-result" id="smcResult"><p class="muted" style="margin:0">Press “Generate SMC Signal” for a full ALL-timeframe SMC analysis (M1, M5, M15, M30, H1, H4, D1 and W1 — structure, order blocks/FVGs, zone taps and liquidity sweeps are checked on every timeframe, not only M15/H1). Manual analysis takes about 2 minutes, step by step, with fresh prices checked again at the end before the signal is given — not only order blocks: liquidity sweep/stop hunt, equal highs/lows, inducement, premium/discount, order block, FVG/IFVG, BPR, QM, breaker &amp; mitigation blocks, rejection block, BOS/CHoCH, M1 MSS with displacement, CISD, SMT, session high/low, kill-zone timing, CRT (Candle Range Theory), ICT concepts (OTE, Judas swing, Silver Bullet, PO3/AMD, NWOG/NDOG, liquidity void), price action (engulfing, pin bar, inside bar, S/R flip, double top/bottom, trendline break) buyers vs sellers pressure (taker volume, order-book bids/asks, long/short ratio where available) and big player / whale volume (unusually large volume candles, taker volume spikes and order-book walls — signal is stronger where big players invest). Every concept found is listed in the signal reason, and the signal clearly shows its <strong>Base</strong> — kis base par di hai: SMC, CRT, ICT, Price Action (e.g. “Base: SMC + CRT” with per-base breakdown). If the setup is weak, it will say NO TRADE instead of forcing a signal. <strong>Generate SMC — All Pairs</strong> dabane par paanchon pairs (XAUUSD, XAGUSD, BTCUSD, ETHUSD, EURUSD) ka ek saath analysis hota hai (takreeban 2 minute), har pair ka score, Base aur entry/SL/TP1 alag card mein aata hai, sab se behtar qualifying setup highlight hota hai aur admin sirf ek pair publish kar sakta hai (one-active-signal rule yahan bhi lagta hai; All Pairs analysis page band karne par resume nahi hota, dobara chalana padta hai). Admin can also turn <strong>Auto Signals ON</strong>: while the admin page stays open it checks Gold, Silver, BTC, Ethereum and EURUSD only (in that order) every 60 seconds in the background (separate from the 2-minute manual analysis) and publishes automatically only high-quality setups (score 8/10 or more, meaning at least 80% confirmed, with HTF zone tap or liquidity sweep + M1 MSS/CHoCH), maximum 20 per day. <strong>Gold priority:</strong> jab XAUUSD market open ho to zyada tar koshish XAUUSD mein hi signal dene ki hoti hai — Gold setup qareeb ho (score 6.5/10 ya zyada) to doosre pair ka signal rok kar Gold ka intezaar kiya jata hai; doosra pair sirf tab diya jata hai jab Gold setup wazeh tor par kamzor ho. <strong>Weekend guard:</strong> on Saturday &amp; Sunday (Pakistan time) Gold, Silver and EURUSD give NO TRADE because their real market is closed — signals for them resume Monday; BTC and Ethereum keep working on the weekend. Trading is only in XAUUSD, XAGUSD, BTCUSD, ETHUSD and EURUSD. If Gold/Silver/Forex data is stale (latest M1 candle over 30 minutes old, e.g. Friday-night close or a holiday), NO TRADE is also given.</p></div>
+ <div class="smc-result" id="smcResult"><p class="muted" style="margin:0">Press “Generate SMC Signal” for a full ALL-timeframe SMC analysis (M1, M5, M15, M30, H1, H4, D1 and W1 — structure, order blocks/FVGs, zone taps and liquidity sweeps are checked on every timeframe, not only M15/H1). Manual analysis takes about 2 minutes, step by step, with fresh prices checked again at the end before the signal is given — not only order blocks: liquidity sweep/stop hunt, equal highs/lows, inducement, premium/discount, order block, FVG/IFVG, BPR, QM, breaker &amp; mitigation blocks, rejection block, BOS/CHoCH, M1 MSS with displacement, CISD, SMT, session high/low, kill-zone timing, CRT (Candle Range Theory), ICT concepts (OTE, Judas swing, Silver Bullet, PO3/AMD, NWOG/NDOG, liquidity void), price action (engulfing, pin bar, inside bar, S/R flip, double top/bottom, trendline break) buyers vs sellers pressure (taker volume, order-book bids/asks, long/short ratio where available) and big player / whale volume (unusually large volume candles, taker volume spikes and order-book walls — signal is stronger where big players invest). Every concept found is listed in the signal reason, and the signal clearly shows its <strong>Base</strong> — kis base par di hai: SMC, CRT, ICT, Price Action (e.g. “Base: SMC + CRT” with per-base breakdown). If the setup is weak, it will say NO TRADE instead of forcing a signal. <strong>Generate SMC — All Pairs</strong> dabane par paanchon pairs (XAUUSD, XAGUSD, BTCUSD, ETHUSD, EURUSD) ka ek saath analysis hota hai (takreeban 2 minute), har pair ka score, Base aur entry/SL/TP1 alag card mein aata hai, sab se behtar qualifying setup highlight hota hai aur admin sirf ek pair publish kar sakta hai (one-active-signal rule yahan bhi lagta hai; All Pairs analysis page band karne par resume nahi hota, dobara chalana padta hai). Admin can also turn <strong>Auto Signals ON</strong>: while the admin page stays open it checks Gold, Silver, BTC, Ethereum and EURUSD only (in that order) every 60 seconds in the background (separate from the 2-minute manual analysis) and publishes automatically only high-quality setups (score 8/10 or more, meaning at least 80% confirmed, with HTF zone tap or liquidity sweep + M1 MSS/CHoCH), maximum 20 per day. <strong>Gold priority:</strong> jab XAUUSD market open ho to zyada tar koshish XAUUSD mein hi signal dene ki hoti hai — Gold setup qareeb ho (score 6.5/10 ya zyada) to doosre pair ka signal rok kar Gold ka intezaar kiya jata hai; doosra pair sirf tab diya jata hai jab Gold setup wazeh tor par kamzor ho. <strong>Direction safety:</strong> agar price Sell OB (bearish order block) mein ho to BUY nahi diya jata, aur price Buy OB mein ho to SELL nahi diya jata — pehle zone break/MSS confirm hona chahiye, warna NO TRADE. Gold ka SL kam se kam 40 pips rakha jata hai (preferred 40–100, zyada se zyada 150). <strong>Weekend guard:</strong> on Saturday &amp; Sunday (Pakistan time) Gold, Silver and EURUSD give NO TRADE because their real market is closed — signals for them resume Monday; BTC and Ethereum keep working on the weekend. Trading is only in XAUUSD, XAGUSD, BTCUSD, ETHUSD and EURUSD. If Gold/Silver/Forex data is stale (latest M1 candle over 30 minutes old, e.g. Friday-night close or a holiday), NO TRADE is also given.</p></div>
  <div class="smc-result" id="smcAllResult" style="margin-top:11px;display:none"></div>
  <p class="muted" id="autoSignalStatus" style="margin:10px 0 0">Auto Signals are OFF.</p>
  <p class="muted" id="autoSlStatus" style="margin:10px 0 0">Auto SL Improve is ON: while the admin page stays open, every 2–3 minutes each running (OPEN) trade is re-checked. If a better/correct SL place is found (new swing, order block/FVG edge or liquidity sweep extreme), the SL is moved there automatically — only in the favourable direction, never widened, and never too close to the current price. After TP2 the SL locks at least at TP1, after TP3 at least at TP2. Pending limit trades are not touched.</p>
@@ -617,7 +617,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
 <div class="notice"><strong>Important:</strong> This website automatically activates Buy Limit / Sell Limit orders when live price reaches the limit entry, and detects TP1, TP2, TP3, TP4 and SL hits from live market prices while the admin or any approved member page is open — jo bhi online hoga, usi ke mobile se TP/SL mark ho jayega. Agar sab offline hon aur us doran TP/SL hit ho jaye, to admin ya koi approved member ke wapas online aate hi website pichli M1 candles check karke woh hit khud mark kar deti hai (hit ka asal time bhi likha hota hai) — koi SL/TP chhupaya nahi jata. Pending limit signals wait for entry (SMC limits expire after 12 hours if entry is not hit). Live prices may differ slightly from your broker, so always confirm on your own chart before trading. <span id="dataNotice">Your account view is protected by Firestore rules.</span></div>
 <div class="notice"><button class="btn secondary small" id="signOutBtn">Sign Out</button> <span id="roleLabel" class="muted"></span></div>
 </main></div>
-<footer>© Suleman Trade Pro · Version 0.5 · Trade journal with live prices and automatic TP/SL tracking</footer>
+<footer>© Suleman Trade Pro · Version 0.6 · Trade journal with live prices and automatic TP/SL tracking</footer>
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
@@ -3146,6 +3146,7 @@ function timeframeAnalysis(data,price){
     out.push({tf,weight,bias,
       tapDir:bullTap&&!bearTap?'BUY':bearTap&&!bullTap?'SELL':null,
       tapType:(bullTap||bearTap)?(bullTap||bearTap).type:null,
+      bullTapType:bullTap?bullTap.type:null,bearTapType:bearTap?bearTap.type:null,
       sweepDir:sweepBuy&&!sweepSell?'BUY':sweepSell&&!sweepBuy?'SELL':null});
   }
   return out;
@@ -3269,6 +3270,24 @@ function analyseSmc(data,market){
     const m15Tap=m15Zones.find(z=>zoneTapped(z,price,recent));
     if(h1Tap){htfTap=true;add(1.5,'price tapped H1 '+(buy?'bullish':'bearish')+' '+h1Tap.type);}
     if(m15Tap){htfTap=true;add(0.75,'price tapped M15 '+(buy?'bullish':'bearish')+' '+m15Tap.type);}
+    /* OPPOSING ZONE SAFETY (Suleman ki shikayat: Sell OB mein BUY, Buy zone
+       mein SELL aa raha tha). Price opposite H1/M15 OB/FVG mein ho to ye
+       direction ulta hai: bara penalty, aur H1 opposing order block par
+       M1 MSS zone-break confirmation ke baghair ye direction BLOCK (NO TRADE). */
+    const oppH1Zones=buy?[h1z.bearOb,...h1z.bearFvg.slice(-3)]:[h1z.bullOb,...h1z.bullFvg.slice(-3)];
+    const oppM15Zones=buy?[m15z.bearOb,...m15z.bearFvg.slice(-3)]:[m15z.bullOb,...m15z.bullFvg.slice(-3)];
+    const oppH1Tap=oppH1Zones.find(z=>zoneTapped(z,price,recent));
+    const oppM15Tap=oppM15Zones.find(z=>zoneTapped(z,price,recent));
+    const oppTap=oppH1Tap||oppM15Tap;
+    const oppTf=oppH1Tap?'H1':'M15';
+    const oppBreakthrough=!!(oppTap&&mss===dir&&(buy?price>oppTap.hi:price<oppTap.lo));
+    const extraOppTaps=tfAll.filter(t=>!['H1','M15'].includes(t.tf)&&(buy?t.bearTapType:t.bullTapType));
+    // Dono zones overlap hon to HTF bias + MSS direction hi chalegi, warna block.
+    const htfBiasW={BUY:0,SELL:0};
+    for(const t of tfAll)if(['W1','D1','H4'].includes(t.tf)&&t.bias)htfBiasW[t.bias]+=t.weight;
+    const htfBiasDir=htfBiasW.BUY>htfBiasW.SELL?'BUY':htfBiasW.SELL>htfBiasW.BUY?'SELL':null;
+    const overlapBlock=!!((h1Tap||m15Tap)&&oppTap&&!oppBreakthrough&&mss!==dir&&htfBiasDir!==dir);
+    const oppZoneBlock=!!((oppH1Tap&&oppH1Tap.type==='order block'&&!oppBreakthrough)||overlapBlock);
     const sweep=sweepTfs.length>0;
     if(sweep)add(1,'liquidity sweep / stop hunt '+(buy?'below swing low':'above swing high')+' on '+sweepTfs.join(', '));
     if(equalLevels(m15,dir,price)||equalLevels(data.h1||[],dir,price))
@@ -3353,19 +3372,46 @@ function analyseSmc(data,market){
       score=Math.max(0,score-0.75);
       reasons.push('Caution: big player volume is against this '+(buy?'BUY':'SELL')+' ('+whale.notes.join('; ')+') — score reduced by 0.75');
     }
+    // Opposing-zone penalty applied last, with a cap, so a wrong-direction
+    // entry can never reach the 8/10 (80% confirmed) gate from inside the
+    // opposite order block.
+    let oppPenalty=0;
+    if(oppTap&&!oppBreakthrough)oppPenalty+=(oppH1Tap&&oppM15Tap)?3.5:2.5;
+    else if(oppTap&&oppBreakthrough)oppPenalty+=1;
+    oppPenalty+=Math.min(1.5,0.5*extraOppTaps.length);
+    if(oppPenalty>0){
+      score=Math.max(0,score-oppPenalty);
+      if(oppTap&&!oppBreakthrough)scoreCap=Math.min(scoreCap,7.4);
+      const oppLabel=buy
+        ?('Sell '+(oppTap&&oppTap.type==='order block'?'OB (bearish order block)':'zone (bearish FVG)'))
+        :('Buy '+(oppTap&&oppTap.type==='order block'?'OB (bullish order block)':'zone (bullish FVG)'));
+      reasons.push('Caution: Price '+oppLabel+' mein hai'+(oppTap?' ('+oppTf+')':'')
+        +(extraOppTaps.length?'; opposing zone tapped on '+extraOppTaps.map(t=>t.tf).join(', '):'')
+        +' — yahan '+(buy?'BUY':'SELL')+' nahi, pehle zone break/MSS confirm karein'
+        +(oppBreakthrough?' (M1 MSS zone break ke saath hai, is liye sirf penalty lagi)':'')
+        +' — score reduced by '+oppPenalty+(oppTap&&!oppBreakthrough?' and capped at 7.4/10':''));
+    }
     return {dir,score:Math.min(scoreCap,Math.round(score*10)/10),reasons,htfTap,mss:mss===dir,
+      oppZoneBlock,oppZoneTap:!!oppTap,
       sweep,choch:!!(bc&&bc.type==='CHoCH'),crt:!!crt,zone:h1Tap||m15Tap||null,
       htfOpposition,tfAgree:agreeCount,tfTotal:tfAll.length,tfText};
   }
   const buyS=scoreDir('BUY'),sellS=scoreDir('SELL');
-  const best=buyS.score>=sellS.score?buyS:sellS;
+  // Direction sanity: opposing order block mein phansi hui direction kabhi
+  // nahi chuni jayegi jab doosri direction block na ho.
+  const best=(buyS.oppZoneBlock&&!sellS.oppZoneBlock)?sellS
+    :(sellS.oppZoneBlock&&!buyS.oppZoneBlock)?buyS
+    :(buyS.score>=sellS.score?buyS:sellS);
   const direction=best.dir,buy=direction==='BUY';
   let entry=price,orderType='Market';
   if(best.zone){
     const edge=buy?best.zone.hi:best.zone.lo;
     const limitDist=buy?(price-edge)/price:(edge-price)/price; // >0 = zone edge is on the limit side
-    if(limitDist>0.0005){entry=edge;orderType='Limit';}
-    else if(Math.abs(price-edge)/price<0.0005)entry=edge;
+    const throughZone=buy?price<best.zone.lo:price>best.zone.hi; // price crossed the whole own zone against direction
+    // Limit sirf tab jab price apni zone ki taraf aa rahi ho aur zone ke
+    // paar na gayi ho; price zone ke andar/qareeb ho to Market entry live
+    // price par — entry kabhi live price ki ghalat side par nahi hogi.
+    if(limitDist>0.0005&&limitDist<=0.0035&&!throughZone){entry=edge;orderType='Limit';}
   }
   const setupType=buy?'Buy Setup':'Sell Setup';
   const orderNote=orderType==='Limit'
@@ -3375,8 +3421,8 @@ function analyseSmc(data,market){
   const cfg=SMC_MARKETS[market]||{};
   // Structure-based SL: as small as honestly possible, but never inside the
   // invalidation point the setup deserves (jitna SL ka haq banta hai, utna).
-  const buffer=isGold?0.5:price*0.0002;              // Gold ~5 pips beyond invalidation
-  const minSl=isGold?2.5:price*0.0008;               // floor: Gold 25 pips / others 0.08%
+  const buffer=isGold?1.0:price*0.0003;              // Gold 10 pips beyond zone far edge / invalidation
+  const minSl=isGold?4.0:price*0.0011;               // floor: Gold 40 pips minimum / others ~0.11% (SL itna kam nahi hoga)
   const wideSl=isGold?15:price*0.0035;               // too wide beyond: Gold 150 pips / others 0.35% (same % as 150 gold pips)
   const candidates=[],swingCandidates=[];
   const addCandidate=(level,label,swing)=>{
@@ -3395,11 +3441,17 @@ function analyseSmc(data,market){
   if(m1Swing)addCandidate(m1Swing.p,'M1 swing '+(buy?'low':'high'),true);
   if(m15Swing)addCandidate(m15Swing.p,'M15 swing '+(buy?'low':'high'),true);
   // Zone/sweep invalidation first; plain swings only if no zone or sweep exists.
-  const pool=candidates.length?candidates:swingCandidates;
-  pool.sort((a,b)=>a.dist-b.dist);
-  let slDist,slLabel,slTooWide=false;
-  if(pool.length){
-    const chosen=pool[0];                           // nearest valid invalidation = smallest honest SL
+  candidates.sort((a,b)=>a.dist-b.dist);
+  swingCandidates.sort((a,b)=>a.dist-b.dist);
+  let slDist,slLabel,slTooWide=false,slForcedMin=false;
+  // Nearest invalidation kam se kam minimum SL (Gold 40 pips) door ho;
+  // qareeb ho to agla valid candidate, woh bhi na mile to SL minimum tak widen.
+  const preferredMax=isGold?10:price*0.0023; // Gold 100 pips preferred upper limit
+  const chosen=candidates.find(c=>c.dist>=minSl&&c.dist<=preferredMax)
+    ||swingCandidates.find(c=>c.dist>=minSl&&c.dist<=preferredMax)
+    ||candidates[0]||swingCandidates[0]||null;
+  if(chosen){
+    slForcedMin=chosen.dist<minSl;
     slDist=Math.max(minSl,chosen.dist);              // floor only widens, never cuts inside invalidation
     slLabel=chosen.label;
     if(chosen.dist>wideSl)slTooWide=true;
@@ -3410,11 +3462,13 @@ function analyseSmc(data,market){
   const slPips=cfg.pip?Math.round(slDist/cfg.pip):null; // pips shown for Gold & Silver
   const slWideWarn=!slTooWide&&(isGold?slPips>100:(slDist/price)>0.0023); // ~100 gold pips equivalent
   const slReason='SL placed beyond the '+slLabel+(slPips!==null?' ('+slPips+' pips)':' ('+(slDist/price*100).toFixed(2)+'% of price)')+'.'
+    +(slForcedMin?' SL minimum '+(isGold?'40 pips':'distance (~0.11%)')+' rakha gaya hai kyunke structure entry ke bohat qareeb tha — itna kam SL noise se hit ho jata hai, score reduced.':'')
     +(slTooWide?' Warning: SL too wide for this setup — setup is weak/skip-worthy, auto-publish will not publish it.':slWideWarn?' Note: SL is above the preferred '+(isGold?'40–100 pips':'distance (about 100 gold-pips equivalent)')+', so score was reduced.':'');
   if(slWideWarn){
     // Honest SL beyond preferred distance: keep it (haq, up to 150 gold pips / 0.35%), but penalise.
     best.score=Math.max(0,Math.round((best.score-1)*10)/10);
   }
+  if(slForcedMin)best.score=Math.max(0,Math.round((best.score-0.5)*10)/10);
   if(slTooWide)best.score=Math.min(best.score,5.9);  // below auto-publish threshold
   // QUALITY GATE: never force a weak setup into a signal.
   const hasZoneConfirm=best.htfTap||best.sweep||best.crt;
@@ -3425,6 +3479,7 @@ function analyseSmc(data,market){
   if(!hasTriggerConfirm)missing.push('no M1 MSS/CHoCH or CRT reversal confirmation yet');
   if(slTooWide)missing.push('honest SL is too wide for this setup');
   if(best.htfOpposition&&best.score<8)missing.push('higher timeframes (H4/D1) oppose this direction and the setup is not 80% confirmed');
+  if(best.oppZoneBlock)missing.push('price '+(buy?'Sell OB (bearish order block)':'Buy OB (bullish order block)')+' mein hai — zone break/MSS confirmation nahi, is direction ('+direction+') mein entry nahi');
   const basis=basisFromReasons(best.reasons);
   const closedReason=marketClosedReason(market,data);
   if(closedReason)missing.push(closedReason);
@@ -3440,7 +3495,7 @@ function analyseSmc(data,market){
     tp3:round(entry+sign*tpDist[2]),tp4:round(entry+sign*tpDist[3]),
     dec,slPips,slReason,slTooWide,
     score:best.score,htfTap:best.htfTap,m1Mss:best.mss,liquiditySweep:best.sweep,choch:best.choch,crt:best.crt,
-    htfOpposition:best.htfOpposition,tfAgree:best.tfAgree,tfTotal:best.tfTotal,tfText:best.tfText,
+    htfOpposition:best.htfOpposition,oppZoneBlock:!!best.oppZoneBlock,oppZoneTap:!!best.oppZoneTap,tfAgree:best.tfAgree,tfTotal:best.tfTotal,tfText:best.tfText,
     noTrade,missing,marketClosed:!!closedReason,closedReason,pressure:pressureSummary(data),
     spotPrice:round(liveRef),calibrationOffset:data.calibrationOffset||0,priceMismatch:!!mismatch,
     basisPrimary:basis.primary,basisBreakdown:basis.breakdown,basisMissing:basis.missing,
@@ -3992,6 +4047,13 @@ function decideSlImprovement(t,price,candidates){
     if(improvement<minMove)continue;                            // meaningful move only
     const distFromPrice=buy?(price-proposed):(proposed-price);
     if(distFromPrice<priceBuffer)continue;                      // never too close to / beyond price
+    // TP1 se pehle SL entry se minimum distance (Gold 40 pips / others ~0.11%)
+    // se qareeb nahi laya jayega — itna kam SL noise se hit ho jata hai.
+    if(!hits.includes(1)){
+      const minEntryDist=isGold?4.0:entry*0.0011;
+      const distFromEntry=buy?(entry-proposed):(proposed-entry);
+      if(distFromEntry<minEntryDist)continue;
+    }
     if(!best||(buy?proposed>best.newSl:proposed<best.newSl))
       best={newSl:proposed,label:c.label||'better structure',improvement};
   }
