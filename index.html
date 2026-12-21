@@ -2148,7 +2148,7 @@ function acceptMetalSpot(key,px,apiTs){
 }
 async function fetchMetalSpot(sym,key){
   try{
-    const r=await fetch('https://api.gold-api.com/price/'+sym+'?t='+Date.now(),{cache:'no-store'});
+    const r=await fetch('https://api.gold-api.com/price/'+sym,{cache:'no-store'});
     if(r.status===429||!r.ok)return false;
     const d=await r.json();const px=Number(d.price);if(!(px>0))return false;
     const upd=Date.parse(d.updatedAt||'');
@@ -2402,7 +2402,7 @@ async function liveRatioPrice(market){
   }
   try{
     if(market==='XAUUSD'||market==='XAGUSD'){
-      const r=await fetch('https://api.gold-api.com/price/'+(market==='XAUUSD'?'XAU':'XAG')+'?t='+Date.now(),{cache:'no-store'});
+      const r=await fetch('https://api.gold-api.com/price/'+(market==='XAUUSD'?'XAU':'XAG'),{cache:'no-store'});
       const d=await r.json();const px=Number(d.price);
       if(px>0){
         const upd=Date.parse(d.updatedAt||'');const apiTs=Number.isFinite(upd)?upd:Date.now();
