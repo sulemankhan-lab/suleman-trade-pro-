@@ -359,6 +359,19 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
 .news-countdown{font-size:12px;color:var(--muted)}
 .news-analysis{border:1px solid rgba(240,199,94,.45);border-radius:14px;padding:14px 16px;background:linear-gradient(150deg,rgba(74,58,24,.4),rgba(18,27,44,.96));margin-bottom:10px}
 .news-analysis pre{white-space:pre-wrap;font-family:inherit;font-size:13.5px;line-height:1.55;margin:8px 0;color:var(--txt)}
+/* Membership expiry + payment */
+.membership-card{margin-bottom:14px;border-color:rgba(240,199,94,.45)}
+.membership-card.expired{border-color:rgba(251,122,134,.6)}
+.mem-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
+.mem-sum-box{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:rgba(8,15,27,.55)}
+.mem-sum-box small{color:var(--muted);font-weight:700;display:block}
+.mem-sum-box strong{font-size:20px;font-family:Manrope,Inter,sans-serif}
+.mem-box{border:1px solid rgba(240,199,94,.35);border-radius:12px;padding:11px 13px;margin:11px 0;background:rgba(8,15,27,.5)}
+.mem-box .muted{margin:2px 0}
+.mem-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px 12px;margin-top:8px}
+.mem-history{margin-top:8px}
+.mem-history ul{margin:6px 0;padding-left:18px;line-height:1.6}
+.mem-msg{font-weight:700}
 </style></head>
 <body><div class="candles" aria-hidden="true"><div class="candle-group cg1"><i class="candle up" style="height:55px"></i><i class="candle up" style="height:82px"></i><i class="candle down" style="height:105px"></i><i class="candle up" style="height:70px"></i><i class="candle up" style="height:92px"></i></div><div class="candle-group cg2"><i class="candle up" style="height:75px"></i><i class="candle up" style="height:110px"></i><i class="candle down" style="height:58px"></i><i class="candle up" style="height:88px"></i><i class="candle up" style="height:120px"></i></div><div class="candle-group cg3"><i class="candle up" style="height:62px"></i><i class="candle up" style="height:96px"></i><i class="candle down" style="height:78px"></i></div></div>
 <header><div style="display:flex;align-items:center;gap:12px;min-width:0"><button type="button" class="menu-btn hidden" id="menuBtn" aria-label="Open menu" aria-expanded="false">☰</button><div class="brand"><div class="logo"><span class="logo-s">SK</span><span class="logo-candles" aria-hidden="true"><i></i><i></i><i></i></span></div><div><h1>Suleman <span>Trade&nbsp;Pro</span></h1><small>Plan • Track • Review</small></div></div></div><div style="display:flex;gap:9px;align-items:center"><button type="button" class="install-btn" id="installAppBtn">⬇ Download App</button><div class="status hidden" id="accountStatus" style="display:none"></div></div></header>
@@ -419,6 +432,21 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
  <div class="card livesignal"><div class="livehead"><h3 style="margin:0;font-size:17px">Live Signal</h3><span class="livedot">RUNNING</span></div>
  <p class="muted" style="margin:0 0 6px">Signal jo is waqt chal raha hai — live price, TP aur SL ke saath. Buy Limit / Sell Limit signals bhi yahin nazar aate hain, entry ka intezaar karte hue (PENDING).</p>
  <div id="liveSignalList"><div class="empty">No live signal right now.</div></div></div>
+ <div class="card membership-card hidden" id="membershipCard"><div class="livehead"><h3 style="margin:0;font-size:16px">🎫 Meri Membership</h3><span class="chip" id="membershipBadge">MEMBERSHIP</span></div>
+ <div id="membershipCardBody"></div></div>
+ <div class="card hidden" id="paymentUploadCard"><div class="livehead"><h3 style="margin:0;font-size:16px">🧾 Payment Screenshot Bhejein</h3><span class="chip">EASYPAISA</span></div>
+ <p class="muted" style="margin:0 0 10px">Fees Easypaisa par bhejne ke baad screenshot ki picture yahan upload karein. Admin check karke approve karega to membership chal jayegi — WhatsApp par screenshot bhejne ki zaroorat nahi.</p>
+ <div class="mem-form">
+  <div><label>Plan chunein</label><select id="payPlan">
+   <option value="monthly">Monthly — Rs 3,000</option>
+   <option value="quarterly">3 Months — Rs 7,500</option>
+  </select></div>
+  <div><label>Payment screenshot (picture)</label><input id="payScreenshot" type="file" accept="image/png,image/jpeg,image/webp"></div>
+ </div>
+ <img id="payScreenshotPreview" alt="Payment screenshot preview" style="display:none;max-width:100%;max-height:300px;border-radius:12px;margin-top:10px;border:1px solid var(--line)">
+ <div class="actions"><button type="button" class="btn" id="paySubmitBtn">Payment bhej di hai</button></div>
+ <p class="muted" id="paySubmitMsg" aria-live="polite" style="margin:8px 0 0"></p>
+ <p class="muted" id="payRequestStatus" style="margin:8px 0 0"></p></div>
  <div class="card wa-card hidden" id="waChannelCard"><div class="livehead"><h3 style="margin:0;font-size:16px">💬 WhatsApp Channel</h3><span class="chip">JOIN</span></div>
  <p class="muted" style="margin:0 0 10px">Hamare WhatsApp Channel ko join karein — signals aur news updates wahan bhi milenge.</p>
  <a class="wa-btn" id="waChannelDashBtn" href="#" target="_blank" rel="noopener noreferrer">💬 WhatsApp Channel Join Karein</a></div>
@@ -459,8 +487,16 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
   <button type="button" class="btn secondary" id="autoSignalToggle" style="margin-top:0" disabled>Auto Signals: OFF</button>
   <button type="button" class="btn secondary" id="autoSlToggle" style="margin-top:0" disabled>Auto SL Improve: ON</button>
  </div>
+ <div class="smc-controls" id="serverAutoControls" style="margin-top:10px">
+  <span class="chip">🖥 Server Auto Signal</span>
+  <button type="button" class="btn secondary" data-server-auto="off" style="margin-top:0" disabled>Off</button>
+  <button type="button" class="btn secondary" data-server-auto="test" style="margin-top:0" disabled>Test</button>
+  <button type="button" class="btn secondary" data-server-auto="live" style="margin-top:0" disabled>Live</button>
+ </div>
+ <p class="muted" id="serverAutoStatus" style="margin:10px 0 0">Server Auto Signal: Off. Ye server par chalta hai — aap ka mobile/data band ho tab bhi signal ban sakta hai aur mobile ke ooper notification aayegi (data on hote hi). Pehle Test mode on karke dekhein, sab theek ho to Live karein. Setup guide: SERVER-AUTO-SIGNAL-SETUP-URDU.md</p>
+ <p class="muted" id="goldFocusNote" style="margin:0 0 11px"></p>
  <p class="muted" id="smcWaitNote" style="margin:0 0 11px;display:none"></p>
- <div class="smc-result" id="smcResult"><p class="muted" style="margin:0">Press “Generate SMC Signal” for a full all-timeframe analysis (about 2 minutes). Signal sirf tab milta hai jab setup 80% confirm ho, warna <strong>NO TRADE</strong>. Wajah mein sirf asal confluence likhi aati hai, masalan Order Block ya Mitigation.</p><button type="button" class="see-more-btn" data-see-more>See more ▾</button><div class="see-more-full hidden"><p class="muted" style="margin:0">Press “Generate SMC Signal” for a full ALL-timeframe SMC analysis (M1, M5, M15, M30, H1, H4, D1 and W1 — structure, order blocks/FVGs, zone taps and liquidity sweeps are checked on every timeframe, not only M15/H1). Manual analysis takes about 2 minutes, step by step, with fresh prices checked again at the end before the signal is given — not only order blocks: liquidity sweep/stop hunt, equal highs/lows, inducement, premium/discount, order block, FVG/IFVG, BPR, QM, breaker &amp; mitigation blocks, rejection block, BOS/CHoCH, M1 MSS with displacement, CISD, SMT, session high/low, kill-zone timing, CRT (Candle Range Theory), ICT concepts (OTE, Judas swing, Silver Bullet, PO3/AMD, NWOG/NDOG, liquidity void), price action (engulfing, pin bar, inside bar, S/R flip, double top/bottom, trendline break) buyers vs sellers pressure (taker volume, order-book bids/asks, long/short ratio where available) and big player / whale volume (unusually large volume candles, taker volume spikes and order-book walls — signal is stronger where big players invest). Every concept found is listed in the signal reason, and the signal clearly shows its <strong>Base</strong> — kis base par di hai: SMC, CRT, ICT, Price Action (e.g. “Base: SMC + CRT” with per-base breakdown). If the setup is weak, it will say NO TRADE instead of forcing a signal. <strong>Generate SMC — All Pairs</strong> dabane par paanchon pairs (XAUUSD, XAGUSD, BTCUSD, ETHUSD, EURUSD) ka ek saath analysis hota hai (takreeban 2 minute), har pair ka score, Base aur entry/SL/TP1 alag card mein aata hai, sab se behtar qualifying setup highlight hota hai aur admin sirf ek pair publish kar sakta hai (one-active-signal rule yahan bhi lagta hai; All Pairs analysis page band karne par resume nahi hota, dobara chalana padta hai). Admin can also turn <strong>Auto Signals ON</strong>: while the admin page stays open it checks Gold, Silver, BTC, Ethereum and EURUSD only (in that order) every 60 seconds in the background (separate from the 2-minute manual analysis) and publishes automatically only high-quality setups (score 8/10 or more, meaning at least 80% confirmed, with HTF zone tap or liquidity sweep + M1 MSS/CHoCH), maximum 20 per day. <strong>Gold priority:</strong> jab XAUUSD market open ho to zyada tar koshish XAUUSD mein hi signal dene ki hoti hai — Gold setup qareeb ho (score 6.5/10 ya zyada) to doosre pair ka signal rok kar Gold ka intezaar kiya jata hai; doosra pair sirf tab diya jata hai jab Gold setup wazeh tor par kamzor ho. <strong>Direction safety:</strong> agar price Sell OB (bearish order block) mein ho to BUY nahi diya jata, aur price Buy OB mein ho to SELL nahi diya jata — pehle zone break/MSS confirm hona chahiye, warna NO TRADE. Gold ka SL kam se kam 40 pips rakha jata hai (preferred 40–100, zyada se zyada 150). <strong>Fundamental (news) guard:</strong> bari USD news (CPI, NFP, FOMC, PPI, Retail Sales, GDP, PCE) se 60 minute pehle ya release ke 30 minute baad tak Gold, Silver aur EURUSD par NO TRADE hota hai — news ke baad confirmation par trade hoga, pehle entry nahi. Medium news qareeb ho to score kam ho jata hai. Dollar ki taqat (EURUSD/GBPUSD H4), news forecast aur risk sentiment se Fundamental bias bhi score mein shamil hota hai aur signal par chip mein likha aata hai ke Fundamental haq mein hai, khilaf hai ya neutral. <strong>Weekend guard:</strong> on Saturday &amp; Sunday (Pakistan time) Gold, Silver and EURUSD give NO TRADE because their real market is closed — signals for them resume Monday; BTC and Ethereum keep working on the weekend. Trading is only in XAUUSD, XAGUSD, BTCUSD, ETHUSD and EURUSD. If Gold/Silver/Forex data is stale (latest M1 candle over 30 minutes old, e.g. Friday-night close or a holiday), NO TRADE is also given.</p></div></div>
+ <div class="smc-result" id="smcResult"><p class="muted" style="margin:0">Press “Generate SMC Signal” for a full all-timeframe analysis (about 2 minutes). <strong>🥇 Gold Focus:</strong> jab Gold open ho, generated signal sirf <strong>XAUUSD</strong> mein hoga, score <strong>8.0/10+</strong> aur kam az kam 3 confluences lazmi, warna <strong>NO TRADE</strong>. Hafta/Itwaar sirf BTC/ETH, roz 3 tak. Weekday Gold roz 5 signal tak — signal zyada milenge lekin achay walay hi (ek waqt mein ek open signal). Wajah mein sirf asal confluence likhi aati hai, masalan Order Block ya Mitigation.</p><button type="button" class="see-more-btn" data-see-more>See more ▾</button><div class="see-more-full hidden"><p class="muted" style="margin:0">Press “Generate SMC Signal” for a full ALL-timeframe SMC analysis (M1, M5, M15, M30, H1, H4, D1 and W1 — structure, order blocks/FVGs, zone taps and liquidity sweeps are checked on every timeframe, not only M15/H1). Manual analysis takes about 2 minutes, step by step, with fresh prices checked again at the end before the signal is given — not only order blocks: liquidity sweep/stop hunt, equal highs/lows, inducement, premium/discount, order block, FVG/IFVG, BPR, QM, breaker &amp; mitigation blocks, rejection block, BOS/CHoCH, M1 MSS with displacement, CISD, SMT, session high/low, kill-zone timing, CRT (Candle Range Theory), ICT concepts (OTE, Judas swing, Silver Bullet, PO3/AMD, NWOG/NDOG, liquidity void), price action (engulfing, pin bar, inside bar, S/R flip, double top/bottom, trendline break) buyers vs sellers pressure (taker volume, order-book bids/asks, long/short ratio where available) and big player / whale volume (unusually large volume candles, taker volume spikes and order-book walls — signal is stronger where big players invest). Every concept found is listed in the signal reason, and the signal clearly shows its <strong>Base</strong> — kis base par di hai: SMC, CRT, ICT, Price Action (e.g. “Base: SMC + CRT” with per-base breakdown). If the setup is weak, it will say NO TRADE instead of forcing a signal. <strong>Generate SMC — All Pairs</strong> mein bhi Gold Focus lagta hai: weekday sirf XAUUSD check hota hai, baqi pairs par "Gold Focus — band" likha aata hai aur woh publish nahi hote; Hafta/Itwaar sirf BTC/ETH check hote hain. Silver/EURUSD ke generated signals band hain (un ki price/chart aur admin ka manual Add Trade waisa hi hai). Admin can also turn <strong>Auto Signals ON</strong>: while the admin page stays open it checks only XAUUSD on weekdays (BTC/ETH on Saturday/Sunday) every 60 seconds and publishes automatically only high-quality setups (score 8.0/10 or more, at least 3 actual confluences, MSS/CHoCH ya displacement confirmation lazmi), weekday maximum 5 generated Gold signals per day, weekend maximum 3 (one open signal at a time). Ek din 3 SL lag jayen to us din generated signals band; SL ke baad 30 minute cooldown hota hai. <strong>Gold Focus:</strong> jab Gold open ho to generated signal sirf XAUUSD mein hoga — doosra pair generated nahi hoga. H4 ya D1 direction ke khilaf ho, buyer/seller pressure mazbooti se khilaf ho, ya Fundamental Gold ke khilaf ho to NO TRADE. Gold generated signal sirf active session mein milega: 11:00 subah – 1:00 raat Pakistan time (06:00–20:00 UTC). <strong>Server Auto Signal</strong> (admin control, Off/Test/Live) server par chalta hai — data band ho tab bhi signal ban sakta hai aur mobile ke ooper notification aayegi. Price pehle hi bari move kar chuki ho to chase nahi hoga — NO TRADE, limit retest ka intezaar karein. <strong>Direction safety:</strong> agar price Sell OB (bearish order block) mein ho to BUY nahi diya jata, aur price Buy OB mein ho to SELL nahi diya jata — pehle zone break/MSS confirm hona chahiye, warna NO TRADE. Gold ka generated SL 40–80 pips hota hai; is se bara SL chahiye to NO TRADE. Gold TP1 50 pips hai (pehle 60 tha, TP2 100, TP3 150, TP4 250) taake TP1 qareeb ho — ye TP ki guarantee nahi hai. <strong>Fundamental (news) guard:</strong> bari USD news (CPI, NFP, FOMC, PPI, Retail Sales, GDP, PCE) se 60 minute pehle ya release ke 30 minute baad tak Gold, Silver aur EURUSD par NO TRADE hota hai — news ke baad confirmation par trade hoga, pehle entry nahi. Medium news qareeb ho to score kam ho jata hai. Dollar ki taqat (EURUSD/GBPUSD H4), news forecast aur risk sentiment se Fundamental bias bhi score mein shamil hota hai aur signal par chip mein likha aata hai ke Fundamental haq mein hai, khilaf hai ya neutral. <strong>Weekend guard:</strong> on Saturday &amp; Sunday (Pakistan time) Gold, Silver and EURUSD give NO TRADE because their real market is closed — signals for them resume Monday; BTC and Ethereum keep working on the weekend (generated sirf yehi do, roz 3 tak). Manual Add Trade admin ki marzi se 5 pairs mein ho sakta hai. If Gold/Silver/Forex data is stale (latest M1 candle over 30 minutes old, e.g. Friday-night close or a holiday), NO TRADE is also given.</p></div></div>
  <div class="smc-result" id="smcAllResult" style="margin-top:11px;display:none"></div>
  <p class="muted" id="autoSignalStatus" style="margin:10px 0 0">Auto Signals are OFF.</p>
  <p class="muted" id="autoSlStatus" style="margin:10px 0 0">Auto SL Improve is ON: while the admin page stays open, every 2–3 minutes each running (OPEN) trade is re-checked. If a better/correct SL place is found (new swing, order block/FVG edge or liquidity sweep extreme), the SL is moved there automatically — only in the favourable direction, never widened, and never too close to the current price. After TP2 the SL locks at least at TP1, after TP3 at least at TP2. Pending limit trades are not touched.</p>
@@ -520,7 +556,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
 <section id="losses" class="panel hidden"><div class="card"><div class="sectionhead"><h3>Losing Trades</h3><span class="chip">SL HIT</span></div><div id="lossesList"></div></div></section>
 <section id="all" class="panel hidden"><div class="card"><div class="sectionhead"><h3>All Trades</h3><button class="btn danger small" id="clearAll" style="margin:0">Clear all</button></div><div id="allList"></div></div></section>
 
-<section id="members" class="panel hidden"><div class="card"><div class="sectionhead"><h3>Member management</h3><span class="chip">ADMIN ONLY</span></div><p class="muted">New registrations appear here as PENDING. Approve members to show complete trade details. Blocked members cannot access trade data.</p><p class="muted">🟢 Online / last online aur signal-news "dekha" ki maloomat sirf admin ko nazar aati hai. Agar online/seen update na ho to Firebase Firestore Rules mein ijazat chahiye: member apni profile (users) mein online/lastOnlineAt update kar sake, aur approved member trades/newsAnalysis mein sirf seenBy/seenNames field update kar sake.</p><p class="muted">⚠ TP/SL marking ab admin ya kisi bhi online approved member ke mobile se ho sakti hai — jo online hoga, usi ke page se SL/TP/limit activation mark ho jayega. Is ke liye Firestore Rules mein approved members ko trades ke sirf result fields update karne ki ijazat chahiye, masalan: <code>allow update: if isApprovedMember() &amp;&amp; request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','outcome','tpHits','hitAtMs','slHitAtMs','tpHitAtMs','closedPrice','sl','breakEven','slAutoImproved','activatedAt','activatedAtMs','expiresAtMs','cancelledAt','notes','seenBy','seenNames']);</code> Agar ye rule na ho to member ke mobile se marking khamoshi se ruk jayegi (member ko error nahi aayega) aur marking sirf admin ke online hone par hogi.</p><button class="btn secondary small" id="refreshMembersBtn" type="button">Refresh registrations</button><div id="membersList"></div></div></section>
+<section id="members" class="panel hidden"><div class="card"><div class="sectionhead"><h3>Member management</h3><span class="chip">ADMIN ONLY</span></div><p class="muted">New registrations appear here as PENDING. Approve members to show complete trade details. Blocked members cannot access trade data. Har member ki membership (plan, payment aur expiry) neeche usi ke card mein set hoti hai — <strong>Free Trial admin ki setting ke mutabiq (neeche Free Trial control se ON/OFF aur din tay karein), Monthly Rs 3,000, 3 Months Rs 7,500</strong>. Expiry guzar jaye to us member ko full signals band ho jate hain (sirf public stats dikhte hain) aur notifications bhi nahi jati. Jin purane members ki expiry abhi set nahi, un ki access chalti rahegi — un par &quot;Expiry set nahi&quot; badge aayega, aap wahan se expiry set kar dein. Membership/payment fields sirf admin badal sakta hai; is ki asal hifazat ke liye Settings &gt; Security mein di gayi nayi Firestore Rules Firebase Console mein dobara Publish karna zaroori hai.</p><p class="muted">🟢 Online / last online aur signal-news "dekha" ki maloomat sirf admin ko nazar aati hai. Agar online/seen update na ho to Firebase Firestore Rules mein ijazat chahiye: member apni profile (users) mein online/lastOnlineAt update kar sake, aur approved member trades/newsAnalysis mein sirf seenBy/seenNames field update kar sake.</p><p class="muted">⚠ TP/SL marking ab admin ya kisi bhi online approved member ke mobile se ho sakti hai — jo online hoga, usi ke page se SL/TP/limit activation mark ho jayega. Is ke liye Firestore Rules mein approved members ko trades ke sirf result fields update karne ki ijazat chahiye, masalan: <code>allow update: if isApprovedMember() &amp;&amp; request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','outcome','tpHits','hitAtMs','slHitAtMs','tpHitAtMs','closedPrice','sl','breakEven','slAutoImproved','activatedAt','activatedAtMs','expiresAtMs','cancelledAt','notes','seenBy','seenNames']);</code> Agar ye rule na ho to member ke mobile se marking khamoshi se ruk jayegi (member ko error nahi aayega) aur marking sirf admin ke online hone par hogi.</p><button class="btn secondary small" id="refreshMembersBtn" type="button">Refresh registrations</button><div class="mem-box" id="freeTrialControl"><strong>🎁 Free Trial control</strong><div class="muted" id="trialControlState">Free Trial setting load ho rahi hai…</div><div class="actions"><button class="btn small" type="button" id="trialOnBtn">Free Trial ON</button><button class="btn secondary small" type="button" id="trialOffBtn">Free Trial OFF (rokein)</button></div><div class="mem-form"><div><label>Trial kitne din ka ho (1 se 90 din)</label><input id="trialDaysInput" type="number" min="1" max="90" step="1" value="7"></div></div><div class="actions"><button class="btn small" type="button" id="trialSaveBtn">Trial din save karein</button></div><p class="muted" id="trialControlMsg" aria-live="polite" style="margin:6px 0 0"></p><p class="muted" style="margin:6px 0 0">OFF karne se naya free trial nahi milega aur member ko trial ki peshkash nazar nahi aayegi. Jin ka trial pehle se chal raha hai, un ka trial band nahi hoga. Kisi ek member ka trial rokna ho to us ke card mein &quot;Trial rokein&quot; button hai.</p></div><div id="membershipSummary"></div><h3 style="margin:16px 0 8px">🧾 Payment Requests</h3><div id="paymentRequestsList"><div class="empty">Payment requests load ho rahi hain…</div></div><div id="membersList"></div></div></section>
 
 <section id="news" class="panel hidden"><div class="card">
   <div class="sectionhead"><div><h3>📰 News — Economic Calendar</h3><p class="muted">News kis date ko aur kis exact time par hai — pehle 🇵🇰 Pakistan ka date/time, phir 🇺🇸 New York ka. Kis pair par asar hoga ye bhi likha hai. High aur Medium impact news (USD, EUR, GBP). Admin news se pehle (1-2 din ya 1 ghanta pehle) Gold/BTC ki BUY ya SELL side prediction bana sakta hai; members ko woh sirf admin ke Publish karne ke baad nazar aati hai. Admin apni news khud bhi upload kar sakta hai (neeche "Apni News Upload Karein") — apna data/analysis likh kar Gold BUY ya SELL ki apni call members ko de sakta hai.</p></div><span class="chip">NEWS</span></div>
@@ -578,7 +614,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
    <div class="sectionhead"><div><h3>🔒 Security (Admin)</h3><p class="muted">Website ki asal security Firebase Firestore Rules se hoti hai. Neeche ready-made Rules hain — Copy karke Firebase Console &gt; Firestore Database &gt; Rules mein paste karke Publish kar dein.</p></div><span class="chip">ADMIN ONLY</span></div>
    <p class="muted"><strong>Security checklist:</strong></p>
    <ul class="muted" style="margin:6px 0 12px;padding-left:18px;line-height:1.7">
-    <li>☐ Neeche wali Firestore Rules Firebase Console mein Publish ki hain (sab se zaroori).</li>
+    <li>☐ Neeche wali Firestore Rules Firebase Console mein Publish ki hain (sab se zaroori). Membership expiry/payment wala update aane ke baad Rules <strong>dobara</strong> Publish karein — nayi Rules mein expired member ka signal access band hai aur membership fields sirf admin likh sakta hai.</li>
     <li>☐ Admin account ka password mazboot hai (kam az kam 8 characters, kisi aur jagah istemal na ho).</li>
     <li>☐ Google / Firebase account par 2-Step Verification (2FA) ON hai.</li>
     <li>☐ Sirf bharosay walay members Approve kiye hain; shak ho to Block kar dein.</li>
@@ -634,7 +670,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
 <div class="notice"><strong>Important:</strong> This website automatically activates Buy Limit / Sell Limit orders when live price reaches the limit entry, and detects TP1, TP2, TP3, TP4 and SL hits from live market prices while the admin or any approved member page is open — jo bhi online hoga, usi ke mobile se TP/SL mark ho jayega. Agar sab offline hon aur us doran TP/SL hit ho jaye, to admin ya koi approved member ke wapas online aate hi website pichli M1 candles check karke woh hit khud mark kar deti hai (hit ka asal time bhi likha hota hai) — koi SL/TP chhupaya nahi jata. Pending limit signals wait for entry (SMC limits expire after 12 hours if entry is not hit). TP1 hit ho jaye to woh trade WINNING trade hai — baad mein SL ya break-even par close ho jaye to bhi Winning Trades mein rahegi, Losing Trades mein kabhi nahi jayegi. Live prices may differ slightly from your broker, so always confirm on your own chart before trading. <span id="dataNotice">Your account view is protected by Firestore rules.</span></div>
 <div class="notice"><button class="btn secondary small" id="signOutBtn">Sign Out</button> <span id="roleLabel" class="muted"></span></div>
 </main></div>
-<footer>© Suleman Trade Pro · Version 1.00 · Trade journal with live prices and automatic TP/SL tracking</footer>
+<footer>© Suleman Trade Pro · Version 1.04 · Trade journal with live prices and automatic TP/SL tracking</footer>
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
@@ -666,6 +702,7 @@ const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestor
 setPersistence(auth, browserLocalPersistence).catch(()=>{});
 const $ = id => document.getElementById(id);
 let trades = [], members = [], currentUser = null, isAdmin = false, isApproved = false, currentUserName = '', lastLoginText = '';
+let currentMembership = null, membershipExpired = false;
 const weakeningIds = new Set();
 /* ---------- Presence (online) + Seen tracking ----------
    Admin ko pata chale: konsa member kab online tha, aur signal/news
@@ -804,13 +841,86 @@ async function loadWhatsAppChannel(){
   try{
     const snap=await getDoc(doc(db,'settings','app'));
     if(snap.exists()){
+      applyFreeTrialSettings(snap.data());
       const v=String(snap.data().whatsappChannel||'').trim();
       whatsappChannelLink=v;
       try{if(v)localStorage.setItem('stpWhatsappChannel',v);else localStorage.removeItem('stpWhatsappChannel');}catch(e){}
     }
   }catch(e){/* Firestore rules may not cover settings yet — localStorage fallback stays */}
   renderWhatsAppChannel();
+  startServerAutoSync();
 }
+
+/* ---------- Server Auto Signal control (admin) ----------
+   Mode Firestore settings/app mein save hota hai (serverAutoMode:
+   off/test/live, default off). Server har minute check karke apni
+   aakhri check ka waqt aur result wahi likhta hai, jo admin ko yahan
+   nazar aata hai. Server Live ho to browser Auto Signals band rehta
+   hai taake duplicate signal na bane. */
+let serverAutoMode='off',serverAutoSyncStarted=false;
+function renderServerAuto(){
+  const btns=document.querySelectorAll('[data-server-auto]');
+  btns.forEach(b=>{
+    const active=b.dataset.serverAuto===serverAutoMode;
+    b.disabled=!(isAdmin&&currentUser);
+    b.className='btn '+(active?'':'secondary');
+    b.style.marginTop='0';
+    b.textContent=(b.dataset.serverAuto==='off'?'Off':b.dataset.serverAuto==='test'?'Test':'Live')+(active?' ●':'');
+  });
+  const st=$('serverAutoStatus');
+  if(st&&!st.dataset.serverResult){
+    st.textContent='Server Auto Signal: '+(serverAutoMode==='off'?'Off':serverAutoMode==='test'?'Test mode — server check karega, signal publish nahi karega':'LIVE — server khud signal dega, data band ho tab bhi')
+      +'. Setup guide: SERVER-AUTO-SIGNAL-SETUP-URDU.md';
+  }
+  if(serverAutoMode==='live'&&typeof autoSignalsOn!=='undefined'&&autoSignalsOn){
+    autoSignalsOn=false;
+    try{localStorage.setItem('stpAutoSignals','0');}catch(e){}
+    if(typeof updateAutoToggle==='function')updateAutoToggle();
+    const as=$('autoSignalStatus');
+    if(as)as.textContent='Browser Auto Signals band kar diye gaye hain kyunke Server Auto Signal LIVE hai — duplicate signal rokne ke liye ek hi system chalega.';
+  }
+}
+function applyServerAutoSettings(data){
+  if(!data)return;
+  const mode=String(data.serverAutoMode||'off');
+  serverAutoMode=['off','test','live'].includes(mode)?mode:'off';
+  const st=$('serverAutoStatus');
+  if(st&&data.serverAutoLastResult){
+    const when=Number(data.serverAutoLastCheckAtMs)?fmtPkTime(Number(data.serverAutoLastCheckAtMs))+' (Pakistan)':'';
+    st.dataset.serverResult='1';
+    st.textContent='🖥 Server Auto Signal: '+(serverAutoMode==='off'?'Off':serverAutoMode==='test'?'Test':'LIVE')
+      +' · Aakhri server check: '+(when||'abhi nahi hua')
+      +' · Result: '+String(data.serverAutoLastResult);
+  }
+  renderServerAuto();
+}
+function startServerAutoSync(){
+  if(serverAutoSyncStarted||!currentUser)return;
+  serverAutoSyncStarted=true;
+  try{
+    onSnapshot(doc(db,'settings','app'),snap=>{
+      if(snap.exists()){applyServerAutoSettings(snap.data());applyFreeTrialSettings(snap.data());}
+    },()=>{});
+  }catch(e){}
+  renderServerAuto();
+}
+document.querySelectorAll('[data-server-auto]').forEach(b=>{
+  b.addEventListener('click',async()=>{
+    if(!isAdmin||!currentUser){alert('Admin only');return;}
+    const mode=b.dataset.serverAuto;
+    if(mode==='live'&&!confirm('Server Auto Signal LIVE kar dein? Server khud signal publish karega, chahe aap ka data band ho. Pehle Test mode mein dekh lena behtar hai.'))return;
+    try{
+      await setDoc(doc(db,'settings','app'),
+        {serverAutoMode:mode,serverAutoModeUpdatedAtMs:Date.now(),updatedBy:currentUser.uid},{merge:true});
+      serverAutoMode=mode;
+      const st=$('serverAutoStatus');if(st)delete st.dataset.serverResult;
+      renderServerAuto();
+      if(st)st.textContent='Server Auto Signal '+(mode==='off'?'Off':mode==='test'?'Test mode ON — server har minute check karega, result yahan aayega, signal publish nahi hoga':'LIVE ON — server har minute check karega aur sakht gate pass ho to signal publish karke notification bhejega')+'.';
+    }catch(e){
+      alert('Server Auto mode save nahi ho saka: '+e.message+' — Firestore Rules publish hain ya nahi, check karein (Settings > Security).');
+    }
+  });
+});
 
 function msg(t){ $('authMessage').textContent = t; }
 function esc(s){ return String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -822,6 +932,216 @@ function safeImageSrc(v){
 }
 function num(v){ return v===null || v===undefined || v==='' ? null : Number(v); }
 function fmt(v){ return v===null || v===undefined ? '—' : Number(v).toLocaleString(undefined,{maximumFractionDigits:5}); }
+
+/* ---------- Membership expiry + payment ----------
+   Plans: Free Trial (din admin setting se, default 7, Rs 0), Monthly Rs 3,000, 3 Months Rs 7,500.
+   Admin Members card se plan/payment save karta hai; expiry auto banti hai
+   (renewal baqi expiry se aage barhta hai). Expiry set ho aur guzar jaye
+   to member ko full signals/notifications band — sirf public stats.
+   Jin purane members ki expiry set nahi, un ki access band nahi hoti.
+   Membership fields sirf admin likh sakta hai (Firestore Rules). */
+const MEMBERSHIP_PLANS={
+  trial:{label:'Trial — free',amount:0,days:7,months:0},
+  monthly:{label:'Monthly — Rs 3,000',amount:3000,days:0,months:1},
+  quarterly:{label:'3 Months — Rs 7,500',amount:7500,days:0,months:3}
+};
+const MEMBERSHIP_METHODS=['Easypaisa','JazzCash','Bank','Cash','Other'];
+/* Membership payment details (sirf logged-in members ko dikhti hain). */
+const PAYMENT_DETAILS={method:'Easypaisa',accountName:'Abid Ali Khan',number:'0347-9255933'};
+/* Free Trial setting: admin Members hisse se ON/OFF aur din (1-90,
+   default 7) tay karta hai; Firestore settings/app mein save hoti hai
+   (freeTrialEnabled / freeTrialDays). Sirf admin badal sakta hai
+   (Firestore Rules: settings write sirf admin). OFF ho to naya trial
+   nahi milta aur member ko peshkash nazar nahi aati, lekin chal raha
+   trial band nahi hota. */
+let freeTrialEnabled=true,freeTrialDays=7;
+function clampTrialDays(v){
+  const n=Math.round(Number(v));
+  return Number.isFinite(n)?Math.min(90,Math.max(1,n)):7;
+}
+function trialPlanLabel(days){return 'Trial ('+clampTrialDays(days)+' din) free';}
+function renderFreeTrialControl(){
+  const state=$('trialControlState'),on=$('trialOnBtn'),off=$('trialOffBtn'),inp=$('trialDaysInput');
+  if(state)state.textContent=freeTrialEnabled
+    ?'Free Trial ON hai — naya trial '+freeTrialDays+' din ka milega (Rs 0).'
+    :'Free Trial OFF hai — naya trial nahi milega, member ko sirf paid plans nazar aayenge. Chal rahe trial band nahi honge.';
+  if(on){on.className='btn small'+(freeTrialEnabled?'':' secondary');on.textContent='Free Trial ON'+(freeTrialEnabled?' ●':'');}
+  if(off){off.className='btn small'+(freeTrialEnabled?' secondary':'');off.textContent='Free Trial OFF (rokein)'+(freeTrialEnabled?'':' ●');}
+  if(inp&&document.activeElement!==inp)inp.value=freeTrialDays;
+  // Member cards mein trial option ki halat bhi taaza kar do (bina poora
+  // list dobara banaye, taake admin ke likhe hue form na mitein).
+  document.querySelectorAll('select.mem-plan option[value="trial"]').forEach(o=>{
+    o.disabled=!freeTrialEnabled;
+    o.textContent='Trial — '+freeTrialDays+' din free (Rs 0)'+(freeTrialEnabled?'':' — band hai');
+  });
+  document.querySelectorAll('.mem-trial-days').forEach(i=>{
+    if(document.activeElement!==i&&!i.dataset.touched)i.value=freeTrialDays;
+  });
+}
+function applyFreeTrialSettings(data){
+  if(!data)return;
+  if(data.freeTrialEnabled!==undefined)freeTrialEnabled=data.freeTrialEnabled!==false;
+  if(data.freeTrialDays!==undefined)freeTrialDays=clampTrialDays(data.freeTrialDays);
+  renderFreeTrialControl();
+  if(typeof renderMembershipCard==='function')renderMembershipCard();
+}
+async function saveFreeTrialSetting(patch,okText){
+  const m=$('trialControlMsg');
+  if(!currentUser||!isAdmin){if(m){m.textContent='Sirf admin Free Trial setting badal sakta hai.';m.style.color='#ffb0b5';}return;}
+  try{
+    await setDoc(doc(db,'settings','app'),
+      {...patch,freeTrialUpdatedAtMs:Date.now(),updatedBy:currentUser.uid},{merge:true});
+    if(patch.freeTrialEnabled!==undefined)freeTrialEnabled=patch.freeTrialEnabled;
+    if(patch.freeTrialDays!==undefined)freeTrialDays=clampTrialDays(patch.freeTrialDays);
+    renderFreeTrialControl();
+    if(typeof renderMembershipCard==='function')renderMembershipCard();
+    if(m){m.textContent=okText;m.style.color='#79e0bd';}
+  }catch(e){
+    if(m){m.textContent='Setting save nahi hui: '+e.message+' — Firestore Rules publish hain ya nahi, check karein (Settings > Security).';m.style.color='#ffb0b5';}
+  }
+}
+if($('trialOnBtn'))$('trialOnBtn').addEventListener('click',()=>{
+  saveFreeTrialSetting({freeTrialEnabled:true},'Free Trial ON ho gaya hai — naya trial '+freeTrialDays+' din ka milega.');
+});
+if($('trialOffBtn'))$('trialOffBtn').addEventListener('click',()=>{
+  if(!confirm('Free Trial OFF kar dein?\nNaya trial nahi milega aur member ko trial ki peshkash nazar nahi aayegi.\nJin ka trial pehle se chal raha hai, un ka trial band nahi hoga.'))return;
+  saveFreeTrialSetting({freeTrialEnabled:false},'Free Trial OFF ho gaya hai — naya trial band hai, chal rahe trial chalte rahenge.');
+});
+if($('trialSaveBtn'))$('trialSaveBtn').addEventListener('click',()=>{
+  const inp=$('trialDaysInput');
+  const days=clampTrialDays(inp?inp.value:7);
+  if(inp)inp.value=days;
+  saveFreeTrialSetting({freeTrialDays:days},'Trial din save ho gaye hain — ab naya free trial '+days+' din ka milega.');
+});
+function paymentBoxHtml(){
+  return '<div class="mem-pay" style="margin:10px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px">'
+    +'<strong>💳 Membership fees yahan bhejein</strong>'
+    +'<br>'+esc(PAYMENT_DETAILS.method)+' — Account name: <strong>'+esc(PAYMENT_DETAILS.accountName)+'</strong>'
+    +'<br>Number: <strong>'+esc(PAYMENT_DETAILS.number)+'</strong> '
+    +'<button type="button" class="btn secondary small" data-copy-payment style="margin-top:0">Copy number</button>'
+    +'<br><span class="muted">'+(freeTrialEnabled?'Trial '+freeTrialDays+' din free · ':'')+'Monthly Rs 3,000 · 3 Months Rs 7,500. Fees is number par bhejein, phir neeche app mein hi payment screenshot upload karke "Payment bhej di hai" dabayein — admin check karke approve karega to membership chal jayegi.</span></div>';
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-copy-payment]');if(!b)return;
+  try{await navigator.clipboard.writeText(PAYMENT_DETAILS.number.replace(/-/g,''));
+    b.textContent='Copy ho gaya ✓';setTimeout(()=>{b.textContent='Copy number';},2000);
+  }catch(err){b.textContent=PAYMENT_DETAILS.number;}
+});
+function addMonthsMs(ms,months){
+  const d=new Date(ms), day=d.getDate();
+  d.setDate(1); d.setMonth(d.getMonth()+months);
+  const lastDay=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
+  d.setDate(Math.min(day,lastDay));
+  return d.getTime();
+}
+function computeMembershipExpiry(currentExpiryMs,planKey,nowMs,trialDays){
+  const plan=MEMBERSHIP_PLANS[planKey]||MEMBERSHIP_PLANS.monthly;
+  const now=nowMs||Date.now();
+  const base=(currentExpiryMs&&currentExpiryMs>now)?currentExpiryMs:now;
+  if(planKey==='trial')return base+clampTrialDays(trialDays===undefined?freeTrialDays:trialDays)*86400000;
+  return plan.months?addMonthsMs(base,plan.months):base+plan.days*86400000;
+}
+function membershipInfo(m,nowMs){
+  const now=nowMs||Date.now();
+  const expiryMs=m?(Number(m.membershipExpiresAtMs)||tsMs(m.membershipExpiresAt)||0):0;
+  const planKey=m&&MEMBERSHIP_PLANS[m.membershipPlan]?m.membershipPlan:'';
+  const daysLeft=expiryMs?Math.ceil((expiryMs-now)/86400000):null;
+  let status='unset',badge='Expiry set nahi',badgeClass='cancelled';
+  if(expiryMs&&expiryMs<=now){status='expired';badge='Expired';badgeClass='loss';}
+  else if(expiryMs&&daysLeft<=2){status='expiring';badge='Expiring soon';badgeClass='pending';}
+  else if(expiryMs&&planKey==='trial'){status='trial';badge='Trial';badgeClass='open';}
+  else if(expiryMs){status='active';badge='Active';badgeClass='win';}
+  const paidAtMs0=m?(Number(m.membershipPaidAtMs)||tsMs(m.membershipPaidAt)||0):0;
+  const trialDays=planKey==='trial'
+    ?(Number(m&&m.membershipTrialDays)>0?clampTrialDays(m.membershipTrialDays)
+      :(paidAtMs0&&expiryMs>paidAtMs0?clampTrialDays(Math.round((expiryMs-paidAtMs0)/86400000)):freeTrialDays))
+    :null;
+  return {expiryMs,planKey,trialDays,
+    planLabel:planKey==='trial'?trialPlanLabel(trialDays):(planKey?MEMBERSHIP_PLANS[planKey].label:'—'),
+    amount:m&&m.membershipAmount!==undefined&&m.membershipAmount!==null?Number(m.membershipAmount):null,
+    method:(m&&m.membershipMethod)||'',note:(m&&m.membershipNote)||'',
+    paidAtMs:m?(Number(m.membershipPaidAtMs)||tsMs(m.membershipPaidAt)||0):0,
+    daysLeft,status,badge,badgeClass,expired:status==='expired'};
+}
+function fmtRs(n){return 'Rs '+Number(n||0).toLocaleString('en-PK');}
+function paymentsOf(m){
+  const hist=Array.isArray(m&&m.paymentHistory)?m.paymentHistory.filter(x=>x&&typeof x==='object'):[];
+  if(hist.length)return hist.slice().sort((a,b)=>(Number(b.paidAtMs)||0)-(Number(a.paidAtMs)||0));
+  const info=membershipInfo(m);
+  if(info.paidAtMs&&(info.amount!==null||info.planKey))
+    return [{plan:info.planKey,amount:info.amount||0,method:info.method,note:info.note,paidAtMs:info.paidAtMs,expiryAfterMs:info.expiryMs}];
+  return [];
+}
+function pkYearMonth(ms){
+  try{
+    const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Karachi',year:'numeric',month:'2-digit'}).formatToParts(new Date(ms));
+    const y=parts.find(x=>x.type==='year').value, mo=parts.find(x=>x.type==='month').value;
+    return y+'-'+mo;
+  }catch(e){const d=new Date(ms);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');}
+}
+function memDateTimeLocalValue(ms){
+  if(!ms)return '';
+  const d=new Date(ms),pad=n=>String(n).padStart(2,'0');
+  return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes());
+}
+function membershipCurrentlyExpired(){
+  return !isAdmin&&!!currentUser&&membershipInfo(currentMembership).expired;
+}
+function renderMembershipCard(){
+  const card=$('membershipCard'),body=$('membershipCardBody'),badge=$('membershipBadge');
+  if(!card||!body)return;
+  const payCard=$('paymentUploadCard');
+  if(!currentUser||isAdmin){card.classList.add('hidden');if(payCard)payCard.classList.add('hidden');return;}
+  if(payCard)payCard.classList.remove('hidden');
+  startMyPaymentRequestsSync();
+  const info=membershipInfo(currentMembership);
+  card.classList.remove('hidden');
+  card.classList.toggle('expired',info.expired);
+  if(badge)badge.textContent=info.badge.toUpperCase();
+  const renew=paymentBoxHtml();
+  if(info.status==='unset'){
+    body.innerHTML='<p class="muted" style="margin:6px 0 0">Aap ki membership expiry abhi set nahi hai — aap ki access abhi chal rahi hai. Expiry set hone par woh date yahan nazar aayegi.</p>'+renew;
+    return;
+  }
+  const daysText=info.expired?'Membership khatam ho chuki hai'
+    :(info.daysLeft<=0?'Aaj aakhri din hai':info.daysLeft+' din baqi');
+  body.innerHTML='<p style="margin:6px 0 0"><strong>Plan:</strong> '+esc(info.planLabel)
+    +'<br><strong>Expiry:</strong> '+esc(fmtPkTime(info.expiryMs))
+    +'<br><strong>'+esc(daysText)+'</strong>'
+    +(info.paidAtMs?'<br><span class="muted">Aakhri payment: '+esc(fmtRs(info.amount||0))+(info.method?' · '+esc(info.method):'')+' · '+esc(fmtPkTime(info.paidAtMs))+'</span>':'')
+    +'</p>'
+    +(info.expired?'<p class="mem-msg" style="color:#ffb3ba;margin:8px 0 0">Membership expired hai — full signals band hain, sirf public stats nazar aayenge. Renew karein taake signals dobara milen.</p>':'')
+    +(info.status==='expiring'?'<p class="mem-msg" style="color:#ffe9a8;margin:8px 0 0">Membership jald khatam hone wali hai — waqt par renew kar lein taake signals band na hon.</p>':'')
+    +renew;
+}
+function renderMembershipSummary(){
+  const host=$('membershipSummary');
+  if(!host)return;
+  if(!isAdmin){host.innerHTML='';return;}
+  const now=Date.now(), thisMonth=pkYearMonth(now);
+  let activePaid=0,trial=0,expiring=0,expired=0,collection=0;
+  for(const m of members){
+    const info=membershipInfo(m,now);
+    if(info.status==='expired')expired++;
+    else if(info.expiryMs&&info.expiryMs>now){
+      if(info.planKey==='trial')trial++;else activePaid++;
+      if(info.daysLeft<=2)expiring++;
+    }
+    for(const pay of paymentsOf(m)){
+      const at=Number(pay.paidAtMs)||0;
+      if(at&&pkYearMonth(at)===thisMonth)collection+=Number(pay.amount)||0;
+    }
+  }
+  const box=(label,value)=>'<div class="mem-sum-box"><small>'+label+'</small><strong>'+value+'</strong></div>';
+  host.innerHTML='<div class="mem-summary">'
+    +box('Active paid members',activePaid)
+    +box('Trial members',trial)
+    +box('2 din mein expire',expiring)
+    +box('Expired members',expired)
+    +box('Is mahine ki collection',esc(fmtRs(collection)))
+    +'</div>';
+}
+
 function rrFor(t,tp){ const risk=Math.abs(t.entry-t.sl), reward=Math.abs(tp-t.entry); return risk>0 ? reward/risk : null; }
 function switchTab(tab){
   if(tab==='add' && !isAdmin) return;
@@ -840,7 +1160,7 @@ function closeDrawer(){
   d.setAttribute('aria-hidden','true');const mb=$('menuBtn');if(mb)mb.setAttribute('aria-expanded','false');
 }
 function updateMenuAccount(){
-  const role=isAdmin?'ADMIN':isApproved?'APPROVED MEMBER':'PENDING MEMBER';
+  const role=isAdmin?'ADMIN':membershipExpired?'MEMBERSHIP EXPIRED':isApproved?'APPROVED MEMBER':'PENDING MEMBER';
   $('menuAccountName').textContent=currentUserName||(isAdmin?'Admin':'Member');
   $('menuAccountEmail').textContent=currentUser?(currentUser.email||''):'';
   $('menuAccountRole').textContent=role;
@@ -909,9 +1229,14 @@ function firestoreRulesText(){
 "    function isAdmin() { return isSignedIn() && request.auth.uid == '" + ADMIN_UID + "'; }",
 "    function myData() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }",
 "    function isApproved() {",
+"      // Approved + blocked nahi + membership expiry guzri nahi honi chahiye.",
+"      // Jin purane members ki expiry set nahi, un ki access chalti rahegi.",
 "      return isAdmin() || (isSignedIn()",
 "        && exists(/databases/$(database)/documents/users/$(request.auth.uid))",
-"        && myData().approved == true && myData().blocked != true);",
+"        && myData().approved == true && myData().blocked != true",
+"        && (!('membershipExpiresAtMs' in myData())",
+"            || myData().membershipExpiresAtMs == null",
+"            || myData().membershipExpiresAtMs > request.time.toMillis()));",
 "    }",
 "    function onlyFields(fields) {",
 "      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);",
@@ -924,8 +1249,14 @@ function firestoreRulesText(){
 "      // Naya account: sirf pending halat mein ban sakta hai (khud ko approve nahi kar sakta).",
 "      allow create: if isAdmin() || (isSignedIn() && request.auth.uid == uid",
 "        && request.resource.data.approved == false",
-"        && request.resource.data.blocked == false);",
+"        && request.resource.data.blocked == false",
+"        // Membership/payment fields member khud nahi bana sakta — sirf admin.",
+"        && !request.resource.data.keys().hasAny(['membershipPlan','membershipAmount',",
+"             'membershipMethod','membershipNote','membershipPaidAtMs',",
+"             'membershipExpiresAtMs','membershipTrialDays','trialStoppedAtMs',",
+"             'paymentHistory']));",
 "      // Member sirf apni online/last-login/notification fields badal sakta hai.",
+"      // Membership expiry/payment sirf admin badal sakta hai (member khud expiry nahi barha sakta).",
 "      allow update: if isAdmin() || (isSignedIn() && request.auth.uid == uid",
 "        && onlyFields(['online','lastOnlineAt','lastLoginAt','fcmTokens']));",
 "      allow delete: if isAdmin();",
@@ -951,7 +1282,26 @@ function firestoreRulesText(){
 "        && onlyFields(['seenBy','seenNames']));",
 "    }",
 "",
-"    // Settings (WhatsApp Channel link): sab logged-in parh sakte hain, sirf admin badal sakta hai.",
+"    // Payment requests: member sirf apni request bana/parh sakta hai, status",
+"    // hamesha pending se shuru hoga — khud approve nahi kar sakta.",
+"    // Approve/reject aur membership activate sirf admin karta hai.",
+"    match /paymentRequests/{id} {",
+"      allow read: if isAdmin() || (isSignedIn() && resource.data.uid == request.auth.uid);",
+"      allow create: if isSignedIn()",
+"        && request.resource.data.uid == request.auth.uid",
+"        && request.resource.data.status == 'pending'",
+"        && request.resource.data.method == 'Easypaisa'",
+"        && ((request.resource.data.plan == 'monthly' && request.resource.data.amount == 3000)",
+"            || (request.resource.data.plan == 'quarterly' && request.resource.data.amount == 7500))",
+"        && request.resource.data.screenshot is string",
+"        && request.resource.data.screenshot.size() < 900000",
+"        && request.resource.data.keys().hasOnly(['uid','name','email','whatsapp',",
+"             'plan','amount','method','screenshot','status','createdAt','createdAtMs']);",
+"      allow update, delete: if isAdmin();",
+"    }",
+"",
+"    // Settings (WhatsApp Channel link, Free Trial ON/OFF aur trial din, Server Auto mode):",
+"    // sab logged-in parh sakte hain, sirf admin badal sakta hai.",
 "    match /settings/{id} {",
 "      allow read: if isSignedIn();",
 "      allow write: if isAdmin();",
@@ -1163,14 +1513,15 @@ function render(){
   $('liveSignalList').innerHTML=liveOpen.length
     ? liveOpen.slice().reverse().map(tradeMarkup).join('')
     : '<div class="empty">No live signal right now.</div>';
+  renderMembershipCard();
   updateMenuAccount();
   listInto('recent',trades.slice(-5));
   listInto('winsList',trades.filter(isWinTrade));
   listInto('lossesList',trades.filter(isLossTrade));
   listInto('allList',trades);
   if(typeof updateTradeLivePrices==='function')updateTradeLivePrices();
-  $('roleLabel').textContent=isAdmin?'Admin access':(isApproved?'Approved member · Full signals':'Pending member');
-  $('accountStatus').textContent=isAdmin?'ADMIN':(isApproved?'APPROVED MEMBER':'PENDING');
+  $('roleLabel').textContent=isAdmin?'Admin access':membershipExpired?'Membership expired · Renew karein':(isApproved?'Approved member · Full signals':'Pending member');
+  $('accountStatus').textContent=isAdmin?'ADMIN':membershipExpired?'EXPIRED':(isApproved?'APPROVED MEMBER':'PENDING');
   $('totalStat').classList.toggle('hidden',!isAdmin&&!isApproved); document.querySelectorAll('.tab[data-tab="wins"],.tab[data-tab="losses"],.tab[data-tab="all"]').forEach(b=>b.classList.toggle('hidden',!isAdmin&&!isApproved)); $('addTab').classList.toggle('hidden',!isAdmin); $('smcCard').classList.toggle('hidden',!isAdmin);
   $('membersTab').classList.toggle('hidden',!isAdmin);
   $('adminRegistrationAlert').classList.toggle('hidden',!isAdmin);
@@ -1208,6 +1559,7 @@ function showTradeToast(t){
   setTimeout(()=>el.remove(),12000);
 }
 function notifyNewTrade(t){
+  if(membershipCurrentlyExpired())return;
   showTradeToast(t);
   if('Notification' in window&&Notification.permission==='granted'){
     try{
@@ -1262,14 +1614,18 @@ async function loadPublicStats(){
   $('lossCount').textContent=Number(s.losses||0);
   $('winRate').textContent=(Number(s.wins||0)+Number(s.losses||0)>0?Number(s.winRate||0)+'%':'—');
   $('openStat').classList.add('hidden'); $('avgRRBox').classList.add('hidden'); $('goldPipsBox').classList.add('hidden'); $('otherPipsBox').classList.add('hidden');
-  $('liveSignalList').innerHTML='<div class="empty">Approve access to view live signals.</div>';
+  $('liveSignalList').innerHTML=(membershipExpired
+    ?'<div class="empty">Membership expired hai — full signals band hain. Fees bhej kar renew karein, phir signals dobara milenge.</div>'
+    :'<div class="empty">Aap ki membership abhi activate nahi hui. Fees bhej kar neeche app mein payment screenshot upload karein — admin approve karega to live signals nazar aayenge.</div>')
+    +paymentBoxHtml();
+  renderMembershipCard();
   updateMenuAccount();
-  $('recent').innerHTML='<div class="empty">Approve access to view complete trade details.</div>';
+  $('recent').innerHTML=membershipExpired?'<div class="empty">Membership expired hai — renew karein, phir complete trade details nazar aayengi. Public stats upar nazar aa rahe hain.</div>':'<div class="empty">Approve access to view complete trade details.</div>';
   $('winsList').innerHTML='<div class="empty">Available after approval.</div>';
   $('lossesList').innerHTML='<div class="empty">Available after approval.</div>';
   $('allList').innerHTML='<div class="empty">Available after approval.</div>';
-  $('roleLabel').textContent='Pending approval · Statistics only';
-  $('accountStatus').textContent='PENDING';
+  $('roleLabel').textContent=membershipExpired?'Membership expired · Statistics only — renew karein':'Pending approval · Statistics only';
+  $('accountStatus').textContent=membershipExpired?'EXPIRED':'PENDING';
   $('addTab').classList.add('hidden'); $('smcCard').classList.add('hidden'); $('membersTab').classList.add('hidden'); document.querySelectorAll('.tab[data-tab="wins"],.tab[data-tab="losses"],.tab[data-tab="all"]').forEach(b=>b.classList.add('hidden')); document.querySelectorAll('.tab[data-tab="overview"]').forEach(b=>b.classList.remove('hidden')); $('totalStat').classList.add('hidden');
   $('clearAll').classList.add('hidden');
 }
@@ -1283,6 +1639,8 @@ async function loadMembers(){
   $('adminRegistrationAlert').classList.remove('hidden');
   $('pendingSummary').textContent=pending.length ? pending.length+' new account(s) are waiting for your review.' : 'No pending registrations. All caught up.';
   const host=$('membersList');
+  renderMembershipSummary();
+  loadPaymentRequests();
   if(!members.length){host.innerHTML='<div class="empty">No member accounts found.</div>';return;}
   const nowMs=Date.now();
   const lastSeenOf=uid=>{
@@ -1304,7 +1662,37 @@ async function loadMembers(){
     const seenLine=(ls.sig||ls.news)
       ?`<div class="muted">👁 Aakhri signal dekha: ${ls.sig?esc(fmtPkTime(ls.sig)):'—'} · Aakhri news dekhi: ${ls.news?esc(fmtPkTime(ls.news)):'—'}</div>`
       :'<div class="muted">👁 Abhi tak koi signal/news nahi dekha</div>';
-    return `<article class="trade"><div class="trade-top"><div><strong>${esc(m.fullName||'Name not provided')}</strong><div class="${isMemberOnline(m,nowMs)?'online-dot':'offline-dot'}">${esc(presenceLabel(m,nowMs))}</div>${seenLine}<div class="muted">${esc(m.email||'No email')}</div><div class="muted">Nationality: ${esc(m.nationality||'—')}</div><div class="muted">WhatsApp: ${esc(m.whatsappCountryCode?(m.whatsappCountryCode+' '+(m.whatsappNumber||'—')):(m.whatsappNumber?('+'+String(m.whatsappNumber).replace(/^\+/,'') ):'—'))}</div><div class="muted">Registered: ${m.createdAt?.toDate ? esc(m.createdAt.toDate().toLocaleString()) : 'Time unavailable'}</div><div class="muted">UID: ${esc(m.uid)}</div></div><span class="badge ${blocked?'loss':approved?'win':'open'}">${state}</span></div><div class="actions">${!approved||blocked?`<button class="btn small" data-member-action="approve" data-uid="${esc(m.uid)}">Approve</button>`:''}${approved&&!blocked?`<button class="btn secondary small" data-member-action="pending" data-uid="${esc(m.uid)}">Revoke access</button>`:''}${!blocked?`<button class="btn danger small" data-member-action="block" data-uid="${esc(m.uid)}">Block</button>`:`<button class="btn small" data-member-action="unblock" data-uid="${esc(m.uid)}">Unblock</button>`}<button class="btn danger small" data-member-action="delete" data-uid="${esc(m.uid)}">Delete member</button></div></article>`;
+    const mem=membershipInfo(m,nowMs);
+    const memBadge=`<span class="badge ${mem.badgeClass}">${esc(mem.badge)}</span>`;
+    const pays=paymentsOf(m);
+    const memHistory=pays.length
+      ?`<details class="mem-history"><summary>Payment history (${pays.length}) — dekhne ke liye tap karein</summary><ul>${pays.slice(0,10).map(pay=>`<li>${esc(fmtPkTime(Number(pay.paidAtMs)||0))} · ${esc(pay.plan==='trial'?trialPlanLabel(pay.trialDays||freeTrialDays):(MEMBERSHIP_PLANS[pay.plan]?MEMBERSHIP_PLANS[pay.plan].label:(pay.plan||'Payment')))} · ${esc(fmtRs(pay.amount||0))}${pay.method?' · '+esc(pay.method):''}${pay.note?' · '+esc(pay.note):''}${pay.expiryAfterMs?'<br><span class="muted">Expiry is payment ke baad: '+esc(fmtPkTime(Number(pay.expiryAfterMs)))+'</span>':''}</li>`).join('')}</ul></details>`
+      :'<div class="muted">Payment history: abhi koi payment record nahi.</div>';
+    const memHtml=`<div class="mem-box"><strong>🎫 Membership</strong> ${memBadge}
+      <div class="muted">Plan: ${esc(mem.planLabel)}${mem.amount!==null?' · Payment: '+esc(fmtRs(mem.amount)):''}${mem.method?' · Method: '+esc(mem.method):''}</div>
+      <div class="muted">Payment date: ${mem.paidAtMs?esc(fmtPkTime(mem.paidAtMs)):'—'}${mem.note?' · Note: '+esc(mem.note):''}</div>
+      <div class="muted">Expiry: ${mem.expiryMs?esc(fmtPkTime(mem.expiryMs)):'set nahi (access chal rahi hai)'}${mem.expiryMs?(mem.expired?' · <strong style="color:#ffb3ba">Expired — signals band hain</strong>':' · <strong>'+mem.daysLeft+' din baqi</strong>'):''}</div>
+      ${memHistory}
+      <div class="mem-form">
+        <div><label>Plan</label><select class="mem-plan" data-uid="${esc(m.uid)}">
+          <option value="trial"${mem.planKey==='trial'?' selected':''}${freeTrialEnabled?'':' disabled'}>Trial — ${freeTrialDays} din free (Rs 0)${freeTrialEnabled?'':' — band hai'}</option>
+          <option value="monthly"${mem.planKey==='monthly'||!mem.planKey?' selected':''}>Monthly — Rs 3,000</option>
+          <option value="quarterly"${mem.planKey==='quarterly'?' selected':''}>3 Months — Rs 7,500</option>
+        </select></div>
+        <div><label>Amount (Rs)</label><input class="mem-amount" type="number" min="0" step="1" value="${mem.planKey?MEMBERSHIP_PLANS[mem.planKey].amount:3000}"></div>
+        <div class="mem-trial-days-wrap" style="display:${mem.planKey==='trial'?'block':'none'}"><label>Trial kitne din (sirf is member ke liye, 1-90)</label><input class="mem-trial-days" type="number" min="1" max="90" step="1" value="${mem.trialDays||freeTrialDays}"></div>
+        <div><label>Payment method</label><select class="mem-method">${MEMBERSHIP_METHODS.map(x=>`<option${x===mem.method?' selected':''}>${x}</option>`).join('')}</select></div>
+        <div><label>Note / reference (optional)</label><input class="mem-note" type="text" maxlength="120" placeholder="Misal: Easypaisa screenshot mila"></div>
+      </div>
+      <div class="actions"><button class="btn small" type="button" data-mem-save data-uid="${esc(m.uid)}">Save payment &amp; activate</button>${mem.planKey==='trial'&&mem.expiryMs&&!mem.expired?`<button class="btn danger small" type="button" data-mem-trial-stop data-uid="${esc(m.uid)}">Trial rokein</button>`:''}</div>
+      <div class="mem-form">
+        <div><label>Expiry date manually badlein (Pakistan time)</label><input class="mem-expiry" type="datetime-local" value="${esc(memDateTimeLocalValue(mem.expiryMs))}"></div>
+      </div>
+      <div class="actions"><button class="btn secondary small" type="button" data-mem-expiry-save data-uid="${esc(m.uid)}">Save expiry date</button>${mem.expiryMs?`<button class="btn secondary small" type="button" data-mem-expiry-clear data-uid="${esc(m.uid)}">Expiry clear karein</button>`:''}</div>
+      <p class="muted mem-result" aria-live="polite" style="margin:6px 0 0"></p>
+    </div>`;
+
+    return `<article class="trade"><div class="trade-top"><div><strong>${esc(m.fullName||'Name not provided')}</strong><div class="${isMemberOnline(m,nowMs)?'online-dot':'offline-dot'}">${esc(presenceLabel(m,nowMs))}</div>${seenLine}<div class="muted">${esc(m.email||'No email')}</div><div class="muted">Nationality: ${esc(m.nationality||'—')}</div><div class="muted">WhatsApp: ${esc(m.whatsappCountryCode?(m.whatsappCountryCode+' '+(m.whatsappNumber||'—')):(m.whatsappNumber?('+'+String(m.whatsappNumber).replace(/^\+/,'') ):'—'))}</div><div class="muted">Registered: ${m.createdAt?.toDate ? esc(m.createdAt.toDate().toLocaleString()) : 'Time unavailable'}</div><div class="muted">UID: ${esc(m.uid)}</div></div><span class="badge ${blocked?'loss':approved?'win':'open'}">${state}</span> ${memBadge}</div>${memHtml}<div class="actions">${!approved||blocked?`<button class="btn small" data-member-action="approve" data-uid="${esc(m.uid)}">Approve</button>`:''}${approved&&!blocked?`<button class="btn secondary small" data-member-action="pending" data-uid="${esc(m.uid)}">Revoke access</button>`:''}${!blocked?`<button class="btn danger small" data-member-action="block" data-uid="${esc(m.uid)}">Block</button>`:`<button class="btn small" data-member-action="unblock" data-uid="${esc(m.uid)}">Unblock</button>`}<button class="btn danger small" data-member-action="delete" data-uid="${esc(m.uid)}">Delete member</button></div></article>`;
   }).join('');
 }
 async function refreshAdmin(){
@@ -1435,7 +1823,7 @@ $('signOutBtn').addEventListener('click',()=>signOutWithPresence());
 if($('settingsSignOutBtn'))$('settingsSignOutBtn').addEventListener('click',()=>signOutWithPresence());
 
 onAuthStateChanged(auth,async user=>{
-  currentUser=user; trades=[]; members=[]; isAdmin=false; isApproved=false;
+  currentUser=user; trades=[]; members=[]; isAdmin=false; isApproved=false; currentMembership=null; membershipExpired=false;
   if(!user){stopPresence(false);presenceUid='';stopTradeListener();renderWhatsAppChannel();currentUserName='';$('menuBtn').classList.add('hidden');closeDrawer();$('authGate').classList.remove('hidden');$('appShell').classList.add('hidden');msg('');return;}
   try{
     isAdmin=user.uid===ADMIN_UID;
@@ -1447,11 +1835,13 @@ onAuthStateChanged(auth,async user=>{
     }
     const ud=usnap.exists()?usnap.data():{};
     currentUserName=ud.fullName||'';
+    currentMembership=ud;
     const prevLoginMs=tsMs(ud.lastLoginAt);
     lastLoginText=prevLoginMs?('Aakhri login (is se pehle): '+fmtPkTime(prevLoginMs)+' (Pakistan)'):'Ye is account ka pehla login record hai.';
     setDoc(uref,{lastLoginAt:serverTimestamp()},{merge:true}).catch(()=>{});
     $('menuBtn').classList.remove('hidden');
-    isApproved=isAdmin || (ud.approved===true && ud.blocked!==true);
+    membershipExpired=!isAdmin && ud.approved===true && ud.blocked!==true && membershipInfo(ud).expired;
+    isApproved=isAdmin || (ud.approved===true && ud.blocked!==true && !membershipInfo(ud).expired);
     if(!isAdmin && ud.blocked===true){
       $('menuBtn').classList.add('hidden');
       $('authGate').classList.remove('hidden');$('appShell').classList.add('hidden');
@@ -1698,7 +2088,7 @@ $('editTradeForm').addEventListener('submit',async e=>{
   }
   if(orig.status==='OPEN'&&v.orderType==='Limit'&&!isLimitOrder(orig)){
     patch.status='PENDING';patch.activatedAt=null;
-    patch.expiresAtMs=orig.source==='smc'?Date.now()+12*60*60*1000:null;
+    patch.expiresAtMs=(orig.source==='smc'||orig.source==='server-auto')?Date.now()+12*60*60*1000:null;
   }
   const btn=$('editSaveBtn');btn.disabled=true;btn.textContent='Saving…';
   try{
@@ -1716,6 +2106,300 @@ document.addEventListener('click',e=>{
   const open=full.classList.toggle('hidden')===false;
   sm.textContent=open?'See less ▴':'See more ▾';
 });
+
+/* ---------- Payment screenshot requests ----------
+   Member fees Easypaisa par bhej kar app mein screenshot upload karta hai.
+   Request Firestore paymentRequests mein pending status se save hoti hai.
+   Admin Members hisse mein dekh kar Approve kare to membership usi plan
+   se activate/renew ho jati hai; Reject par membership nahi chalti.
+   Member khud approve nahi kar sakta (Firestore Rules). */
+let myPayReqSyncStarted=false, adminPayRequests=[];
+function readPaymentScreenshot(file){
+  return new Promise((resolve,reject)=>{
+    if(!file){reject(new Error('Pehle payment screenshot ki picture chunein.'));return;}
+    if(!['image/png','image/jpeg','image/webp'].includes(file.type)){
+      reject(new Error('Sirf PNG, JPG ya WebP picture allowed hai.'));return;}
+    if(file.size>10*1024*1024){reject(new Error('Picture bohat bari hai — 10 MB se chhoti picture choose karein.'));return;}
+    const reader=new FileReader();
+    reader.onerror=()=>reject(new Error('Picture parhi nahi ja saki.'));
+    reader.onload=()=>{
+      const img=new Image();
+      img.onerror=()=>reject(new Error('Picture parhi nahi ja saki.'));
+      img.onload=()=>{
+        // Compress/resize: Firestore doc ki had (1 MB) se neeche rakho.
+        let max=1000,quality=0.72,out='';
+        for(let attempt=0;attempt<5;attempt++){
+          const scale=Math.min(1,max/Math.max(img.width,img.height));
+          const canvas=document.createElement('canvas');
+          canvas.width=Math.max(1,Math.round(img.width*scale));
+          canvas.height=Math.max(1,Math.round(img.height*scale));
+          canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+          out=canvas.toDataURL('image/jpeg',quality);
+          if(out.length<700000)break;
+          max=Math.round(max*0.75);quality=Math.max(0.45,quality-0.1);
+        }
+        if(out.length>=900000){
+          reject(new Error('Screenshot compress karne ke baad bhi bohat bara hai — picture crop karke ya chhoti picture bhej kar dobara try karein.'));
+          return;
+        }
+        resolve(out);
+      };
+      img.src=reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+if($('payScreenshot'))$('payScreenshot').addEventListener('change',()=>{
+  const f=$('payScreenshot').files[0],prev=$('payScreenshotPreview');
+  if(f){prev.src=URL.createObjectURL(f);prev.style.display='block';}
+  else{prev.removeAttribute('src');prev.style.display='none';}
+});
+if($('paySubmitBtn'))$('paySubmitBtn').addEventListener('click',async()=>{
+  const msgEl=$('paySubmitMsg');
+  const say=(t,ok)=>{if(msgEl){msgEl.textContent=t;msgEl.style.color=ok?'#79e0bd':'#ffb0b5';}};
+  if(!currentUser||isAdmin){say('Sirf logged-in member payment request bhej sakta hai.',false);return;}
+  const planKey=$('payPlan').value,plan=MEMBERSHIP_PLANS[planKey];
+  if(!plan||planKey==='trial'){say('Plan chunein: Monthly Rs 3,000 ya 3 Months Rs 7,500.',false);return;}
+  const btn=$('paySubmitBtn');btn.disabled=true;btn.textContent='Bhej raha hai…';
+  try{
+    const screenshot=await readPaymentScreenshot($('payScreenshot').files[0]);
+    const m=currentMembership||{};
+    const whatsapp=m.whatsappCountryCode?(m.whatsappCountryCode+' '+(m.whatsappNumber||''))
+      :(m.whatsappNumber?('+'+String(m.whatsappNumber).replace(/^\+/,'')):'');
+    await addDoc(collection(db,'paymentRequests'),{
+      uid:currentUser.uid,
+      name:currentUserName||m.fullName||'',
+      email:currentUser.email||m.email||'',
+      whatsapp,
+      plan:planKey,amount:plan.amount,method:PAYMENT_DETAILS.method,
+      screenshot,status:'pending',
+      createdAt:serverTimestamp(),createdAtMs:Date.now()
+    });
+    $('payScreenshot').value='';
+    const prev=$('payScreenshotPreview');prev.removeAttribute('src');prev.style.display='none';
+    say('Payment request bhej di gayi hai ✓ Admin screenshot check karke approve karega to membership chal jayegi. Status neeche nazar aayega.',true);
+  }catch(err){
+    say('Payment request nahi gayi: '+err.message+' — Agar "permission" error hai to admin ko Firestore Rules dobara Publish karne honge (Settings > Security).',false);
+  }finally{btn.disabled=false;btn.textContent='Payment bhej di hai';}
+});
+function paymentRequestStatusText(req){
+  if(!req)return '';
+  const plan=MEMBERSHIP_PLANS[req.plan]?MEMBERSHIP_PLANS[req.plan].label:req.plan;
+  const when=Number(req.createdAtMs)?fmtPkTime(Number(req.createdAtMs)):'';
+  if(req.status==='pending')return '⏳ Aap ki payment request pending hai ('+plan+' · '+fmtRs(req.amount)+(when?' · '+when:'')+') — admin check kar raha hai.';
+  if(req.status==='approved')return '✅ Payment approve ho gayi hai ('+plan+' · '+fmtRs(req.amount)+') — membership chal gayi hai.';
+  if(req.status==='rejected')return '❌ Payment request reject ho gayi hai ('+plan+' · '+fmtRs(req.amount)+') — sahi screenshot ke sath dobara bhejein ya admin se rabta karein.';
+  return '';
+}
+function startMyPaymentRequestsSync(){
+  if(myPayReqSyncStarted||!currentUser||isAdmin)return;
+  myPayReqSyncStarted=true;
+  try{
+    const q=query(collection(db,'paymentRequests'),where('uid','==',currentUser.uid));
+    onSnapshot(q,snap=>{
+      const reqs=snap.docs.map(d=>({id:d.id,...d.data()}))
+        .sort((a,b)=>(Number(b.createdAtMs)||0)-(Number(a.createdAtMs)||0));
+      const el=$('payRequestStatus');
+      if(el)el.textContent=reqs.length?paymentRequestStatusText(reqs[0]):'';
+    },()=>{});
+  }catch(e){}
+}
+async function loadPaymentRequests(){
+  const host=$('paymentRequestsList');
+  if(!host||!isAdmin)return;
+  try{
+    const snap=await getDocs(collection(db,'paymentRequests'));
+    adminPayRequests=snap.docs.map(d=>({id:d.id,...d.data()}))
+      .sort((a,b)=>{
+        const rank=r=>r.status==='pending'?0:1;
+        return rank(a)-rank(b)||(Number(b.createdAtMs)||0)-(Number(a.createdAtMs)||0);
+      });
+  }catch(e){
+    host.innerHTML='<div class="empty">Payment requests load nahi huin: '+esc(e.message)+' — Firestore Rules dobara Publish karein (Settings &gt; Security &gt; Copy Firestore Rules).</div>';
+    return;
+  }
+  if(!adminPayRequests.length){host.innerHTML='<div class="empty">Abhi koi payment request nahi aayi.</div>';return;}
+  host.innerHTML=adminPayRequests.map(req=>{
+    const plan=MEMBERSHIP_PLANS[req.plan]?MEMBERSHIP_PLANS[req.plan].label:(req.plan||'—');
+    const badge=req.status==='pending'?'<span class="badge pending">PENDING</span>'
+      :req.status==='approved'?'<span class="badge win">APPROVED</span>':'<span class="badge loss">REJECTED</span>';
+    const shot=safeImageSrc(req.screenshot);
+    return '<article class="trade"><div class="trade-top"><div><strong>'+esc(req.name||'Member')+'</strong> '+badge
+      +'<div class="muted">'+esc(req.email||'')+(req.whatsapp?' · WhatsApp: '+esc(req.whatsapp):'')+'</div>'
+      +'<div class="muted">Plan: '+esc(plan)+' · Fees: '+esc(fmtRs(req.amount||0))+' · '+esc(req.method||'Easypaisa')
+      +(Number(req.createdAtMs)?' · '+esc(fmtPkTime(Number(req.createdAtMs)))+' (Pakistan)':'')+'</div></div></div>'
+      +(shot?'<div style="margin-top:10px"><img src="'+esc(shot)+'" alt="Payment screenshot" loading="lazy" style="max-width:100%;max-height:360px;border-radius:12px;border:1px solid var(--line);cursor:pointer" onclick="window.open(this.src,\'_blank\',\'noopener\')"><div class="muted">Screenshot bara dekhne ke liye picture par tap karein.</div></div>'
+        :'<div class="muted">Screenshot picture nahi mili.</div>')
+      +(req.status==='pending'
+        ?'<div class="actions"><button class="btn small" type="button" data-pay-approve="'+esc(req.id)+'">Approve — membership chala dein</button>'
+          +'<button class="btn danger small" type="button" data-pay-reject="'+esc(req.id)+'">Reject</button></div>'
+        :'')
+      +'</article>';
+  }).join('');
+}
+document.addEventListener('click',async e=>{
+  const approveBtn=e.target.closest('button[data-pay-approve]');
+  const rejectBtn=e.target.closest('button[data-pay-reject]');
+  const btn=approveBtn||rejectBtn;
+  if(!btn)return;
+  if(!currentUser||!isAdmin){alert('Sirf admin payment approve/reject kar sakta hai.');return;}
+  const reqId=approveBtn?approveBtn.dataset.payApprove:rejectBtn.dataset.payReject;
+  const req=adminPayRequests.find(x=>x.id===reqId);
+  if(!req){alert('Payment request nahi mili — Refresh registrations dabayein.');return;}
+  const plan=MEMBERSHIP_PLANS[req.plan];
+  if(approveBtn&&!plan){alert('Is request ka plan samajh nahi aaya.');return;}
+  if(!confirm(approveBtn
+    ?((req.name||req.email||'Member')+' ki payment approve kar dein?\nPlan: '+plan.label+' · '+fmtRs(req.amount)+'\nMembership isi plan se activate/renew ho jayegi.')
+    :((req.name||req.email||'Member')+' ki payment request reject kar dein? Membership nahi chalegi.')))return;
+  btn.disabled=true;btn.textContent=approveBtn?'Approve ho raha hai…':'Reject ho raha hai…';
+  try{
+    const now=Date.now();
+    let expiryMs=null;
+    await runTransaction(db,async tx=>{
+      const reqRef=doc(db,'paymentRequests',reqId);
+      const reqSnap=await tx.get(reqRef);
+      if(!reqSnap.exists())throw new Error('Request nahi mili.');
+      const freshReq=reqSnap.data();
+      if(freshReq.status!=='pending')throw new Error('Ye request pehle hi '+freshReq.status+' hai.');
+      if(rejectBtn){
+        tx.update(reqRef,{status:'rejected',reviewedAtMs:now,reviewedBy:currentUser.uid});
+        return;
+      }
+      const userRef=doc(db,'users',freshReq.uid);
+      const userSnap=await tx.get(userRef);
+      if(!userSnap.exists())throw new Error('Member record nahi mila.');
+      const member=userSnap.data();
+      expiryMs=computeMembershipExpiry(membershipInfo(member,now).expiryMs,freshReq.plan,now);
+      const entry={plan:freshReq.plan,amount:Number(freshReq.amount)||plan.amount,
+        method:freshReq.method||PAYMENT_DETAILS.method,
+        note:'App payment screenshot approve kiya (request '+reqId+')',
+        paidAtMs:now,expiryAfterMs:expiryMs,recordedBy:currentUser.uid};
+      tx.update(userRef,{
+        approved:true,blocked:false,
+        membershipPlan:freshReq.plan,membershipAmount:entry.amount,
+        membershipMethod:entry.method,membershipNote:entry.note,
+        membershipPaidAtMs:now,membershipExpiresAtMs:expiryMs,
+        paymentHistory:arrayUnion(entry),
+        updatedAt:serverTimestamp(),updatedBy:currentUser.uid
+      });
+      tx.update(reqRef,{status:'approved',reviewedAtMs:now,reviewedBy:currentUser.uid,expiryAfterMs:expiryMs});
+    });
+    await loadMembers();
+    alert(approveBtn
+      ?('Payment approve ho gayi hai aur membership chal gayi hai.\nPlan: '+plan.label+'\nExpiry: '+fmtPkTime(expiryMs))
+      :'Payment request reject kar di gayi hai. Membership nahi chali.');
+  }catch(err){
+    alert('Kaam nahi hua: '+err.message+' — Agar "permission" error hai to Settings > Security wali Firestore Rules Firebase Console mein dobara Publish karein.');
+    btn.disabled=false;
+    btn.textContent=approveBtn?'Approve — membership chala dein':'Reject';
+  }
+});
+
+/* Membership admin controls — sirf admin, handler mein bhi guard hai. */
+document.addEventListener('change',e=>{
+  const sel=e.target.closest('select.mem-plan');if(!sel)return;
+  if(!isAdmin)return;
+  const card=sel.closest('article');if(!card)return;
+  const amt=card.querySelector('.mem-amount');
+  if(amt&&MEMBERSHIP_PLANS[sel.value])amt.value=MEMBERSHIP_PLANS[sel.value].amount;
+  const wrap=card.querySelector('.mem-trial-days-wrap');
+  if(wrap)wrap.style.display=sel.value==='trial'?'block':'none';
+});
+document.addEventListener('input',e=>{
+  const i=e.target.closest('.mem-trial-days');if(i)i.dataset.touched='1';
+});
+document.addEventListener('click',async e=>{
+  const saveBtn=e.target.closest('button[data-mem-save]');
+  const expBtn=e.target.closest('button[data-mem-expiry-save]');
+  const clearBtn=e.target.closest('button[data-mem-expiry-clear]');
+  const stopBtn=e.target.closest('button[data-mem-trial-stop]');
+  const btn=saveBtn||expBtn||clearBtn||stopBtn;
+  if(!btn)return;
+  if(!currentUser||!isAdmin){alert('Sirf admin membership/payment badal sakta hai.');return;}
+  const uid=btn.dataset.uid;
+  const member=members.find(x=>x.uid===uid);
+  const card=btn.closest('article');
+  const result=card?card.querySelector('.mem-result'):null;
+  const say=(t,ok)=>{if(result){result.textContent=t;result.style.color=ok?'#79e0bd':'#ffb0b5';}};
+  if(!member){alert('Member record nahi mila — Refresh registrations dabayein.');return;}
+  try{
+    if(saveBtn){
+      const planKey=card.querySelector('.mem-plan').value;
+      const plan=MEMBERSHIP_PLANS[planKey];
+      if(!plan){say('Plan select karein.',false);return;}
+      if(planKey==='trial'&&!freeTrialEnabled){
+        say('Free Trial band hai — naya trial nahi diya ja sakta. Upar Free Trial control se ON karein, ya paid plan chunein.',false);
+        return;
+      }
+      const trialDays=planKey==='trial'
+        ?clampTrialDays((card.querySelector('.mem-trial-days')||{}).value||freeTrialDays):null;
+      const amount=planKey==='trial'?0:Number(card.querySelector('.mem-amount').value);
+      if(!Number.isFinite(amount)||amount<0){say('Amount sahi likhein (Rs mein, 0 ya zyada).',false);return;}
+      const method=planKey==='trial'?'Free Trial':card.querySelector('.mem-method').value;
+      const note=card.querySelector('.mem-note').value.trim();
+      const planLabel=planKey==='trial'?trialPlanLabel(trialDays):plan.label;
+      const now=Date.now();
+      const expiryMs=computeMembershipExpiry(membershipInfo(member,now).expiryMs,planKey,now,trialDays);
+      if(!confirm((member.fullName||member.email||'Member')+' ke liye '+planLabel+' save kar dein?\nAmount: '+fmtRs(amount)+' · Method: '+method+'\nNayi expiry: '+fmtPkTime(expiryMs)+'\nMember approve/active ho jayega.'))return;
+      btn.disabled=true;btn.textContent='Saving…';
+      const entry={plan:planKey,amount,method,note,paidAtMs:now,expiryAfterMs:expiryMs,recordedBy:currentUser.uid};
+      if(planKey==='trial')entry.trialDays=trialDays;
+      await updateDoc(doc(db,'users',uid),{
+        approved:true,blocked:false,
+        membershipPlan:planKey,membershipAmount:amount,membershipMethod:method,
+        membershipNote:note,membershipPaidAtMs:now,membershipExpiresAtMs:expiryMs,
+        membershipTrialDays:planKey==='trial'?trialDays:null,
+        paymentHistory:arrayUnion(entry),
+        updatedAt:serverTimestamp(),updatedBy:currentUser.uid
+      });
+      await loadMembers();
+      alert('Payment save ho gayi hai aur member active hai.\nPlan: '+planLabel+'\nExpiry: '+fmtPkTime(expiryMs));
+      return;
+    }
+    if(expBtn){
+      const v=card.querySelector('.mem-expiry').value;
+      const ms=v?new Date(v).getTime():0;
+      if(!ms||!Number.isFinite(ms)){say('Expiry date/time select karein.',false);return;}
+      if(!confirm((member.fullName||member.email||'Member')+' ki expiry '+fmtPkTime(ms)+' kar dein?'+(ms>Date.now()?' Member approve/active bhi ho jayega.':' Ye date guzar chuki hai — member ke signals band ho jayenge.')))return;
+      btn.disabled=true;btn.textContent='Saving…';
+      const patch={membershipExpiresAtMs:ms,updatedAt:serverTimestamp(),updatedBy:currentUser.uid};
+      if(ms>Date.now()){patch.approved=true;patch.blocked=false;}
+      await updateDoc(doc(db,'users',uid),patch);
+      await loadMembers();
+      alert('Expiry save ho gayi hai: '+fmtPkTime(ms));
+      return;
+    }
+    if(clearBtn){
+      if(!confirm((member.fullName||member.email||'Member')+' ki expiry clear kar dein? Is ke baad expiry set nahi rahegi aur member ki access chalti rahegi jab tak aap dobara expiry set na karein.'))return;
+      btn.disabled=true;btn.textContent='Saving…';
+      await updateDoc(doc(db,'users',uid),{membershipExpiresAtMs:null,updatedAt:serverTimestamp(),updatedBy:currentUser.uid});
+      await loadMembers();
+      alert('Expiry clear ho gayi hai.');
+      return;
+    }
+    if(stopBtn){
+      const info=membershipInfo(member);
+      if(info.planKey!=='trial'||!info.expiryMs||info.expired){
+        say('Is member ka trial chal nahi raha, rokne ki zaroorat nahi.',false);return;
+      }
+      if(!confirm((member.fullName||member.email||'Member')+' ka free trial abhi rok dein?\nUs ki access band ho jayegi aur use membership expired/renew wala message aayega.'))return;
+      btn.disabled=true;btn.textContent='Rok raha hai…';
+      const now=Date.now();
+      await updateDoc(doc(db,'users',uid),{
+        membershipExpiresAtMs:now,trialStoppedAtMs:now,
+        updatedAt:serverTimestamp(),updatedBy:currentUser.uid
+      });
+      await loadMembers();
+      alert('Trial rok diya gaya hai. Member ki access band ho gayi hai, use renew wala message aayega.');
+      return;
+    }
+  }catch(err){
+    say('Save nahi hua: '+err.message+' — Agar "permission" error hai to Settings > Security wali Firestore Rules Firebase Console mein Publish karein.',false);
+    btn.disabled=false;
+    btn.textContent=saveBtn?'Save payment & activate':expBtn?'Save expiry date':stopBtn?'Trial rokein':'Expiry clear karein';
+  }
+});
+
 document.addEventListener('click',async e=>{
   const mb=e.target.closest('button[data-member-action]');
   if(mb&&isAdmin){
@@ -2475,6 +3159,90 @@ function marketClosedReason(market,data){
   }
   return null;
 }
+
+/* ---------- GOLD FOCUS + quality sakhti (Version 1.02) ----------
+   Suleman: SL zyada lagte hain, log trust nahi karenge. Generated system
+   sakht hai: weekday sirf Gold, weekend sirf BTC/ETH (kam), score 8.0+,
+   roz ki had, 3 SL par band, SL ke baad cooldown. Manual Add Trade band
+   nahi hai. TP ki koi guarantee nahi — sirf kamzor setup roke jate hain. */
+const GENERATED_MIN_SCORE=8.0;
+function pkDateKey(ms){
+  try{const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Karachi',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(ms));
+    const g=t=>p.find(x=>x.type===t).value;return g('year')+'-'+g('month')+'-'+g('day');}
+  catch(e){return new Date(ms+5*3600*1000).toISOString().slice(0,10);}
+}
+function pkClock(ms){
+  try{return new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Karachi',hour:'2-digit',minute:'2-digit',hour12:true}).format(new Date(ms));}
+  catch(e){return new Date(ms).toLocaleTimeString();}
+}
+function goldSessionOpen(nowMs){const h=new Date(nowMs||Date.now()).getUTCHours();return h>=6&&h<20;}
+const GOLD_SESSION_TEXT='Gold session: 11:00 subah – 1:00 raat Pakistan time (06:00–20:00 UTC)';
+function generatedAllowedMarkets(nowMs){
+  return isWeekendKarachi(new Date(nowMs||Date.now()))?['BTCUSD','ETHUSD']:['XAUUSD'];
+}
+function generatedMarketBlock(market,nowMs){
+  const weekend=isWeekendKarachi(new Date(nowMs||Date.now()));
+  if(weekend){
+    if(['BTCUSD','ETHUSD'].includes(market))return null;
+    return market==='XAUUSD'?WEEKEND_CLOSED_REASON
+      :'Weekend mode — generated signal sirf BTC/ETH mein hai; '+market+' generated band hai (price/chart/manual Add Trade chal sakta hai).';
+  }
+  if(market==='XAUUSD')return null;
+  return 'Gold Focus ON — jab Gold open hai, generated signal sirf XAUUSD mein hoga; '+market+' generated band hai (price/chart/manual Add Trade chal sakta hai).';
+}
+function isGeneratedTrade(t){return !!t&&(t.source==='smc'||t.source==='server-auto'||(t.source!=='manual'&&isSmcTrade(t)));}
+function tradeCreatedMs(t){
+  if(t&&t.created&&t.created.toMillis)return t.created.toMillis();
+  if(t&&t.created&&t.created.toDate)return t.created.toDate().getTime();
+  const v=Number(t&&t.created);return Number.isFinite(v)?v:0;
+}
+function generatedDailyGuard(nowMs){
+  nowMs=nowMs||Date.now();
+  const weekend=isWeekendKarachi(new Date(nowMs)),cap=weekend?3:5,today=pkDateKey(nowMs);
+  const list=(typeof trades!=='undefined'&&Array.isArray(trades))?trades:[];
+  const gen=list.filter(isGeneratedTrade);
+  // Ginti published trades ke record se hai — page band karke kholne se reset nahi hoti.
+  const todayGen=gen.filter(t=>tradeCreatedMs(t)&&pkDateKey(tradeCreatedMs(t))===today);
+  const slToday=gen.filter(t=>{const ms=Number(t.slHitAtMs)||0;
+    return ms&&pkDateKey(ms)===today&&t.status==='LOSS'&&!hasTp1(t);});
+  let reason=null;
+  if(slToday.length>=3)
+    reason='Aaj 3 SL lag chuke hain — aaj generated signals band hain, kal fresh setup dekhenge.';
+  else if(todayGen.length>=cap)
+    reason='Aaj ki had poori ho gayi hai ('+todayGen.length+'/'+cap+' generated signal) — zyada signal nahi, quality par focus hai.';
+  else{
+    const lastSl=Math.max(0,...gen.map(t=>Number(t.slHitAtMs)||0));
+    if(lastSl&&nowMs-lastSl<30*60*1000)
+      reason='SL ke baad 30 minute cooldown hai — naya generated signal '+pkClock(lastSl+30*60*1000)+' Pakistan time ke baad milega.';
+  }
+  return {blocked:!!reason,reason,count:todayGen.length,cap,slToday:slToday.length,weekend};
+}
+function generatedPreBlock(market,nowMs){
+  nowMs=nowMs||Date.now();
+  const mb=generatedMarketBlock(market,nowMs);if(mb)return mb;
+  if(market==='XAUUSD'&&!goldSessionOpen(nowMs))
+    return 'NO TRADE — session ka intezar karein. Abhi '+pkClock(nowMs)+' Pakistan time hai; '+GOLD_SESSION_TEXT+' mein hi Gold generated signal milega.';
+  const dg=generatedDailyGuard(nowMs);
+  if(dg.blocked)return 'NO TRADE — '+dg.reason;
+  return null;
+}
+function updateGoldFocusNote(){
+  const el=document.getElementById('goldFocusNote');if(!el)return;
+  const now=Date.now(),weekend=isWeekendKarachi(),dg=generatedDailyGuard(now);
+  const allowed=generatedAllowedMarkets(now);
+  const sel=document.getElementById('smcSymbol');
+  if(sel){
+    [...sel.options].forEach(o=>{o.disabled=!allowed.includes(o.value);});
+    if(!allowed.includes(sel.value))sel.value=allowed[0];
+  }
+  el.innerHTML=weekend
+    ?'<strong>Weekend mode:</strong> generated signal sirf <strong>BTC/ETH</strong>, roz zyada se zyada 3. Gold/Silver/EURUSD generated band. Aaj: '+dg.count+'/'+dg.cap+'.'
+      +(dg.blocked?' <strong>'+esc(dg.reason)+'</strong>':'')
+    :'<strong>🥇 Gold Focus ON:</strong> generated signal sirf <strong>XAUUSD (Gold)</strong> — Silver/EURUSD/BTC/ETH generated band hain (manual Add Trade aap ki marzi). '
+      +esc(GOLD_SESSION_TEXT)+'. Roz 5 signal tak, score 8.0/10+ lazmi. Aaj: '+dg.count+'/'+dg.cap+'.'
+      +(dg.blocked?' <strong>'+esc(dg.reason)+'</strong>':'');
+}
+
 const SMC_REQUEST_KEY='smcAnalysisRequest';
 function saveSmcRequest(symbol){try{localStorage.setItem(SMC_REQUEST_KEY,JSON.stringify({symbol,startedAt:Date.now()}));}catch(e){}}
 function clearSmcRequest(){try{localStorage.removeItem(SMC_REQUEST_KEY);}catch(e){}}
@@ -2488,7 +3256,8 @@ function maybeResumeSmcAnalysis(){
 }
 function smcFmt(v,dec){return Number(v).toLocaleString(undefined,{minimumFractionDigits:dec,maximumFractionDigits:dec});}
 function isSmcTrade(t){
-  const n=String(t.notes||'');
+  if(t&&(t.source==='smc'||t.source==='server-auto'))return true;
+  const n=String((t&&t.notes)||'');
   return n.startsWith('Auto SMC:')||n.startsWith('SMC')||n.includes('SMC setup');
 }
 function activeUnresolvedSmcSignal(){
@@ -2502,6 +3271,7 @@ function smcBlockMessage(t){
 }
 function smcCountdownText(sec){const m=Math.floor(sec/60),r=sec%60;return m+':'+String(r).padStart(2,'0');}
 function updateSmcGenerateBtn(){
+  updateGoldFocusNote();
   const b=$('smcGenerateBtn'),note=$('smcWaitNote'),cancel=$('smcCancelBtn'),allB=$('smcGenerateAllBtn');if(!b)return;
   const active=isAdmin?activeUnresolvedSmcSignal():null;
   b.classList.toggle('btn-blurred',!!active&&!smcBusy);
@@ -3716,6 +4486,22 @@ async function fetchFundamentalData(){
 }
 
 
+function displacementConfirm(data,dir){
+  // Bari displacement candle (body aam body se 1.8x+) jo pichli candle ki
+  // hadd ke paar band ho — M1 ki aakhri 6 ya M15 ki aakhri 3 candles mein.
+  const check=(candles,n)=>{
+    if(!candles||candles.length<20)return false;
+    const avg=smcAvgBody(candles);if(!avg)return false;
+    for(let i=candles.length-1;i>=Math.max(1,candles.length-n);i--){
+      const k=candles[i],prev=candles[i-1],body=Math.abs(k.c-k.o);
+      if(body<1.8*avg)continue;
+      if(dir==='BUY'&&k.c>k.o&&k.c>prev.h)return true;
+      if(dir==='SELL'&&k.c<k.o&&k.c<prev.l)return true;
+    }
+    return false;
+  };
+  return check(data&&data.m1,6)||check(data&&data.m15,3);
+}
 function analyseSmc(data,market){
   const m15=data.m15,price=m15[m15.length-1].c;
   const h1Bias=smcBias(data.h1),m15Bias=smcBias(m15);
@@ -3760,7 +4546,7 @@ function analyseSmc(data,market){
     if(htfOpposition){
       score=Math.max(0,score-1.5);
       reasons.push('Caution: higher timeframes ('+htfOppose.map(t=>t.tf).join(', ')
-        +') oppose this '+dir+' — score reduced by 1.5; entry only if the setup still reaches 8/10 (80% confirmed)');
+        +') oppose this '+dir+' — score reduced by 1.5, aur H4/D1 khilaf hon to NO TRADE hoga');
     }
     const h1Zones=buy?[h1z.bullOb,...h1z.bullFvg.slice(-3)]:[h1z.bearOb,...h1z.bearFvg.slice(-3)];
     const m15Zones=buy?[m15z.bullOb,...m15z.bullFvg.slice(-3)]:[m15z.bearOb,...m15z.bearFvg.slice(-3)];
@@ -3846,11 +4632,13 @@ function analyseSmc(data,market){
     // Opposite buyer/seller pressure must truly penalise: a signal against
     // the stronger side can never look perfect (no more 10/10 against pressure).
     let scoreCap=9.5; // 10/10 is practically unreachable
+    let pressureStrongAgainst=false;
     if(alignedPct>=55)add(0.5,(buy?'buyer':'seller')+' pressure stronger ('+presDetail+') — pressure supports this '+(buy?'BUY':'SELL'));
     else if(alignedPct>=52)add(0.25,(buy?'buyer':'seller')+' pressure slightly stronger ('+presDetail+') — pressure supports this '+(buy?'BUY':'SELL'));
     else if(alignedPct<50){
       const lsAgainst=buy?pres.shortPct:pres.longPct; // accounts positioned against this direction
       const strong=alignedPct<45||(lsAgainst!==null&&lsAgainst>65);
+      pressureStrongAgainst=strong;
       const penalty=strong?2:1.5;
       scoreCap=Math.min(scoreCap,strong?8:8.5);
       score=Math.max(0,score-penalty);
@@ -3878,7 +4666,7 @@ function analyseSmc(data,market){
       reasons.push('Caution: '+fundState.cautionReason);
     }
     // Opposing-zone penalty applied last, with a cap, so a wrong-direction
-    // entry can never reach the 8/10 (80% confirmed) gate from inside the
+    // entry can never reach the 8.0/10 gate from inside the
     // opposite order block.
     let oppPenalty=0;
     if(oppTap&&!oppBreakthrough)oppPenalty+=(oppH1Tap&&oppM15Tap)?3.5:2.5;
@@ -3896,7 +4684,11 @@ function analyseSmc(data,market){
         +(oppBreakthrough?' (M1 MSS zone break ke saath hai, is liye sirf penalty lagi)':'')
         +' — score reduced by '+oppPenalty+(oppTap&&!oppBreakthrough?' and capped at 7.4/10':''));
     }
+    const h4Bias=(tfAll.find(t=>t.tf==='H4')||{}).bias||null;
+    const d1Bias=(tfAll.find(t=>t.tf==='D1')||{}).bias||null;
     return {dir,score:Math.min(scoreCap,Math.round(score*10)/10),reasons,htfTap,mss:mss===dir,
+      displacement:displacementConfirm(data,dir),pressureStrongAgainst,alignedPct,
+      h4Bias,d1Bias,h4d1Against:(!!h4Bias&&h4Bias!==dir)||(!!d1Bias&&d1Bias!==dir),
       oppZoneBlock,oppZoneTap:!!oppTap,fundPts:fundDir.pts,fundReason:fundDir.reason,
       sweep,choch:!!(bc&&bc.type==='CHoCH'),crt:!!crt,zone:h1Tap||m15Tap||null,
       htfOpposition,tfAgree:agreeCount,tfTotal:tfAll.length,tfText};
@@ -3923,12 +4715,22 @@ function analyseSmc(data,market){
     ?' '+(buy?'Buy':'Sell')+' Limit entry at the zone edge — wait for price to come to entry; do not chase market price. Limit expires after 12 hours if entry is not hit.'
     :' Market entry at current price.';
   const isGold=market==='XAUUSD';
+  // Chase guard: price pehle hi ~1 ghante mein bari move kar chuki ho aur
+  // zone tap bhi na ho to market entry chase hai — NO TRADE, retest ka intezaar.
+  let chaseBlock=false,chaseMoveText='';
+  if(orderType==='Market'&&!best.htfTap&&data.m1&&data.m1.length>=61){
+    const from=Number(data.m1[data.m1.length-61].c);
+    const moved=buy?price-from:from-price;
+    const chaseLimit=isGold?12:price*0.0035; // Gold 120 pips / baqi 0.35% in ~1 hour
+    if(moved>chaseLimit){chaseBlock=true;
+      chaseMoveText=isGold?Math.round(moved/0.1)+' pips':(moved/price*100).toFixed(2)+'%';}
+  }
   const cfg=SMC_MARKETS[market]||{};
   // Structure-based SL: as small as honestly possible, but never inside the
   // invalidation point the setup deserves (jitna SL ka haq banta hai, utna).
   const buffer=isGold?1.0:price*0.0003;              // Gold 10 pips beyond zone far edge / invalidation
   const minSl=isGold?4.0:price*0.0011;               // floor: Gold 40 pips minimum / others ~0.11% (SL itna kam nahi hoga)
-  const wideSl=isGold?15:price*0.0035;               // too wide beyond: Gold 150 pips / others 0.35% (same % as 150 gold pips)
+  const wideSl=isGold?8:price*0.0035;                // too wide beyond: Gold 80 pips (sakht had) / others 0.35%
   const candidates=[],swingCandidates=[];
   const addCandidate=(level,label,swing)=>{
     if(level===null||level===undefined||!Number.isFinite(level))return;
@@ -3951,7 +4753,7 @@ function analyseSmc(data,market){
   let slDist,slLabel,slTooWide=false,slForcedMin=false;
   // Nearest invalidation kam se kam minimum SL (Gold 40 pips) door ho;
   // qareeb ho to agla valid candidate, woh bhi na mile to SL minimum tak widen.
-  const preferredMax=isGold?10:price*0.0023; // Gold 100 pips preferred upper limit
+  const preferredMax=isGold?8:price*0.0023; // Gold 80 pips upper limit (40–80)
   const chosen=candidates.find(c=>c.dist>=minSl&&c.dist<=preferredMax)
     ||swingCandidates.find(c=>c.dist>=minSl&&c.dist<=preferredMax)
     ||candidates[0]||swingCandidates[0]||null;
@@ -3965,31 +4767,44 @@ function analyseSmc(data,market){
     slLabel='standard distance (no clear invalidation zone found)';
   }
   const slPips=cfg.pip?Math.round(slDist/cfg.pip):null; // pips shown for Gold & Silver
-  const slWideWarn=!slTooWide&&(isGold?slPips>100:(slDist/price)>0.0023); // ~100 gold pips equivalent
+  const slWideWarn=!slTooWide&&!isGold&&(slDist/price)>0.0023;
   const slReason='SL placed beyond the '+slLabel+(slPips!==null?' ('+slPips+' pips)':' ('+(slDist/price*100).toFixed(2)+'% of price)')+'.'
     +(slForcedMin?' SL minimum '+(isGold?'40 pips':'distance (~0.11%)')+' rakha gaya hai kyunke structure entry ke bohat qareeb tha — itna kam SL noise se hit ho jata hai, score reduced.':'')
-    +(slTooWide?' Warning: SL too wide for this setup — setup is weak/skip-worthy, auto-publish will not publish it.':slWideWarn?' Note: SL is above the preferred '+(isGold?'40–100 pips':'distance (about 100 gold-pips equivalent)')+', so score was reduced.':'');
+    +(slTooWide?' Warning: SL '+(isGold?'80 pips se bara chahiye':'bohat bara hai')+' — NO TRADE, ye setup skip karein.':slWideWarn?' Note: SL preferred distance se bara hai, score reduced.':'');
   if(slWideWarn){
-    // Honest SL beyond preferred distance: keep it (haq, up to 150 gold pips / 0.35%), but penalise.
+    // Non-Gold honest SL beyond preferred distance: keep it, but penalise.
     best.score=Math.max(0,Math.round((best.score-1)*10)/10);
   }
   if(slForcedMin)best.score=Math.max(0,Math.round((best.score-0.5)*10)/10);
   if(slTooWide)best.score=Math.min(best.score,5.9);  // below auto-publish threshold
-  // QUALITY GATE: never force a weak setup into a signal.
+  // QUALITY GATE (sakht): kamzor setup kabhi signal nahi banta.
   const hasZoneConfirm=best.htfTap||best.sweep||best.crt;
-  const hasTriggerConfirm=best.mss||best.choch||best.crt;
+  const hasTriggerConfirm=best.mss||best.choch||best.displacement;
+  const basisEarly=basisFromReasons(best.reasons);
+  const confluenceCount=['SMC','CRT','ICT','Price Action']
+    .reduce((a,k)=>a+((basisEarly.counts&&basisEarly.counts[k])||0),0);
   const missing=[];
-  if(best.score<8)missing.push('setup is not 80% confirmed (score '+best.score+'/10, need at least 8/10)');
-  if(!hasZoneConfirm)missing.push('no HTF zone tap, liquidity sweep or CRT range reversal yet');
-  if(!hasTriggerConfirm)missing.push('no M1 MSS/CHoCH or CRT reversal confirmation yet');
-  if(slTooWide)missing.push('honest SL is too wide for this setup');
-  if(best.htfOpposition&&best.score<8)missing.push('higher timeframes (H4/D1) oppose this direction and the setup is not 80% confirmed');
+  const genBlock=generatedMarketBlock(market,fundNow);
+  if(genBlock)missing.push(genBlock);
+  if(market==='XAUUSD'&&!goldSessionOpen(fundNow))
+    missing.push('session ka intezar karein — abhi '+pkClock(fundNow)+' Pakistan time hai; '+GOLD_SESSION_TEXT);
+  const dailyGuard=generatedDailyGuard(fundNow);
+  if(dailyGuard.blocked)missing.push(dailyGuard.reason);
+  if(best.score<GENERATED_MIN_SCORE)missing.push('score '+best.score+'/10 hai, kam az kam 8.0/10 chahiye — setup abhi confirm nahi');
+  if(confluenceCount<3)missing.push('sirf '+confluenceCount+' confluence mili hain, kam az kam 3 asal confluences lazmi hain');
+  if(!hasZoneConfirm)missing.push('HTF zone tap, liquidity sweep ya CRT reversal abhi nahi mila');
+  if(!hasTriggerConfirm)missing.push('MSS/CHoCH ya displacement confirmation abhi nahi mili — lazmi hai');
+  if(best.h4d1Against)missing.push('H4/D1 direction is '+direction+' ke khilaf hai (H4 '+(best.h4Bias||'range')+', D1 '+(best.d1Bias||'range')+') — NO TRADE');
+  if(best.pressureStrongAgainst)missing.push('buyer/seller pressure mazbooti se is '+direction+' ke khilaf hai — NO TRADE');
+  if(isGold&&best.fundPts<-0.25)missing.push('Fundamental Gold ke is '+direction+' ke khilaf hai — NO TRADE');
+  if(chaseBlock)missing.push('price pehle hi ~1 ghante mein '+chaseMoveText+' move kar chuki hai — chase na karein, limit retest ka intezaar karein');
+  if(slTooWide)missing.push(isGold?'honest SL 80 pips se bara chahiye ('+(slPips||'—')+' pips) — NO TRADE':'honest SL is too wide for this setup');
   if(best.oppZoneBlock)missing.push('price '+(buy?'Sell OB (bearish order block)':'Buy OB (bullish order block)')+' mein hai — zone break/MSS confirmation nahi, is direction ('+direction+') mein entry nahi');
   if(fundState.block)missing.push(fundState.blockReason);
   if(fundState.afterNews&&!(best.mss&&m15CloseConfirm(m15,direction)))
     missing.push('Fundamental news aa chuki hai ('+(fundState.afterEvent?fundState.afterEvent.title:'bari news')
       +') — M15 candle close + MSS/structure confirmation ke baghair entry nahi, confirmation ka intezaar karein');
-  const basis=basisFromReasons(best.reasons);
+  const basis=basisEarly;
   const fundName={XAUUSD:'Gold',XAGUSD:'Silver',BTCUSD:'BTC',ETHUSD:'Ethereum',EURUSD:'EURUSD'}[market]||market;
   const fundamental={block:fundState.block,
     label:fundState.block?('News qareeb hai — NO TRADE'):(fundName+' ke '+(best.fundPts>0.25?'haq mein':best.fundPts<-0.25?'khilaf':'neutral')),
@@ -3999,7 +4814,7 @@ function analyseSmc(data,market){
   const closedReason=marketClosedReason(market,data);
   if(closedReason)missing.push(closedReason);
   let noTrade=missing.length>0;
-  const tpDist=isGold?[6,10,15,25]:[0.0015,0.0025,0.00375,0.00625].map(x=>price*x); // Gold TP 60/100/150/250 pips; others same % of price (TP1 ~0.15%)
+  const tpDist=isGold?[5,10,15,25]:[0.0015,0.0025,0.00375,0.00625].map(x=>price*x); // Gold TP 50/100/150/250 pips (TP1 pehle 60 tha); others same % of price
   const sign=buy?1:-1,dec=(cfg.dec!==undefined?cfg.dec:2),round=v=>Number(v.toFixed(dec));
   const liveRef=Number(data.spotPrice)>0?Number(data.spotPrice):price;
   const mismatch=priceMismatchReason(market,direction,orderType,entry,entry-sign*slDist,entry+sign*tpDist[0],liveRef);
@@ -4008,14 +4823,17 @@ function analyseSmc(data,market){
     market,direction,orderType,setupType,currentPrice:round(price),entry:round(entry),sl:round(entry-sign*slDist),
     tp1:round(entry+sign*tpDist[0]),tp2:round(entry+sign*tpDist[1]),
     tp3:round(entry+sign*tpDist[2]),tp4:round(entry+sign*tpDist[3]),
-    dec,slPips,slReason,slTooWide,
+    dec,slPips,slReason,slTooWide,confluenceCount,displacement:!!best.displacement,
+    h4d1Against:!!best.h4d1Against,pressureStrongAgainst:!!best.pressureStrongAgainst,
+    chaseBlock,goldFocusBlocked:!!genBlock,sessionBlocked:market==='XAUUSD'&&!goldSessionOpen(fundNow),
     score:best.score,htfTap:best.htfTap,m1Mss:best.mss,liquiditySweep:best.sweep,choch:best.choch,crt:best.crt,
     htfOpposition:best.htfOpposition,oppZoneBlock:!!best.oppZoneBlock,oppZoneTap:!!best.oppZoneTap,tfAgree:best.tfAgree,tfTotal:best.tfTotal,tfText:best.tfText,
     noTrade,missing,marketClosed:!!closedReason,closedReason,pressure:pressureSummary(data),
     spotPrice:round(liveRef),calibrationOffset:data.calibrationOffset||0,priceMismatch:!!mismatch,
     basisPrimary:basis.primary,basisBreakdown:basis.breakdown,basisMissing:basis.missing,
     fundamental,fundamentalBlock:fundState.block,
-    reason:(noTrade?(fundState.block?'NO TRADE — fundamental news qareeb hai. ':mismatch?'NO TRADE — price mismatch. ':'NO TRADE — weak setup. '):'')+'Base: '+(basis.primary||'koi strong base nahi')+(basis.breakdown?' ('+basis.breakdown+')':'')+'. '+(buy?'Bullish':'Bearish')+' setup (score '+best.score+'/10): '+(best.reasons.length?best.reasons.join(', '):'no strong confluence yet')+'. '+slReason+orderNote
+    reason:(noTrade?(fundState.block?'NO TRADE — fundamental news qareeb hai. ':mismatch?'NO TRADE — price mismatch. ':'NO TRADE — weak setup. '):'')+'Base: '+(basis.primary||'koi strong base nahi')+(basis.breakdown?' ('+basis.breakdown+')':'')+'. '+(buy?'Bullish':'Bearish')+' setup (score '+best.score+'/10): '+(best.reasons.length?best.reasons.join(', '):'no strong confluence yet')+'. '+slReason
+      +(isGold?' Gold TP1 50 pips hai (pehle 60), TP2 100, TP3 150, TP4 250 — TP ki guarantee nahi.':'')+orderNote
   };
 }
 async function generateSmcSignal(resume){
@@ -4026,12 +4844,14 @@ async function generateSmcSignal(resume){
   if(smcBusy)return;
   const market=(resume&&resume.symbol&&SMC_ORDER.includes(resume.symbol))?resume.symbol:$('smcSymbol').value;
   if(resume&&resume.symbol&&SMC_ORDER.includes(resume.symbol))$('smcSymbol').value=resume.symbol;
-  if(isWeekendClosedMarket(market)){
+  const preBlock=generatedPreBlock(market);
+  if(preBlock){
     lastSmcSignal=null;clearSmcRequest();
     box.innerHTML=
-      '<div class="smc-dir" style="color:var(--gold)">'+esc(market)+' · NO TRADE <span class="chip">Weekend</span></div>'
-      +'<p class="muted" style="margin:8px 0"><strong>'+esc(WEEKEND_CLOSED_REASON)+'</strong></p>'
-      +'<p class="muted" style="margin:0">No signal is given for Gold, Silver or EURUSD on Saturday &amp; Sunday, because the real market is closed and price can gap on Monday open. BTC keeps trading on the weekend — select BTC if you want a weekend signal.</p>';
+      '<div class="smc-dir" style="color:var(--gold)">'+esc(market)+' · NO TRADE <span class="chip">'
+      +(isWeekendKarachi()?'Weekend mode':'🥇 Gold Focus')+'</span></div>'
+      +'<p class="muted" style="margin:8px 0"><strong>'+esc(preBlock)+'</strong></p>'
+      +'<p class="muted" style="margin:0">Kamzor ya ghalat waqt par signal dena hi SL ki sab se bari wajah hai — is liye system rok raha hai. Manual Add Trade aap ki marzi se chal sakta hai.</p>';
     updateSmcGenerateBtn();updateSmcPublishBtn();
     return;
   }
@@ -4104,7 +4924,7 @@ async function generateSmcSignal(resume){
       +'<div class="smc-grid">'
       +'<div><small>'+(sig.orderType==='Limit'?'LIMIT ENTRY':'ENTRY')+'</small><strong>'+smcFmt(sig.entry,sig.dec)+'</strong></div>'
       +'<div><small>SL'+(sig.slPips?' ('+sig.slPips+' pips)':'')+'</small><strong>'+smcFmt(sig.sl,sig.dec)+'</strong></div>'
-      +'<div><small>TP1</small><strong>'+smcFmt(sig.tp1,sig.dec)+'</strong></div>'
+      +'<div><small>TP1'+(sig.market==='XAUUSD'?' (50 pips)':'')+'</small><strong>'+smcFmt(sig.tp1,sig.dec)+'</strong></div>'
       +'<div><small>TP2</small><strong>'+smcFmt(sig.tp2,sig.dec)+'</strong></div>'
       +'<div><small>TP3</small><strong>'+smcFmt(sig.tp3,sig.dec)+'</strong></div>'
       +'<div><small>TP4</small><strong>'+smcFmt(sig.tp4,sig.dec)+'</strong></div>'
@@ -4135,9 +4955,13 @@ async function generateSmcSignal(resume){
    only ONE pair — the one-active-signal rule still applies. No resume:
    closing the page means running it again. */
 function smcQualifies(sig){
-  return !!sig&&!sig.noTrade&&!sig.marketClosed&&sig.score>=8
+  return Boolean(sig&&!sig.noTrade&&!sig.marketClosed&&sig.score>=GENERATED_MIN_SCORE
+    &&(sig.confluenceCount||0)>=3
     &&(sig.htfTap||sig.liquiditySweep||sig.crt)
-    &&(sig.m1Mss||sig.choch||sig.crt);
+    &&(sig.m1Mss||sig.choch||sig.displacement)
+    &&!sig.h4d1Against&&!sig.pressureStrongAgainst&&!sig.chaseBlock&&!sig.slTooWide&&!sig.fundamentalBlock
+    &&!sig.goldFocusBlocked&&!sig.sessionBlocked
+    &&!(sig.market==='XAUUSD'&&sig.fundamental&&sig.fundamental.pts<-0.25));
 }
 function rankAllPairsResults(results){
   // Qualifying setups first (highest score first), then the rest by score.
@@ -4174,6 +4998,10 @@ function allPairCardHtml(r,rec,active){
   if(!sig){
     head='<div class="smc-dir" style="color:var(--gold)">'+esc(market)+' · NO TRADE <span class="chip">Data unavailable</span></div>';
     body='<p class="muted" style="margin:8px 0 0">Is pair ka data is waqt nahi mila — koi signal nahi diya gaya. Dobara try karein.</p>';
+  }else if(sig.generatedBlocked){
+    head='<div class="smc-dir" style="color:var(--gold)">'+esc(market)+' · NO TRADE <span class="chip">'
+      +(isWeekendKarachi()?'Weekend mode — band':'🥇 Gold Focus — band')+'</span></div>';
+    body='<p class="muted" style="margin:8px 0 0"><strong>'+esc((sig.missing||[]).join('; '))+'</strong></p>';
   }else if(sig.marketClosed){
     head='<div class="smc-dir" style="color:var(--gold)">'+esc(market)+' · NO TRADE <span class="chip">Market closed</span></div>';
     body='<p class="muted" style="margin:8px 0 0"><strong>'+esc(sig.closedReason||WEEKEND_CLOSED_REASON)+'</strong></p>';
@@ -4181,7 +5009,7 @@ function allPairCardHtml(r,rec,active){
     head='<div class="smc-dir" style="color:var(--gold)">'+esc(market)+' · NO TRADE <span class="chip">Score '+sig.score+'/10</span>'
       +(goldNear?' <span class="chip">Gold setup ban raha hai — intezaar karein</span>':'')+'</div>';
     body=basisChipsHtml(sig.basisPrimary,sig.basisBreakdown)+fundamentalChipHtml(sig.fundamental)
-      +'<p class="muted" style="margin:0">Best direction '+esc(sig.direction)+' thi, lekin setup 80% confirm nahi: '
+      +'<p class="muted" style="margin:0">Best direction '+esc(sig.direction)+' thi, lekin sakht quality gate (8.0/10+, 3 confluences, MSS/CHoCH/displacement) pass nahi hua: '
       +esc((sig.missing||[]).join('; '))+'.</p>'
       +(sig.pressure?'<p class="muted" style="margin:6px 0 0"><strong>Buyers vs Sellers:</strong> Buyers '+Math.round(sig.pressure.buyPct)+'% · Sellers '+Math.round(sig.pressure.sellPct)+'%</p>':'');
   }else{
@@ -4195,7 +5023,7 @@ function allPairCardHtml(r,rec,active){
       +'<div class="smc-grid">'
       +'<div><small>'+(sig.orderType==='Limit'?'LIMIT ENTRY':'ENTRY')+'</small><strong>'+smcFmt(sig.entry,sig.dec)+'</strong></div>'
       +'<div><small>SL'+(sig.slPips?' ('+sig.slPips+' pips)':'')+'</small><strong>'+smcFmt(sig.sl,sig.dec)+'</strong></div>'
-      +'<div><small>TP1</small><strong>'+smcFmt(sig.tp1,sig.dec)+'</strong></div>'
+      +'<div><small>TP1'+(sig.market==='XAUUSD'?' (50 pips)':'')+'</small><strong>'+smcFmt(sig.tp1,sig.dec)+'</strong></div>'
       +'</div>'
       +(sig.pressure?'<p class="muted" style="margin:0 0 6px"><strong>Buyers vs Sellers:</strong> Buyers '+Math.round(sig.pressure.buyPct)+'% · Sellers '+Math.round(sig.pressure.sellPct)+'%</p>':'')
       +reasonHtml('Reason',sig.reason);
@@ -4223,14 +5051,14 @@ function renderAllPairsResults(){
   const active=isAdmin?activeUnresolvedSmcSignal():null;
   let summary;
   if(rec.kind==='gold-qualifies')
-    summary='<strong>Gold priority:</strong> XAUUSD setup qualify kar gaya hai — recommended yehi hai.';
+    summary='<strong>🥇 Gold Focus:</strong> XAUUSD setup sakht gate pass kar gaya hai — recommended yehi hai.';
   else if(rec.kind==='gold-near'){
     const g=allPairsResults.find(r=>r.market==='XAUUSD');
-    summary='<strong>Gold priority:</strong> Gold setup ban raha hai (score '+(g&&g.sig?g.sig.score:'—')+'/10) — XAUUSD ko priority dein aur intezaar karein; doosra pair publish karna hai to woh admin ka faisla hai.';
+    summary='<strong>🥇 Gold Focus:</strong> Gold setup ban raha hai (score '+(g&&g.sig?g.sig.score:'—')+'/10) — intezaar karein, doosra pair generated nahi hoga.';
   }else if(rec.kind==='best')
     summary='<strong>Sab se behtar setup:</strong> '+esc(rec.market)+' qualify kar raha hai (score '+rec.best.sig.score+'/10). Sirf ek pair publish hoga.';
   else
-    summary='<strong>Koi pair qualify nahi kar raha</strong> (80% confirmation kisi mein nahi mili) — NO TRADE, behtar setup ka intezaar karein.';
+    summary='<strong>Koi setup qualify nahi kar raha</strong> (8.0/10+ aur 3 confluences wala sakht gate pass nahi hua) — NO TRADE, behtar setup ka intezaar karein. Kuch din NO TRADE aana normal hai.';
   if(active)summary+=' <strong>Note:</strong> ek signal pehle se chal raha hai, is liye publish band hai jab tak woh TP1/SL na ho jaye.';
   box.style.display='block';
   box.innerHTML='<div class="smc-dir">All Pairs Analysis</div>'
@@ -4243,15 +5071,16 @@ async function generateSmcAllPairs(){
   if(smcBusy)return;
   const box=$('smcAllResult');if(!box)return;
   clearSmcRequest(); // All Pairs has no resume; drop any stale single-pair request
-  const pairs=SMC_ORDER.slice();
+  const pairs=generatedAllowedMarkets(); // Gold Focus: weekday sirf XAUUSD, weekend sirf BTC/ETH
   const steps=pairs.map(m=>'Checking '+m+' ('+((SMC_MARKETS[m]||{}).label||m)+') — all timeframes M1–W1, OB/FVG, liquidity, CRT/ICT/Price Action, buyers vs sellers, big player volume…')
     .concat(['Re-checking fresh live prices for all pairs and confirming entry, SL and TP levels…']);
   const TOTAL_SEC=120; // combined ~2 minutes, same ritual as single Generate
   const stepSec=TOTAL_SEC/steps.length;
   const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-  const fetchAll=()=>Promise.all(pairs.map(async market=>{
-    if(isWeekendClosedMarket(market))
-      return {market,sig:{market,noTrade:true,marketClosed:true,closedReason:WEEKEND_CLOSED_REASON,score:0,direction:'NO TRADE',missing:[WEEKEND_CLOSED_REASON]}};
+  const fetchAll=()=>Promise.all(SMC_ORDER.map(async market=>{
+    const block=generatedMarketBlock(market);
+    if(block)
+      return {market,sig:{market,noTrade:true,generatedBlocked:true,goldFocusBlocked:true,score:0,direction:'NO TRADE',missing:[block]}};
     try{const data=await fetchSmcData(market);return {market,sig:analyseSmc(data,market)};}
     catch(e){return {market,sig:null};}
   }));
@@ -4267,10 +5096,10 @@ async function generateSmcAllPairs(){
       const i=Math.min(steps.length-1,Math.floor(elapsed/stepSec));
       if(i===steps.length-1&&!freshPromise){freshPromise=fetchAll();freshPromise.catch(()=>{});}
       const pct=Math.round(elapsed/TOTAL_SEC*100);
-      box.innerHTML='<p class="muted" style="margin:0"><strong>Analysing All Pairs ('+pairs.join(', ')+') — please wait · '+smcCountdownText(smcRemainingSec)+' remaining</strong></p>'
+      box.innerHTML='<p class="muted" style="margin:0"><strong>Analysing '+(isWeekendKarachi()?'Weekend pairs':'🥇 Gold Focus')+' ('+pairs.join(', ')+') — please wait · '+smcCountdownText(smcRemainingSec)+' remaining</strong></p>'
         +'<div class="smc-progress"><div class="smc-progress-fill" style="width:'+pct+'%"></div></div>'
         +steps.map((st,j)=>'<p class="muted" style="margin:6px 0 0">'+(j<i?'✓ ':j===i?'⏳ ':'· ')+esc(st)+'</p>').join('')
-        +'<p class="muted" style="margin:8px 0 0">Paanchon pairs ka analysis takreeban 2 minute leta hai. Aakhir mein fresh prices dobara check hoti hain. Cancel analysis se rok sakte hain. Note: All Pairs analysis page band karne par resume nahi hota — dobara chalana padega.</p>';
+        +'<p class="muted" style="margin:8px 0 0">Gold Focus ki wajah se sirf '+(isWeekendKarachi()?'BTC/ETH':'XAUUSD')+' check hota hai, baqi pairs band dikhenge. Analysis takreeban 2 minute leta hai, aakhir mein fresh prices dobara check hoti hain. Note: All Pairs page band karne par resume nahi hota.</p>';
       updateSmcGenerateBtn();
       await sleep(1000);
     }
@@ -4296,7 +5125,7 @@ $('smcAllResult').addEventListener('click',async e=>{
   if(allPairsPublishedMarket){alert('Ek signal publish ho chuka hai ('+allPairsPublishedMarket+') — one-active-signal rule ki wajah se doosra publish nahi hoga.');return;}
   const active=activeUnresolvedSmcSignal();
   if(active){alert(smcBlockMessage(active));renderAllPairsResults();return;}
-  if(isWeekendClosedMarket(sig.market)){alert('Weekend: Gold, Silver aur EURUSD par Saturday/Sunday koi signal publish nahi hota — market band hai.');return;}
+  const preB=generatedPreBlock(sig.market);if(preB){alert(preB);return;}
   const duplicate=trades.some(t=>t.market===sig.market&&t.direction===sig.direction
     &&Math.abs(Number(t.entry)-sig.entry)/sig.entry<0.001
     &&Date.now()-tradeTimeMs(t)<60*60*1000);
@@ -4319,7 +5148,7 @@ $('smcGenerateBtn').addEventListener('click',()=>generateSmcSignal());
 $('smcCancelBtn').addEventListener('click',()=>{if(smcBusy)smcCancelRequested=true;});
 $('smcPublishBtn').addEventListener('click',async()=>{
   if(!isAdmin||!currentUser||!lastSmcSignal||lastSmcSignal.noTrade){alert('No publishable signal — weak setups are not published.');return;}
-  if(isWeekendClosedMarket(lastSmcSignal.market)){alert('Weekend: Gold, Silver aur EURUSD par Saturday/Sunday koi signal publish nahi hota — market band hai. Signal Monday se resume hoga.');lastSmcSignal=null;updateSmcGenerateBtn();return;}
+  const preB2=generatedPreBlock(lastSmcSignal.market);if(preB2){alert(preB2);lastSmcSignal=null;updateSmcGenerateBtn();return;}
   const s2=lastSmcSignal;
   if(!confirm('Publish this '+s2.market+' '+orderLabel(s2)+' signal for members?'))return;
   try{
@@ -4340,7 +5169,7 @@ let pushForegroundBound=false;
 async function setupPushNotifications(){
   const note=$('pushNote');
   const setNote=t=>{if(note)note.textContent=t;};
-  if(!currentUser||(!isAdmin&&!isApproved)){setNote('Push notifications are only for approved members.');return;}
+  if(!currentUser||(!isAdmin&&!isApproved)){setNote(membershipExpired?'Membership expired hai — renew karein, phir notifications milengi.':'Push notifications are only for approved members.');return;}
   if(FCM_VAPID_KEY==='PASTE_YOUR_WEB_PUSH_VAPID_KEY_HERE'){
     setNote('In-page notifications are ON. Push setup is pending: admin must add the Web Push (VAPID) key in index.html.');
     return;
@@ -4389,10 +5218,14 @@ function updateAutoToggle(){
   b.textContent='Auto Signals: '+(autoSignalsOn?'ON':'OFF')+(isAdmin?'':' (admin only)');
   b.className='btn '+(autoSignalsOn?'':'secondary');
   b.style.marginTop='0';
-  if(!autoSignalsOn)$('autoSignalStatus').textContent='Auto Signals are OFF. Turn ON to auto-check Gold, Silver, BTC, Ethereum and EURUSD only (in that order) every 60 seconds in the background (manual Generate separately takes about 2 minutes) and auto-publish only high-quality setups (score 8/10+, at least 80% confirmed, HTF tap or liquidity sweep + M1 MSS/CHoCH), max 20/day. Gold priority: XAUUSD open ho to pehle Gold, doosra pair sirf Gold kamzor ho tab.';
+  if(!autoSignalsOn)$('autoSignalStatus').textContent='Auto Signals are OFF. ON karne par weekday sirf XAUUSD (🥇 Gold Focus, session 11:00 subah – 1:00 raat Pakistan) aur Hafta/Itwaar sirf BTC/ETH har 60 seconds check hoga. Auto-publish sirf sakht gate par: score 8.0/10+, kam az kam 3 confluences, MSS/CHoCH/displacement lazmi. Weekday Gold roz max 5, weekend max 3 generated signal; 3 SL par us din band, SL ke baad 30 minute cooldown.';
 }
 $('autoSignalToggle').addEventListener('click',()=>{
   if(!isAdmin||!currentUser){alert('Admin only');return;}
+  if(serverAutoMode==='live'&&!autoSignalsOn){
+    alert('Server Auto Signal LIVE hai, is liye Browser Auto Signals band rahega — duplicate signal rokne ke liye ek hi system chalega. Browser wala chalana hai to pehle Server Auto ko Off/Test karein.');
+    return;
+  }
   autoSignalsOn=!autoSignalsOn;
   localStorage.setItem('stpAutoSignals',autoSignalsOn?'1':'0');
   updateAutoToggle();
@@ -4406,7 +5239,9 @@ function tradeTimeMs(t){
 async function publishSmcTrade(sig,auto){
   if(!isAdmin||!currentUser)throw new Error('Admin only — sirf admin signal publish kar sakta hai.');
   if(!SMC_ORDER.includes(sig.market))throw new Error('Trade sirf XAUUSD, XAGUSD, BTCUSD, ETHUSD aur EURUSD mein hota hai.');
-  if(isWeekendClosedMarket(sig.market))throw new Error('Weekend — no Gold/Silver/Forex signal on Saturday/Sunday.');
+  const preBlock=generatedPreBlock(sig.market);
+  if(preBlock)throw new Error(preBlock);
+  if(!smcQualifies(sig))throw new Error('NO TRADE — sakht quality gate pass nahi hua (score 8.0/10+, kam az kam 3 confluences, MSS/CHoCH/displacement lazmi). Kamzor setup publish nahi hoga.');
   const fundNowState=fundamentalState(sig.market,Date.now(),fundamentalCalendarEvents(Date.now()));
   if(fundNowState.block)throw new Error(fundNowState.blockReason);
   // Entry publish ke exact lamhe ki fresh live price par anchor hoti hai
@@ -4434,7 +5269,7 @@ async function publishSmcTrade(sig,auto){
   return anchored;
 }
 async function runAutoSignals(){
-  if(autoBusy||!autoSignalsOn||!isAdmin||!currentUser)return;
+  if(autoBusy||!autoSignalsOn||!isAdmin||!currentUser||serverAutoMode==='live')return;
   autoBusy=true;
   const status=$('autoSignalStatus'),now=new Date();
   const activeSmc=activeUnresolvedSmcSignal();
@@ -4443,64 +5278,47 @@ async function runAutoSignals(){
     autoBusy=false;updateAutoToggle();updateSmcGenerateBtn();return;
   }
   try{
-    const todayStart=new Date();todayStart.setHours(0,0,0,0);
-    const autoToday=trades.filter(t=>String(t.notes||'').startsWith('Auto SMC:')&&tradeTimeMs(t)>=todayStart.getTime()).length;
-    if(autoToday>=20){status.textContent='Last auto-check '+now.toLocaleTimeString()+': daily limit of 20 auto signals reached.';return;}
-    let published=null,checked=[];
-    // Fetch all markets in parallel (60s cycle), then judge in priority order:
-    // Gold first, then Silver, BTC, Ethereum, EURUSD — only these 5 pairs are traded.
     const weekend=isWeekendKarachi();
-    const marketsToCheck=weekend?SMC_ORDER.filter(m=>!WEEKEND_CLOSED_MARKETS.includes(m)):SMC_ORDER;
+    const dg=generatedDailyGuard();
+    if(dg.blocked){
+      status.textContent='Last auto-check '+now.toLocaleTimeString()+': '+dg.reason+' Checking again in 60 seconds.';
+      return;
+    }
+    if(!weekend&&!goldSessionOpen()){
+      status.textContent='Last auto-check '+now.toLocaleTimeString()+': session ka intezar karein — abhi '+pkClock(Date.now())
+        +' Pakistan time hai; '+GOLD_SESSION_TEXT+'. Checking again in 60 seconds.';
+      return;
+    }
+    const marketsToCheck=generatedAllowedMarkets();
     const fetched=await Promise.all(marketsToCheck.map(async market=>{
       try{return {market,data:await fetchSmcData(market)};}catch(e){return {market,data:null};}
     }));
-    // Analyse every market first, then judge with GOLD PRIORITY:
-    // when XAUUSD market is open, mostly try to trade XAUUSD. Other pairs
-    // are only published if the Gold setup is clearly weak; if Gold is
-    // close to qualifying, wait for Gold instead of taking another pair.
-    const results=fetched.map(({market,data})=>{
+    let published=null;const checked=[];
+    for(const {market,data} of fetched){
+      let sig=null;
       try{
         if(!data)throw new Error('data unavailable');
-        const sig=analyseSmc(data,market);
-        checked.push(market+' '+(sig.noTrade?'NO TRADE':orderLabel(sig))+' score '+sig.score+'/10'+(sig.fundamentalBlock?' (fundamental news qareeb — roka gaya)':''));
-        return {market,sig};
-      }catch(e){checked.push(market+' data unavailable');return {market,sig:null};}
-    });
-    const qualityOf=sig=>!!sig&&!sig.noTrade&&sig.score>=8&&(!sig.htfOpposition||sig.score>=8)&&(sig.htfTap||sig.liquiditySweep||sig.crt)&&(sig.m1Mss||sig.choch||sig.crt);
-    const goldResult=results.find(r=>r.market==='XAUUSD');
-    const goldSig=goldResult?goldResult.sig:null;
-    const goldOpen=!weekend&&!!goldSig&&!goldSig.marketClosed;
-    let goldWait=false;
-    if(goldOpen&&!qualityOf(goldSig)&&goldSig.score>=6.5)goldWait=true; // Gold setup ban raha hai — doosra pair nahi lena
-    const tryPublish=async sig=>{
-      if(!qualityOf(sig))return false;
-      const duplicate=trades.some(t=>t.market===sig.market&&t.direction===sig.direction
-        &&Math.abs(Number(t.entry)-sig.entry)/sig.entry<0.001
-        &&Date.now()-tradeTimeMs(t)<60*60*1000);
-      if(duplicate){checked.push(sig.market+' duplicate skipped');return false;}
-      published=await publishSmcTrade(sig,true);
-      return true;
-    };
-    if(goldOpen){
-      if(qualityOf(goldSig))await tryPublish(goldSig);
-      else if(!goldWait){
-        // Gold clearly weak (score <6.5): other pairs allowed, in order.
-        for(const r of results){if(r.market==='XAUUSD')continue;if(await tryPublish(r.sig))break;}
+        sig=analyseSmc(data,market);
+        checked.push(market+' '+(sig.noTrade?'NO TRADE':orderLabel(sig))+' score '+sig.score+'/10'
+          +(sig.fundamentalBlock?' (fundamental news qareeb — roka gaya)':''));
+      }catch(e){checked.push(market+' data unavailable');}
+      if(sig&&smcQualifies(sig)){
+        const duplicate=trades.some(t=>t.market===sig.market&&t.direction===sig.direction
+          &&Math.abs(Number(t.entry)-sig.entry)/sig.entry<0.001
+          &&Date.now()-tradeTimeMs(t)<60*60*1000);
+        if(duplicate){checked.push(sig.market+' duplicate skipped');continue;}
+        published=await publishSmcTrade(sig,true);
+        break;
       }
-    }else{
-      for(const r of results){if(await tryPublish(r.sig))break;}
-    }
-    if(!published&&goldWait){
-      status.textContent='Last auto-check '+now.toLocaleTimeString()+': Gold setup ban raha hai (score '+goldSig.score+'/10) — XAUUSD ko priority di ja rahi hai, intezaar karein. Doosre pair ka signal is cycle mein nahi diya gaya ('+checked.join(' · ')+'). Checking again in 60 seconds.';
-      return;
     }
     if(published){
       await refreshAdmin();
-      status.textContent='Last auto-check '+now.toLocaleTimeString()+': Published '+published.market+' '+orderLabel(published)+(published.orderType==='Limit'?' (PENDING — waiting for entry)':'')+' (score '+published.score+'/10). Members with notifications on have been alerted.'
-        +(weekend?' Weekend: Gold, Silver and EURUSD were skipped (market closed Sat/Sun).':(published.market==='XAUUSD'?' Gold priority: XAUUSD setup qualify kar gaya.':' Gold setup clearly weak tha, is liye doosra pair diya gaya.'));
+      status.textContent='Last auto-check '+now.toLocaleTimeString()+': Published '+published.market+' '+orderLabel(published)
+        +(published.orderType==='Limit'?' (PENDING — waiting for entry)':'')+' (score '+published.score+'/10).'
+        +(weekend?' Weekend mode: sirf BTC/ETH check hue.':' 🥇 Gold Focus: sirf XAUUSD check hua.');
     }else{
       status.textContent='Last auto-check '+now.toLocaleTimeString()+': No high-quality setup ('+checked.join(' · ')+').'
-        +(weekend?' Weekend: Gold, Silver and EURUSD skipped (market closed Sat/Sun) — only BTC and Ethereum checked.':' Gold priority ON hai: XAUUSD open ho to pehle Gold ka setup dekha jata hai.')
+        +(weekend?' Weekend mode: generated sirf BTC/ETH, roz max 3.':' 🥇 Gold Focus ON: generated sirf XAUUSD, roz max 5, score 8.0/10+ lazmi — kuch din NO TRADE normal hai.')
         +' Checking again in 60 seconds.';
     }
   }finally{autoBusy=false;updateAutoToggle();updateSmcGenerateBtn();}
@@ -5258,6 +6076,7 @@ if($('mnDraftBtn'))$('mnDraftBtn').addEventListener('click',mnSaveDraft);
 if($('mnCopyBtn'))$('mnCopyBtn').addEventListener('click',mnCopy);
 if($('mnClearBtn'))$('mnClearBtn').addEventListener('click',mnClear);
 function showNewsToast(item){
+  if(membershipCurrentlyExpired())return;
   let host=$('toastHost');
   if(!host){host=document.createElement('div');host.id='toastHost';document.body.appendChild(host);}
   const el=document.createElement('div');el.className='toast';
@@ -5274,7 +6093,7 @@ function renderPublishedNews(){
   syncManualNewsVisibility();
   const host=$('newsPublishedList');if(!host)return;
   if(!isAdmin&&!isApproved){
-    host.innerHTML='<div class="empty">Published news analysis approved members ke liye hai. Admin approval ke baad yahan nazar aayega.</div>';
+    host.innerHTML=membershipExpired?'<div class="empty">Membership expired hai — published news analysis renew karne ke baad nazar aayega.</div>':'<div class="empty">Published news analysis approved members ke liye hai. Admin approval ke baad yahan nazar aayega.</div>';
     return;
   }
   const items=newsPublished.filter(x=>isAdmin||x.published===true);
