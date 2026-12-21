@@ -1,0 +1,451 @@
+# Suleman Trade Pro — band website par push notification (bina card / bina Blaze)
+# EK HI FILE: GitHub mein .github/workflows/push-notifications.yml naam ki
+# file bana kar ye poora text wahan paste kar dein. Aur koi file upload
+# nahi karni — code isi file ke andar hai.
+# Secret chahiye: FIREBASE_SERVICE_ACCOUNT (Settings > Secrets and
+# variables > Actions). Repo PUBLIC ho to Actions minutes muft hain.
+name: Push Notifications
+
+on:
+  schedule:
+    - cron: "0 */5 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run (sirf check, notification nahi bhejni)"
+        type: boolean
+        default: false
+      run_minutes:
+        description: "Kitne minute chale (test ke liye 2 likhein)"
+        type: number
+        default: 330
+
+permissions:
+  contents: read
+
+concurrency:
+  group: push-notifications
+  cancel-in-progress: false
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - name: Node lagayein
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Notification code banayein aur package lagayein
+        run: |
+          cat > push-notify.js <<'EOF_PUSH_JS'
+          // Suleman Trade Pro — closed-site push notifications WITHOUT Firebase Blaze/card.
+          //
+          // One GitHub Actions run stays alive for up to ~5.5 hours holding a Firestore
+          // onSnapshot listener on new trades, so a notification goes out within
+          // ~1 second of a signal being published — no polling, and almost no
+          // Firestore reads (1-second polling would be 86,400 queries/day and blow
+          // the free 50k reads/day quota). A cron schedule restarts the run, so
+          // coverage is near-continuous. A safety sweep every few minutes catches
+          // anything the listener might have missed (e.g. no tokens at first).
+          //
+          // Required environment:
+          //   FIREBASE_SERVICE_ACCOUNT  Full JSON of the Firebase service-account key
+          //                             (GitHub Actions secret — never commit it).
+          // Optional environment:
+          //   DRY_RUN=1                 Read + log only; send nothing, write nothing.
+          //   LOOKBACK_MINUTES=15       On start/reconnect, also notify un-notified
+          //                             signals from the last this many minutes.
+          //   SITE_URL=https://...      Link opened when the notification is tapped.
+          //   ADMIN_UID=...             Admin user id (always notified if registered).
+          //   LOOP_MINUTES=330          Listen this long (0 = one sweep, then exit).
+          //   SWEEP_MINUTES=5           Safety-sweep interval while listening.
+          "use strict";
+
+          const { initializeApp, cert } = require("firebase-admin/app");
+          const { getFirestore, FieldValue, Timestamp } = require("firebase-admin/firestore");
+          const { getMessaging } = require("firebase-admin/messaging");
+
+          const DRY_RUN =
+            process.argv.includes("--dry-run") ||
+            ["1", "true", "yes"].includes(String(process.env.DRY_RUN || "").toLowerCase());
+          const LOOKBACK_MINUTES = Math.max(1, Number(process.env.LOOKBACK_MINUTES) || 15);
+          // Admin UID is already public in index.html; env can override it.
+          const ADMIN_UID = process.env.ADMIN_UID || "phC8MI9VcFamZOVIumyNpbxYKG73";
+          // A claim older than this is treated as abandoned (previous run crashed)
+          // and the trade may be retried.
+          const CLAIM_STALE_MS = 10 * 60 * 1000;
+          const LOOP_MINUTES = Math.max(0, Number(process.env.LOOP_MINUTES) || 0);
+          const SWEEP_MINUTES = Math.max(1, Number(process.env.SWEEP_MINUTES) || 5);
+
+          function parseServiceAccount() {
+            const raw = process.env.FIREBASE_SERVICE_ACCOUNT;
+            if (!raw || !raw.trim()) {
+              throw new Error(
+                "FIREBASE_SERVICE_ACCOUNT secret nahi mila. GitHub repo > Settings > " +
+                  "Secrets and variables > Actions mein ye secret banana hai " +
+                  "(README-URDU.md dekhein)."
+              );
+            }
+            let parsed;
+            try {
+              parsed = JSON.parse(raw);
+            } catch (e) {
+              throw new Error(
+                "FIREBASE_SERVICE_ACCOUNT sahi JSON nahi hai. Firebase se download ki " +
+                  "hui poori JSON file ka text waisa ka waisa secret mein paste karein."
+              );
+            }
+            if (parsed.private_key && parsed.private_key.includes("\\n")) {
+              parsed.private_key = parsed.private_key.replace(/\\n/g, "\n");
+            }
+            return parsed;
+          }
+
+          function fmt(v) {
+            if (v === null || v === undefined || v === "") return "—";
+            const n = Number(v);
+            return Number.isFinite(n)
+              ? n.toLocaleString("en-US", { maximumFractionDigits: 5 })
+              : String(v);
+          }
+
+          const MARKET_NAMES = {
+            XAUUSD: "🥇 Gold",
+            XAGUSD: "Silver",
+            BTCUSD: "BTC",
+            ETHUSD: "ETH",
+            EURUSD: "EURUSD",
+          };
+
+          function pushTitle(trade) {
+            const name = MARKET_NAMES[trade.market] || trade.market || "Signal";
+            const dir = String(trade.direction || "").toUpperCase();
+            const limit =
+              String(trade.orderType || "").toLowerCase() === "limit" ? " LIMIT" : "";
+            return (name + " " + dir + limit + " Signal").trim();
+          }
+
+          function buildPushMessage(trade, tradeId, tokens) {
+            const title = pushTitle(trade);
+            const body =
+              "Entry " + fmt(trade.entry) + " · SL " + fmt(trade.sl) +
+              " · TP1 " + fmt(trade.tp1);
+            const siteUrl = (process.env.SITE_URL || "").trim();
+            return {
+              tokens,
+              notification: { title, body },
+              data: {
+                tradeId: String(tradeId),
+                market: String(trade.market || ""),
+                direction: String(trade.direction || ""),
+                orderType: String(trade.orderType || "Market"),
+                status: String(trade.status || ""),
+                entry: String(trade.entry ?? ""),
+                sl: String(trade.sl ?? ""),
+                tp1: String(trade.tp1 ?? ""),
+                title,
+                body,
+                url: siteUrl || "./",
+              },
+              webpush: {
+                notification: {
+                  title,
+                  body,
+                  tag: "trade-" + tradeId,
+                  requireInteraction: true,
+                },
+                ...(siteUrl ? { fcmOptions: { link: siteUrl } } : {}),
+              },
+            };
+          }
+
+          // Approved + not blocked + membership not expired. Members whose expiry was
+          // never set keep access (same rule as the app). Admin always counts.
+          function canReceivePush(uid, user, nowMs) {
+            if (!user || user.blocked === true) return false;
+            if (uid === ADMIN_UID) return true;
+            if (user.approved !== true) return false;
+            const exp = Number(user.membershipExpiresAtMs);
+            if (Number.isFinite(exp) && exp > 0 && exp <= nowMs) return false;
+            return true;
+          }
+
+          function tradeCreatedMs(trade) {
+            if (trade.created && typeof trade.created.toMillis === "function") {
+              return trade.created.toMillis();
+            }
+            const v = Number(trade.createdAtMs);
+            return Number.isFinite(v) && v > 0 ? v : 0;
+          }
+
+          function isNotifiable(trade, sinceMs) {
+            if (!trade || trade.pushNotifiedAtMs) return false;
+            if (!["OPEN", "PENDING"].includes(String(trade.status || ""))) return false;
+            if (!["BUY", "SELL"].includes(String(trade.direction || "").toUpperCase())) return false;
+            if (!trade.market) return false;
+            return tradeCreatedMs(trade) >= sinceMs;
+          }
+
+          async function collectTokens(db, nowMs) {
+            const snap = await db.collection("users").get();
+            const tokenToUids = new Map();
+            snap.forEach((docSnap) => {
+              const user = docSnap.data() || {};
+              if (!canReceivePush(docSnap.id, user, nowMs)) return;
+              if (!Array.isArray(user.fcmTokens)) return;
+              for (const token of user.fcmTokens) {
+                if (typeof token !== "string" || !token) continue;
+                if (!tokenToUids.has(token)) tokenToUids.set(token, []);
+                tokenToUids.get(token).push(docSnap.id);
+              }
+            });
+            return tokenToUids;
+          }
+
+          // Atomically claim a trade so overlapping runs / listener + sweep cannot
+          // both notify it. Returns true if this caller owns the notification.
+          async function claimTrade(db, ref, nowMs) {
+            return db.runTransaction(async (tx) => {
+              const snap = await tx.get(ref);
+              if (!snap.exists) return false;
+              const t = snap.data() || {};
+              if (t.pushNotifiedAtMs) return false;
+              const claimedAt = Number(t.pushNotifyClaimedAtMs) || 0;
+              if (claimedAt && nowMs - claimedAt < CLAIM_STALE_MS) return false;
+              tx.update(ref, { pushNotifyClaimedAtMs: nowMs });
+              return true;
+            });
+          }
+
+          async function pruneInvalidTokens(db, tokenToUids, tokens, responses) {
+            const invalidByUid = new Map();
+            responses.forEach((res, i) => {
+              if (res.success) return;
+              const code = res.error && res.error.code;
+              if (
+                code === "messaging/registration-token-not-registered" ||
+                code === "messaging/invalid-registration-token" ||
+                code === "messaging/invalid-argument"
+              ) {
+                const token = tokens[i];
+                for (const uid of tokenToUids.get(token) || []) {
+                  if (!invalidByUid.has(uid)) invalidByUid.set(uid, []);
+                  invalidByUid.get(uid).push(token);
+                }
+              }
+            });
+            await Promise.all(
+              [...invalidByUid.entries()].map(([uid, badTokens]) =>
+                db
+                  .collection("users")
+                  .doc(uid)
+                  .update({ fcmTokens: FieldValue.arrayRemove(...badTokens) })
+                  .then(() =>
+                    console.log(
+                      "Purane/kharab notification token saaf kiye: user " + uid +
+                        " (" + badTokens.length + ")"
+                    )
+                  )
+                  .catch((e) =>
+                    console.warn("Token cleanup failed for " + uid + ": " + e.message)
+                  )
+              )
+            );
+          }
+
+          // Send the notification for one trade. Idempotent via claim + pushNotifiedAtMs.
+          async function notifyTrade(db, id, ref, trade) {
+            const title = pushTitle(trade);
+            const tokenToUids = await collectTokens(db, Date.now());
+            const tokens = [...tokenToUids.keys()];
+            if (!tokens.length) {
+              console.log(
+                title + ": kisi member ne abhi notification ON nahi kiya (website " +
+                  "par notification wala button dabana hota hai). Mark nahi kiya, " +
+                  "taake token aane par sweep dobara koshish kare."
+              );
+              return;
+            }
+            if (DRY_RUN) {
+              console.log(
+                "[DRY RUN] Bheja jata: " + title + " (trade " + id + ") -> " +
+                  tokens.length + " mobile"
+              );
+              return;
+            }
+
+            const claimed = await claimTrade(db, ref, Date.now());
+            if (!claimed) {
+              console.log("Chhor diya (pehle se bheja/claim ho chuka): " + title);
+              return;
+            }
+            try {
+              let success = 0;
+              let failure = 0;
+              // FCM multicast: zyada se zyada 500 token aik dafa mein.
+              for (let i = 0; i < tokens.length; i += 500) {
+                const chunk = tokens.slice(i, i + 500);
+                const response = await getMessaging().sendEachForMulticast(
+                  buildPushMessage(trade, id, chunk)
+                );
+                success += response.successCount;
+                failure += response.failureCount;
+                await pruneInvalidTokens(db, tokenToUids, chunk, response.responses);
+              }
+              console.log(
+                title + ": " + success + " mobile par notification gayi, " +
+                  failure + " par nahi gayi."
+              );
+              if (success > 0) {
+                await ref.update({
+                  pushNotifiedAtMs: Date.now(),
+                  pushNotifyClaimedAtMs: FieldValue.delete(),
+                });
+              } else {
+                // Kisi ko bhi nahi gayi — claim chhor dein, sweep dobara koshish kare.
+                await ref.update({ pushNotifyClaimedAtMs: FieldValue.delete() });
+                console.warn(title + ": kisi mobile par nahi gayi, dobara koshish hogi.");
+              }
+            } catch (e) {
+              await ref
+                .update({ pushNotifyClaimedAtMs: FieldValue.delete() })
+                .catch(() => {});
+              console.warn(title + " bhejne mein masla: " + e.message);
+            }
+          }
+
+          // Safety sweep: query recent trades once and notify any still un-notified.
+          async function sweep(db, quiet) {
+            const sinceMs = Date.now() - LOOKBACK_MINUTES * 60 * 1000;
+            const snap = await db
+              .collection("trades")
+              .where("created", ">=", Timestamp.fromMillis(sinceMs))
+              .get();
+            const candidates = [];
+            snap.forEach((docSnap) => {
+              const t = docSnap.data() || {};
+              if (isNotifiable(t, sinceMs)) {
+                candidates.push({ id: docSnap.id, ref: docSnap.ref, trade: t });
+              }
+            });
+            candidates.sort((a, b) => tradeCreatedMs(a.trade) - tradeCreatedMs(b.trade));
+            if (!candidates.length) {
+              if (!quiet) console.log("Koi naya signal nahi mila jis ki notification baqi ho.");
+              return;
+            }
+            console.log("Sweep: notification ke liye signal mile: " + candidates.length);
+            for (const c of candidates) await notifyTrade(db, c.id, c.ref, c.trade);
+          }
+
+          const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+          // Real-time listener: fires within ~1 second of a new trade being created.
+          // On error it reconnects with backoff; the lookback window on reconnect
+          // catches signals published while disconnected.
+          function listen(db, state) {
+            const sinceMs = Date.now() - LOOKBACK_MINUTES * 60 * 1000;
+            const query = db
+              .collection("trades")
+              .where("created", ">=", Timestamp.fromMillis(sinceMs));
+            let firstSnapshot = true;
+            state.unsubscribe = query.onSnapshot(
+              (snap) => {
+                state.backoffMs = 5000;
+                const changes = snap.docChanges();
+                if (firstSnapshot) {
+                  firstSnapshot = false;
+                  console.log(
+                    "Listener lag gaya — naya signal aate hi ~1 second mein " +
+                      "notification jayegi. Pichhle " + LOOKBACK_MINUTES +
+                      " minute ke baqi signal bhi check ho rahe hain."
+                  );
+                }
+                for (const change of changes) {
+                  if (change.type !== "added") continue;
+                  const t = change.doc.data() || {};
+                  if (!isNotifiable(t, sinceMs)) continue;
+                  console.log("Naya signal mila: " + pushTitle(t) + " — notification bhej raha hai…");
+                  // Fire and forget; claim/marking inside keeps it idempotent.
+                  notifyTrade(db, change.doc.id, change.doc.ref, t).catch((e) =>
+                    console.warn("Notification masla: " + e.message)
+                  );
+                }
+              },
+              (err) => {
+                console.warn("Listener band ho gaya (" + err.message + ") — dobara jor raha hai…");
+                if (state.unsubscribe) state.unsubscribe();
+                state.unsubscribe = null;
+                if (!state.stopping) {
+                  const wait = state.backoffMs;
+                  state.backoffMs = Math.min(state.backoffMs * 2, 60000);
+                  state.reconnectTimer = setTimeout(() => {
+                    if (!state.stopping) listen(db, state);
+                  }, wait);
+                }
+              }
+            );
+          }
+
+          async function main() {
+            initializeApp({ credential: cert(parseServiceAccount()) });
+            const db = getFirestore();
+
+            if (!LOOP_MINUTES) {
+              console.log(
+                "Push check — pichhle " + LOOKBACK_MINUTES + " minute ke signal" +
+                  (DRY_RUN ? " (DRY RUN: kuch bheja/likha nahi jayega)" : "")
+              );
+              await sweep(db, false);
+              return;
+            }
+
+            // Long-running listener: exit gracefully before GitHub's 6-hour job
+            // limit; the cron schedule restarts us (queued run takes over).
+            const deadline = Date.now() + LOOP_MINUTES * 60 * 1000;
+            const state = { stopping: false, unsubscribe: null, reconnectTimer: null, backoffMs: 5000 };
+            const stop = () => { state.stopping = true; };
+            process.on("SIGTERM", stop);
+            process.on("SIGINT", stop);
+            console.log(
+              "Push listener shuru: kul " + LOOP_MINUTES + " minute chalega" +
+                (DRY_RUN ? " (DRY RUN)" : "") + "."
+            );
+            listen(db, state);
+
+            let lastSweep = Date.now();
+            while (!state.stopping && Date.now() < deadline) {
+              await sleep(Math.min(10000, Math.max(0, deadline - Date.now())));
+              if (Date.now() - lastSweep >= SWEEP_MINUTES * 60 * 1000) {
+                lastSweep = Date.now();
+                try {
+                  await sweep(db, true);
+                } catch (e) {
+                  console.warn("Sweep fail (listener jaari hai): " + e.message);
+                }
+              }
+            }
+            state.stopping = true;
+            if (state.reconnectTimer) clearTimeout(state.reconnectTimer);
+            if (state.unsubscribe) state.unsubscribe();
+            console.log("Push listener khatam — agli scheduled run isay dobara shuru karegi.");
+          }
+
+          main().catch((e) => {
+            console.error("Push notification run fail: " + e.message);
+            process.exit(1);
+          });
+          EOF_PUSH_JS
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund firebase-admin@^12.0.0
+
+      - name: Notification listener chalayein (~1 second mein notification)
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
+          LOOP_MINUTES: ${{ inputs.run_minutes || '330' }}
+          SWEEP_MINUTES: "5"
+          LOOKBACK_MINUTES: "15"
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: node push-notify.js
