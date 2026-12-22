@@ -409,6 +409,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
   <button class="tab" data-tab="all">All Trades</button>
   <button class="tab" data-tab="news" id="newsTab">📰 News</button>
   <a class="tab wa-tab hidden" id="waChannelMenuBtn" href="#" target="_blank" rel="noopener noreferrer">💬 WhatsApp Channel</a>
+  <button class="tab hidden" data-tab="guardeer" id="guardeerTab">🎯 Guardeer Indicator</button>
   <button class="tab hidden" data-tab="members" id="membersTab">Members <span id="pendingBadge" class="badge open" style="margin-left:5px">0</span></button>
  </nav>
  <div class="drawer-foot">
@@ -505,7 +506,9 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
   <div class="actions" style="margin-top:6px">
    <button type="button" class="btn secondary" id="cardAutoBtn">Auto Signal: OFF</button>
    <button type="button" class="btn secondary" id="cardPushBtn">Push Notification ON Karein</button>
+   <button type="button" class="btn secondary" id="testPushBtn">🔔 Test Push bhejein (Admin)</button>
   </div>
+  <p class="muted" id="pushStatusDetail" aria-live="polite" style="margin:8px 0 0"></p>
   <p class="muted" id="combinedStatus" style="margin:8px 0 0">Auto Signal wala button sirf Auto Signal ON/OFF karta hai, Push wala sirf Push Notification — dono ek saath ON reh sakte hain, koi doosre ko band nahi karta.</p>
  </div><div class="smc-concepts"><span>W1</span><span>D1</span><span>H4</span><span>H1</span><span>M30</span><span>M15</span><span>M5</span><span>M1</span><span>OB</span><span>FVG</span><span>IFVG</span><span>BPR</span><span>QM</span><span>MSS</span><span>SMT</span><span>Liquidity Sweep</span><span>BOS/CHoCH</span><span>Premium/Discount</span><span>Breaker/Mitigation</span><span>Inducement</span><span>CISD</span><span>CRT</span><span>ICT</span><span>Price Action</span><span>Buyers vs Sellers</span><span>Big Player Volume</span></div>
  <div class="smc-controls">
@@ -585,6 +588,19 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
 <section id="wins" class="panel hidden"><div class="card"><div class="sectionhead"><h3>Winning Trades</h3><span class="chip">TP HIT</span></div><div id="winsList"></div></div></section>
 <section id="losses" class="panel hidden"><div class="card"><div class="sectionhead"><h3>Losing Trades</h3><span class="chip">SL HIT</span></div><div id="lossesList"></div></div></section>
 <section id="all" class="panel hidden"><div class="card"><div class="sectionhead"><h3>All Trades</h3><button class="btn danger small" id="clearAll" style="margin:0">Clear all</button></div><div id="allList"></div></div></section>
+
+<section id="guardeer" class="panel hidden"><div class="card">
+<div class="sectionhead"><h3>🎯 Guardeer Indicator</h3><span class="chip">ADMIN ONLY</span></div>
+<p class="muted">Ye sirf admin ko nazar aata hai — members ko nahi. Har timeframe (M1, M5, M15, H1, H4) alag check hota hai: swing high/low conqueror zone breakout + retest + confirmation candle par arrow banta hai. <strong>Signal khud upload NAHI hota</strong> — aap dekh kar khud <strong>Publish to members</strong> dabayein ge. Bara timeframe = bara SL. Sideways market aur bari news ke qareeb NO TRADE.</p>
+<div class="mem-form"><div><label>Pair</label><select id="guardeerMarket">
+<option value="XAUUSD" selected>XAUUSD Gold</option><option value="XAGUSD">XAGUSD Silver</option>
+<option value="BTCUSD">BTCUSD</option><option value="ETHUSD">ETHUSD</option><option value="EURUSD">EURUSD</option>
+</select></div></div>
+<div class="actions"><button class="btn small" type="button" id="guardeerScanBtn">🔍 Abhi scan karein</button></div>
+<p class="muted" id="guardeerStatus" aria-live="polite">Scanning…</p>
+<div id="guardeerList"><div class="empty">Scanning — har timeframe check ho raha hai…</div></div>
+<p class="muted" id="guardeerServerNote"></p>
+</div></section>
 
 <section id="members" class="panel hidden"><div class="card"><div class="sectionhead"><h3>Member management</h3><span class="chip">ADMIN ONLY</span></div><p class="muted">New registrations appear here as PENDING. Approve members to show complete trade details. Blocked members cannot access trade data. Har member ki membership (plan, payment aur expiry) neeche usi ke card mein set hoti hai — <strong>Free Trial admin ki setting ke mutabiq (neeche Free Trial control se ON/OFF aur din tay karein), <span id="membershipPricesIntro">Monthly aur 3 Months ki qeemat neeche Qeemat control se tay karein</span></strong>. Expiry guzar jaye to us member ko full signals band ho jate hain (sirf public stats dikhte hain) aur notifications bhi nahi jati. Jin purane members ki expiry abhi set nahi, un ki access chalti rahegi — un par &quot;Expiry set nahi&quot; badge aayega, aap wahan se expiry set kar dein. Membership/payment fields sirf admin badal sakta hai; is ki asal hifazat ke liye Settings &gt; Security mein di gayi nayi Firestore Rules Firebase Console mein dobara Publish karna zaroori hai.</p><p class="muted">🟢 Online / last online aur signal-news "dekha" ki maloomat sirf admin ko nazar aati hai. Agar online/seen update na ho to Firebase Firestore Rules mein ijazat chahiye: member apni profile (users) mein online/lastOnlineAt update kar sake, aur approved member trades/newsAnalysis mein sirf seenBy/seenNames field update kar sake.</p><p class="muted">⚠ TP/SL marking ab admin ya kisi bhi online approved member ke mobile se ho sakti hai — jo online hoga, usi ke page se SL/TP/limit activation mark ho jayega. Is ke liye Firestore Rules mein approved members ko trades ke sirf result fields update karne ki ijazat chahiye, masalan: <code>allow update: if isApprovedMember() &amp;&amp; request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','outcome','tpHits','hitAtMs','slHitAtMs','tpHitAtMs','closedPrice','sl','breakEven','slAutoImproved','activatedAt','activatedAtMs','expiresAtMs','cancelledAt','notes','seenBy','seenNames']);</code> Agar ye rule na ho to member ke mobile se marking khamoshi se ruk jayegi (member ko error nahi aayega) aur marking sirf admin ke online hone par hogi.</p><button class="btn secondary small" id="refreshMembersBtn" type="button">Refresh registrations</button><div class="mem-box" id="freeTrialControl"><strong>🎁 Free Trial control</strong><div class="muted" id="trialControlState">Free Trial setting load ho rahi hai…</div><div class="actions"><button class="btn small" type="button" id="trialOnBtn">Free Trial ON</button><button class="btn secondary small" type="button" id="trialOffBtn">Free Trial OFF (rokein)</button></div><div class="mem-form"><div><label>Trial kitne din ka ho (1 se 90 din)</label><input id="trialDaysInput" type="number" min="1" max="90" step="1" value="7"></div></div><div class="actions"><button class="btn small" type="button" id="trialSaveBtn">Trial din save karein</button></div><p class="muted" id="trialControlMsg" aria-live="polite" style="margin:6px 0 0"></p><p class="muted" style="margin:6px 0 0">OFF karne se naya free trial nahi milega aur member ko trial ki peshkash nazar nahi aayegi. Jin ka trial pehle se chal raha hai, un ka trial band nahi hoga. Kisi ek member ka trial rokna ho to us ke card mein &quot;Trial rokein&quot; button hai.</p></div><div class="mem-box" id="membershipPriceControl"><strong>💰 Membership qeemat control</strong><div class="muted" id="priceControlState">Qeemat setting load ho rahi hai…</div><div class="mem-form"><div><label>Monthly qeemat (Rs)</label><input id="monthlyPriceInput" type="number" min="0" max="1000000" step="1"></div><div><label>3 Months qeemat (Rs)</label><input id="quarterlyPriceInput" type="number" min="0" max="1000000" step="1"></div></div><div class="actions"><button class="btn small" type="button" id="priceSaveBtn">Qeemat save karein</button></div><p class="muted" id="priceControlMsg" aria-live="polite" style="margin:6px 0 0"></p><p class="muted" style="margin:6px 0 0">Qeemat badalne se chal rahi memberships par asar nahi hoga — nayi qeemat nayi payment aur renewal par lagegi. Purani payment history bhi nahi badlegi.</p></div><div id="membershipSummary"></div><h3 style="margin:16px 0 8px">🧾 Payment Requests (sirf pending)</h3><div id="paymentRequestsList"><div class="empty">Payment requests load ho rahi hain…</div></div><div id="membersList"></div></div></section>
 
@@ -700,7 +716,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
 <div class="notice"><strong>Important:</strong> This website automatically activates Buy Limit / Sell Limit orders when live price reaches the limit entry, and detects TP1, TP2, TP3, TP4 and SL hits from live market prices while the admin or any approved member page is open — jo bhi online hoga, usi ke mobile se TP/SL mark ho jayega. Agar sab offline hon aur us doran TP/SL hit ho jaye, to admin ya koi approved member ke wapas online aate hi website pichli M1 candles check karke woh hit khud mark kar deti hai (hit ka asal time bhi likha hota hai) — koi SL/TP chhupaya nahi jata. Pending limit signals wait for entry (SMC limits expire after 12 hours if entry is not hit). TP1 hit ho jaye to woh trade WINNING trade hai — baad mein SL ya break-even par close ho jaye to bhi Winning Trades mein rahegi, Losing Trades mein kabhi nahi jayegi. Live prices may differ slightly from your broker, so always confirm on your own chart before trading. <span id="dataNotice">Your account view is protected by Firestore rules.</span></div>
 <div class="notice"><button class="btn secondary small" id="signOutBtn">Sign Out</button> <span id="roleLabel" class="muted"></span></div>
 </main></div>
-<footer>© Suleman Trade Pro · Version 1.02 · Trade journal with live prices and automatic TP/SL tracking</footer>
+<footer>© Suleman Trade Pro · Version 1.03 · Trade journal with live prices and automatic TP/SL tracking</footer>
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
@@ -1279,9 +1295,11 @@ function rrFor(t,tp){ const risk=Math.abs(t.entry-t.sl), reward=Math.abs(tp-t.en
 function switchTab(tab){
   if(tab==='add' && !isAdmin) return;
   if(tab==='members' && !isAdmin) return;
+  if(tab==='guardeer' && !isAdmin) return;
   document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('hidden',p.id!==tab));
   document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
   closeDrawer();
+  if(tab==='guardeer'&&typeof scanGuardeer==='function')scanGuardeer();
 }
 function openDrawer(){
   $('sideDrawer').classList.add('open');$('drawerOverlay').classList.add('open');
@@ -1392,7 +1410,7 @@ function firestoreRulesText(){
 "      // Member sirf apni online/last-login/notification fields badal sakta hai.",
 "      // Membership expiry/payment sirf admin badal sakta hai (member khud expiry nahi barha sakta).",
 "      allow update: if isAdmin() || (isSignedIn() && request.auth.uid == uid",
-"        && onlyFields(['online','lastOnlineAt','lastLoginAt','fcmTokens']));",
+"        && onlyFields(['online','lastOnlineAt','lastLoginAt','fcmTokens','pushUpdatedAtMs']));",
 "      allow delete: if isAdmin();",
 "    }",
 "",
@@ -1449,6 +1467,12 @@ function firestoreRulesText(){
 "    match /settings/{id} {",
 "      allow read: if isSignedIn();",
 "      allow write: if isAdmin();",
+"    }",
+"",
+"    // Guardeer Indicator scan (server heartbeat): sirf admin parh/likh sakta",
+"    // hai - members ko ye signal publish hone se pehle nazar nahi aana chahiye.",
+"    match /adminOnly/{id} {",
+"      allow read, write: if isAdmin();",
 "    }",
 "",
 "    // Public summary stats (sirf total/wins/losses): sab parh sakte hain, sirf admin likhta hai.",
@@ -1633,7 +1657,7 @@ function tradeMarkup(t){
   const markingPendingHtml=(t.status==='OPEN'||t.status==='PENDING')
     ?`<div class="marking-pending" data-mp-market="${esc(t.market)}" data-mp-direction="${esc(t.direction)}" data-mp-status="${esc(t.status)}" data-mp-entry="${esc(t.entry)}" data-mp-sl="${esc(t.sl)}" data-mp-hits="${hits.join(',')}" data-mp-tp1="${esc(t.tp1??'')}" data-mp-tp2="${esc(t.tp2??'')}" data-mp-tp3="${esc(t.tp3??'')}" data-mp-tp4="${esc(t.tp4??'')}" style="display:none"><span class="weak-badge"></span></div>`:'';
   const orderChips=`<div class="order-chips"><span class="order-chip${isLimitOrder(t)?' limit':''}">${esc(orderLabel(t))}</span><span class="order-chip">${esc(setupLabel(t))}</span>${t.status==='PENDING'?'<span class="order-chip limit">Waiting for entry</span>':''}</div>`;
-  const tb=tradeBasis(t);const basisHtml=basisChipsHtml(tb.primary,tb.breakdown)
+  const tb=tradeBasis(t);const basisHtml=guardeerChipHtml(t.guardeer?{...t.guardeer,direction:t.direction}:null)+basisChipsHtml(tb.primary,tb.breakdown)
     +fundamentalChipHtml(t.fundamentalLabel?{label:t.fundamentalLabel,reason:t.fundamentalReason||''}:null);
   return `<article class="trade"${(t.status==='OPEN'||t.status==='PENDING')?` data-seen-trade="${esc(t.id)}"`:''}><div class="trade-top"><div><div class="trade-title">${esc(t.market)} · <span class="${side}">${esc(orderLabel(t))}</span></div>${orderChips}<div class="muted">${t.created?.toDate ? t.created.toDate().toLocaleString() : new Date(t.created||Date.now()).toLocaleString()}</div></div><span class="badge ${sc}">${esc(st)}</span></div>${basisHtml}${tradeEntryAnchorHtml(t)}${weakWarn}${beBadge}${slBadge}${markingPendingHtml}${liveHtml}${hitTimeHtml}${tradeResultHtml(t,hits)}<div class="levels">${levels}</div>${rr!==null && Number.isFinite(rr)?`<div class="muted">Recorded reward/risk: 1:${rr.toFixed(2)}</div>`:''}${t.notes?reasonHtml('Reason',t.notes):''}${seenBoxHtml(t)}${safeImageSrc(t.image)?`<div style="margin-top:10px"><img src="${esc(safeImageSrc(t.image))}" alt="Trade picture" loading="lazy" referrerpolicy="no-referrer" style="max-width:100%;max-height:420px;border-radius:12px;border:1px solid var(--line);cursor:pointer" onclick="window.open(this.src,'_blank','noopener')"></div>`:''}<div class="actions">${actions}</div></article>`;
 }
@@ -1686,7 +1710,7 @@ function render(){
   $('roleLabel').textContent=isAdmin?'Admin access':membershipExpired?'Membership expired · Renew karein':(isApproved?'Approved member · Full signals':'Pending member');
   $('accountStatus').textContent=isAdmin?'ADMIN':membershipExpired?'EXPIRED':(isApproved?'APPROVED MEMBER':'PENDING');
   $('totalStat').classList.toggle('hidden',!isAdmin&&!isApproved); document.querySelectorAll('.tab[data-tab="wins"],.tab[data-tab="losses"],.tab[data-tab="all"]').forEach(b=>b.classList.toggle('hidden',!isAdmin&&!isApproved)); $('addTab').classList.toggle('hidden',!isAdmin); $('smcCard').classList.toggle('hidden',!isAdmin);
-  $('membersTab').classList.toggle('hidden',!isAdmin);
+  $('membersTab').classList.toggle('hidden',!isAdmin); $('guardeerTab').classList.toggle('hidden',!isAdmin);
   $('adminRegistrationAlert').classList.toggle('hidden',!isAdmin);
   $('clearAll').classList.toggle('hidden',!isAdmin);
   if(typeof updateSmcGenerateBtn==='function')updateSmcGenerateBtn();
@@ -1863,7 +1887,7 @@ async function loadPublicStats(){
   $('allList').innerHTML='<div class="empty">Available after approval.</div>';
   $('roleLabel').textContent=membershipExpired?'Membership expired · Statistics only — renew karein':'Pending approval · Statistics only';
   $('accountStatus').textContent=membershipExpired?'EXPIRED':'PENDING';
-  $('addTab').classList.add('hidden'); $('smcCard').classList.add('hidden'); $('membersTab').classList.add('hidden'); document.querySelectorAll('.tab[data-tab="wins"],.tab[data-tab="losses"],.tab[data-tab="all"]').forEach(b=>b.classList.add('hidden')); document.querySelectorAll('.tab[data-tab="overview"]').forEach(b=>b.classList.remove('hidden')); $('totalStat').classList.add('hidden');
+  $('addTab').classList.add('hidden'); $('smcCard').classList.add('hidden'); $('membersTab').classList.add('hidden'); $('guardeerTab').classList.add('hidden'); document.querySelectorAll('.tab[data-tab="wins"],.tab[data-tab="losses"],.tab[data-tab="all"]').forEach(b=>b.classList.add('hidden')); document.querySelectorAll('.tab[data-tab="overview"]').forEach(b=>b.classList.remove('hidden')); $('totalStat').classList.add('hidden');
   $('clearAll').classList.add('hidden');
 }
 async function loadMembers(){
@@ -3398,7 +3422,7 @@ function marketClosedReason(market,data){
   return null;
 }
 
-/* ---------- GOLD FOCUS + quality sakhti (Version 1.02) ----------
+/* ---------- GOLD FOCUS + quality sakhti (Version 1.03: Guardeer Indicator admin menu) ----------
    Suleman: SL zyada lagte hain, log trust nahi karenge. Generated system
    sakht hai: weekday sirf Gold, weekend sirf BTC/ETH (kam), score 8.0+,
    roz ki had, 3 SL par band, SL ke baad cooldown. Manual Add Trade band
@@ -3495,7 +3519,7 @@ function maybeResumeSmcAnalysis(){
 }
 function smcFmt(v,dec){return Number(v).toLocaleString(undefined,{minimumFractionDigits:dec,maximumFractionDigits:dec});}
 function isSmcTrade(t){
-  if(t&&(t.source==='smc'||t.source==='server-auto'))return true;
+  if(t&&(t.source==='smc'||t.source==='server-auto'||t.source==='guardeer'))return true;
   const n=String((t&&t.notes)||'');
   return n.startsWith('Auto SMC:')||n.startsWith('SMC')||n.includes('SMC setup');
 }
@@ -4485,10 +4509,197 @@ function timeframeAnalysis(data,price){
   return out;
 }
 
+/* ---------- Guardeer-style (apna banaya hua, paid indicator ki copy nahi) ----------
+   Har timeframe ALAG check: M1, M5, M15, H1, H4.
+   Swing high/low ke gird "conqueror zone" -> zone ke paar breakout candle
+   close -> price wapas zone par retest -> confirmation candle (strong body /
+   engulfing) direction mein band ho to arrow (BUY/SELL) banta hai.
+   OB/FVG support alag se check hota hai. Sideways market mein arrow nahi —
+   NO TRADE. News block fundamental layer pehle se lagata hai. */
+function guardeerTfCheck(candles,dir,price){
+  const out={arrow:false,breakout:false,retest:false,confirm:false,obFvg:false,
+    sideways:false,swingLevel:null,zoneLo:null,zoneHi:null,retestExtreme:null,bias:null};
+  if(!candles||candles.length<40)return out;
+  const buy=dir==='BUY',n=candles.length;
+  out.bias=smcBias(candles);
+  const avgBody=smcAvgBody(candles.slice(-60))||price*0.0005;
+  const avgRange=candles.slice(-60).reduce((a,k)=>a+(k.h-k.l),0)/Math.min(60,n)||avgBody*2;
+  // Sideways: pichli 30 candles mein net move total range ke muqable bohat kam
+  // aur bias bhi nahi — aisi market mein breakout aksar fake hota hai.
+  const win=candles.slice(-30);
+  const netMove=Math.abs(win[win.length-1].c-win[0].o);
+  const totalRange=win.reduce((a,k)=>a+(k.h-k.l),0);
+  out.sideways=totalRange>0&&(netMove/totalRange)<0.06;
+  // Conqueror zone: aakhri wazeh swing high (BUY) / swing low (SELL) jo
+  // breakout se PEHLE bana ho (aakhri 3 candles swing nahi ban sakti).
+  const sw=smcSwings(candles.slice(0,n-3));
+  const swings=buy?sw.highs:sw.lows;
+  if(!swings.length)return out;
+  // Sab se qareeb woh swing jo price ne abhi abhi conquer kiya ho sakta hai:
+  // pichli 25 candles ke andar bana swing, warna aakhri swing.
+  const cand=swings.filter(s=>s.i>=n-28);
+  const swing=(cand.length?cand[cand.length-1]:swings[swings.length-1]);
+  const level=swing.p;
+  const half=Math.max(avgRange*0.35,price*0.0003);
+  const zoneLo=level-half,zoneHi=level+half;
+  out.swingLevel=level;out.zoneLo=zoneLo;out.zoneHi=zoneHi;
+  // Sequence swing ke BAAD ki candles mein dhoondo (zyada se zyada 24 candles):
+  // 1) breakout: strong candle zone ke paar close
+  // 2) retest: wick zone mein aaye, close direction wali side par rahe
+  // 3) confirmation: strong body / engulfing candle direction mein close
+  let stage=0; // 0 breakout ka intezaar, 1 retest ka, 2 confirmation ka
+  const start=Math.max(swing.i+1,n-24);
+  for(let i=start;i<n;i++){
+    const k=candles[i],body=Math.abs(k.c-k.o);
+    const dirCandle=buy?k.c>k.o:k.c<k.o;
+    if(stage===0){
+      const broke=buy?k.c>zoneHi:k.c<zoneLo;
+      if(broke&&dirCandle&&body>=0.9*avgBody){stage=1;out.breakout=true;}
+    }else if(stage===1){
+      const touched=buy?(k.l<=zoneHi&&k.c>=zoneLo):(k.h>=zoneLo&&k.c<=zoneHi);
+      const held=buy?k.c>zoneLo:k.c<zoneHi;
+      if(touched&&held){
+        stage=2;out.retest=true;
+        out.retestExtreme=buy?k.l:k.h;
+        // Retest candle khud strong confirmation ho to arrow yahin ban jata hai.
+        const prev=candles[i-1];
+        const engulf=prev&&(buy?(k.c>k.o&&k.c>=prev.h):(k.c<k.o&&k.c<=prev.l));
+        if(dirCandle&&(body>=1.2*avgBody||engulf)){out.confirm=true;break;}
+      }else if(buy?k.c<zoneLo:k.c>zoneHi){
+        // Zone ke andar wapas band — breakout fail, sequence khatam.
+        out.breakout=false;stage=0;
+      }
+    }else if(stage===2){
+      const prev=candles[i-1];
+      const engulf=prev&&(buy?(k.c>k.o&&k.c>=prev.h):(k.c<k.o&&k.c<=prev.l));
+      const stillHeld=buy?k.c>zoneLo:k.c<zoneHi;
+      if(dirCandle&&(body>=1.1*avgBody||engulf)&&stillHeld){out.confirm=true;break;}
+      if(!stillHeld){out.retest=false;stage=0;out.breakout=false;}
+    }
+  }
+  out.arrow=!!(out.breakout&&out.retest&&out.confirm);
+  // OB/FVG support: apni direction ka order block ya FVG price ke qareeb/tapped.
+  const z=smcZones(candles);
+  const ownZones=(buy?[z.bullOb,...z.bullFvg.slice(-3)]:[z.bearOb,...z.bearFvg.slice(-3)]).filter(Boolean);
+  out.obFvg=ownZones.some(zz=>zoneTapped(zz,price,candles.slice(-8)));
+  return out;
+}
+function guardeerStyleCheck(data,dir,price){
+  const defs=[['M1',data.m1],['M5',data.m5],['M15',data.m15],['H1',data.h1],['H4',data.h4]];
+  const perTf={};const arrowTfs=[],breakoutTfs=[],obFvgTfs=[],sidewaysTfs=[];
+  let swingLevel=null,zoneLo=null,zoneHi=null,retestExtreme=null;
+  for(const [tf,candles] of defs){
+    const r=guardeerTfCheck(candles||[],dir,price);
+    perTf[tf]=r;
+    if(r.arrow)arrowTfs.push(tf);
+    else if(r.breakout)breakoutTfs.push(tf);
+    if(r.obFvg)obFvgTfs.push(tf);
+    if(r.sideways)sidewaysTfs.push(tf);
+    // SL ke liye sab se mazboot (bara TF) arrow wali swing/retest rakho.
+    if(r.arrow&&(tf==='M15'||tf==='H1'||tf==='H4'||swingLevel===null)){
+      swingLevel=r.swingLevel;zoneLo=r.zoneLo;zoneHi=r.zoneHi;retestExtreme=r.retestExtreme;
+    }
+  }
+  const buy=dir==='BUY';
+  // Sideways block: M15 aur H1 dono sideways hon aur koi arrow na bana ho.
+  const sidewaysBlock=sidewaysTfs.includes('M15')&&sidewaysTfs.includes('H1')&&!arrowTfs.length;
+  return {arrow:arrowTfs.length>0,arrowTfs,breakoutTfs,obFvgTfs,sidewaysTfs,sidewaysBlock,
+    perTf,swingLevel,zoneLo,zoneHi,retestExtreme,
+    slLevel:arrowTfs.length?(buy?Math.min(zoneLo??Infinity,retestExtreme??Infinity)
+                                  :Math.max(zoneHi??-Infinity,retestExtreme??-Infinity)):null,
+    text:arrowTfs.length?('Guardeer style arrow '+dir+' on '+arrowTfs.join(', ')
+      +': swing '+(buy?'high':'low')+' conqueror zone breakout + retest + confirmation candle'
+      +(obFvgTfs.length?' with OB/FVG support on '+obFvgTfs.join(', '):''))
+      :(breakoutTfs.length?('Guardeer style breakout '+dir+' on '+breakoutTfs.join(', ')
+        +' — retest/confirmation candle ka intezaar, arrow abhi nahi'):null)};
+}
+function guardeerChipHtml(g){
+  if(!g||!g.arrow)return '';
+  const tfs=(g.arrowTfs||[]).join(', ');
+  return '<div class="basis-chips"><span class="basis-chip">'
+    +(g.direction==='SELL'?'🔻 SELL':'🔺 BUY')+' Guardeer style arrow'
+    +(tfs?' · '+esc(tfs):'')+' · breakout + retest + confirmation</span></div>';
+}
+/* Har timeframe ka ALAG Guardeer signal: direction/entry/SL/TP/time.
+   Bara timeframe = bara SL (H4 ka SL M1 se bara hoga), TP 1R/2R/2.5R/3R.
+   Ye signal khud publish NAHI hota — admin Guardeer Indicator menu mein
+   dekh kar khud "Publish to members" dabata hai. */
+const GUARDEER_TF_SL={
+  M1:{goldMin:40,goldMax:90,pctMin:0.0011,pctMax:0.0040},
+  M5:{goldMin:50,goldMax:110,pctMin:0.0014,pctMax:0.0048},
+  M15:{goldMin:60,goldMax:140,pctMin:0.0017,pctMax:0.0058},
+  H1:{goldMin:80,goldMax:190,pctMin:0.0022,pctMax:0.0080},
+  H4:{goldMin:120,goldMax:280,pctMin:0.0032,pctMax:0.0115}};
+function guardeerScan(data,market,nowMs){
+  nowMs=Number(nowMs)||Date.now();
+  const m15=data.m15||[];
+  const price=Number(data.spotPrice)>0?Number(data.spotPrice)
+    :(m15.length?m15[m15.length-1].c:0);
+  const isGold=market==='XAUUSD';
+  const cfg=(typeof SMC_MARKETS!=='undefined'&&SMC_MARKETS[market])||{};
+  const dec=cfg.dec!==undefined?cfg.dec:2;
+  const round=v=>Number(Number(v).toFixed(dec));
+  const fundState=fundamentalState(market,nowMs,data.fundEvents||fundamentalCalendarEvents(nowMs));
+  const defs=[['M1',data.m1],['M5',data.m5],['M15',data.m15],['H1',data.h1],['H4',data.h4]];
+  return defs.map(([tf,candles])=>{
+    const base={tf,market,status:'scanning',direction:null,entry:null,sl:null,
+      tp1:null,tp2:null,tp3:null,tp4:null,slPips:null,rr:'1:2 – 1:3',
+      timeMs:nowMs,obFvg:false,sideways:false,reason:'Scanning — abhi arrow nahi bana'};
+    if(!candles||candles.length<40||!(price>0)){
+      base.reason='Scanning — data adhoora hai, signal nahi';return base;}
+    const buyR=guardeerTfCheck(candles,'BUY',price);
+    const sellR=guardeerTfCheck(candles,'SELL',price);
+    const r=buyR.arrow?buyR:(sellR.arrow?sellR:null);
+    const dir=buyR.arrow?'BUY':(sellR.arrow?'SELL':null);
+    base.sideways=!!(buyR.sideways||sellR.sideways);
+    if(fundState.block){
+      base.status='no-trade';base.reason='NO TRADE — '+fundState.blockReason;return base;}
+    if(!r){
+      const brk=buyR.breakout?'BUY':(sellR.breakout?'SELL':null);
+      if(base.sideways){base.status='no-trade';
+        base.reason='NO TRADE — '+tf+' sideways market hai, breakout fake ho sakta hai';}
+      else if(brk){base.status='waiting';
+        base.reason=brk+' breakout ho gaya — retest + confirmation candle ka intezaar';}
+      return base;
+    }
+    const buy=dir==='BUY';
+    const lim=GUARDEER_TF_SL[tf];
+    const buffer=isGold?1.0:price*0.0003;
+    const slLevel=buy?Math.min(r.zoneLo,r.retestExtreme??Infinity)
+                     :Math.max(r.zoneHi,r.retestExtreme??-Infinity);
+    let slDist=Math.abs(price-slLevel)+buffer;
+    const minSl=isGold?lim.goldMin/10:price*lim.pctMin;   // Gold pip = $0.10
+    const maxSl=isGold?lim.goldMax/10:price*lim.pctMax;
+    if(slDist>maxSl){
+      base.status='no-trade';base.direction=dir;
+      base.reason='NO TRADE — '+tf+' arrow bana lekin honest SL bohat bara hai ('
+        +(isGold?Math.round(slDist/0.1)+' pips':(slDist/price*100).toFixed(2)+'%')
+        +'), setup skip karein';return base;}
+    const widened=slDist<minSl;
+    slDist=Math.max(minSl,slDist);
+    const sign=buy?1:-1;
+    const lastT=candles[candles.length-1].t;
+    return {...base,status:'arrow',direction:dir,entry:round(price),
+      sl:round(price-sign*slDist),
+      tp1:round(price+sign*slDist*1),tp2:round(price+sign*slDist*2),
+      tp3:round(price+sign*slDist*2.5),tp4:round(price+sign*slDist*3),
+      slPips:isGold?Math.round(slDist/0.1):null,obFvg:!!r.obFvg,
+      swingLevel:round(r.swingLevel),zoneLo:round(r.zoneLo),zoneHi:round(r.zoneHi),
+      timeMs:Number(lastT)>0?Number(lastT):nowMs,
+      reason:'Guardeer style arrow '+dir+' ('+tf+'): swing '+(buy?'high':'low')
+        +' conqueror zone breakout + retest + confirmation candle'
+        +(r.obFvg?' · OB/FVG support bhi hai':'')
+        +' · SL swing/retest ke paar'+(widened?' (minimum distance tak barhaya)':'')
+        +' · TP 1R/2R/2.5R/3R (1:2 – 1:3)'};
+  });
+}
+
 /* ---------- Signal basis: kis base par signal di hai (SMC / ICT / CRT / Price Action) ---------- */
 function basisFromReasons(reasons){
-  const schools={'SMC':[],'CRT':[],'ICT':[],'Price Action':[],'Fundamental':[],'Big Player / Pressure':[]};
+  const schools={'Guardeer style':[],'SMC':[],'CRT':[],'ICT':[],'Price Action':[],'Fundamental':[],'Big Player / Pressure':[]};
   const rules=[
+    ['Guardeer style',/guardeer style arrow/i,'Guardeer arrow (breakout + retest + confirmation)'],
+    ['Guardeer style',/conqueror zone/i,'Conqueror zone'],
     ['CRT',/crt/i,'CRT range sweep + reversal'],
     ['ICT',/ote zone/i,'OTE'],
     ['ICT',/judas/i,'Judas swing'],
@@ -4534,14 +4745,14 @@ function basisFromReasons(reasons){
       if(re.test(text)&&!schools[school].includes(label))schools[school].push(label);
     }
   }
-  const order=['SMC','CRT','ICT','Price Action','Fundamental','Big Player / Pressure'];
+  const order=['Guardeer style','SMC','CRT','ICT','Price Action','Fundamental','Big Player / Pressure'];
   const found=order.filter(k=>schools[k].length).sort((a,b)=>schools[b].length-schools[a].length||order.indexOf(a)-order.indexOf(b));
   const primarySchools=found.slice(0,2); // sab se mazboot 2 bases, masalan Base: SMC + CRT
   return {
     primary:primarySchools.length?primarySchools.join(' + '):'',
     breakdown:found.map(k=>k+': '+schools[k].join(', ')).join(' · '),
     counts:Object.fromEntries(order.map(k=>[k,schools[k].length])),
-    missing:['SMC','CRT','ICT','Price Action'].filter(k=>!schools[k].length)
+    missing:['Guardeer style','SMC','CRT','ICT','Price Action'].filter(k=>!schools[k].length)
   };
 }
 function seeMoreHtml(shortHtml,fullHtml){
@@ -4555,7 +4766,7 @@ function shortConfluences(breakdown){
     const i=part.indexOf(': '); if(i<0)continue;
     for(const l of part.slice(i+2).split(', ')) if(l&&!labels.includes(l))labels.push(l);
   }
-  const pri=['Order Block','Mitigation block','FVG','IFVG','MSS','CRT range sweep + reversal','Liquidity sweep','BPR','QM level','Breaker block'];
+  const pri=['Guardeer arrow (breakout + retest + confirmation)','Conqueror zone','Order Block','Mitigation block','FVG','IFVG','MSS','CRT range sweep + reversal','Liquidity sweep','BPR','QM level','Breaker block'];
   labels.sort((a,b)=>(pri.indexOf(a)<0?99:pri.indexOf(a))-(pri.indexOf(b)<0?99:pri.indexOf(b)));
   return labels.slice(0,3);
 }
@@ -4870,6 +5081,16 @@ function analyseSmc(data,market){
     if(trendlineBreak(m15,dir)){paPts+=0.25;paReasons.push('price action: trendline break '+(buy?'up':'down'));}
     if(roundNumber(price,market)){paPts+=0.25;paReasons.push('price action: round-number level');}
     score+=Math.min(0.75,paPts);reasons.push(...paReasons);
+    // Guardeer style: har TF alag — conqueror zone breakout + retest +
+    // confirmation candle par arrow. Arrow confluence hai, lekin akela arrow
+    // quality gate bypass nahi karta (score 8+ aur baqi gate waisa hi hai).
+    const guardeer=guardeerStyleCheck(data,dir,price);
+    if(guardeer.arrow){
+      add(guardeer.arrowTfs.length>=2?1.5:0.75,guardeer.text);
+      if(guardeer.obFvgTfs.length)add(0.25,'Guardeer OB/FVG support on '+guardeer.obFvgTfs.join(', '));
+    }else if(guardeer.text){
+      add(0.25,guardeer.text);
+    }
     const pres=pressureSummary(data);
     const alignedPct=buy?pres.buyPct:pres.sellPct;
     const presDetail='buyers '+Math.round(pres.buyPct)+'% · sellers '+Math.round(pres.sellPct)+'%'
@@ -4936,7 +5157,7 @@ function analyseSmc(data,market){
       displacement:displacementConfirm(data,dir),pressureStrongAgainst,alignedPct,
       h4Bias,d1Bias,h4d1Against:(!!h4Bias&&h4Bias!==dir)||(!!d1Bias&&d1Bias!==dir),
       oppZoneBlock,oppZoneTap:!!oppTap,fundPts:fundDir.pts,fundReason:fundDir.reason,
-      sweep,choch:!!(bc&&bc.type==='CHoCH'),crt:!!crt,zone:h1Tap||m15Tap||null,
+      sweep,choch:!!(bc&&bc.type==='CHoCH'),crt:!!crt,zone:h1Tap||m15Tap||null,guardeer,
       htfOpposition,tfAgree:agreeCount,tfTotal:tfAll.length,tfText};
   }
   const buyS=scoreDir('BUY'),sellS=scoreDir('SELL');
@@ -4985,6 +5206,8 @@ function analyseSmc(data,market){
     if(!buy&&level>entry)list.push({dist:(level-entry)+buffer,label});
   };
   if(best.zone)addCandidate(buy?best.zone.lo:best.zone.hi,(buy?'bullish ':'bearish ')+best.zone.type+' invalidation');
+  if(best.guardeer&&best.guardeer.arrow&&Number.isFinite(best.guardeer.slLevel))
+    addCandidate(best.guardeer.slLevel,'Guardeer style swing/retest invalidation (conqueror zone ke paar)');
   addCandidate(sweepExtreme(m15,direction),'liquidity sweep wick extreme');
   addCandidate(sweepExtreme(data.h1||[],direction),'H1 liquidity sweep wick extreme');
   addCandidate(sweepExtreme(data.m1||[],direction),'M1 liquidity sweep wick extreme');
@@ -5024,10 +5247,10 @@ function analyseSmc(data,market){
   if(slForcedMin)best.score=Math.max(0,Math.round((best.score-0.5)*10)/10);
   if(slTooWide)best.score=Math.min(best.score,5.9);  // below auto-publish threshold
   // QUALITY GATE (sakht): kamzor setup kabhi signal nahi banta.
-  const hasZoneConfirm=best.htfTap||best.sweep||best.crt;
-  const hasTriggerConfirm=best.mss||best.choch||best.displacement;
+  const hasZoneConfirm=best.htfTap||best.sweep||best.crt||!!(best.guardeer&&best.guardeer.arrow);
+  const hasTriggerConfirm=best.mss||best.choch||best.displacement||!!(best.guardeer&&best.guardeer.arrow);
   const basisEarly=basisFromReasons(best.reasons);
-  const confluenceCount=['SMC','CRT','ICT','Price Action']
+  const confluenceCount=['Guardeer style','SMC','CRT','ICT','Price Action']
     .reduce((a,k)=>a+((basisEarly.counts&&basisEarly.counts[k])||0),0);
   const missing=[];
   const genBlock=generatedMarketBlock(market,fundNow);
@@ -5041,6 +5264,7 @@ function analyseSmc(data,market){
   if(best.h4d1Against)missing.push('H4/D1 direction is '+direction+' ke khilaf hai (H4 '+(best.h4Bias||'range')+', D1 '+(best.d1Bias||'range')+') — NO TRADE');
   if(best.pressureStrongAgainst)missing.push('buyer/seller pressure mazbooti se is '+direction+' ke khilaf hai — NO TRADE');
   if(isGold&&best.fundPts<-0.25)missing.push('Fundamental Gold ke is '+direction+' ke khilaf hai — NO TRADE');
+  if(best.guardeer&&best.guardeer.sidewaysBlock)missing.push('Guardeer style: M15 aur H1 dono sideways hain aur arrow nahi bana — sideways market mein NO TRADE');
   if(chaseBlock)missing.push('price pehle hi ~1 ghante mein '+chaseMoveText+' move kar chuki hai — chase na karein, limit retest ka intezaar karein');
   if(slTooWide)missing.push(isGold?'honest SL 80 pips se bara chahiye ('+(slPips||'—')+' pips) — NO TRADE':'honest SL is too wide for this setup');
   if(best.oppZoneBlock)missing.push('price '+(buy?'Sell OB (bearish order block)':'Buy OB (bullish order block)')+' mein hai — zone break/MSS confirmation nahi, is direction ('+direction+') mein entry nahi');
@@ -5058,7 +5282,11 @@ function analyseSmc(data,market){
   const closedReason=marketClosedReason(market,data);
   if(closedReason)missing.push(closedReason);
   let noTrade=missing.length>0;
-  const tpDist=isGold?[5,10,15,25]:[0.0015,0.0025,0.00375,0.00625].map(x=>price*x); // Gold TP 50/100/150/250 pips (TP1 pehle 60 tha); others same % of price
+  let tpDist=isGold?[5,10,15,25]:[0.0015,0.0025,0.00375,0.00625].map(x=>price*x); // Gold TP 50/100/150/250 pips (TP1 pehle 60 tha); others same % of price
+  // Guardeer arrow ho to TP SL ke hisaab se 1R/2R/2.5R/3R (1:2 – 1:3),
+  // lekin maujooda TP se kam nahi hoga.
+  if(best.guardeer&&best.guardeer.arrow)
+    tpDist=tpDist.map((d,i)=>Math.max(d,slDist*[1,2,2.5,3][i]));
   const sign=buy?1:-1,dec=(cfg.dec!==undefined?cfg.dec:2),round=v=>Number(v.toFixed(dec));
   const liveRef=Number(data.spotPrice)>0?Number(data.spotPrice):price;
   const mismatch=priceMismatchReason(market,direction,orderType,entry,entry-sign*slDist,entry+sign*tpDist[0],liveRef);
@@ -5075,6 +5303,9 @@ function analyseSmc(data,market){
     noTrade,missing,marketClosed:!!closedReason,closedReason,pressure:pressureSummary(data),
     spotPrice:round(liveRef),calibrationOffset:data.calibrationOffset||0,priceMismatch:!!mismatch,
     basisPrimary:basis.primary,basisBreakdown:basis.breakdown,basisMissing:basis.missing,
+    guardeer:best.guardeer?{direction,arrow:!!best.guardeer.arrow,arrowTfs:best.guardeer.arrowTfs,
+      breakoutTfs:best.guardeer.breakoutTfs,obFvgTfs:best.guardeer.obFvgTfs,
+      sidewaysBlock:!!best.guardeer.sidewaysBlock,text:best.guardeer.text}:null,
     fundamental,fundamentalBlock:fundState.block,
     reason:(noTrade?(fundState.block?'NO TRADE — fundamental news qareeb hai. ':mismatch?'NO TRADE — price mismatch. ':'NO TRADE — weak setup. '):'')+'Base: '+(basis.primary||'koi strong base nahi')+(basis.breakdown?' ('+basis.breakdown+')':'')+'. '+(buy?'Bullish':'Bearish')+' setup (score '+best.score+'/10): '+(best.reasons.length?best.reasons.join(', '):'no strong confluence yet')+'. '+slReason
       +(isGold?' Gold TP1 50 pips hai (pehle 60), TP2 100, TP3 150, TP4 250 — TP ki guarantee nahi.':'')+orderNote
@@ -5201,8 +5432,9 @@ async function generateSmcSignal(resume){
 function smcQualifies(sig){
   return Boolean(sig&&!sig.noTrade&&!sig.marketClosed&&sig.score>=GENERATED_MIN_SCORE
     &&(sig.confluenceCount||0)>=3
-    &&(sig.htfTap||sig.liquiditySweep||sig.crt)
-    &&(sig.m1Mss||sig.choch||sig.displacement)
+    &&(sig.htfTap||sig.liquiditySweep||sig.crt||!!(sig.guardeer&&sig.guardeer.arrow))
+    &&(sig.m1Mss||sig.choch||sig.displacement||!!(sig.guardeer&&sig.guardeer.arrow))
+    &&!(sig.guardeer&&sig.guardeer.sidewaysBlock)
     &&!sig.h4d1Against&&!sig.pressureStrongAgainst&&!sig.chaseBlock&&!sig.slTooWide&&!sig.fundamentalBlock
     &&!sig.goldFocusBlocked&&!sig.sessionBlocked
     &&!(sig.market==='XAUUSD'&&sig.fundamental&&sig.fundamental.pts<-0.25));
@@ -5411,35 +5643,118 @@ setInterval(updateSmcGenerateBtn,5000);
 /* ---------- Push notifications (FCM) ---------- */
 let pushForegroundBound=false;
 async function setupPushNotifications(){
-  const note=$('pushNote');
-  const setNote=t=>{if(note)note.textContent=t;};
-  if(!currentUser||(!isAdmin&&!isApproved)){setNote(membershipExpired?'Membership expired hai — renew karein, phir notifications milengi.':'Push notifications are only for approved members.');return;}
-  if(FCM_VAPID_KEY==='PASTE_YOUR_WEB_PUSH_VAPID_KEY_HERE'){
-    setNote('In-page notifications ON hain. Mobile push ke liye admin ko Firebase Console > Project Settings > Cloud Messaging > Web Push certificates se VAPID key la kar setup karna hoga.');updateNotifBtn();
-    return;
-  }
-  if(!('serviceWorker' in navigator)){setNote('Push notifications are not supported in this browser.');return;}
+  const note=$('pushNote'),detail=$('pushStatusDetail');
+  const setNote=t=>{if(note)note.textContent=t;if(detail)detail.textContent=t;};
+  const fail=t=>{localStorage.removeItem('stpPushRegistered');setNote('❌ '+t);updateNotifBtn();updateCombinedControl();return{ok:false,error:t};};
+  if(!currentUser||(!isAdmin&&!isApproved))
+    return fail(membershipExpired?'Membership expired hai — renew karein, phir notifications milengi.':'Push notifications sirf approved members ke liye hain.');
+  if(!pushKeyReady())
+    return fail('Push setup adhoora hai: VAPID key nahi lagi. Admin ko Firebase Console > Project Settings > Cloud Messaging > Web Push certificates se key la kar setup karna hoga.');
+  if(!('serviceWorker' in navigator)||!('Notification' in window))
+    return fail('Is browser mein push notifications supported nahi hain. Chrome mein website khol kar try karein.');
+  if(Notification.permission==='denied')
+    return fail('Notifications Blocked hain. Browser settings mein is website ki notifications Allow karein, phir Push wala button dobara dabayein.');
+  if(Notification.permission!=='granted')
+    return fail('Notification permission nahi mili. Push wala button dobara daba kar Allow karein.');
   try{
-    const registration=await navigator.serviceWorker.register('./firebase-messaging-sw.js',{scope:'./firebase-cloud-messaging-push-scope'});
+    setNote('⏳ Push register ho raha hai — service worker check ho raha hai…');
+    let registration;
+    try{
+      registration=await navigator.serviceWorker.register('./firebase-messaging-sw.js',{scope:'./firebase-cloud-messaging-push-scope'});
+    }catch(e){
+      return fail('Service worker file nahi mili (firebase-messaging-sw.js). Ye file index.html ke sath GitHub par honi chahiye. Error: '+e.message);
+    }
+    // Service worker active hone ka intezaar (warna token ban kar bhi
+    // background notification nahi aati).
+    if(!registration.active){
+      const worker=registration.installing||registration.waiting;
+      if(worker)await new Promise(res=>{
+        const to=setTimeout(res,8000);
+        worker.addEventListener('statechange',()=>{
+          if(worker.state==='activated'){clearTimeout(to);res();}
+        });
+      });
+    }
+    if(!registration.active)
+      return fail('Service worker active nahi hua. Page refresh karke Push wala button dobara dabayein.');
+    setNote('⏳ Push token ban raha hai…');
     const messaging=getMessaging(app);
-    const token=await getToken(messaging,{vapidKey:FCM_VAPID_KEY,serviceWorkerRegistration:registration});
-    if(!token){setNote('Could not get a push token. Please allow notifications and try again.');return;}
-    await setDoc(doc(db,'users',currentUser.uid),
-      {fcmTokens:arrayUnion(token),...(isAdmin?{approved:true}:{})},{merge:true});
+    let token='';
+    try{
+      token=await getToken(messaging,{vapidKey:FCM_VAPID_KEY,serviceWorkerRegistration:registration});
+    }catch(e){
+      return fail('Push token nahi bana. Wajah: '+e.message+' — notification permission Allow hai ya nahi check karein.');
+    }
+    if(!token)return fail('Push token khali aaya. Notification Allow karke dobara try karein.');
+    setNote('⏳ Token save ho raha hai…');
+    try{
+      await setDoc(doc(db,'users',currentUser.uid),
+        {fcmTokens:arrayUnion(token),pushUpdatedAtMs:Date.now(),...(isAdmin?{approved:true}:{})},{merge:true});
+      // Readback: token waqai save hua ya nahi, khud parh kar confirm karo.
+      const back=await getDoc(doc(db,'users',currentUser.uid));
+      const saved=back.exists()&&Array.isArray(back.data().fcmTokens)
+        &&back.data().fcmTokens.includes(token);
+      if(!saved)return fail('Token save confirm nahi hua. Firestore Rules Publish hain ya nahi check karein (Settings > Security), phir dobara try karein.');
+    }catch(e){
+      return fail('Token save nahi hua: '+e.message+' — Firestore Rules Publish karein (Settings > Security), phir dobara Push dabayein.');
+    }
     if(!pushForegroundBound){
       pushForegroundBound=true;
       onMessage(messaging,payload=>{
         const d=payload.data||{};
-        if(d.market)showTradeToast({market:d.market,direction:d.direction||'',orderType:d.orderType||'Market',status:d.status||'',entry:d.entry,sl:d.sl,tp1:d.tp1});
+        if(d.kind==='test')showTradeToast({market:'🔔 Test Push',direction:'',entry:'',sl:'',tp1:''});
+        else if(d.market)showTradeToast({market:d.market,direction:d.direction||'',orderType:d.orderType||'Market',status:d.status||'',entry:d.entry,sl:d.sl,tp1:d.tp1});
         else if(payload.notification)showTradeToast({market:payload.notification.title||'Signal',direction:'',entry:'',sl:'',tp1:''});
       });
     }
-    localStorage.setItem('stpPushRegistered','1');setNote('Push notifications ON \u2713 — website band ho tab bhi mobile ke ooper notification aayegi.');updateNotifBtn();
+    localStorage.setItem('stpPushRegistered','1');
+    setNote('✅ Push notifications ON — token save confirm ho gaya. Website band ho tab bhi mobile ke ooper notification aayegi (data/Wi-Fi on hona chahiye). Check karne ke liye Test Push dabayein.');
+    updateNotifBtn();updateCombinedControl();
+    return{ok:true};
   }catch(e){
-    console.warn('Push setup failed',e);localStorage.removeItem('stpPushRegistered');
-    setNote('Push setup nahi hua: '+e.message+' — firebase-messaging-sw.js file index.html ke sath GitHub par honi chahiye, aur Firestore Rules Publish honi chahiyein.');updateNotifBtn();
+    console.warn('Push setup failed',e);
+    return fail('Push setup nahi hua: '+e.message);
   }
 }
+/* Admin Test Push: flag adminOnly/pushTest mein likhta hai, GitHub push
+   server use dekh kar sirf admin ke mobile par test notification bhejta
+   hai aur result wahi likh deta hai — yahan saaf nazar aata hai. */
+let testPushUnsub=null;
+async function sendTestPush(){
+  const detail=$('pushStatusDetail'),btn=$('testPushBtn');
+  const setD=t=>{if(detail)detail.textContent=t;};
+  if(!isAdmin||!currentUser){alert('Test Push sirf admin ke liye hai.');return;}
+  if(btn)btn.disabled=true;
+  try{
+    let perm='unsupported';
+    if('Notification' in window){try{perm=await Notification.requestPermission();}catch(e){perm=Notification.permission;}}
+    if(perm!=='granted'){setD('❌ Notification permission nahi mili ('+perm+'). Browser settings se Allow karein.');return;}
+    const reg=await setupPushNotifications();
+    if(!reg.ok){setD('❌ Test Push nahi gaya — pehle Push register karein. '+reg.error);return;}
+    const reqMs=Date.now();
+    setD('⏳ Test Push server ko bheja gaya hai — notification ka intezaar karein (website band karke bhi check kar sakte hain)…');
+    if(testPushUnsub)testPushUnsub();
+    testPushUnsub=onSnapshot(doc(db,'adminOnly','pushTest'),snap=>{
+      if(!snap.exists())return;
+      const d=snap.data();
+      if(Number(d.requestedAtMs)!==reqMs)return;
+      if(d.status==='sent')
+        setD('✅ Test Push server ne bhej diya ('+(d.sentCount||0)+' mobile par gaya'
+          +(d.failCount?', '+d.failCount+' par nahi gaya':'')+'). Agar notification nazar nahi aayi to mobile ki notification settings / battery restriction check karein.');
+      else if(d.status==='failed')
+        setD('❌ Test Push fail: '+(d.error||'wajah maloom nahi'));
+    },()=>{});
+    await setDoc(doc(db,'adminOnly','pushTest'),
+      {status:'requested',requestedAtMs:reqMs,requestedBy:currentUser.uid},{merge:true});
+    setTimeout(()=>{
+      if(detail&&detail.textContent.startsWith('⏳ Test Push server'))
+        setD('⚠ Server se jawab nahi aaya. GitHub par Push Notifications wala server chal raha hai ya nahi check karein (Actions tab), phir dobara Test Push dabayein.');
+    },35000);
+  }catch(e){
+    setD('❌ Test Push nahi gaya: '+e.message+' — Firestore Rules Publish hain ya nahi check karein (Settings > Security).');
+  }finally{if(btn)btn.disabled=false;}
+}
+if($('testPushBtn'))$('testPushBtn').addEventListener('click',sendTestPush);
 
 /* ---------- Notifications button ---------- */
 updateNotifBtn();
@@ -5485,11 +5800,12 @@ function updateCombinedControl(){
     pushTxt='Push Notification: '+(perm==='granted'?(pushDone&&pushKeyReady()?'ON ✓':'ON (website open par alert)'):perm==='denied'?'Blocked (browser settings se allow karein)':'OFF');
   }else pushTxt='Push Notification: is browser mein supported nahi';
   pn.textContent=pushTxt;
+  const tp=$('testPushBtn');if(tp)tp.classList.toggle('hidden',!isAdmin);
   if(on){on.disabled=!(isAdmin&&currentUser);on.textContent='Auto Signal: '+(autoOn?'ON ✓':'OFF');on.className='btn '+(autoOn?'':'secondary');}
   if(off){const perm2=('Notification' in window)?Notification.permission:'unsupported';
     const pushOn=perm2==='granted'&&localStorage.getItem('stpPushRegistered')==='1'&&pushKeyReady();
-    off.disabled=!(currentUser&&(isAdmin||isApproved))||pushOn;
-    off.textContent=pushOn?'Push Notification: ON ✓':'Push Notification ON Karein';
+    off.disabled=!(currentUser&&(isAdmin||isApproved));
+    off.textContent=pushOn?'Push Notification: ON ✓ (dobara register)':'Push Notification ON Karein';
     off.className='btn '+(pushOn?'':'secondary');}
 }
 function cardAutoToggle(){
@@ -5510,14 +5826,16 @@ async function cardPushEnable(){
   if('Notification' in window){try{perm=await Notification.requestPermission();}catch(e){perm=Notification.permission;}}
   updateNotifBtn();
   if(perm==='granted'){
-    try{new Notification('Suleman Trade Pro',{body:'Push notifications ON ho gayi hain.'});}catch(e){}
-    await setupPushNotifications();
+    const reg=await setupPushNotifications();
+    if(st)st.textContent=reg.ok
+      ?'✅ Push Notification ON — token save confirm hai. Website band ho tab bhi notification aayegi. Check ke liye Test Push dabayein. Auto Signal is se band nahi hua.'
+      :'❌ Push Notification ON nahi hui: '+reg.error;
+  }else if(st){
+    st.textContent=perm==='denied'
+      ?'❌ Push Notification browser mein Blocked hai — browser settings se notifications Allow karein, phir dobara Push wala button dabayein.'
+      :'❌ Push Notification ke liye permission nahi mili — dobara Push wala button daba kar Allow karein.';
   }
   updateNotifBtn();updateCombinedControl();
-  if(st)st.textContent=perm==='granted'
-    ?'Push Notification ON ✓ — website band ho tab bhi mobile ke ooper notification aayegi (data/Wi-Fi on hona chahiye). Auto Signal is se band nahi hua.'
-    :perm==='denied'?'Push Notification browser mein Blocked hai — browser settings se notifications Allow karein, phir dobara Push wala button dabayein.'
-    :'Push Notification ke liye permission nahi mili — dobara Push wala button daba kar Allow karein.';
 }
 if($('cardAutoBtn'))$('cardAutoBtn').addEventListener('click',cardAutoToggle);
 if($('cardPushBtn'))$('cardPushBtn').addEventListener('click',cardPushEnable);
@@ -5528,8 +5846,152 @@ function tradeTimeMs(t){
   if(t.created?.toDate)return t.created.toDate().getTime();
   const v=Number(t.created);return Number.isFinite(v)?v:0;
 }
+/* ---------- Guardeer Indicator (ADMIN ONLY) ----------
+   Har timeframe alag: M1, M5, M15, H1, H4. Arrow bane to saaf label:
+   "BUY NOW" / "SELL NOW" + system ke hisaab se Entry, SL, TP1-TP4, time.
+   Signal khud upload NAHI hota — admin dekh kar "Publish to members"
+   dabata hai. Members ko ye menu/panel nazar hi nahi aata. */
+let guardeerSignals=[],guardeerScanning=false,guardeerTimer=null;
+function guardeerCardHtml(g,i){
+  const head='<div class="trade-top"><div><div class="trade-title">'+esc(g.tf)
+    +' · '+esc(g.market)+'</div><div class="muted">Time: '+esc(fmtPkTime(g.timeMs))+'</div></div>';
+  if(g.status==='arrow'){
+    const buy=g.direction==='BUY';
+    return '<article class="trade">'+head
+      +'<span class="badge '+(buy?'win':'loss')+'" style="font-size:15px;padding:8px 14px">'
+      +(buy?'🔺 BUY NOW':'🔻 SELL NOW')+'</span></div>'
+      +'<div class="levels">'
+      +'<div><span>Entry</span><strong>'+esc(fmt(g.entry))+'</strong></div>'
+      +'<div><span>SL'+(g.slPips?' ('+g.slPips+' pips)':'')+'</span><strong>'+esc(fmt(g.sl))+'</strong></div>'
+      +'<div><span>TP1 (1R)</span><strong>'+esc(fmt(g.tp1))+'</strong></div>'
+      +'<div><span>TP2 (2R)</span><strong>'+esc(fmt(g.tp2))+'</strong></div>'
+      +'<div><span>TP3 (2.5R)</span><strong>'+esc(fmt(g.tp3))+'</strong></div>'
+      +'<div><span>TP4 (3R)</span><strong>'+esc(fmt(g.tp4))+'</strong></div></div>'
+      +'<p class="muted" style="margin:6px 0">'+esc(g.reason)+'</p>'
+      +'<div class="actions"><button type="button" class="btn small" data-guardeer-publish="'+i+'">📤 Publish to members</button></div>'
+      +'</article>';
+  }
+  const label=g.status==='waiting'?'⏳ WAIT — retest/confirmation'
+    :g.status==='no-trade'?'⛔ NO TRADE':'🔍 Scanning — no signal';
+  return '<article class="trade">'+head+'<span class="badge open">'+label+'</span></div>'
+    +'<p class="muted" style="margin:6px 0">'+esc(g.reason)+'</p></article>';
+}
+async function scanGuardeer(){
+  if(!isAdmin||!currentUser||guardeerScanning)return;
+  guardeerScanning=true;
+  const market=($('guardeerMarket')||{}).value||'XAUUSD';
+  const status=$('guardeerStatus'),list=$('guardeerList');
+  if(status)status.textContent='🔍 Scanning '+market+' — M1, M5, M15, H1, H4 alag alag check ho rahe hain…';
+  try{
+    const data=await fetchSmcData(market);
+    guardeerSignals=guardeerScan(data,market,Date.now());
+    if(list)list.innerHTML=guardeerSignals.map(guardeerCardHtml).join('');
+    const arrows=guardeerSignals.filter(g=>g.status==='arrow');
+    if(status)status.textContent=arrows.length
+      ?('✅ '+arrows.map(g=>g.tf+' '+(g.direction==='BUY'?'BUY NOW':'SELL NOW')).join(' · ')
+        +' — dekh kar Publish to members dabayein. Signal khud upload nahi hoga.')
+      :'🔍 Scanning — abhi kisi timeframe par arrow nahi bana. Har minute khud dobara check hoga jab ye page khula hai.';
+    loadGuardeerServerNote();
+  }catch(e){
+    if(status)status.textContent='Scan nahi ho saka: '+e.message;
+    if(list)list.innerHTML='<div class="empty">Data nahi mila — thodi der baad dobara scan karein.</div>';
+  }finally{guardeerScanning=false;}
+}
+async function loadGuardeerServerNote(){
+  // Server (GitHub) bhi Guardeer scan heartbeat adminOnly/guardeer mein
+  // likhta hai — sirf admin parh sakta hai (Firestore Rules). Rules purane
+  // hon to ye khamoshi se skip ho jata hai, browser scan phir bhi chalta hai.
+  const el=$('guardeerServerNote');if(!el||!isAdmin)return;
+  try{
+    const snap=await getDoc(doc(db,'adminOnly','guardeer'));
+    if(snap.exists()){
+      const d=snap.data();
+      el.textContent='🖥 Server Guardeer check: '+fmtPkTime(Number(d.atMs)||0)
+        +' · '+(d.summary||'');
+    }
+  }catch(e){/* rules update ke baad nazar aayega */}
+}
+async function publishGuardeerSignal(idx){
+  if(!isAdmin||!currentUser){alert('Admin only');return;}
+  const g=guardeerSignals[idx];
+  if(!g||g.status!=='arrow'){alert('Is timeframe par abhi signal nahi hai.');return;}
+  if(!confirm(g.market+' '+g.tf+' — '+(g.direction==='BUY'?'BUY NOW':'SELL NOW')
+    +'\nEntry '+g.entry+' · SL '+g.sl+' · TP1 '+g.tp1+' · TP2 '+g.tp2
+    +'\nMembers ko publish kar dein?'))return;
+  const btn=document.querySelector('[data-guardeer-publish="'+idx+'"]');
+  if(btn){btn.disabled=true;btn.textContent='Publish ho raha hai…';}
+  try{
+    const fundNowState=fundamentalState(g.market,Date.now(),fundamentalCalendarEvents(Date.now()));
+    if(fundNowState.block)throw new Error(fundNowState.blockReason);
+    const preBlock=generatedPreBlock(g.market);
+    if(preBlock)throw new Error(preBlock);
+    // Entry publish ke lamhe ki fresh live price par; SL/TP distances wahi.
+    const fresh=await freshLiveForPublish(g.market);
+    const anchored=anchorSignalToLive({market:g.market,direction:g.direction,
+      orderType:'Market',currentPrice:g.entry,entry:g.entry,sl:g.sl,
+      tp1:g.tp1,tp2:g.tp2,tp3:g.tp3,tp4:g.tp4,
+      dec:(SMC_MARKETS[g.market]||{}).dec},fresh.price,fresh.source,Date.now());
+    const mismatch=priceMismatchReason(g.market,g.direction,'Market',
+      anchored.entry,anchored.sl,anchored.tp1,fresh.price);
+    if(mismatch)throw new Error(mismatch+' Dobara scan karein.');
+    const tradeData={
+      market:g.market,direction:g.direction,orderType:'Market',
+      setupType:g.direction==='BUY'?'Buy Setup':'Sell Setup',source:'guardeer',
+      basisPrimary:'Guardeer style',
+      basisBreakdown:'Guardeer style: Guardeer arrow (breakout + retest + confirmation), Conqueror zone · Timeframe '+g.tf,
+      guardeer:{direction:g.direction,arrow:true,arrowTfs:[g.tf],tf:g.tf,
+        breakoutTfs:[],obFvgTfs:g.obFvg?[g.tf]:[],sidewaysBlock:false,text:g.reason},
+      fundamentalLabel:null,fundamentalReason:null,
+      entry:anchored.entry,sl:anchored.sl,tp1:anchored.tp1,tp2:anchored.tp2,
+      tp3:anchored.tp3,tp4:anchored.tp4,
+      entryAnchorPrice:anchored.entryAnchorPrice,entryAnchorAtMs:anchored.entryAnchorAtMs,
+      entryAnchorSource:anchored.entryAnchorSource,analysisPrice:anchored.analysisPrice,
+      notes:('Guardeer Indicator ('+g.tf+'): '+(g.direction==='BUY'?'BUY NOW':'SELL NOW')
+        +' — '+g.reason+' Admin ne dekh kar publish kiya.').trim(),
+      status:'OPEN',outcome:null,tpHits:[],image:null,expiresAtMs:null,
+      created:serverTimestamp(),createdAtMs:Date.now(),createdBy:currentUser.uid};
+    await runTransaction(db,async tx=>{
+      const snap=await tx.get(query(collection(db,'trades'),where('market','==',g.market)));
+      const nowMs=Date.now();let active=null,recentDup=null;
+      snap.forEach(d=>{
+        const t={id:d.id,...d.data()};
+        if(!isSmcTrade(t))return;
+        if((t.status==='OPEN'&&tpHitsOf(t).length===0)||t.status==='PENDING')active=active||t;
+        if(t.direction===g.direction&&Math.abs(Number(t.entry)-anchored.entry)/anchored.entry<0.001
+          &&nowMs-tradeTimeMs(t)<60*60*1000)recentDup=recentDup||t;
+      });
+      if(active)throw new Error(g.market+' par pehla signal abhi chal raha hai ('+active.direction+' @ '+active.entry+') — duplicate roka gaya.');
+      if(recentDup)throw new Error(g.market+' duplicate signal roka gaya — pichle 1 ghante mein aisa hi signal gaya tha.');
+      tx.set(doc(collection(db,'trades')),tradeData);
+    });
+    if(btn)btn.textContent='✅ Published to members';
+    alert('✅ '+g.market+' '+g.tf+' '+(g.direction==='BUY'?'BUY':'SELL')
+      +' signal members ko publish ho gaya. Entry '+anchored.entry+' · SL '+anchored.sl+' · TP1 '+anchored.tp1);
+  }catch(e){
+    if(btn){btn.disabled=false;btn.textContent='📤 Publish to members';}
+    alert('Publish nahi hua: '+e.message);
+  }
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest?e.target.closest('[data-guardeer-publish]'):null;
+  if(b)publishGuardeerSignal(Number(b.dataset.guardeerPublish));
+});
+(function(){
+  const scanBtn=$('guardeerScanBtn'),sel=$('guardeerMarket');
+  if(scanBtn)scanBtn.addEventListener('click',scanGuardeer);
+  if(sel)sel.addEventListener('change',scanGuardeer);
+  // Panel khula ho to har minute khud scan; band ho to kuch nahi.
+  guardeerTimer=setInterval(()=>{
+    const panel=$('guardeer');
+    if(isAdmin&&panel&&!panel.classList.contains('hidden'))scanGuardeer();
+  },60*1000);
+})();
 async function publishSmcTrade(sig,auto){
   if(!isAdmin||!currentUser)throw new Error('Admin only — sirf admin signal publish kar sakta hai.');
+  // Guardeer arrow wala signal auto upload NAHI hota — admin Guardeer
+  // Indicator menu mein dekh kar khud publish karega.
+  if(auto&&sig.guardeer&&sig.guardeer.arrow)
+    throw new Error('Guardeer arrow mila hai ('+(sig.guardeer.arrowTfs||[]).join(', ')+') — auto upload roka gaya. Guardeer Indicator menu mein dekh kar khud Publish karein.');
   if(!SMC_ORDER.includes(sig.market))throw new Error('Trade sirf XAUUSD, XAGUSD, BTCUSD, ETHUSD aur EURUSD mein hota hai.');
   const preBlock=generatedPreBlock(sig.market);
   if(preBlock)throw new Error(preBlock);
@@ -5553,6 +6015,7 @@ async function publishSmcTrade(sig,auto){
   const tradeData={
     market:anchored.market,direction:anchored.direction,orderType:anchored.orderType||'Market',setupType:anchored.setupType||setupLabel(anchored),source:'smc',
     basisPrimary:anchored.basisPrimary||null,basisBreakdown:anchored.basisBreakdown||null,
+    guardeer:anchored.guardeer||null,
     fundamentalLabel:anchored.fundamental?anchored.fundamental.label:null,
     fundamentalReason:anchored.fundamental?anchored.fundamental.reason:null,
     entry:anchored.entry,sl:anchored.sl,
