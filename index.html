@@ -716,7 +716,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
 <div class="notice"><strong>Important:</strong> This website automatically activates Buy Limit / Sell Limit orders when live price reaches the limit entry, and detects TP1, TP2, TP3, TP4 and SL hits from live market prices while the admin or any approved member page is open — jo bhi online hoga, usi ke mobile se TP/SL mark ho jayega. Agar sab offline hon aur us doran TP/SL hit ho jaye, to admin ya koi approved member ke wapas online aate hi website pichli M1 candles check karke woh hit khud mark kar deti hai (hit ka asal time bhi likha hota hai) — koi SL/TP chhupaya nahi jata. Pending limit signals wait for entry (SMC limits expire after 12 hours if entry is not hit). TP1 hit ho jaye to woh trade WINNING trade hai — baad mein SL ya break-even par close ho jaye to bhi Winning Trades mein rahegi, Losing Trades mein kabhi nahi jayegi. Live prices may differ slightly from your broker, so always confirm on your own chart before trading. <span id="dataNotice">Your account view is protected by Firestore rules.</span></div>
 <div class="notice"><button class="btn secondary small" id="signOutBtn">Sign Out</button> <span id="roleLabel" class="muted"></span></div>
 </main></div>
-<footer>© Suleman Trade Pro · Version 1.04 · Trade journal with live prices and automatic TP/SL tracking</footer>
+<footer>© Suleman Trade Pro · Version 1.0 · Trade journal with live prices and automatic TP/SL tracking</footer>
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
@@ -3422,7 +3422,7 @@ function marketClosedReason(market,data){
   return null;
 }
 
-/* ---------- GOLD FOCUS + quality sakhti (Version 1.04: Strategy Live Signal admin menu) ----------
+/* ---------- GOLD FOCUS + quality sakhti (Version 1.0: Strategy Live Signal admin menu) ----------
    Suleman: SL zyada lagte hain, log trust nahi karenge. Generated system
    sakht hai: weekday sirf Gold, weekend sirf BTC/ETH (kam), score 8.0+,
    roz ki had, 3 SL par band, SL ke baad cooldown. Manual Add Trade band
@@ -4963,13 +4963,18 @@ function stockLearnersCard(data,market,price,nowMs){
   // Aakhri 20 M1 mein: line ke paar fresh body candle, phir agli candle
   // us ka extreme tode (doosri confirmation).
   let hit=null;
-  for(let i=Math.max(1,n-20);i<n;i++){
+  // Fresh candle line ke QAREEB close kare (door ja chuki price purana
+  // setup hai — entry line se 200+ pips door nahi di jayegi), aur
+  // confirmation aakhri 3 M1 candles mein ho, warna setup stale hai.
+  const nearTol=price*0.0008; // Gold ~29 pips
+  for(let i=Math.max(1,n-3);i<n;i++){
     const a=m1[i-1],b=m1[i];
     // PDH ke upar red candle, phir us ki low tooti -> SELL
-    if(a.h>pdh&&a.c<a.o&&a.c>pdh-price*0.001&&b.c<a.l)hit={dir:'SELL',a,b,line:pdh};
+    if(a.h>pdh&&a.c<a.o&&a.c>pdh-nearTol&&a.c<pdh+nearTol&&b.c<a.l)hit={dir:'SELL',a,b,line:pdh};
     // PDL ke neeche green candle, phir us ki high tooti -> BUY
-    if(a.l<pdl&&a.c>a.o&&a.c<pdl+price*0.001&&b.c>a.h)hit={dir:'BUY',a,b,line:pdl};
+    if(a.l<pdl&&a.c>a.o&&a.c<pdl+nearTol&&a.c>pdl-nearTol&&b.c>a.h)hit={dir:'BUY',a,b,line:pdl};
   }
+  if(hit&&Math.abs(price-hit.line)>price*0.0015)hit=null; // price line se door ja chuki — chase nahi
   if(!hit){
     const outside=price>pdh?'PDH ke upar':(price<pdl?'PDL ke neeche':'PDH/PDL lines ke beech mein');
     card.reason='Scanning — price '+outside+' hai (PDH '+pdh+' · PDL '+pdl
@@ -6276,20 +6281,21 @@ async function publishGuardeerSignal(idx){
         +' — '+g.reason+' Admin ne dekh kar publish kiya.').trim(),
       status:'OPEN',outcome:null,tpHits:[],image:null,expiresAtMs:null,
       created:serverTimestamp(),createdAtMs:Date.now(),createdBy:currentUser.uid};
-    await runTransaction(db,async tx=>{
-      const snap=await tx.get(query(collection(db,'trades'),where('market','==',g.market)));
-      const nowMs=Date.now();let active=null,recentDup=null;
-      snap.forEach(d=>{
-        const t={id:d.id,...d.data()};
-        if(!isSmcTrade(t))return;
-        if((t.status==='OPEN'&&tpHitsOf(t).length===0)||t.status==='PENDING')active=active||t;
-        if(t.direction===g.direction&&Math.abs(Number(t.entry)-anchored.entry)/anchored.entry<0.001
-          &&nowMs-tradeTimeMs(t)<60*60*1000)recentDup=recentDup||t;
-      });
-      if(active)throw new Error(g.market+' par pehla signal abhi chal raha hai ('+active.direction+' @ '+active.entry+') — duplicate roka gaya.');
-      if(recentDup)throw new Error(g.market+' duplicate signal roka gaya — pichle 1 ghante mein aisa hi signal gaya tha.');
-      tx.set(doc(collection(db,'trades')),tradeData);
+    // NOTE: Firestore transaction tx.get() sirf DocumentReference leta hai,
+    // Query nahi — query par tx.get chalane se "reading 'path'" error aata
+    // tha. Duplicate check getDocs se, phir addDoc se publish.
+    const snap=await getDocs(query(collection(db,'trades'),where('market','==',g.market)));
+    const nowMs=Date.now();let active=null,recentDup=null;
+    snap.forEach(d=>{
+      const t={id:d.id,...d.data()};
+      if(!isSmcTrade(t))return;
+      if((t.status==='OPEN'&&tpHitsOf(t).length===0)||t.status==='PENDING')active=active||t;
+      if(t.direction===g.direction&&Math.abs(Number(t.entry)-anchored.entry)/anchored.entry<0.001
+        &&nowMs-tradeTimeMs(t)<60*60*1000)recentDup=recentDup||t;
     });
+    if(active)throw new Error(g.market+' par pehla signal abhi chal raha hai ('+active.direction+' @ '+active.entry+') — duplicate roka gaya.');
+    if(recentDup)throw new Error(g.market+' duplicate signal roka gaya — pichle 1 ghante mein aisa hi signal gaya tha.');
+    await addDoc(collection(db,'trades'),tradeData);
     if(btn)btn.textContent='✅ Published to members';
     alert('✅ '+(g.strategy||'')+' '+g.market+' '+g.tf+' '+(g.direction==='BUY'?'BUY':'SELL')
       +' signal members ko publish ho gaya. Entry '+anchored.entry+' · SL '+anchored.sl+' · TP1 '+anchored.tp1);
@@ -6352,21 +6358,20 @@ async function publishSmcTrade(sig,auto){
     expiresAtMs:anchored.orderType==='Limit'?Date.now()+12*60*60*1000:null,
     created:serverTimestamp(),createdAtMs:Date.now(),createdBy:currentUser.uid
   };
-  await runTransaction(db,async tx=>{
-    const snap=await tx.get(query(collection(db,'trades'),where('market','==',anchored.market)));
-    const nowMs=Date.now();
-    let active=null,recentDup=null;
-    snap.forEach(d=>{
-      const t={id:d.id,...d.data()};
-      if(!isSmcTrade(t))return;
-      if((t.status==='OPEN'&&tpHitsOf(t).length===0)||t.status==='PENDING')active=active||t;
-      if(t.direction===anchored.direction&&Math.abs(Number(t.entry)-anchored.entry)/anchored.entry<0.001
-        &&nowMs-tradeTimeMs(t)<60*60*1000)recentDup=recentDup||t;
-    });
-    if(active)throw new Error(anchored.market+' par pehla signal abhi chal raha hai ('+active.direction+' @ '+active.entry+') — duplicate roka gaya, TP1/SL ke baad naya signal aayega.');
-    if(recentDup)throw new Error(anchored.market+' duplicate signal roka gaya — pichle 1 ghante mein aisa hi signal gaya tha.');
-    tx.set(doc(collection(db,'trades')),tradeData);
+  // tx.get() Query nahi leta ("reading 'path'" bug) — getDocs + addDoc.
+  const snap=await getDocs(query(collection(db,'trades'),where('market','==',anchored.market)));
+  const nowMs=Date.now();
+  let active=null,recentDup=null;
+  snap.forEach(d=>{
+    const t={id:d.id,...d.data()};
+    if(!isSmcTrade(t))return;
+    if((t.status==='OPEN'&&tpHitsOf(t).length===0)||t.status==='PENDING')active=active||t;
+    if(t.direction===anchored.direction&&Math.abs(Number(t.entry)-anchored.entry)/anchored.entry<0.001
+      &&nowMs-tradeTimeMs(t)<60*60*1000)recentDup=recentDup||t;
   });
+  if(active)throw new Error(anchored.market+' par pehla signal abhi chal raha hai ('+active.direction+' @ '+active.entry+') — duplicate roka gaya, TP1/SL ke baad naya signal aayega.');
+  if(recentDup)throw new Error(anchored.market+' duplicate signal roka gaya — pichle 1 ghante mein aisa hi signal gaya tha.');
+  await addDoc(collection(db,'trades'),tradeData);
   return anchored;
 }
 async function runAutoSignals(){
