@@ -1,10 +1,14 @@
-# Suleman Trade Pro — band website par push notification (bina card / bina Blaze)
-# EK HI FILE: GitHub mein .github/workflows/push-notifications.yml naam ki
-# file bana kar ye poora text wahan paste kar dein. Aur koi file upload
-# nahi karni — code isi file ke andar hai.
-# Secret chahiye: FIREBASE_SERVICE_ACCOUNT (Settings > Secrets and
-# variables > Actions). Repo PUBLIC ho to Actions minutes muft hain.
-name: Push Notifications
+# Suleman Trade Pro — Push Notification + Server Auto Signal (bina card / bina Blaze)
+# EK HI FILE: GitHub mein .github/workflows/push-notifications.yml ki
+# purani file ka poora text mita kar ye poora text wahan paste kar dein.
+# Aur koi file upload nahi karni — saara code isi file ke andar hai.
+# Secret chahiye: FIREBASE_SERVICE_ACCOUNT (pehle se bana hua hai).
+# Kaam: (1) band website par signal/member/payment push ~1 second mein,
+# (2) Server Auto Signal: website/data band ho tab bhi subah 5:00 – raat
+# 11:00 PKT Gold har minute, baqi 4 pairs har 5 minute check; mode app se
+# Off/Test/Live (Test mein publish nahi, sirf result/heartbeat app mein).
+# Repo PUBLIC ho to Actions minutes muft hain.
+name: Push Notifications + Server Auto Signal
 
 on:
   schedule:
@@ -12,7 +16,7 @@ on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: "Dry run (sirf check, notification nahi bhejni)"
+        description: "Dry run (sirf push check, kuch bhejna/publish nahi)"
         type: boolean
         default: false
       run_minutes:
@@ -37,13 +41,1744 @@ jobs:
         with:
           node-version: "20"
 
-      - name: Notification code banayein aur package lagayein
+      - name: Code banayein aur package lagayein
         run: |
+          cat > analysis.js <<'EOF_ANALYSIS_JS'
+          // Suleman Trade Pro — SERVER analysis module.
+          // Ye browser wale analyseSmc ka port hai: score, confluences, quality gate
+          // aur rules wahi hain jo app (current rules: 5 pairs, Gold priority, 05:00-23:00 PKT) mein hain. Data fetchers server
+          // ke liye hain (biquote MT5 feed Gold ke liye, Binance BTC/ETH ke liye).
+          // Server browser se kamzor nahi: jo data honestly na mile (news calendar,
+          // pressure, fundamental inputs, fresh quote) wahan signal ruk jata hai.
+          "use strict";
+          let trades=[];
+          function esc(s){return String(s??"").replace(/[&<>\"\']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));} // generatedDailyGuard ke liye bahar se set hota hai
+          function setGuardTrades(list){trades=Array.isArray(list)?list:[];}
+          function tpHitsOf(t){
+            const hits=new Set();
+            if(Array.isArray(t.tpHits))for(const n of t.tpHits.map(Number))if(n>=1&&n<=4)hits.add(n);
+            if(t.tp1Hit)hits.add(1);
+            if(t.outcome&&/^TP[1-4]$/.test(t.outcome)){const n=Number(t.outcome.slice(2));for(let i=1;i<=n;i++)hits.add(i);}
+            return [...hits].sort((a,b)=>a-b);
+          }
+          function hasTp1(t){return tpHitsOf(t).includes(1);}
+          function isSmcTrade(t){
+            if(!t)return false;
+            if(t.source==='smc'||t.source==='server-auto')return true;
+            const n=String(t.notes||'');
+            return n.startsWith('Auto SMC:')||n.startsWith('SMC')||n.includes('SMC setup');
+          }
+
+
+          const SMC_ORDER=['XAUUSD','XAGUSD','BTCUSD','ETHUSD','EURUSD']; // trading only in these 5 pairs
+          const TRADING_PAIRS=SMC_ORDER;
+          const SMC_MARKETS={
+           XAUUSD:{label:'Gold',binance:'PAXGUSDT',corr:'BTCUSD',dec:2,pip:0.1,ls:['XAUUSDT','PAXGUSDT']},
+           XAGUSD:{label:'Silver',yahoo:'SI=F',derivedFrom:'XAUUSD',corr:'XAUUSD',dec:3,pip:0.01,ls:['XAGUSDT']},
+           BTCUSD:{label:'BTC',binance:'BTCUSDT',corr:'ETHUSD',dec:0,ls:['BTCUSDT']},
+           ETHUSD:{label:'Ethereum',binance:'ETHUSDT',corr:'BTCUSD',dec:2,ls:['ETHUSDT']},
+           SOLUSD:{label:'Solana',binance:'SOLUSDT',corr:'BTCUSD',dec:2,ls:['SOLUSDT']},
+           XRPUSD:{label:'XRP',binance:'XRPUSDT',corr:'BTCUSD',dec:4,ls:['XRPUSDT']},
+           EURUSD:{label:'Euro',binance:'EURUSDT',corr:'GBPUSD',dec:5,ls:[]},
+           GBPUSD:{label:'Pound',yahoo:'GBPUSD=X',derivedFrom:'EURUSD',corr:'EURUSD',dec:5,ls:[]}
+          };
+
+          const WEEKEND_CLOSED_MARKETS=['XAUUSD','XAGUSD','EURUSD','GBPUSD'];
+          function karachiWeekday(date){
+            try{return new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Karachi',weekday:'short'}).format(date||new Date());}
+            catch(e){return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][(date||new Date()).getDay()];}
+          }
+          function isWeekendKarachi(date){const d=karachiWeekday(date);return d==='Sat'||d==='Sun';}
+          function isWeekendClosedMarket(market,date){
+            return WEEKEND_CLOSED_MARKETS.includes(market)&&isWeekendKarachi(date);
+          }
+          const WEEKEND_CLOSED_REASON='Weekend — Gold/Silver/Forex market is closed Saturday & Sunday. Signal will resume Monday.';
+          function marketClosedReason(market,data){
+            if(isWeekendClosedMarket(market))return WEEKEND_CLOSED_REASON;
+            // Stale-data guard (Friday-night close / holidays): latest M1 candle older than 30 minutes.
+            if(WEEKEND_CLOSED_MARKETS.includes(market)&&data&&Array.isArray(data.m1)&&data.m1.length){
+              const lastT=Number(data.m1[data.m1.length-1].t);
+              if(Number.isFinite(lastT)&&lastT>0){
+                const ageMin=Math.round((Date.now()-lastT)/60000);
+                if(ageMin>30)return 'Market closed / stale data — latest M1 candle for '+market+' is '+ageMin+' minutes old (over 30), so no signal is given. Signal will resume when the market reopens.';
+              }
+            }
+            return null;
+          }
+
+          /* ---------- GOLD FOCUS + quality sakhti (Version 1.02) ----------
+             Suleman: SL zyada lagte hain, log trust nahi karenge. Generated system
+             sakht hai: weekday sirf Gold, weekend sirf BTC/ETH (kam), score 8.0+,
+             roz ki had, 3 SL par band, SL ke baad cooldown. Manual Add Trade band
+             nahi hai. TP ki koi guarantee nahi — sirf kamzor setup roke jate hain. */
+          const GENERATED_MIN_SCORE=8.0;
+          function pkDateKey(ms){
+            try{const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Karachi',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(ms));
+              const g=t=>p.find(x=>x.type===t).value;return g('year')+'-'+g('month')+'-'+g('day');}
+            catch(e){return new Date(ms+5*3600*1000).toISOString().slice(0,10);}
+          }
+          function pkClock(ms){
+            try{return new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Karachi',hour:'2-digit',minute:'2-digit',hour12:true}).format(new Date(ms));}
+            catch(e){return new Date(ms).toLocaleTimeString();}
+          }
+          function goldSessionOpen(nowMs){return true;} // purana session guard khatam; Auto window 05:00-23:00 PKT server-signal mein hai
+          const GOLD_SESSION_TEXT='Auto Signals window: subah 5:00 - raat 11:00 Pakistan time';
+          function pkMinutesOfDay(ms){try{const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Karachi',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date(ms));const g=t=>Number(p.find(x=>x.type===t).value);return (g('hour')%24)*60+g('minute');}catch(e){const d=new Date(ms+5*3600*1000);return d.getUTCHours()*60+d.getUTCMinutes();}}
+          function autoWindowOpen(nowMs){const m=pkMinutesOfDay(nowMs||Date.now());return m>=5*60&&m<23*60;}
+          function generatedAllowedMarkets(nowMs){
+            return isWeekendKarachi(new Date(nowMs||Date.now()))?['BTCUSD','ETHUSD']:SMC_ORDER.slice();
+          }
+          function generatedMarketBlock(market,nowMs){
+            const weekend=isWeekendKarachi(new Date(nowMs||Date.now()));
+            if(weekend&&!['BTCUSD','ETHUSD'].includes(market))
+              return market==='XAUUSD'?WEEKEND_CLOSED_REASON
+                :'Weekend mode - generated signal sirf BTC/ETH mein hai; '+market+' ka market band hai.';
+            return null;
+          }
+          function isGeneratedTrade(t){return !!t&&(t.source==='smc'||t.source==='server-auto'||(t.source!=='manual'&&isSmcTrade(t)));}
+          function tradeCreatedMs(t){
+            if(t&&t.created&&t.created.toMillis)return t.created.toMillis();
+            if(t&&t.created&&t.created.toDate)return t.created.toDate().getTime();
+            const v=Number(t&&t.created);return Number.isFinite(v)?v:0;
+          }
+          function generatedDailyGuard(nowMs,market){
+            nowMs=nowMs||Date.now();
+            const weekend=isWeekendKarachi(new Date(nowMs)),cap=100,today=pkDateKey(nowMs);
+            const list=(typeof trades!=='undefined'&&Array.isArray(trades))?trades:[];
+            const gen=list.filter(isGeneratedTrade);
+            const todayGen=gen.filter(t=>tradeCreatedMs(t)&&pkDateKey(tradeCreatedMs(t))===today);
+            const slToday=gen.filter(t=>{const ms=Number(t.slHitAtMs)||0;
+              return ms&&pkDateKey(ms)===today&&t.status==='LOSS'&&!hasTp1(t);});
+            let reason=null;
+            if(todayGen.length>=cap)
+              reason='Aaj ki safety had poori ho gayi hai ('+todayGen.length+'/'+cap+' generated signal).';
+            else if(market){
+              const lastSl=Math.max(0,...gen.filter(t=>t.market===market).map(t=>Number(t.slHitAtMs)||0));
+              if(lastSl&&nowMs-lastSl<30*60*1000)
+                reason=market+' par SL ke baad 30 minute cooldown hai - is pair ka naya signal '+pkClock(lastSl+30*60*1000)+' Pakistan time ke baad milega (doosre pairs chal sakte hain).';
+            }
+            return {blocked:!!reason,reason,count:todayGen.length,cap,slToday:slToday.length,weekend};
+          }
+          function generatedPreBlock(market,nowMs){
+            nowMs=nowMs||Date.now();
+            const mb=generatedMarketBlock(market,nowMs);if(mb)return mb;
+            if(!autoWindowOpen(nowMs))
+              return 'NO TRADE - Auto window band hai. Abhi '+pkClock(nowMs)+' Pakistan time hai; '+GOLD_SESSION_TEXT+' mein hi server signal milega.';
+            const dg=generatedDailyGuard(nowMs,market);
+            if(dg.blocked)return 'NO TRADE — '+dg.reason;
+            return null;
+          }
+
+          function anchorSignalToLive(sig,freshLive,sourceLabel,nowMs){
+            const analysisPrice=Number(sig.currentPrice!==undefined&&sig.currentPrice!==null?sig.currentPrice:sig.entry);
+            const fresh=Number(freshLive);
+            if(!Number.isFinite(analysisPrice)||analysisPrice<=0||!Number.isFinite(fresh)||fresh<=0)
+              throw new Error('Live price confirm nahi hui — entry live price par set nahi ho saki, signal roka gaya. Dobara try karein.');
+            const delta=fresh-analysisPrice;
+            const maxMove=sig.market==='XAUUSD'?10:analysisPrice*0.0025; // Gold 100 pips; baqi 0.25%
+            if(Math.abs(delta)>maxMove)
+              throw new Error('Price analysis ke baad bohat move ho gayi hai (analysis '+analysisPrice+', ab live '+fresh+') — purane setup par entry nahi di jayegi. Dobara Generate/analyse karein.');
+            const dec=(sig.dec!==undefined?sig.dec:2),round=v=>Number(Number(v).toFixed(dec));
+            const buy=String(sig.direction||'').toUpperCase()==='BUY';
+            const base={...sig,currentPrice:round(fresh),spotPrice:round(fresh),
+              entryAnchorPrice:round(fresh),entryAnchorAtMs:nowMs||Date.now(),
+              entryAnchorSource:sourceLabel||'fresh live price',analysisPrice:round(analysisPrice)};
+            if(sig.orderType==='Limit'){
+              if(buy&&Number(sig.entry)>=fresh)
+                throw new Error('Buy Limit entry ab live price ('+fresh+') se neeche nahi rahi — signal roka gaya, dobara analyse karein.');
+              if(!buy&&Number(sig.entry)<=fresh)
+                throw new Error('Sell Limit entry ab live price ('+fresh+') se oopar nahi rahi — signal roka gaya, dobara analyse karein.');
+              return {...base,entry:round(sig.entry),sl:round(sig.sl),
+                tp1:round(sig.tp1),tp2:round(sig.tp2),tp3:round(sig.tp3),tp4:round(sig.tp4),entryAnchorDelta:0};
+            }
+            return {...base,entry:round(Number(sig.entry)+delta),sl:round(Number(sig.sl)+delta),
+              tp1:round(Number(sig.tp1)+delta),tp2:round(Number(sig.tp2)+delta),
+              tp3:round(Number(sig.tp3)+delta),tp4:round(Number(sig.tp4)+delta),
+              entryAnchorDelta:round(delta)};
+          }
+          /* Publish ke lamhe ki fresh live price: Gold/Silver spot (gold-api,
+             no-store, koi cache-buster nahi) primary; spot 20s se purana ho to
+             Gold calibrated PAXG/XAUT tick anchor banta hai (label ke saath).
+             BTC/ETH/EUR fresh Binance ticker tick. TradingView widget ki price
+             code parh nahi sakta — ye usi live satah ka sab se qareebi anchor hai. */
+
+          function priceMismatchReason(market,direction,orderType,entry,sl,tp1,live){
+            // Sanity guard: never show/publish a signal whose levels are already
+            // crossed by, or far from, the live spot price (proxy-mismatch bug).
+            entry=Number(entry);sl=Number(sl);tp1=Number(tp1);live=Number(live);
+            if(!Number.isFinite(live)||live<=0||!Number.isFinite(entry))
+              return 'Price mismatch — live price confirm nahi hui, signal roka gaya';
+            const buy=String(direction||'').toUpperCase()==='BUY';
+            if(orderType==='Limit'){
+              if(buy&&entry>=live)return 'Price mismatch — Buy Limit entry live price se neeche nahi hai, signal roka gaya';
+              if(!buy&&entry<=live)return 'Price mismatch — Sell Limit entry live price se oopar nahi hai, signal roka gaya';
+              return null;
+            }
+            const maxDist=market==='XAUUSD'?15:live*0.0035; // Gold 150 pips; others 0.35%
+            if(Math.abs(entry-live)>maxDist)
+              return 'Price mismatch — entry live price se door hai (entry '+entry+', live '+live+'), signal roka gaya';
+            if(Number.isFinite(tp1)&&(buy?tp1<=live:tp1>=live))
+              return 'Price mismatch — TP1 live price se pehle hi cross ho chuka hai, signal roka gaya';
+            if(Number.isFinite(sl)&&(buy?sl>=live:sl<=live))
+              return 'Price mismatch — SL live price se pehle hi cross ho chuka hai, signal roka gaya';
+            return null;
+          }
+          function parseBiquoteBars(d,limit){
+            const bars=d&&Array.isArray(d.bars)?d.bars:[];
+            const out=bars.map(b=>({t:Date.parse(b.openTime),o:+b.open,h:+b.high,l:+b.low,c:+b.close,
+                v:+(b.tickVolume||b.volume)||0,tb:((+(b.tickVolume||b.volume)||0)/2)}))
+              .filter(k=>Number.isFinite(k.t)&&k.o>0&&k.h>0&&k.l>0&&k.c>0)
+              .sort((a,b)=>a.t-b.t);
+            return limit?out.slice(-limit):out;
+          }
+
+          function smcSwings(candles){
+            const highs=[],lows=[],n=candles.length;
+            for(let i=2;i<n-2;i++){
+              if(candles[i].h>candles[i-1].h&&candles[i].h>candles[i-2].h&&candles[i].h>=candles[i+1].h&&candles[i].h>=candles[i+2].h)highs.push({i,p:candles[i].h});
+              if(candles[i].l<candles[i-1].l&&candles[i].l<candles[i-2].l&&candles[i].l<=candles[i+1].l&&candles[i].l<=candles[i+2].l)lows.push({i,p:candles[i].l});
+            }
+            return {highs,lows};
+          }
+          function smcBias(candles){
+            if(!candles||candles.length<10)return null;
+            const {highs,lows}=smcSwings(candles),sh=highs.slice(-2),sl=lows.slice(-2);
+            if(sh.length<2||sl.length<2)return null;
+            if(sh[1].p>sh[0].p&&sl[1].p>sl[0].p)return 'BUY';
+            if(sh[1].p<sh[0].p&&sl[1].p<sl[0].p)return 'SELL';
+            return null;
+          }
+          function smcZones(candles){
+            const n=candles.length,bullFvg=[],bearFvg=[];
+            const avgBody=n?candles.reduce((a,k)=>a+Math.abs(k.c-k.o),0)/n:0;
+            for(let i=Math.max(2,n-64);i<n;i++){
+              if(candles[i].l>candles[i-2].h)bullFvg.push({lo:candles[i-2].h,hi:candles[i].l,type:'FVG'});
+              if(candles[i].h<candles[i-2].l)bearFvg.push({lo:candles[i].h,hi:candles[i-2].l,type:'FVG'});
+            }
+            let bullOb=null,bearOb=null;
+            for(let i=n-3;i>Math.max(0,n-64);i--){
+              const k=candles[i],next=candles[i+1];
+              if(!bullOb&&k.c<k.o&&next.c>next.o&&Math.abs(next.c-next.o)>1.5*avgBody&&next.c>k.h)bullOb={lo:k.l,hi:k.h,type:'order block'};
+              if(!bearOb&&k.c>k.o&&next.c<next.o&&Math.abs(next.c-next.o)>1.5*avgBody&&next.c<k.l)bearOb={lo:k.l,hi:k.h,type:'order block'};
+              if(bullOb&&bearOb)break;
+            }
+            let bpr=null;
+            for(const b of bullFvg)for(const s2 of bearFvg){
+              const lo=Math.max(b.lo,s2.lo),hi=Math.min(b.hi,s2.hi);
+              if(hi>lo)bpr={lo,hi,type:'BPR'};
+            }
+            const {highs,lows}=smcSwings(candles),sh=highs.slice(-2),sl=lows.slice(-2);
+            let qm=null;
+            if(sh.length===2&&sl.length===2){
+              if(sh[1].p>sh[0].p&&sl[1].p<sl[0].p)qm={dir:'SELL',level:sh[0].p};
+              else if(sl[1].p<sl[0].p&&sh[1].p>sh[0].p)qm={dir:'BUY',level:sl[0].p};
+            }
+            return {bullFvg,bearFvg,bullOb,bearOb,bpr,qm};
+          }
+          function zoneTapped(zone,price,recent){
+            if(!zone)return false;
+            const pad=price*0.0008;
+            if(price>=zone.lo-pad&&price<=zone.hi+pad)return true;
+            return recent.some(k=>k.l<=zone.hi+pad&&k.h>=zone.lo-pad)&&Math.abs(price-(price<zone.lo?zone.lo:zone.hi))/price<0.002;
+          }
+          function m1Mss(candles){
+            if(!candles||candles.length<30)return null;
+            const n=candles.length,avgBody=candles.reduce((a,k)=>a+Math.abs(k.c-k.o),0)/n;
+            const {highs,lows}=smcSwings(candles.slice(0,n-3));
+            const lastHigh=highs[highs.length-1],lastLow=lows[lows.length-1];
+            for(let i=n-1;i>=Math.max(0,n-6);i--){
+              const k=candles[i],body=Math.abs(k.c-k.o);
+              if(lastHigh&&k.c>k.o&&body>1.5*avgBody&&k.c>lastHigh.p)return 'BUY';
+              if(lastLow&&k.c<k.o&&body>1.5*avgBody&&k.c<lastLow.p)return 'SELL';
+            }
+            return null;
+          }
+          function smtCheck(main,corr){
+            if(!main||!corr||main.length<20||corr.length<20)return null;
+            const a=smcSwings(main),b=smcSwings(corr);
+            const ah=a.highs.slice(-2),al=a.lows.slice(-2),bh=b.highs.slice(-2),bl=b.lows.slice(-2);
+            if(ah.length===2&&bh.length===2&&ah[1].p>ah[0].p&&bh[1].p<bh[0].p)return 'SELL';
+            if(al.length===2&&bl.length===2&&al[1].p<al[0].p&&bl[1].p>bl[0].p)return 'BUY';
+            return null;
+          }
+
+          /* --- Wider SMC concept detectors (transparent heuristics) --- */
+          function smcAvgBody(c){return c&&c.length?c.reduce((a,k)=>a+Math.abs(k.c-k.o),0)/c.length:0;}
+          function liquiditySweep(candles,dir){
+            if(!candles||candles.length<25)return false;
+            const n=candles.length,prior=candles.slice(0,n-10),recent=candles.slice(-10);
+            const {highs,lows}=smcSwings(prior);
+            if(dir==='BUY'&&lows.length){
+              const lvl=lows[lows.length-1].p;
+              return recent.some(k=>k.l<lvl&&k.c>lvl&&(Math.min(k.o,k.c)-k.l)>0.4*Math.abs(k.c-k.o));
+            }
+            if(dir==='SELL'&&highs.length){
+              const lvl=highs[highs.length-1].p;
+              return recent.some(k=>k.h>lvl&&k.c<lvl&&(k.h-Math.max(k.o,k.c))>0.4*Math.abs(k.c-k.o));
+            }
+            return false;
+          }
+          function sweepExtreme(candles,dir){
+            if(!candles||candles.length<25)return null;
+            const n=candles.length,prior=candles.slice(0,n-10),recent=candles.slice(-10);
+            const {highs,lows}=smcSwings(prior);
+            if(dir==='BUY'&&lows.length){
+              const lvl=lows[lows.length-1].p;
+              const hits=recent.filter(k=>k.l<lvl&&k.c>lvl);
+              return hits.length?Math.min(...hits.map(k=>k.l)):null;
+            }
+            if(dir==='SELL'&&highs.length){
+              const lvl=highs[highs.length-1].p;
+              const hits=recent.filter(k=>k.h>lvl&&k.c<lvl);
+              return hits.length?Math.max(...hits.map(k=>k.h)):null;
+            }
+            return null;
+          }
+          function equalLevels(candles,dir,price){
+            if(!candles||candles.length<20)return false;
+            const {highs,lows}=smcSwings(candles),tol=price*0.0006;
+            const pts=(dir==='BUY'?lows:highs).map(x=>x.p);
+            for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++)
+              if(Math.abs(pts[i]-pts[j])<=tol&&Math.abs(price-pts[i])/price<0.005)return true;
+            return false;
+          }
+          function bosChoch(candles){
+            if(!candles||candles.length<30)return null;
+            const n=candles.length,bias=smcBias(candles.slice(0,n-5));
+            const {highs,lows}=smcSwings(candles.slice(0,n-3));
+            const lh=highs[highs.length-1],ll=lows[lows.length-1],last=candles[n-1];
+            if(lh&&last.c>lh.p)return {dir:'BUY',type:bias==='SELL'?'CHoCH':'BOS'};
+            if(ll&&last.c<ll.p)return {dir:'SELL',type:bias==='BUY'?'CHoCH':'BOS'};
+            return null;
+          }
+          function premiumDiscount(candles,price){
+            if(!candles||candles.length<30)return null;
+            const seg=candles.slice(-80),hi=Math.max(...seg.map(k=>k.h)),lo=Math.min(...seg.map(k=>k.l));
+            if(!(hi>lo))return null;
+            const pos=(price-lo)/(hi-lo);
+            return {pos,zone:pos<0.45?'discount':pos>0.55?'premium':'equilibrium'};
+          }
+          function breakerBlock(candles,dir,price,recent){
+            if(!candles||candles.length<30)return false;
+            const n=candles.length,avg=smcAvgBody(candles);
+            for(let i=n-4;i>Math.max(0,n-50);i--){
+              const k=candles[i],next=candles[i+1];
+              if(dir==='BUY'&&k.c>k.o&&next.c<next.o&&Math.abs(next.c-next.o)>1.5*avg){
+                const later=candles.slice(i+2);
+                if(later.some(x=>x.c>k.h)&&zoneTapped({lo:k.l,hi:k.h},price,recent))return true;
+              }
+              if(dir==='SELL'&&k.c<k.o&&next.c>next.o&&Math.abs(next.c-next.o)>1.5*avg){
+                const later=candles.slice(i+2);
+                if(later.some(x=>x.c<k.l)&&zoneTapped({lo:k.l,hi:k.h},price,recent))return true;
+              }
+            }
+            return false;
+          }
+          function rejectionBlock(candles,dir){
+            if(!candles||candles.length<10)return false;
+            return candles.slice(-8).some(k=>{
+              const body=Math.max(Math.abs(k.c-k.o),1e-9);
+              return dir==='BUY'?(Math.min(k.o,k.c)-k.l)>2*body&&(k.h-k.l)>2.5*body
+                                :(k.h-Math.max(k.o,k.c))>2*body&&(k.h-k.l)>2.5*body;
+            });
+          }
+          function invertedFvg(zones,dir,price,recent){
+            const list=dir==='BUY'?zones.bearFvg:zones.bullFvg;
+            return (list||[]).slice(-4).some(z=>{
+              const flipped=dir==='BUY'?price>z.hi:price<z.lo;
+              return flipped&&zoneTapped(z,price,recent);
+            });
+          }
+          function cisd(candles,dir){
+            if(!candles||candles.length<15)return false;
+            const seg=candles.slice(-4),avg=smcAvgBody(candles.slice(-40));
+            const net=seg[seg.length-1].c-seg[0].o;
+            const engulf=dir==='BUY'
+              ? seg[seg.length-1].c>Math.max(...seg.slice(0,-1).map(k=>k.h))
+              : seg[seg.length-1].c<Math.min(...seg.slice(0,-1).map(k=>k.l));
+            return engulf&&Math.abs(net)>2*avg&&(dir==='BUY'?net>0:net<0);
+          }
+          function sessionSweep(candles,dir,price){
+            if(!candles||!candles.length||!candles[0].t)return false;
+            const pktHour=t=>new Date(t+5*3600*1000).getUTCHours();
+            const asia=candles.filter(k=>{const h=pktHour(k.t);return h>=5&&h<12;});
+            if(asia.length<4)return false;
+            const hi=Math.max(...asia.map(k=>k.h)),lo=Math.min(...asia.map(k=>k.l));
+            const recent=candles.slice(-8);
+            if(dir==='BUY')return recent.some(k=>k.l<lo&&k.c>lo);
+            return recent.some(k=>k.h>hi&&k.c<hi);
+          }
+          function killZone(){
+            const h=new Date(Date.now()+5*3600*1000).getUTCHours();
+            if(h>=12&&h<15)return 'London kill zone';
+            if(h>=17&&h<20)return 'New York kill zone';
+            return null;
+          }
+          function takerBuyPct(candles,n){
+            if(!candles||!candles.length)return null;
+            const seg=candles.slice(-n);
+            let vol=0,tb=0;
+            for(const k of seg){if(Number.isFinite(k.v)&&Number.isFinite(k.tb)){vol+=k.v;tb+=k.tb;}}
+            return vol>0?tb/vol*100:null;
+          }
+          function pressureSummary(data){
+            const m15Buy=takerBuyPct(data.m15,20),m1Buy=takerBuyPct(data.m1,30);
+            const p=data.pressure||{};
+            const parts=[m15Buy,m1Buy].filter(v=>v!==null);
+            let buyPct=parts.length?parts.reduce((a,b)=>a+b,0)/parts.length:null;
+            if(buyPct===null){
+              const alt=[p.bidPct,p.longPct].filter(v=>v!==null&&v!==undefined);
+              buyPct=alt.length?alt.reduce((a,b)=>a+b,0)/alt.length:50;
+            }
+            const r1=v=>v===null||v===undefined?null:Math.round(v*10)/10;
+            return {buyPct:r1(buyPct),sellPct:r1(100-buyPct),m15BuyPct:r1(m15Buy),m1BuyPct:r1(m1Buy),
+              bidPct:r1(p.bidPct),askPct:r1(p.askPct),bidWallPct:r1(p.bidWallPct),askWallPct:r1(p.askWallPct),
+              longPct:r1(p.longPct),shortPct:r1(p.shortPct),lsSymbol:p.lsSymbol||null};
+          }
+
+          /* --- Big player / whale activity --- */
+          function bigPlayerSummary(data){
+            // Unusually large volume candles + taker volume spikes + order-book walls.
+            let buyScore=0,sellScore=0;const notes=[];
+            for(const [tf,candles] of [['M15',data.m15],['M1',data.m1||[]],['H1',data.h1||[]]]){
+              if(!candles||candles.length<25)continue;
+              const seg=candles.slice(-24,-4);
+              const avg=seg.reduce((a,k)=>a+(Number.isFinite(k.v)?k.v:0),0)/Math.max(1,seg.length);
+              if(!avg)continue;
+              for(const k of candles.slice(-4)){
+                if(!Number.isFinite(k.v)||k.v<avg*2.5)continue;
+                const mult=(k.v/avg).toFixed(1);
+                if(k.c>k.o){buyScore++;notes.push('big player BUY volume candle on '+tf+' ('+mult+'x normal volume)');}
+                else if(k.c<k.o){sellScore++;notes.push('big player SELL volume candle on '+tf+' ('+mult+'x normal volume)');}
+                // Taker volume spike inside the big candle
+                if(Number.isFinite(k.tb)&&k.v>0){
+                  const tbPct=k.tb/k.v*100;
+                  if(tbPct>=70){buyScore++;notes.push('large taker BUY volume spike on '+tf+' ('+Math.round(tbPct)+'% taker buy)');}
+                  else if(tbPct<=30){sellScore++;notes.push('large taker SELL volume spike on '+tf+' ('+Math.round(100-tbPct)+'% taker sell)');}
+                }
+              }
+            }
+            const p=data.pressure||{};
+            if(p.bidWallPct!==null&&p.bidWallPct!==undefined&&p.bidWallPct>=18){buyScore++;notes.push('big bid wall in order book ('+Math.round(p.bidWallPct)+'% of bids at one level — big player buying support)');}
+            if(p.askWallPct!==null&&p.askWallPct!==undefined&&p.askWallPct>=18){sellScore++;notes.push('big ask wall in order book ('+Math.round(p.askWallPct)+'% of asks at one level — big player selling pressure)');}
+            return {buyScore,sellScore,notes:[...new Set(notes)].slice(0,4)};
+          }
+
+          /* --- CRT (Candle Range Theory) + ICT + Price Action detectors --- */
+          function crtReversal(h1,m15,m1,dir,price){
+            // Previous H1/M15 candle range: sweep beyond range high/low, then reversal back inside (CRT model).
+            const buy=dir==='BUY';
+            for(const [tf,candles] of [['H1',h1],['M15',m15]]){
+              if(!candles||candles.length<4)continue;
+              const prev=candles[candles.length-2]; // last completed range candle
+              const recent=[...(m1||[]).slice(-20),...candles.slice(-3)];
+              const swept=buy?recent.some(k=>k.l<prev.l&&k.c>prev.l):recent.some(k=>k.h>prev.h&&k.c<prev.h);
+              const inside=price>=prev.l&&price<=prev.h;
+              if(swept&&inside)return {tf,rangeHi:prev.h,rangeLo:prev.l};
+            }
+            return null;
+          }
+          function oteZone(candles,dir,price){
+            const pd=premiumDiscount(candles,price);if(!pd)return false;
+            // OTE = 62-79% retracement: buy deep in discount, sell deep in premium.
+            return dir==='BUY'?(pd.pos>=0.18&&pd.pos<=0.40):(pd.pos>=0.60&&pd.pos<=0.82);
+          }
+          function judasSwing(m15,m1,dir){
+            // False move (sweep opposite) then reversal in signal direction near session hours.
+            const h=new Date(Date.now()+5*3600*1000).getUTCHours();
+            const sessionOpen=(h>=11&&h<15)||(h>=17&&h<21);
+            if(!sessionOpen)return false;
+            return liquiditySweep(m15,dir)||liquiditySweep(m1||[],dir);
+          }
+          function silverBulletWindow(){
+            const now=new Date(Date.now()+5*3600*1000),h=now.getUTCHours();
+            // Approx PKT windows (ICT Silver Bullet 3-4am / 10-11am / 2-3pm ET, DST shifts these).
+            if(h===12||h===19||h===23)return 'ICT Silver Bullet time window';
+            return null;
+          }
+          function po3Phase(m15,dir){
+            // AMD/PO3 approximation: Asia accumulation range swept (manipulation) + displacement (distribution).
+            return sessionSweep(m15,dir,0)&&cisd(m15.slice(-60),dir);
+          }
+          function nwogNdop(d1,price){
+            if(!d1||d1.length<3)return null;
+            for(let i=d1.length-1;i>=Math.max(1,d1.length-4);i--){
+              const gapLo=Math.min(d1[i-1].c,d1[i].o),gapHi=Math.max(d1[i-1].c,d1[i].o);
+              if(gapHi-gapLo>price*0.0005&&price>=gapLo-price*0.001&&price<=gapHi+price*0.001)
+                return i===d1.length-1?'NDOG (new day opening gap)':'NWOG (new week opening gap)';
+            }
+            return null;
+          }
+          function liquidityVoid(candles,dir,price){
+            if(!candles||candles.length<20)return false;
+            const avg=smcAvgBody(candles);
+            return candles.slice(-25).some(k=>{
+              const range=k.h-k.l,body=Math.abs(k.c-k.o);
+              if(range<2.2*avg||body<0.75*range)return false;
+              const inVoid=price>k.l&&price<k.h;
+              return inVoid&&(dir==='BUY'?k.c>k.o:k.c<k.o);
+            });
+          }
+          function engulfing(candles,dir){
+            if(!candles||candles.length<3)return false;
+            const a=candles[candles.length-2],b=candles[candles.length-1];
+            if(dir==='BUY')return a.c<a.o&&b.c>b.o&&b.c>=a.o&&b.o<=a.c;
+            return a.c>a.o&&b.c<b.o&&b.c<=a.o&&b.o>=a.c;
+          }
+          function insideBarBreakout(candles,dir){
+            if(!candles||candles.length<4)return false;
+            const mother=candles[candles.length-3],inside=candles[candles.length-2],last=candles[candles.length-1];
+            if(!(inside.h<=mother.h&&inside.l>=mother.l))return false;
+            return dir==='BUY'?last.c>mother.h:last.c<mother.l;
+          }
+          function srFlip(candles,dir,price){
+            if(!candles||candles.length<30)return false;
+            const {highs,lows}=smcSwings(candles.slice(0,-3)),tol=price*0.0012;
+            if(dir==='BUY')return highs.some(x=>Math.abs(price-x.p)<=tol&&price>=x.p-tol);
+            return lows.some(x=>Math.abs(price-x.p)<=tol&&price<=x.p+tol);
+          }
+          function roundNumber(price,market){
+            const step={XAUUSD:10,XAGUSD:1,BTCUSD:1000,ETHUSD:100,SOLUSD:10,XRPUSD:0.1,EURUSD:0.01,GBPUSD:0.01}[market]||0;
+            if(!step)return false;
+            const nearest=Math.round(price/step)*step;
+            return Math.abs(price-nearest)<=step*0.06;
+          }
+          function doubleTopBottom(candles,dir,price){
+            if(!candles||candles.length<30)return false;
+            const {highs,lows}=smcSwings(candles),tol=price*0.001;
+            const pts=(dir==='BUY'?lows:highs).slice(-3).map(x=>x.p);
+            if(pts.length<2)return false;
+            const a=pts[pts.length-2],b=pts[pts.length-1];
+            return Math.abs(a-b)<=tol&&Math.abs(price-b)/price<0.004;
+          }
+          function trendlineBreak(candles,dir){
+            if(!candles||candles.length<30)return false;
+            const {highs,lows}=smcSwings(candles.slice(0,-2));
+            const pts=dir==='BUY'?highs.slice(-2):lows.slice(-2);
+            if(pts.length<2)return false;
+            const [p1,p2]=pts,last=candles[candles.length-1],lastIdx=candles.length-1;
+            if(p2.i===p1.i)return false;
+            const lineAt=p1.p+(p2.p-p1.p)/(p2.i-p1.i)*(lastIdx-p1.i);
+            return dir==='BUY'?last.c>lineAt:last.c<lineAt;
+          }
+
+          /* --- ALL-timeframe analysis: M1, M5, M15, M30, H1, H4, D1, W1 --- */
+          function timeframeAnalysis(data,price){
+            const defs=[
+              ['W1',data.w1,2],['D1',data.d1,2],['H4',data.h4,1.75],['H1',data.h1,1.25],
+              ['M30',data.m30,1],['M15',data.m15,1],['M5',data.m5,0.5],['M1',data.m1,0.5]
+            ];
+            const out=[];
+            for(const [tf,candles,weight] of defs){
+              if(!candles||candles.length<10)continue;
+              const bias=smcBias(candles); // 'BUY' | 'SELL' | null (range)
+              const z=smcZones(candles);
+              const recent=candles.slice(-8);
+              const bullTap=[z.bullOb,...z.bullFvg.slice(-3)].find(x=>zoneTapped(x,price,recent));
+              const bearTap=[z.bearOb,...z.bearFvg.slice(-3)].find(x=>zoneTapped(x,price,recent));
+              const sweepBuy=liquiditySweep(candles,'BUY'),sweepSell=liquiditySweep(candles,'SELL');
+              out.push({tf,weight,bias,
+                tapDir:bullTap&&!bearTap?'BUY':bearTap&&!bullTap?'SELL':null,
+                tapType:(bullTap||bearTap)?(bullTap||bearTap).type:null,
+                bullTapType:bullTap?bullTap.type:null,bearTapType:bearTap?bearTap.type:null,
+                sweepDir:sweepBuy&&!sweepSell?'BUY':sweepSell&&!sweepBuy?'SELL':null});
+            }
+            return out;
+          }
+
+          /* ---------- Signal basis: kis base par signal di hai (SMC / ICT / CRT / Price Action) ---------- */
+          function basisFromReasons(reasons){
+            const schools={'SMC':[],'CRT':[],'ICT':[],'Price Action':[],'Fundamental':[],'Big Player / Pressure':[]};
+            const rules=[
+              ['CRT',/crt/i,'CRT range sweep + reversal'],
+              ['ICT',/ote zone/i,'OTE'],
+              ['ICT',/judas/i,'Judas swing'],
+              ['ICT',/silver bullet/i,'Silver Bullet'],
+              ['ICT',/po3|amd/i,'PO3/AMD'],
+              ['ICT',/nwog|ndog|opening gap/i,'NWOG/NDOG'],
+              ['ICT',/liquidity void/i,'Liquidity void'],
+              ['ICT',/kill zone/i,'Kill zone'],
+              ['Price Action',/engulfing/i,'Engulfing'],
+              ['Price Action',/pin bar/i,'Pin bar'],
+              ['Price Action',/inside bar/i,'Inside bar breakout'],
+              ['Price Action',/support\/resistance flip|s\/r flip/i,'S/R flip'],
+              ['Price Action',/double (top|bottom)/i,'Double top/bottom'],
+              ['Price Action',/trendline break/i,'Trendline break'],
+              ['Price Action',/round-number/i,'Round-number level'],
+              ['SMC',/ifvg|inverted fair value/i,'IFVG'],
+              ['SMC',/order block/i,'Order Block'],
+              ['SMC',/fair value gap|\bfvg\b/i,'FVG'],
+              ['SMC',/\bbpr\b/i,'BPR'],
+              ['SMC',/\bqm\b/i,'QM level'],
+              ['SMC',/\bmss\b/i,'MSS'],
+              ['SMC',/choch/i,'CHoCH'],
+              ['SMC',/\bbos\b/i,'BOS'],
+              ['SMC',/liquidity sweep|stop hunt/i,'Liquidity sweep'],
+              ['SMC',/inducement/i,'Inducement'],
+              ['SMC',/price in (discount|premium)/i,'Premium/Discount'],
+              ['SMC',/breaker block/i,'Breaker block'],
+              ['SMC',/mitigation block/i,'Mitigation block'],
+              ['SMC',/rejection block/i,'Rejection block'],
+              ['SMC',/\bcisd\b/i,'CISD'],
+              ['SMC',/\bsmt\b/i,'SMT'],
+              ['SMC',/nearest poi|zone tapped|tapped .* zone/i,'POI / zone tap'],
+              ['SMC',/equal (lows|highs)/i,'Equal highs/lows liquidity'],
+              ['SMC',/session (low|high) swept/i,'Session liquidity sweep'],
+              ['Fundamental',/^fundamental:/i,'Dollar + news forecast bias'],
+              ['Big Player / Pressure',/big player volume in/i,'Big player volume'],
+              ['Big Player / Pressure',/pressure (stronger|slightly stronger)/i,'Buyer/seller pressure']
+            ];
+            for(const r of (reasons||[])){
+              const text=String(r||'');
+              if(/^caution/i.test(text)||/^timeframes:/i.test(text))continue;
+              for(const [school,re,label] of rules){
+                if(re.test(text)&&!schools[school].includes(label))schools[school].push(label);
+              }
+            }
+            const order=['SMC','CRT','ICT','Price Action','Fundamental','Big Player / Pressure'];
+            const found=order.filter(k=>schools[k].length).sort((a,b)=>schools[b].length-schools[a].length||order.indexOf(a)-order.indexOf(b));
+            const primarySchools=found.slice(0,2); // sab se mazboot 2 bases, masalan Base: SMC + CRT
+            return {
+              primary:primarySchools.length?primarySchools.join(' + '):'',
+              breakdown:found.map(k=>k+': '+schools[k].join(', ')).join(' · '),
+              counts:Object.fromEntries(order.map(k=>[k,schools[k].length])),
+              missing:['SMC','CRT','ICT','Price Action'].filter(k=>!schools[k].length)
+            };
+          }
+          function seeMoreHtml(shortHtml,fullHtml){
+            if(!fullHtml)return shortHtml||'';
+            return (shortHtml||'')+'<button type="button" class="see-more-btn" data-see-more>See more ▾</button><div class="see-more-full hidden">'+fullHtml+'</div>';
+          }
+          function shortConfluences(breakdown){
+            // Sirf asal confluence jo mili hain, zyada se zyada 3 — masalan Order Block, M1 MSS.
+            const labels=[];
+            for(const part of String(breakdown||'').split(' · ')){
+              const i=part.indexOf(': '); if(i<0)continue;
+              for(const l of part.slice(i+2).split(', ')) if(l&&!labels.includes(l))labels.push(l);
+            }
+            const pri=['Order Block','Mitigation block','FVG','IFVG','MSS','CRT range sweep + reversal','Liquidity sweep','BPR','QM level','Breaker block'];
+            labels.sort((a,b)=>(pri.indexOf(a)<0?99:pri.indexOf(a))-(pri.indexOf(b)<0?99:pri.indexOf(b)));
+            return labels.slice(0,3);
+          }
+          function basisChipsHtml(primary,breakdown){
+            if(!primary)return '';
+            const short=shortConfluences(breakdown);
+            const head='<div class="basis-chips"><span class="basis-chip">Base: '+esc(primary)+(short.length?' — '+esc(short.join(', ')):'')+'</span></div>';
+            return breakdown?seeMoreHtml(head,'<p class="basis-line">'+esc(breakdown)+'</p>'):head;
+          }
+          function reasonHtml(label,reason){
+            // Card par sirf chhoti wajah; poori tafseel See more ke peeche.
+            const text=String(reason||''); if(!text)return '';
+            if(text.length<=160)return '<p class="muted" style="margin:0"><strong>'+esc(label)+':</strong> '+esc(text)+'</p>';
+            return seeMoreHtml('<p class="muted" style="margin:0"><strong>'+esc(label)+':</strong> '+esc(text.slice(0,150))+'…</p>',
+              '<p class="muted" style="margin:0">'+esc(text)+'</p>');
+          }
+          function tradeBasis(t){
+            if(t.basisPrimary)return {primary:t.basisPrimary,breakdown:t.basisBreakdown||''};
+            if(t.notes){const b=basisFromReasons([t.notes]);if(b.primary)return b;}
+            return {primary:'',breakdown:''};
+          }
+
+
+          function fundamentalKind(ev){
+            const t=String((ev&&ev.title)||'').toLowerCase();
+            if(t.includes('non-farm')||t.includes('nonfarm')||t.includes('employment situation'))return 'nfp';
+            if(t.includes('cpi')||t.includes('consumer price')||t.includes('pce'))return 'cpi';
+            if(t.includes('ppi')||t.includes('producer price'))return 'ppi';
+            if(t.includes('fomc')||t.includes('federal funds'))return 'fomc';
+            if(t.includes('retail sales'))return 'retail';
+            if(t.includes('gdp')||t.includes('gross domestic'))return 'gdp';
+            if(t.includes('ecb')||t.includes('main refinancing'))return 'ecb';
+            if(t.includes('unemployment claims')||t.includes('jobless'))return 'claims';
+            return newsKindKey(ev&&ev.title);
+          }
+          const FUND_HIGH_KINDS=['cpi','nfp','fomc','ppi','retail','gdp','ecb'];
+          function isFundamentalHigh(ev){
+            return FUND_HIGH_KINDS.includes(fundamentalKind(ev))||(ev&&ev.impact==='High');
+          }
+          let serverFundEvents=null,serverFundEventsAt=0,serverCalendarLiveOk=false;
+          function fundamentalCalendarEvents(nowMs){
+            if(serverFundEvents&&Date.now()-serverFundEventsAt<6*3600*1000)return serverFundEvents;
+            return computedNewsEvents(nowMs);
+          }
+          function fundamentalState(market,nowMs,events){
+            const crypto=(market==='BTCUSD'||market==='ETHUSD');
+            const countries=market==='EURUSD'?['USD','EUR']:['USD'];
+            const rel=(events||[]).map(ev=>({ev,ms:Date.parse(ev.date),kind:fundamentalKind(ev),high:isFundamentalHigh(ev)}))
+              .filter(x=>Number.isFinite(x.ms)&&countries.includes(x.ev.country))
+              .sort((a,b)=>a.ms-b.ms);
+            const mins=x=>(x.ms-nowMs)/60000;
+            const pkTime=ms=>{try{return newsFmtTZ(ms,'Asia/Karachi');}catch(e){return new Date(ms).toLocaleString();}};
+            const out={block:false,blockReason:'',cautionPts:0,cautionReason:'',afterNews:false,afterEvent:null,
+              event:null,eventMs:null,minutesTo:null,nextEvent:null};
+            out.nextEvent=(rel.find(x=>mins(x)>=-120&&mins(x)<=48*60)||{}).ev||null;
+            const blockEv=rel.find(x=>x.high&&mins(x)<=60&&mins(x)>=-30);
+            if(blockEv){
+              const m=Math.round(mins(blockEv));
+              const when=m>=0?('takreeban '+m+' minute mein'):(Math.abs(m)+' minute pehle release hui hai');
+              const cryptoHard=crypto&&(blockEv.kind==='fomc'||blockEv.kind==='cpi')&&Math.abs(m)<=30;
+              if(!crypto||cryptoHard){
+                out.block=true;out.event=blockEv.ev;out.eventMs=blockEv.ms;out.minutesTo=m;
+                out.blockReason='Fundamental news qareeb hai: '+blockEv.ev.title+' ('+when+', Pakistan: '+pkTime(blockEv.ms)
+                  +') — news ke baad confirmation par trade hoga, pehle entry nahi (NO TRADE)';
+                return out;
+              }
+              out.cautionPts=-1;out.event=blockEv.ev;out.eventMs=blockEv.ms;out.minutesTo=m;
+              out.cautionReason='Fundamental news qareeb hai: '+blockEv.ev.title+' ('+when+', Pakistan: '+pkTime(blockEv.ms)
+                +') — crypto par spike aa sakta hai, score -1, lot chhota rakhein';
+              return out;
+            }
+            const afterEv=rel.find(x=>x.high&&mins(x)<-30&&mins(x)>=-120);
+            if(afterEv){out.afterNews=true;out.afterEvent=afterEv.ev;out.event=afterEv.ev;out.eventMs=afterEv.ms;out.minutesTo=Math.round(mins(afterEv));}
+            const medEv=rel.find(x=>!x.high&&x.ev.impact==='Medium'&&mins(x)<=30&&mins(x)>=-15);
+            if(medEv){
+              out.cautionPts=-1;
+              out.cautionReason='Medium fundamental news qareeb hai: '+medEv.ev.title+' (Pakistan: '+pkTime(medEv.ms)+') — score -1';
+              if(!out.event){out.event=medEv.ev;out.eventMs=medEv.ms;out.minutesTo=Math.round(mins(medEv));}
+              return out;
+            }
+            const soonEv=rel.find(x=>x.high&&mins(x)>60&&mins(x)<=240);
+            if(soonEv){
+              out.cautionPts=-0.5;
+              out.cautionReason='Bari fundamental news aaj qareeb hai: '+soonEv.ev.title+' (takreeban '+Math.round(mins(soonEv)/60*10)/10
+                +' ghante mein, Pakistan: '+pkTime(soonEv.ms)+') — news se pehle positioning ho sakti hai, score -0.5';
+              if(!out.event){out.event=soonEv.ev;out.eventMs=soonEv.ms;out.minutesTo=Math.round(mins(soonEv));}
+            }
+            return out;
+          }
+          function fundamentalInputs(data,fundState){
+            const fund=(data&&data.fund)||{};
+            const eurChg=newsPctChange(fund.eurH4,6),gbpChg=newsPctChange(fund.gbpH4,6);
+            const moves=[eurChg,gbpChg].filter(v=>v!==null&&v!==undefined);
+            // EUR/GBP upar = dollar kamzor, is liye dollarScore ka sign ulta.
+            const dollarScore=moves.length?-(moves.reduce((a,b)=>a+b,0)/moves.length):null;
+            const fc=fundState&&fundState.nextEvent?newsForecastSignal(fundState.nextEvent):{usd:0,note:''};
+            return {dollarScore,eurChg,gbpChg,forecastUsd:fc.usd,forecastNote:fc.note,
+              nextEvent:fundState?fundState.nextEvent:null,
+              btcBias:fund.btcH4?smcBias(fund.btcH4):null,
+              goldBias:fund.goldH4?smcBias(fund.goldH4):null};
+          }
+          function fundamentalBiasScore(market,dir,inp){
+            // BUY ke liye points; SELL ke liye ulta. Kul capped +/-1.
+            const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+            let buyPts=0;const notes=[];
+            if(inp.forecastUsd){
+              buyPts+=-clamp(inp.forecastUsd,-1.5,1.5)*0.4;
+              notes.push(inp.forecastUsd>0?'next news forecast dollar ko mazboot karta hai':'next news forecast dollar ko kamzor karta hai');
+            }
+            if(inp.dollarScore!==null&&inp.dollarScore!==undefined&&Math.abs(inp.dollarScore)>0.03){
+              buyPts+=-clamp(inp.dollarScore/0.15,-1,1)*0.5;
+              notes.push(inp.dollarScore>0?'dollar mazboot ho raha hai (EURUSD/GBPUSD H4 neeche)':'dollar kamzor ho raha hai (EURUSD/GBPUSD H4 upar)');
+            }
+            // Risk sentiment: BTC upar = risk-on, Gold/Silver/EURUSD ko aam tor par support.
+            if(!['BTCUSD','ETHUSD'].includes(market)&&inp.btcBias){
+              buyPts+=inp.btcBias==='BUY'?0.25:-0.25;
+              notes.push('BTC trend '+(inp.btcBias==='BUY'?'upar hai (risk-on)':'neeche hai (risk-off)'));
+            }
+            buyPts=clamp(Math.round(buyPts*10)/10,-1,1);
+            const pts=dir==='BUY'?buyPts:-buyPts;
+            const stance=pts>0.25?'haq mein hai':pts<-0.25?'khilaf hai':'neutral hai';
+            const reason='Fundamental: '+(notes.length?notes.join(', '):'dollar flat hai aur qareeb koi bari news nahi')
+              +' — ye '+dir+' ke '+stance+' ('+(pts>0?'+':'')+pts+')';
+            return {pts,buyPts,stance,reason,notes};
+          }
+          function m15CloseConfirm(m15,dir){
+            if(!m15||m15.length<3)return false;
+            const closed=m15[m15.length-2],prev=m15[m15.length-3]; // aakhri band candle
+            if(dir==='BUY')return closed.c>closed.o&&closed.c>prev.h;
+            return closed.c<closed.o&&closed.c<prev.l;
+          }
+
+          function displacementConfirm(data,dir){
+            // Bari displacement candle (body aam body se 1.8x+) jo pichli candle ki
+            // hadd ke paar band ho — M1 ki aakhri 6 ya M15 ki aakhri 3 candles mein.
+            const check=(candles,n)=>{
+              if(!candles||candles.length<20)return false;
+              const avg=smcAvgBody(candles);if(!avg)return false;
+              for(let i=candles.length-1;i>=Math.max(1,candles.length-n);i--){
+                const k=candles[i],prev=candles[i-1],body=Math.abs(k.c-k.o);
+                if(body<1.8*avg)continue;
+                if(dir==='BUY'&&k.c>k.o&&k.c>prev.h)return true;
+                if(dir==='SELL'&&k.c<k.o&&k.c<prev.l)return true;
+              }
+              return false;
+            };
+            return check(data&&data.m1,6)||check(data&&data.m15,3);
+          }
+          function analyseSmc(data,market){
+            const m15=data.m15,price=m15[m15.length-1].c;
+            const h1Bias=smcBias(data.h1),m15Bias=smcBias(m15);
+            const h1z=smcZones(data.h1||[]),m15z=smcZones(m15);
+            const recent=[...(data.m1||[]).slice(-30),...m15.slice(-8)];
+            const mss=m1Mss(data.m1),smt=smtCheck(m15,data.corrM15);
+            const pd=premiumDiscount(data.h1&&data.h1.length?data.h1:m15,price);
+            const kz=killZone();
+            const bcM15=bosChoch(m15),bcM1=bosChoch(data.m1||[]);
+            const tfAll=timeframeAnalysis(data,price);
+            const fundNow=Number(data.nowMs)||Date.now();
+            const fundState=fundamentalState(market,fundNow,data.fundEvents||fundamentalCalendarEvents(fundNow));
+            const fundInp=fundamentalInputs(data,fundState);
+            function scoreDir(dir){
+              const buy=dir==='BUY';let score=0;const reasons=[];let htfTap=false;
+              const add=(pts,text)=>{score+=pts;reasons.push(text);};
+              // Weighted timeframe alignment across ALL timeframes (H4/D1/W1 weigh more than M1/M5).
+              let agreeW=0,opposeW=0,totalW=0,agreeCount=0;
+              for(const t of tfAll){
+                totalW+=t.weight;
+                if(t.bias===dir){agreeW+=t.weight;agreeCount++;}
+                else if(t.bias){opposeW+=t.weight;}
+              }
+              const tfText=tfAll.map(t=>t.tf+' '+(t.bias==='BUY'?'bullish':t.bias==='SELL'?'bearish':'range')).join(', ');
+              const alignNet=totalW?(agreeW-opposeW)/totalW:0;
+              if(tfAll.length){
+                score+=alignNet>0?1.5*alignNet+(agreeCount>=5?0.5:0):1.5*alignNet;
+                reasons.push('Timeframes: '+tfText+' — '+agreeCount+' of '+tfAll.length+' agree with '+dir);
+              }
+              // Zone taps + liquidity sweeps on timeframes beyond H1/M15 (those are scored below).
+              const extraTaps=tfAll.filter(t=>t.tapDir===dir&&!['H1','M15'].includes(t.tf));
+              if(extraTaps.length){
+                score+=Math.min(0.75,0.25*extraTaps.length);
+                reasons.push('zone tapped on '+extraTaps.map(t=>t.tf+' '+(buy?'bullish':'bearish')+' '+t.tapType).join(', '));
+                if(extraTaps.some(t=>['W1','D1','H4'].includes(t.tf)))htfTap=true;
+              }
+              const sweepTfs=tfAll.filter(t=>t.sweepDir===dir).map(t=>t.tf);
+              // Strong higher-timeframe opposition: H4 and D1 (and W1 if present) against direction.
+              const htfBias=tfAll.filter(t=>['W1','D1','H4'].includes(t.tf)&&t.bias);
+              const htfOppose=htfBias.filter(t=>t.bias!==dir);
+              const htfOpposition=htfBias.length>=2&&htfOppose.length===htfBias.length;
+              if(htfOpposition){
+                score=Math.max(0,score-1.5);
+                reasons.push('Caution: higher timeframes ('+htfOppose.map(t=>t.tf).join(', ')
+                  +') oppose this '+dir+' — score reduced by 1.5, aur H4/D1 khilaf hon to NO TRADE hoga');
+              }
+              const h1Zones=buy?[h1z.bullOb,...h1z.bullFvg.slice(-3)]:[h1z.bearOb,...h1z.bearFvg.slice(-3)];
+              const m15Zones=buy?[m15z.bullOb,...m15z.bullFvg.slice(-3)]:[m15z.bearOb,...m15z.bearFvg.slice(-3)];
+              const h1Tap=h1Zones.find(z=>zoneTapped(z,price,recent));
+              const m15Tap=m15Zones.find(z=>zoneTapped(z,price,recent));
+              if(h1Tap){htfTap=true;add(1.5,'price tapped H1 '+(buy?'bullish':'bearish')+' '+h1Tap.type);}
+              if(m15Tap){htfTap=true;add(0.75,'price tapped M15 '+(buy?'bullish':'bearish')+' '+m15Tap.type);}
+              /* OPPOSING ZONE SAFETY (Suleman ki shikayat: Sell OB mein BUY, Buy zone
+                 mein SELL aa raha tha). Price opposite H1/M15 OB/FVG mein ho to ye
+                 direction ulta hai: bara penalty, aur H1 opposing order block par
+                 M1 MSS zone-break confirmation ke baghair ye direction BLOCK (NO TRADE). */
+              const oppH1Zones=buy?[h1z.bearOb,...h1z.bearFvg.slice(-3)]:[h1z.bullOb,...h1z.bullFvg.slice(-3)];
+              const oppM15Zones=buy?[m15z.bearOb,...m15z.bearFvg.slice(-3)]:[m15z.bullOb,...m15z.bullFvg.slice(-3)];
+              const oppH1Tap=oppH1Zones.find(z=>zoneTapped(z,price,recent));
+              const oppM15Tap=oppM15Zones.find(z=>zoneTapped(z,price,recent));
+              const oppTap=oppH1Tap||oppM15Tap;
+              const oppTf=oppH1Tap?'H1':'M15';
+              const oppBreakthrough=!!(oppTap&&mss===dir&&(buy?price>oppTap.hi:price<oppTap.lo));
+              const extraOppTaps=tfAll.filter(t=>!['H1','M15'].includes(t.tf)&&(buy?t.bearTapType:t.bullTapType));
+              // Dono zones overlap hon to HTF bias + MSS direction hi chalegi, warna block.
+              const htfBiasW={BUY:0,SELL:0};
+              for(const t of tfAll)if(['W1','D1','H4'].includes(t.tf)&&t.bias)htfBiasW[t.bias]+=t.weight;
+              const htfBiasDir=htfBiasW.BUY>htfBiasW.SELL?'BUY':htfBiasW.SELL>htfBiasW.BUY?'SELL':null;
+              const overlapBlock=!!((h1Tap||m15Tap)&&oppTap&&!oppBreakthrough&&mss!==dir&&htfBiasDir!==dir);
+              const oppZoneBlock=!!((oppH1Tap&&oppH1Tap.type==='order block'&&!oppBreakthrough)||overlapBlock);
+              const sweep=sweepTfs.length>0;
+              if(sweep)add(1,'liquidity sweep / stop hunt '+(buy?'below swing low':'above swing high')+' on '+sweepTfs.join(', '));
+              if(equalLevels(m15,dir,price)||equalLevels(data.h1||[],dir,price))
+                add(0.5,(buy?'equal lows':'equal highs')+' liquidity pool near price');
+              if(sweep&&htfTap)add(0.5,'inducement taken before HTF zone');
+              if(pd&&((buy&&pd.zone==='discount')||(!buy&&pd.zone==='premium')))
+                add(0.5,'price in '+pd.zone+' of dealing range');
+              else if(pd&&pd.zone==='equilibrium')reasons.push('price near equilibrium (50% of range)');
+              const bc=(bcM1&&bcM1.dir===dir)?{...bcM1,tf:'M1'}:(bcM15&&bcM15.dir===dir)?{...bcM15,tf:'M15'}:null;
+              if(bc)add(0.75,bc.tf+' '+bc.type+' '+(buy?'up':'down'));
+              if(mss===dir)add(2,'M1 MSS with displacement '+(buy?'up':'down'));
+              if(cisd(data.m1||[],dir))add(0.5,'CISD (change in state of delivery) '+(buy?'bullish':'bearish'));
+              if(smt===dir)add(0.5,'SMT divergence supports '+(buy?'buy':'sell'));
+              const bpr=(h1z.bpr&&zoneTapped(h1z.bpr,price,recent))||(m15z.bpr&&zoneTapped(m15z.bpr,price,recent));
+              const qm=(h1z.qm&&h1z.qm.dir===dir&&Math.abs(price-h1z.qm.level)/price<0.003)||(m15z.qm&&m15z.qm.dir===dir&&Math.abs(price-m15z.qm.level)/price<0.003);
+              if(bpr)add(0.5,'BPR zone confluence');
+              if(qm)add(0.5,'QM level retest');
+              let blockPts=0;
+              if(breakerBlock(m15,dir,price,recent)||breakerBlock(data.h1||[],dir,price,recent)){blockPts+=0.5;reasons.push('breaker block retest');}
+              if((h1Tap&&h1Tap.type==='order block')||(m15Tap&&m15Tap.type==='order block')){blockPts+=0.5;reasons.push('mitigation block retest');}
+              if(rejectionBlock(data.m1||[],dir)||rejectionBlock(m15,dir)){blockPts+=0.5;reasons.push('rejection block (long wick rejection)');}
+              if(invertedFvg(h1z,dir,price,recent)||invertedFvg(m15z,dir,price,recent)){blockPts+=0.5;reasons.push('IFVG (inverted fair value gap) retest');}
+              score+=Math.min(1,blockPts);
+              if(sessionSweep(m15,dir,price))add(0.5,'Asia session '+(buy?'low':'high')+' swept');
+              const poi=[...h1Zones,...m15Zones].filter(Boolean)
+                .sort((a,b)=>Math.abs(price-(a.lo+a.hi)/2)-Math.abs(price-(b.lo+b.hi)/2))[0];
+              if(poi&&Math.abs(price-(poi.lo+poi.hi)/2)/price<0.005)
+                add(0.25,'nearest POI: '+(buy?'bullish':'bearish')+' '+poi.type+' zone');
+              if(kz)add(0.25,kz+' timing');
+              // CRT (Candle Range Theory)
+              const crt=crtReversal(data.h1||[],m15,data.m1||[],dir,price);
+              if(crt)add(1,'CRT '+crt.tf+' range '+(buy?'low':'high')+' swept + reversal back inside range (CRT model)');
+              // ICT confluences (capped)
+              let ictPts=0;const ictReasons=[];
+              if(oteZone(data.h1&&data.h1.length?data.h1:m15,dir,price)){ictPts+=0.5;ictReasons.push('ICT OTE zone (62–79% retracement)');}
+              if(judasSwing(m15,data.m1||[],dir)){ictPts+=0.5;ictReasons.push('ICT Judas swing (false move then reversal)');}
+              const sb=silverBulletWindow();
+              if(sb){ictPts+=0.25;ictReasons.push(sb);}
+              if(po3Phase(m15,dir)){ictPts+=0.5;ictReasons.push('ICT PO3/AMD: accumulation range swept, distribution displacement');}
+              const gap=nwogNdop(data.d1,price);
+              if(gap){ictPts+=0.25;ictReasons.push('price at '+gap);}
+              if(liquidityVoid(m15,dir,price)||liquidityVoid(data.h1||[],dir,price)){ictPts+=0.25;ictReasons.push('ICT liquidity void retracement');}
+              score+=Math.min(1,ictPts);reasons.push(...ictReasons);
+              // Price Action confluences (capped)
+              let paPts=0;const paReasons=[];
+              if(engulfing(m15,dir)||engulfing(data.m1||[],dir)){paPts+=0.5;paReasons.push('price action: '+(buy?'bullish':'bearish')+' engulfing candle');}
+              if(insideBarBreakout(m15,dir)||insideBarBreakout(data.m1||[],dir)){paPts+=0.25;paReasons.push('price action: inside bar breakout '+(buy?'up':'down'));}
+              if(srFlip(m15,dir,price)||srFlip(data.h1||[],dir,price)){paPts+=0.25;paReasons.push('price action: support/resistance flip');}
+              if(doubleTopBottom(m15,dir,price)){paPts+=0.25;paReasons.push('price action: double '+(buy?'bottom':'top'));}
+              if(trendlineBreak(m15,dir)){paPts+=0.25;paReasons.push('price action: trendline break '+(buy?'up':'down'));}
+              if(roundNumber(price,market)){paPts+=0.25;paReasons.push('price action: round-number level');}
+              score+=Math.min(0.75,paPts);reasons.push(...paReasons);
+              const pres=pressureSummary(data);
+              const alignedPct=buy?pres.buyPct:pres.sellPct;
+              const presDetail='buyers '+Math.round(pres.buyPct)+'% · sellers '+Math.round(pres.sellPct)+'%'
+                +(pres.bidPct!==null?', bids '+Math.round(pres.bidPct)+'%':'')
+                +(pres.longPct!==null?', long accounts '+Math.round(pres.longPct)+'% / short '+Math.round(pres.shortPct)+'%':'');
+              // Opposite buyer/seller pressure must truly penalise: a signal against
+              // the stronger side can never look perfect (no more 10/10 against pressure).
+              let scoreCap=9.5; // 10/10 is practically unreachable
+              let pressureStrongAgainst=false;
+              if(alignedPct>=55)add(0.5,(buy?'buyer':'seller')+' pressure stronger ('+presDetail+') — pressure supports this '+(buy?'BUY':'SELL'));
+              else if(alignedPct>=52)add(0.25,(buy?'buyer':'seller')+' pressure slightly stronger ('+presDetail+') — pressure supports this '+(buy?'BUY':'SELL'));
+              else if(alignedPct<50){
+                const lsAgainst=buy?pres.shortPct:pres.longPct; // accounts positioned against this direction
+                const strong=alignedPct<45||(lsAgainst!==null&&lsAgainst>65);
+                pressureStrongAgainst=strong;
+                const penalty=strong?2:1.5;
+                scoreCap=Math.min(scoreCap,strong?8:8.5);
+                score=Math.max(0,score-penalty);
+                reasons.push('Caution: '+(buy?'sellers':'buyers')+' are stronger than '+(buy?'buyers':'sellers')
+                  +' ('+presDetail+'), so this '+(buy?'BUY':'SELL')+' is against '+(buy?'seller':'buyer')
+                  +' pressure — score reduced by '+penalty+' and capped at '+scoreCap+'/10');
+              }
+              else reasons.push('buyer/seller pressure is balanced ('+presDetail+') for this '+(buy?'BUY':'SELL'));
+              // Big player / whale confluence: signal is stronger where big players invest.
+              const whale=bigPlayerSummary(data);
+              const whaleAligned=buy?whale.buyScore:whale.sellScore;
+              const whaleAgainst=buy?whale.sellScore:whale.buyScore;
+              if(whaleAligned>0&&whaleAligned>=whaleAgainst){
+                score+=Math.min(0.75,0.25*whaleAligned);
+                reasons.push('Big player volume in '+(buy?'BUY':'SELL')+' direction: '+whale.notes.join('; '));
+              }else if(whaleAgainst>whaleAligned){
+                score=Math.max(0,score-0.75);
+                reasons.push('Caution: big player volume is against this '+(buy?'BUY':'SELL')+' ('+whale.notes.join('; ')+') — score reduced by 0.75');
+              }
+              // Fundamental layer: dollar/news bias (capped +/-1) + news proximity caution.
+              const fundDir=fundamentalBiasScore(market,dir,fundInp);
+              score+=fundDir.pts;reasons.push(fundDir.reason);
+              if(fundState.cautionPts){
+                score=Math.max(0,score+fundState.cautionPts);
+                reasons.push('Caution: '+fundState.cautionReason);
+              }
+              // Opposing-zone penalty applied last, with a cap, so a wrong-direction
+              // entry can never reach the 8.0/10 gate from inside the
+              // opposite order block.
+              let oppPenalty=0;
+              if(oppTap&&!oppBreakthrough)oppPenalty+=(oppH1Tap&&oppM15Tap)?3.5:2.5;
+              else if(oppTap&&oppBreakthrough)oppPenalty+=1;
+              oppPenalty+=Math.min(1.5,0.5*extraOppTaps.length);
+              if(oppPenalty>0){
+                score=Math.max(0,score-oppPenalty);
+                if(oppTap&&!oppBreakthrough)scoreCap=Math.min(scoreCap,7.4);
+                const oppLabel=buy
+                  ?('Sell '+(oppTap&&oppTap.type==='order block'?'OB (bearish order block)':'zone (bearish FVG)'))
+                  :('Buy '+(oppTap&&oppTap.type==='order block'?'OB (bullish order block)':'zone (bullish FVG)'));
+                reasons.push('Caution: Price '+oppLabel+' mein hai'+(oppTap?' ('+oppTf+')':'')
+                  +(extraOppTaps.length?'; opposing zone tapped on '+extraOppTaps.map(t=>t.tf).join(', '):'')
+                  +' — yahan '+(buy?'BUY':'SELL')+' nahi, pehle zone break/MSS confirm karein'
+                  +(oppBreakthrough?' (M1 MSS zone break ke saath hai, is liye sirf penalty lagi)':'')
+                  +' — score reduced by '+oppPenalty+(oppTap&&!oppBreakthrough?' and capped at 7.4/10':''));
+              }
+              const h4Bias=(tfAll.find(t=>t.tf==='H4')||{}).bias||null;
+              const d1Bias=(tfAll.find(t=>t.tf==='D1')||{}).bias||null;
+              return {dir,score:Math.min(scoreCap,Math.round(score*10)/10),reasons,htfTap,mss:mss===dir,
+                displacement:displacementConfirm(data,dir),pressureStrongAgainst,alignedPct,
+                h4Bias,d1Bias,h4d1Against:(!!h4Bias&&h4Bias!==dir)||(!!d1Bias&&d1Bias!==dir),
+                oppZoneBlock,oppZoneTap:!!oppTap,fundPts:fundDir.pts,fundReason:fundDir.reason,
+                sweep,choch:!!(bc&&bc.type==='CHoCH'),crt:!!crt,zone:h1Tap||m15Tap||null,
+                htfOpposition,tfAgree:agreeCount,tfTotal:tfAll.length,tfText};
+            }
+            const buyS=scoreDir('BUY'),sellS=scoreDir('SELL');
+            // Direction sanity: opposing order block mein phansi hui direction kabhi
+            // nahi chuni jayegi jab doosri direction block na ho.
+            const best=(buyS.oppZoneBlock&&!sellS.oppZoneBlock)?sellS
+              :(sellS.oppZoneBlock&&!buyS.oppZoneBlock)?buyS
+              :(buyS.score>=sellS.score?buyS:sellS);
+            const direction=best.dir,buy=direction==='BUY';
+            let entry=price,orderType='Market';
+            if(best.zone){
+              const edge=buy?best.zone.hi:best.zone.lo;
+              const limitDist=buy?(price-edge)/price:(edge-price)/price; // >0 = zone edge is on the limit side
+              const throughZone=buy?price<best.zone.lo:price>best.zone.hi; // price crossed the whole own zone against direction
+              // Limit sirf tab jab price apni zone ki taraf aa rahi ho aur zone ke
+              // paar na gayi ho; price zone ke andar/qareeb ho to Market entry live
+              // price par — entry kabhi live price ki ghalat side par nahi hogi.
+              if(limitDist>0.0005&&limitDist<=0.0035&&!throughZone){entry=edge;orderType='Limit';}
+            }
+            const setupType=buy?'Buy Setup':'Sell Setup';
+            const orderNote=orderType==='Limit'
+              ?' '+(buy?'Buy':'Sell')+' Limit entry at the zone edge — wait for price to come to entry; do not chase market price. Limit expires after 12 hours if entry is not hit.'
+              :' Market entry at current price.';
+            const isGold=market==='XAUUSD';
+            // Chase guard: price pehle hi ~1 ghante mein bari move kar chuki ho aur
+            // zone tap bhi na ho to market entry chase hai — NO TRADE, retest ka intezaar.
+            let chaseBlock=false,chaseMoveText='';
+            if(orderType==='Market'&&!best.htfTap&&data.m1&&data.m1.length>=61){
+              const from=Number(data.m1[data.m1.length-61].c);
+              const moved=buy?price-from:from-price;
+              const chaseLimit=isGold?12:price*0.0035; // Gold 120 pips / baqi 0.35% in ~1 hour
+              if(moved>chaseLimit){chaseBlock=true;
+                chaseMoveText=isGold?Math.round(moved/0.1)+' pips':(moved/price*100).toFixed(2)+'%';}
+            }
+            const cfg=SMC_MARKETS[market]||{};
+            // Structure-based SL: as small as honestly possible, but never inside the
+            // invalidation point the setup deserves (jitna SL ka haq banta hai, utna).
+            const buffer=isGold?1.0:price*0.0003;              // Gold 10 pips beyond zone far edge / invalidation
+            const minSl=isGold?4.0:price*0.0011;               // floor: Gold 40 pips minimum / others ~0.11% (SL itna kam nahi hoga)
+            const wideSl=isGold?8:price*0.0035;                // too wide beyond: Gold 80 pips (sakht had) / others 0.35%
+            const candidates=[],swingCandidates=[];
+            const addCandidate=(level,label,swing)=>{
+              if(level===null||level===undefined||!Number.isFinite(level))return;
+              const list=swing?swingCandidates:candidates;
+              if(buy&&level<entry)list.push({dist:(entry-level)+buffer,label});
+              if(!buy&&level>entry)list.push({dist:(level-entry)+buffer,label});
+            };
+            if(best.zone)addCandidate(buy?best.zone.lo:best.zone.hi,(buy?'bullish ':'bearish ')+best.zone.type+' invalidation');
+            addCandidate(sweepExtreme(m15,direction),'liquidity sweep wick extreme');
+            addCandidate(sweepExtreme(data.h1||[],direction),'H1 liquidity sweep wick extreme');
+            addCandidate(sweepExtreme(data.m1||[],direction),'M1 liquidity sweep wick extreme');
+            const m1Sw=smcSwings(data.m1||[]),m15Sw=smcSwings(m15);
+            const m1Swing=buy?m1Sw.lows[m1Sw.lows.length-1]:m1Sw.highs[m1Sw.highs.length-1];
+            const m15Swing=buy?m15Sw.lows[m15Sw.lows.length-1]:m15Sw.highs[m15Sw.highs.length-1];
+            if(m1Swing)addCandidate(m1Swing.p,'M1 swing '+(buy?'low':'high'),true);
+            if(m15Swing)addCandidate(m15Swing.p,'M15 swing '+(buy?'low':'high'),true);
+            // Zone/sweep invalidation first; plain swings only if no zone or sweep exists.
+            candidates.sort((a,b)=>a.dist-b.dist);
+            swingCandidates.sort((a,b)=>a.dist-b.dist);
+            let slDist,slLabel,slTooWide=false,slForcedMin=false;
+            // Nearest invalidation kam se kam minimum SL (Gold 40 pips) door ho;
+            // qareeb ho to agla valid candidate, woh bhi na mile to SL minimum tak widen.
+            const preferredMax=isGold?8:price*0.0023; // Gold 80 pips upper limit (40–80)
+            const chosen=candidates.find(c=>c.dist>=minSl&&c.dist<=preferredMax)
+              ||swingCandidates.find(c=>c.dist>=minSl&&c.dist<=preferredMax)
+              ||candidates[0]||swingCandidates[0]||null;
+            if(chosen){
+              slForcedMin=chosen.dist<minSl;
+              slDist=Math.max(minSl,chosen.dist);              // floor only widens, never cuts inside invalidation
+              slLabel=chosen.label;
+              if(chosen.dist>wideSl)slTooWide=true;
+            }else{
+              slDist=isGold?5:price*0.0012;
+              slLabel='standard distance (no clear invalidation zone found)';
+            }
+            const slPips=cfg.pip?Math.round(slDist/cfg.pip):null; // pips shown for Gold & Silver
+            const slWideWarn=!slTooWide&&!isGold&&(slDist/price)>0.0023;
+            const slReason='SL placed beyond the '+slLabel+(slPips!==null?' ('+slPips+' pips)':' ('+(slDist/price*100).toFixed(2)+'% of price)')+'.'
+              +(slForcedMin?' SL minimum '+(isGold?'40 pips':'distance (~0.11%)')+' rakha gaya hai kyunke structure entry ke bohat qareeb tha — itna kam SL noise se hit ho jata hai, score reduced.':'')
+              +(slTooWide?' Warning: SL '+(isGold?'80 pips se bara chahiye':'bohat bara hai')+' — NO TRADE, ye setup skip karein.':slWideWarn?' Note: SL preferred distance se bara hai, score reduced.':'');
+            if(slWideWarn){
+              // Non-Gold honest SL beyond preferred distance: keep it, but penalise.
+              best.score=Math.max(0,Math.round((best.score-1)*10)/10);
+            }
+            if(slForcedMin)best.score=Math.max(0,Math.round((best.score-0.5)*10)/10);
+            if(slTooWide)best.score=Math.min(best.score,5.9);  // below auto-publish threshold
+            // QUALITY GATE (sakht): kamzor setup kabhi signal nahi banta.
+            const hasZoneConfirm=best.htfTap||best.sweep||best.crt;
+            const hasTriggerConfirm=best.mss||best.choch||best.displacement;
+            const basisEarly=basisFromReasons(best.reasons);
+            const confluenceCount=['SMC','CRT','ICT','Price Action']
+              .reduce((a,k)=>a+((basisEarly.counts&&basisEarly.counts[k])||0),0);
+            const missing=[];
+            const genBlock=generatedMarketBlock(market,fundNow);
+            if(genBlock)missing.push(genBlock);
+            if(!autoWindowOpen(fundNow))
+              missing.push('Auto window band hai - abhi '+pkClock(fundNow)+' Pakistan time hai; '+GOLD_SESSION_TEXT);
+            const dailyGuard=generatedDailyGuard(fundNow,market);
+            if(dailyGuard.blocked)missing.push(dailyGuard.reason);
+            if(best.score<GENERATED_MIN_SCORE)missing.push('score '+best.score+'/10 hai, kam az kam 8.0/10 chahiye — setup abhi confirm nahi');
+            if(confluenceCount<3)missing.push('sirf '+confluenceCount+' confluence mili hain, kam az kam 3 asal confluences lazmi hain');
+            if(!hasZoneConfirm)missing.push('HTF zone tap, liquidity sweep ya CRT reversal abhi nahi mila');
+            if(!hasTriggerConfirm)missing.push('MSS/CHoCH ya displacement confirmation abhi nahi mili — lazmi hai');
+            if(best.h4d1Against)missing.push('H4/D1 direction is '+direction+' ke khilaf hai (H4 '+(best.h4Bias||'range')+', D1 '+(best.d1Bias||'range')+') — NO TRADE');
+            if(best.pressureStrongAgainst)missing.push('buyer/seller pressure mazbooti se is '+direction+' ke khilaf hai — NO TRADE');
+            if(isGold&&best.fundPts<-0.25)missing.push('Fundamental Gold ke is '+direction+' ke khilaf hai — NO TRADE');
+            if(chaseBlock)missing.push('price pehle hi ~1 ghante mein '+chaseMoveText+' move kar chuki hai — chase na karein, limit retest ka intezaar karein');
+            if(slTooWide)missing.push(isGold?'honest SL 80 pips se bara chahiye ('+(slPips||'—')+' pips) — NO TRADE':'honest SL is too wide for this setup');
+            if(best.oppZoneBlock)missing.push('price '+(buy?'Sell OB (bearish order block)':'Buy OB (bullish order block)')+' mein hai — zone break/MSS confirmation nahi, is direction ('+direction+') mein entry nahi');
+            if(fundState.block)missing.push(fundState.blockReason);
+            if(fundState.afterNews&&!(best.mss&&m15CloseConfirm(m15,direction)))
+              missing.push('Fundamental news aa chuki hai ('+(fundState.afterEvent?fundState.afterEvent.title:'bari news')
+                +') — M15 candle close + MSS/structure confirmation ke baghair entry nahi, confirmation ka intezaar karein');
+            const basis=basisEarly;
+            const fundName={XAUUSD:'Gold',XAGUSD:'Silver',BTCUSD:'BTC',ETHUSD:'Ethereum',EURUSD:'EURUSD'}[market]||market;
+            const fundamental={block:fundState.block,
+              label:fundState.block?('News qareeb hai — NO TRADE'):(fundName+' ke '+(best.fundPts>0.25?'haq mein':best.fundPts<-0.25?'khilaf':'neutral')),
+              reason:fundState.block?fundState.blockReason:(best.fundReason+(fundState.cautionReason?' · '+fundState.cautionReason:'')
+                +(fundState.afterNews?' · News aa chuki hai — M15 close + MSS confirmation lazmi hai':'')),
+              pts:best.fundPts,eventTitle:fundState.event?fundState.event.title:null,eventMs:fundState.eventMs};
+            const closedReason=marketClosedReason(market,data);
+            if(closedReason)missing.push(closedReason);
+            let noTrade=missing.length>0;
+            const tpDist=isGold?[5,10,15,25]:[0.0015,0.0025,0.00375,0.00625].map(x=>price*x); // Gold TP 50/100/150/250 pips (TP1 pehle 60 tha); others same % of price
+            const sign=buy?1:-1,dec=(cfg.dec!==undefined?cfg.dec:2),round=v=>Number(v.toFixed(dec));
+            const liveRef=Number(data.spotPrice)>0?Number(data.spotPrice):price;
+            const mismatch=priceMismatchReason(market,direction,orderType,entry,entry-sign*slDist,entry+sign*tpDist[0],liveRef);
+            if(mismatch){missing.push(mismatch);noTrade=true;}
+            return {
+              market,direction,orderType,setupType,currentPrice:round(price),entry:round(entry),sl:round(entry-sign*slDist),
+              tp1:round(entry+sign*tpDist[0]),tp2:round(entry+sign*tpDist[1]),
+              tp3:round(entry+sign*tpDist[2]),tp4:round(entry+sign*tpDist[3]),
+              dec,slPips,slReason,slTooWide,confluenceCount,displacement:!!best.displacement,
+              h4d1Against:!!best.h4d1Against,pressureStrongAgainst:!!best.pressureStrongAgainst,
+              chaseBlock,goldFocusBlocked:!!genBlock,sessionBlocked:!autoWindowOpen(fundNow),
+              score:best.score,htfTap:best.htfTap,m1Mss:best.mss,liquiditySweep:best.sweep,choch:best.choch,crt:best.crt,
+              htfOpposition:best.htfOpposition,oppZoneBlock:!!best.oppZoneBlock,oppZoneTap:!!best.oppZoneTap,tfAgree:best.tfAgree,tfTotal:best.tfTotal,tfText:best.tfText,
+              noTrade,missing,marketClosed:!!closedReason,closedReason,pressure:pressureSummary(data),
+              spotPrice:round(liveRef),calibrationOffset:data.calibrationOffset||0,priceMismatch:!!mismatch,
+              basisPrimary:basis.primary,basisBreakdown:basis.breakdown,basisMissing:basis.missing,
+              fundamental,fundamentalBlock:fundState.block,
+              reason:(noTrade?(fundState.block?'NO TRADE — fundamental news qareeb hai. ':mismatch?'NO TRADE — price mismatch. ':'NO TRADE — weak setup. '):'')+'Base: '+(basis.primary||'koi strong base nahi')+(basis.breakdown?' ('+basis.breakdown+')':'')+'. '+(buy?'Bullish':'Bearish')+' setup (score '+best.score+'/10): '+(best.reasons.length?best.reasons.join(', '):'no strong confluence yet')+'. '+slReason
+                +(isGold?' Gold TP1 50 pips hai (pehle 60), TP2 100, TP3 150, TP4 250 — TP ki guarantee nahi.':'')+orderNote
+            };
+          }
+
+          function nyWallToMs(y,mo,d,hh,mm){
+            // Convert an America/New_York wall-clock time to epoch ms (DST-safe).
+            let guess=Date.UTC(y,mo-1,d,hh,mm);
+            for(let i=0;i<3;i++){
+              const parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(guess));
+              const p={};parts.forEach(x=>p[x.type]=Number(x.value));
+              const asUTC=Date.UTC(p.year,p.month-1,p.day,p.hour%24,p.minute);
+              const diff=Date.UTC(y,mo-1,d,hh,mm)-asUTC;
+              if(!diff)break;
+              guess+=diff;
+            }
+            return guess;
+          }
+          function newsEv(title,country,impact,ms,expected,note){
+            return {title,country,impact,date:new Date(ms).toISOString(),expected:!!expected,note:note||'',forecast:'',previous:''};
+          }
+          const NEWS_EXACT=[
+            // FOMC rate decisions 14:00 New York (Fed revised 2027 schedule; Oct 2027 is
+            // a strategy meeting with NO rate decision, so it is not listed).
+            ...[[2027,1,27],[2027,3,17],[2027,4,28],[2027,6,9],[2027,7,28],[2027,9,15],[2027,11,17],[2028,1,26]]
+              .map(([y,m,d])=>({title:'FOMC Interest Rate Decision + Press Conference',country:'USD',impact:'High',y,m,d,hh:14,mm:0})),
+            // ECB decisions 14:15 Frankfurt = 08:15 New York (09:15 in the March DST gap week).
+            ...[[2027,2,4,8,15],[2027,3,18,9,15],[2027,4,29,8,15],[2027,6,10,8,15],[2027,7,22,8,15],[2027,9,9,8,15],[2027,10,28,8,15],[2027,12,16,8,15]]
+              .map(([y,m,d,hh,mm])=>({title:'ECB Interest Rate Decision + Press Conference',country:'EUR',impact:'High',y,m,d,hh,mm})),
+            // Bank of England MPC 12:00 London = 07:00 New York.
+            ...[[2027,2,4],[2027,3,18],[2027,4,29],[2027,6,17],[2027,7,29],[2027,9,16],[2027,11,4],[2027,12,16]]
+              .map(([y,m,d])=>({title:'Bank of England Interest Rate Decision (MPC)',country:'GBP',impact:'High',y,m,d,hh:7,mm:0})),
+            // BLS CPI 2027 official release dates, 08:30 New York.
+            ...[[2027,1,13],[2027,2,11],[2027,3,10],[2027,4,13],[2027,5,12],[2027,6,10],[2027,7,14],[2027,8,11],[2027,9,14],[2027,10,14],[2027,11,10],[2027,12,10]]
+              .map(([y,m,d])=>({title:'US CPI / Core CPI (inflation)',country:'USD',impact:'High',y,m,d,hh:8,mm:30})),
+            // BLS Employment Situation (NFP) 2027 official release dates, 08:30 New York.
+            ...[[2027,1,8],[2027,2,5],[2027,3,5],[2027,4,2],[2027,5,7],[2027,6,4],[2027,7,2],[2027,8,6],[2027,9,3],[2027,10,1],[2027,11,5],[2027,12,3]]
+              .map(([y,m,d])=>({title:'US Non-Farm Payrolls (NFP) + Unemployment Rate',country:'USD',impact:'High',y,m,d,hh:8,mm:30}))
+          ];
+          function computedNewsEvents(nowMs){
+            const out=[];
+            const horizon=nowMs+75*86400000;
+            const push=(title,country,impact,ms,expected,note)=>{
+              if(ms>=nowMs-2*3600000&&ms<=horizon)out.push(newsEv(title,country,impact,ms,expected,note));
+            };
+            // Exact official dates.
+            for(const e of NEWS_EXACT)push(e.title,e.country,e.impact,nyWallToMs(e.y,e.m,e.d,e.hh,e.mm),false,'Official scheduled date');
+            // Weekly Jobless Claims: every Thursday 08:30 NY. Holiday weeks (Thanksgiving
+            // Thursday, Christmas/New Year Thu-Fri) usually release Wednesday instead.
+            const start=new Date(nowMs-7*86400000);
+            for(let i=0;i<14;i++){
+              const base=new Date(Date.UTC(start.getUTCFullYear(),start.getUTCMonth(),start.getUTCDate()+i*7));
+              // find Thursday of this week (UTC weekday is close enough to locate the date)
+              const dow=base.getUTCDay();
+              const thu=new Date(base.getTime()+((4-dow+7)%7)*86400000);
+              let y=thu.getUTCFullYear(),m=thu.getUTCMonth()+1,d=thu.getUTCDate();
+              const fri=new Date(thu.getTime()+86400000);
+              const isHol=(yy,mm,dd)=> (mm===12&&dd===25)||(mm===1&&dd===1)||(mm===7&&dd===4);
+              const thanksgiving=(m===11&&d>=22&&d<=28);
+              let note='Har Thursday aati hai';
+              if(thanksgiving||isHol(y,m,d)||isHol(fri.getUTCFullYear(),fri.getUTCMonth()+1,fri.getUTCDate())){
+                const wed=new Date(thu.getTime()-86400000);
+                y=wed.getUTCFullYear();m=wed.getUTCMonth()+1;d=wed.getUTCDate();
+                note='Holiday week hai, is liye aam tor par Wednesday ko aati hai';
+              }
+              push('US Unemployment Claims','USD','Medium',nyWallToMs(y,m,d,8,30),true,note);
+            }
+            // Monthly rule-based releases for the next 3 months.
+            const now=new Date(nowMs);
+            for(let k=0;k<3;k++){
+              const ref=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()+k,1));
+              const y=ref.getUTCFullYear(),m=ref.getUTCMonth()+1;
+              const weekdayAdjust=(day)=>{ // move Sat->Fri, Sun->Mon
+                const dt=new Date(Date.UTC(y,m-1,day));const w=dt.getUTCDay();
+                if(w===6)return day-1;if(w===0)return day+1;return day;
+              };
+              const isBiz=(day)=>{const w=new Date(Date.UTC(y,m-1,day)).getUTCDay();
+                return ![0,6].includes(w)&&!((m===1&&day===1)||(m===12&&day===25)||(m===7&&day===4));};
+              const firstBusinessDay=()=>{let day=1;while(!isBiz(day))day++;return day;};
+              const nthBusinessDay=(n)=>{let day=0,count=0;while(count<n){day++;if(isBiz(day))count++;}return day;};
+              // ISM Manufacturing: first business day 10:00; Services: third business day.
+              // (January ISM is usually a day later because of New Year — labelled expected.)
+              push('ISM Manufacturing PMI','USD','Medium',nyWallToMs(y,m,firstBusinessDay(),10,0),true,'Month ke pehle business day aati hai');
+              push('ISM Services PMI','USD','Medium',nyWallToMs(y,m,nthBusinessDay(3),10,0),true,'Month ke shuru mein aati hai');
+              // Retail Sales: around the 15th, 08:30.
+              push('US Retail Sales','USD','High',nyWallToMs(y,m,weekdayAdjust(15),8,30),true,'Aam tor par month ke darmiyan aati hai');
+              // PPI: usually the day after CPI (CPI exact dates above; approx otherwise).
+              const cpi=NEWS_EXACT.find(e=>e.title.startsWith('US CPI')&&e.y===y&&e.m===m);
+              if(cpi)push('US PPI (Producer Price Index)','USD','Medium',nyWallToMs(y,m,weekdayAdjust(cpi.d+1),8,30),true,'Aam tor par CPI ke agle din aati hai');
+              // NFP/CPI rule fallback only for months beyond the exact 2027 lists.
+              if(!NEWS_EXACT.some(e=>e.title.startsWith('US Non-Farm')&&e.y===y&&e.m===m)){
+                let day=1;while(new Date(Date.UTC(y,m-1,day)).getUTCDay()!==5)day++;
+                if((m===1&&day===1)||(m===7&&day<=4))day+=7; // New Year / July 4 Friday -> next Friday
+                push('US Non-Farm Payrolls (NFP) + Unemployment Rate','USD','High',nyWallToMs(y,m,day,8,30),true,'Aam tor par month ka pehla Friday');
+              }
+              if(!cpi)push('US CPI / Core CPI (inflation)','USD','High',nyWallToMs(y,m,weekdayAdjust(12),8,30),true,'Aam tor par month ke darmiyan aati hai');
+            }
+            return out.sort((a,b)=>Date.parse(a.date)-Date.parse(b.date));
+          }
+          function newsKindKey(title){
+            const t=String(title||'').toLowerCase();
+            if(t.includes('non-farm')||t.includes('nonfarm')||t.includes('employment situation'))return 'nfp';
+            if(t.includes('cpi')||t.includes('consumer price'))return 'cpi';
+            if(t.includes('ppi')||t.includes('producer price'))return 'ppi';
+            if(t.includes('unemployment claims')||t.includes('jobless'))return 'claims';
+            if(t.includes('fomc')||t.includes('federal funds'))return 'fomc';
+            if(t.includes('ecb')||t.includes('main refinancing'))return 'ecb';
+            if(t.includes('bank of england')||t.includes('mpc')||t.includes('official bank rate'))return 'boe';
+            if(t.includes('ism manufacturing'))return 'ismm';
+            if(t.includes('ism services')||t.includes('ism non-manufacturing'))return 'isms';
+            if(t.includes('retail sales'))return 'retail';
+            return t;
+          }
+          function mergeNewsEvents(live,computed){
+            // Live feed (real dates) preferred; computed fills gaps. A computed event is
+            // dropped if a live event of the same kind is within 3 days of it.
+            const merged=[...live];
+            for(const c of computed){
+              const dup=live.some(l=>newsKindKey(l.title)===newsKindKey(c.title)
+                &&Math.abs(Date.parse(l.date)-Date.parse(c.date))<3*86400000);
+              if(!dup)merged.push(c);
+            }
+            return merged.sort((a,b)=>Date.parse(a.date)-Date.parse(b.date)).slice(0,15);
+          }
+
+          function newsPctChange(candles,n){
+            if(!candles||candles.length<n+1)return null;
+            const last=candles[candles.length-1].c, prev=candles[candles.length-1-n].c;
+            return prev>0?(last-prev)/prev*100:null;
+          }
+          function newsDirWord(v){return v===null?'data nahi':v>0.03?'upar':v<-0.03?'neeche':'flat';}
+          /* --- Pre-news direction prediction (BUY side / SELL side / WAIT) ---
+             Actual result news se pehle koi nahi jaan sakta. Prediction sirf forecast
+             vs previous + dollar trend + Gold/BTC trend/pressure/big-player par mabni
+             hai; inputs conflict karein to WAIT, zabardasti side nahi. Confidence
+             hamesha 75% se zyada nahi. */
+          function parseNewsNumber(v){
+            if(typeof v==='number')return Number.isFinite(v)?v:null;
+            const m=String(v||'').trim().replace(/,/g,'').match(/^(-?\d*\.?\d+)\s*([KMBT])?%?$/i);
+            if(!m)return null;
+            const mult={K:1e3,M:1e6,B:1e9,T:1e12}[(m[2]||'').toUpperCase()]||1;
+            return Number(m[1])*mult;
+          }
+          function newsForecastSignal(ev){
+            // Returns usd: + = forecast dollar ko mazboot karta hai, - = kamzor.
+            const f=parseNewsNumber(ev&&ev.forecast), prev=parseNewsNumber(ev&&ev.previous);
+            if(f===null||prev===null)
+              return {usd:0,note:'Forecast/Previous calendar mein nahi mila — prediction sirf market trend par hai, is liye confidence kam rakha hai'};
+            const diff=f-prev;
+            if(diff===0)return {usd:0,note:'Forecast Previous ke barabar hai ('+ev.forecast+') — koi wazeh dollar signal nahi'};
+            const t=String(ev.title||'').toLowerCase();
+            // Zyada claims / unemployment = dollar kamzor (ulta asar). NFP number zyada = mazboot.
+            const inverse=(t.includes('unemployment claims')||t.includes('jobless')
+              ||(t.includes('unemployment rate')&&!t.includes('non-farm')&&!t.includes('nonfarm')));
+            const stronger=inverse?diff<0:diff>0;
+            const rel=prev!==0?Math.abs(diff)/Math.abs(prev):Math.abs(diff);
+            const strength=Math.max(0.5,Math.min(1.5,0.5+rel*2));
+            // EUR/GBP news: un ki currency mazboot = dollar nisbat kamzor (asar halka).
+            const factor=ev.country==='USD'?1:-0.5;
+            const usd=(stronger?1:-1)*strength*factor;
+            const cur=ev.country||'USD';
+            return {usd,note:'Forecast '+ev.forecast+' vs Previous '+ev.previous+' — forecast '+(stronger?cur+' ko mazboot':' '+cur+' ko kamzor').trim()+' karta hai'
+              +(inverse?' (claims/unemployment zyada aana dollar ke liye kharab hota hai)':'')
+              +(ev.country!=='USD'?' — '+cur+' mazboot ho to dollar par halka dabao padta hai':'')};
+          }
+          /* ================= Server data fetchers =================
+             Wahi endpoints jo app use karti hai:
+             - Gold/EUR candles + live quote: biquote.io MT5 feed
+             - BTC/ETH candles, order book, long/short: Binance public API
+             - Gold cross-check spot: gold-api.com
+             - News calendar: ForexFactory weekly JSON (faireconomy mirror),
+               server par CORS ka masla nahi, is liye direct fetch.
+             Har fetch par timeout hai; data stale/mismatch/missing ho to
+             fetchSmcData error deta hai aur signal nahi banta. */
+          const MT5_MARKETS=['XAUUSD','XAGUSD','EURUSD'];
+          async function fetchJson(url,timeoutMs){
+            const ctrl=new AbortController();
+            const timer=setTimeout(()=>ctrl.abort(),timeoutMs||9000);
+            try{
+              const r=await fetch(url,{signal:ctrl.signal,headers:{'user-agent':'SulemanTradePro-Server/1.03'}});
+              if(!r.ok)throw new Error('HTTP '+r.status+' '+url.split('?')[0]);
+              return await r.json();
+            }finally{clearTimeout(timer);}
+          }
+          async function fetchKlines(symbol,interval,limit){
+            for(const host of ['https://data-api.binance.vision','https://api.binance.com']){
+              try{
+                const d=await fetchJson(host+'/api/v3/klines?symbol='+symbol+'&interval='+interval+'&limit='+limit);
+                if(Array.isArray(d)&&d.length>20)return d.map(k=>({t:+k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5],tb:+k[9]}));
+              }catch(e){}
+            }
+            return null;
+          }
+          async function fetchOrderBook(symbol){
+            for(const host of ['https://data-api.binance.vision','https://api.binance.com']){
+              try{
+                const d=await fetchJson(host+'/api/v3/depth?symbol='+symbol+'&limit=100');
+                if(d&&Array.isArray(d.bids)&&Array.isArray(d.asks)&&d.bids.length&&d.asks.length){
+                  const bidQty=d.bids.reduce((a,x)=>a+Number(x[1]),0);
+                  const askQty=d.asks.reduce((a,x)=>a+Number(x[1]),0);
+                  const maxBid=Math.max(...d.bids.map(x=>Number(x[1])));
+                  const maxAsk=Math.max(...d.asks.map(x=>Number(x[1])));
+                  if(bidQty+askQty>0)return {bidPct:bidQty/(bidQty+askQty)*100,askPct:askQty/(bidQty+askQty)*100,
+                    bidWallPct:bidQty>0?maxBid/bidQty*100:0,askWallPct:askQty>0?maxAsk/askQty*100:0};
+                }
+              }catch(e){}
+            }
+            return null;
+          }
+          async function fetchLongShort(market){
+            const symbols=(SMC_MARKETS[market]&&SMC_MARKETS[market].ls)||[];
+            for(const sym of symbols){
+              try{
+                const d=await fetchJson('https://fapi.binance.com/futures/data/globalLongShortAccountRatio?symbol='+sym+'&period=15m&limit=1');
+                if(Array.isArray(d)&&d.length&&Number.isFinite(Number(d[0].longAccount)))
+                  return {longPct:Number(d[0].longAccount)*100,shortPct:Number(d[0].shortAccount)*100,lsSymbol:sym};
+              }catch(e){}
+            }
+            return null;
+          }
+          function parseBiquoteQuote(raw,nowMs){
+            if(!raw||typeof raw!=='object')return null;
+            const bid=Number(raw.bid),ask=Number(raw.ask);
+            let mid=Number(raw.mid);if(!(mid>0)&&bid>0&&ask>0)mid=(bid+ask)/2;
+            if(!(mid>0))return null;
+            const ageSec=Number(raw.quoteAgeSeconds);
+            const ts=Date.parse(raw.timestamp||raw.lastQuoteAt||'');
+            return {bid,ask,mid,ts:Number.isFinite(ts)?ts:(nowMs||Date.now()),receivedAt:nowMs||Date.now(),
+              ageSec:Number.isFinite(ageSec)?ageSec:null,stale:raw.stale===true||(Number.isFinite(ageSec)&&ageSec>30)};
+          }
+          async function fetchBiquoteLatest(){
+            const d=await fetchJson('https://biquote.io/api/latest?symbols=XAUUSD&symbols=XAGUSD&symbols=EURUSD');
+            const now=Date.now(),out={};
+            for(const key of MT5_MARKETS){const q=parseBiquoteQuote(d&&d[key],now);if(q)out[key]=q;}
+            return out;
+          }
+          async function fetchBiquoteKlines(market,interval,limit){
+            if(!MT5_MARKETS.includes(market))return null;
+            try{
+              if(interval==='1w'){
+                const d=await fetchJson('https://biquote.io/api/'+market+'/ohlc?interval=1d&limit='+Math.min(500,(limit||60)*7));
+                const daily=parseBiquoteBars(d,0);if(daily.length<35)return null;
+                const weeks={};
+                for(const k of daily){const dt=new Date(k.t);const day=(dt.getUTCDay()+6)%7;
+                  const mon=Date.UTC(dt.getUTCFullYear(),dt.getUTCMonth(),dt.getUTCDate()-day);
+                  if(!weeks[mon])weeks[mon]={t:mon,o:k.o,h:k.h,l:k.l,c:k.c,v:0,tb:0};
+                  const w=weeks[mon];w.h=Math.max(w.h,k.h);w.l=Math.min(w.l,k.l);w.c=k.c;w.v+=k.v;w.tb+=k.tb;}
+                const out=Object.values(weeks).sort((a,b)=>a.t-b.t).slice(-(limit||60));
+                return out.length>=20?out:null;
+              }
+              const d=await fetchJson('https://biquote.io/api/'+market+'/ohlc?interval='+interval+'&limit='+(limit||120));
+              const out=parseBiquoteBars(d,limit);
+              return out.length>=20?out:null;
+            }catch(e){return null;}
+          }
+          async function liveRatioPrice(market){
+            if(market==='XAUUSD'||market==='XAGUSD'){
+              const d=await fetchJson('https://api.gold-api.com/price/'+(market==='XAUUSD'?'XAU':'XAG'));
+              const px=Number(d&&d.price);
+              if(px>0)return px;
+              throw new Error('gold-api spot nahi mila');
+            }
+            if(market==='EURUSD'||market==='GBPUSD'){
+              const d=await fetchJson('https://open.er-api.com/v6/latest/USD');
+              const rate=d&&d.rates&&d.rates[market.slice(0,3)];
+              if(rate>0)return 1/rate;
+              throw new Error('forex rate nahi mila');
+            }
+            return null;
+          }
+          function shiftCandles(candles,offset){
+            if(!candles||!offset)return candles;
+            return candles.map(k=>({t:k.t,o:k.o+offset,h:k.h+offset,l:k.l+offset,c:k.c+offset,v:k.v,tb:k.tb}));
+          }
+          const calibrationInfo={};
+          async function calibrateCandles(market,candles){
+            if(!candles||!candles.length)return candles;
+            if(market!=='XAUUSD'&&market!=='XAGUSD')return candles;
+            const spot=await liveRatioPrice(market);
+            const refClose=candles[candles.length-1].c;
+            if(!(spot>0&&refClose>0))return candles;
+            const offset=spot-refClose;
+            calibrationInfo[market]={spot,offset,at:Date.now()};
+            return shiftCandles(candles,offset);
+          }
+          async function fetchMarketKlines(market,interval,limit){
+            const cfg=SMC_MARKETS[market];if(!cfg)return null;
+            if(MT5_MARKETS.includes(market)){
+              const mt5=await fetchBiquoteKlines(market,interval,limit);
+              if(mt5&&mt5.length>=20){
+                calibrationInfo[market]={spot:mt5[mt5.length-1].c,offset:0,at:Date.now(),source:'MT5 feed (biquote)'};
+                return mt5;
+              }
+              // MT5 fail: Gold ke liye calibrated PAXG fallback (app jaisa hi).
+              // EURUSD ka koi doosra candle source app mein bhi nahi — null.
+              if(market==='EURUSD')return null;
+            }
+            if(cfg.binance){
+              const raw=await fetchKlines(cfg.binance,interval,limit);
+              if(!raw)return null;
+              try{return await calibrateCandles(market,raw);}catch(e){return null;}
+            }
+            if(cfg.derivedFrom){
+              const base=await fetchMarketKlines(cfg.derivedFrom,interval,limit);
+              if(!base||!base.length)return null;
+              let mine=null;try{mine=await liveRatioPrice(market);}catch(e){}
+              const baseClose=base[base.length-1].c;
+              const factor=(mine>0&&baseClose>0)?(mine/baseClose):null;
+              if(!factor)return null;
+              return base.map(k=>({t:k.t,o:k.o*factor,h:k.h*factor,l:k.l*factor,c:k.c*factor,v:k.v,tb:k.tb}));
+            }
+            return null;
+          }
+          let fundDataCache={at:0,data:null},fundDataPromise=null;
+          async function fetchFundamentalData(){
+            if(fundDataCache.data&&Date.now()-fundDataCache.at<5*60*1000)return fundDataCache.data;
+            if(fundDataPromise)return fundDataPromise;
+            fundDataPromise=(async()=>{
+              const safe=p=>p.catch(()=>null);
+              const [eurH4,gbpH4,btcH4,goldH4]=await Promise.all([
+                safe(fetchMarketKlines('EURUSD','4h',60)),safe(fetchMarketKlines('GBPUSD','4h',60)),
+                safe(fetchMarketKlines('BTCUSD','4h',60)),safe(fetchMarketKlines('XAUUSD','4h',60))]);
+              const data={eurH4,gbpH4,btcH4,goldH4};
+              fundDataCache={at:Date.now(),data};
+              return data;
+            })();
+            try{return await fundDataPromise;}finally{fundDataPromise=null;}
+          }
+          /* News calendar server par: live ForexFactory feed direct. Live feed na
+             mile to serverCalendarLiveOk false rehta hai aur signal ruk jata hai —
+             andaze se news block skip nahi hota. Cache 15 minute. */
+          let newsCache={at:0,events:null};
+          async function fetchNewsEventsServer(nowMs){
+            nowMs=nowMs||Date.now();
+            if(newsCache.events&&Date.now()-newsCache.at<15*60*1000){
+              serverFundEvents=newsCache.events;serverFundEventsAt=newsCache.at;serverCalendarLiveOk=true;
+              return newsCache.events;
+            }
+            try{
+              const raw=await fetchJson('https://nfs.faireconomy.media/ff_calendar_thisweek.json',12000);
+              if(!Array.isArray(raw)||!raw.length||!raw[0].title)throw new Error('calendar khali hai');
+              const cutoff=nowMs-2*60*60*1000;
+              const live=raw.filter(ev=>['USD','EUR','GBP'].includes(ev.country)
+                  &&(ev.impact==='High'||ev.impact==='Medium')
+                  &&Date.parse(ev.date)>=cutoff)
+                .sort((a,b)=>Date.parse(a.date)-Date.parse(b.date));
+              if(!live.length)throw new Error('calendar mein aane wali news nahi mili');
+              const events=mergeNewsEvents(live,computedNewsEvents(nowMs));
+              newsCache={at:Date.now(),events};
+              serverFundEvents=events;serverFundEventsAt=Date.now();serverCalendarLiveOk=true;
+              return events;
+            }catch(e){
+              serverCalendarLiveOk=false;
+              return computedNewsEvents(nowMs);
+            }
+          }
+          async function freshLiveForPublish(market){
+            if(market==='XAGUSD'||market==='EURUSD'){
+              const quotes=await fetchBiquoteLatest().catch(()=>({}));
+              const q=quotes[market];
+              if(!q||q.stale)throw new Error(market+' MT5 live price fresh nahi mili - signal roka gaya.');
+              return {price:q.mid,source:'Server MT5 live feed (biquote bid '+q.bid+' / ask '+q.ask+')'};
+            }
+            if(market==='XAUUSD'){
+              const quotes=await fetchBiquoteLatest().catch(()=>({}));
+              const q=quotes.XAUUSD;
+              if(!q||q.stale)throw new Error('Gold MT5 live price fresh nahi mili — signal roka gaya.');
+              // Cross-check: gold-api spot se farq 30 pips se zyada ho to mismatch.
+              let spot=null,spotAgeSec=null;
+              try{
+                const d=await fetchJson('https://api.gold-api.com/price/XAU');
+                spot=Number(d&&d.price);
+                const upd=Date.parse((d&&d.updatedAt)||'');
+                spotAgeSec=Number.isFinite(upd)?Math.round((Date.now()-upd)/1000):null;
+              }catch(e){}
+              if(!(spot>0))throw new Error('Gold spot cross-check (gold-api) nahi mila — signal roka gaya.');
+              if(spotAgeSec!==null&&spotAgeSec>180)throw new Error('Gold spot cross-check purana hai ('+spotAgeSec+'s) — signal roka gaya.');
+              if(Math.abs(q.mid-spot)>3)
+                throw new Error('Price mismatch — MT5 price '+q.mid+' aur spot '+spot+' mein farq zyada hai, signal roka gaya.');
+              return {price:q.mid,source:'Server MT5 live feed (biquote bid '+q.bid+' / ask '+q.ask+')'};
+            }
+            const binSym={BTCUSD:'BTCUSDT',ETHUSD:'ETHUSDT',EURUSD:'EURUSDT'}[market];
+            if(binSym){
+              const d=await fetchJson('https://data-api.binance.vision/api/v3/ticker/price?symbol='+binSym);
+              const px=Number(d&&d.price);
+              if(px>0)return {price:px,source:'Server live tick (Binance '+binSym+')'};
+            }
+            throw new Error('Live price confirm nahi hui — signal roka gaya.');
+          }
+          async function fetchSmcData(market,nowMs){
+            nowMs=nowMs||Date.now();
+            const cfg=SMC_MARKETS[market]||SMC_MARKETS.XAUUSD;
+            const bookSymbol=cfg.binance||(cfg.derivedFrom&&SMC_MARKETS[cfg.derivedFrom].binance)||null;
+            const [h1,m15,m1,corrM15,book,ls,d1,m5,m30,h4,w1,fund,fundEvents]=await Promise.all([
+              fetchMarketKlines(market,'1h',120),fetchMarketKlines(market,'15m',120),
+              fetchMarketKlines(market,'1m',180),fetchMarketKlines(cfg.corr,'15m',120),
+              bookSymbol?fetchOrderBook(bookSymbol):Promise.resolve(null),fetchLongShort(market),
+              fetchMarketKlines(market,'1d',90),fetchMarketKlines(market,'5m',120),
+              fetchMarketKlines(market,'30m',120),fetchMarketKlines(market,'4h',120),
+              fetchMarketKlines(market,'1w',60),fetchFundamentalData().catch(()=>null),
+              fetchNewsEventsServer(nowMs)
+            ]);
+            // Sakht data guard: server par adhoora data = NO TRADE, andaza nahi.
+            const tf={h1,m15,m1,m5,m30,h4,d1,w1,corrM15};
+            const missingTf=Object.keys(tf).filter(k=>!tf[k]||tf[k].length<20);
+            if(missingTf.length)
+              throw new Error('Data adhoora hai ('+missingTf.join(', ')+' candles nahi mili) — signal roka gaya.');
+            const lastM1=m1[m1.length-1];
+            if(nowMs-lastM1.t>3*60*1000)
+              throw new Error('Price data purana hai (aakhri M1 candle '+Math.round((nowMs-lastM1.t)/60000)+' minute purani) — signal roka gaya.');
+            if(!serverCalendarLiveOk)
+              throw new Error('News calendar live nahi mila — bari khabar ka block confirm nahi ho sakta, signal roka gaya.');
+            const pressure={bidPct:book?book.bidPct:null,askPct:book?book.askPct:null,
+              bidWallPct:book?book.bidWallPct:null,askWallPct:book?book.askWallPct:null,
+              longPct:ls?ls.longPct:null,shortPct:ls?ls.shortPct:null,lsSymbol:ls?ls.lsSymbol:null};
+            // Gold ki biquote candles mein taker volume asal nahi (tb=v/2), is liye
+            // pressure ke liye order book ya long/short lazmi hai.
+            if(market==='XAUUSD'&&pressure.bidPct===null&&pressure.longPct===null)
+              throw new Error('Buyer/seller pressure data nahi mila — signal roka gaya.');
+            if(!fund||(!fund.eurH4&&!fund.gbpH4)||!fund.btcH4)
+              throw new Error('Fundamental data (dollar/BTC trend) adhoora hai — signal roka gaya.');
+            const calib=calibrationInfo[market]||null;
+            let spotPrice=null;
+            if(MT5_MARKETS.includes(market)){
+              const fresh=await freshLiveForPublish(market);
+              spotPrice=fresh.price;
+            }else{
+              spotPrice=m15[m15.length-1].c;
+            }
+            const sourceNote=market==='XAUUSD'
+              ?('Server Gold candles: '+(calib&&calib.source?'MT5 feed (biquote)':'calibrated PAXG fallback')+', live '+Number(spotPrice).toFixed(2))
+              :(MT5_MARKETS.includes(market)?(cfg.label+' server MT5 feed (biquote), live '+Number(spotPrice).toFixed(cfg.dec)):(cfg.label+' server (Binance spot)'));
+            return {h1,m15,m1,m5,m30,h4,d1,w1,corrM15,pressure,fund,fundEvents,nowMs,
+              spotPrice,calibrationOffset:calib?calib.offset:0,
+              source:sourceNote+' M1/M5/M15/M30/H1/H4/D1/W1 candles'};
+          }
+          function smcQualifies(sig){
+            return Boolean(sig&&!sig.noTrade&&!sig.marketClosed&&sig.score>=GENERATED_MIN_SCORE
+              &&(sig.confluenceCount||0)>=3
+              &&(sig.htfTap||sig.liquiditySweep||sig.crt)
+              &&(sig.m1Mss||sig.choch||sig.displacement)
+              &&!sig.h4d1Against&&!sig.pressureStrongAgainst&&!sig.chaseBlock&&!sig.slTooWide&&!sig.fundamentalBlock
+              &&!sig.goldFocusBlocked&&!sig.sessionBlocked
+              &&!(sig.market==='XAUUSD'&&sig.fundamental&&sig.fundamental.pts<-0.25));
+          }
+          module.exports={
+            analyseSmc,fetchSmcData,freshLiveForPublish,anchorSignalToLive,priceMismatchReason,
+            generatedAllowedMarkets,generatedMarketBlock,generatedPreBlock,generatedDailyGuard,
+            isGeneratedTrade,isSmcTrade,isWeekendKarachi,goldSessionOpen,autoWindowOpen,pkMinutesOfDay,pkClock,pkDateKey,
+            smcQualifies,setGuardTrades,fundamentalState,fundamentalCalendarEvents,
+            fetchNewsEventsServer,fetchMarketKlines,fetchKlines,fetchBiquoteKlines,
+            fetchBiquoteLatest,liveRatioPrice,GENERATED_MIN_SCORE,GOLD_SESSION_TEXT,
+          };
+          EOF_ANALYSIS_JS
+          cat > server-signal.js <<'EOF_SERVER_JS'
+          // Suleman Trade Pro — SERVER AUTO SIGNAL (GitHub Actions, bina card/Blaze).
+          // Push listener ke saath chalta hai. Mode app se: settings/app.serverAutoMode
+          //   off=test/live. Test: check + heartbeat, publish NAHI. Live: sakht gate
+          //   pass ho to publish (push listener khud notification bhejega).
+          // Rules: 05:00-23:00 PKT, 5 pairs, Gold har minute / baqi har 5 minute,
+          // Gold near-qualifying (score>=6.5) ho to baqi us cycle rukte hain,
+          // score>=8 + 3 confluences + trigger, per-pair ek active signal, dedupe.
+          "use strict";
+          const { FieldValue, Timestamp } = require("firebase-admin/firestore");
+          const A = require("./analysis");
+
+          function tpHitsOf(t){const h=new Set();if(Array.isArray(t.tpHits))for(const n of t.tpHits.map(Number))if(n>=1&&n<=4)h.add(n);if(t.tp1Hit)h.add(1);return[...h];}
+          function tradeCreatedMs(t){if(t&&t.created&&t.created.toMillis)return t.created.toMillis();const v=Number(t&&(t.createdAtMs||t.created));return Number.isFinite(v)?v:0;}
+          function activeForPair(trades,market){return (trades||[]).find(t=>t.market===market&&A.isSmcTrade(t)&&((t.status==="OPEN"&&tpHitsOf(t).length===0)||t.status==="PENDING"))||null;}
+          function shortReason(sig){if(!sig)return"data nahi mila";if(sig.noTrade)return(sig.missing&&sig.missing[0])||"setup kamzor hai";return sig.direction+" score "+sig.score+"/10";}
+
+          async function loadTrades(db,nowMs,tx){
+            const since=Timestamp.fromMillis(nowMs-48*3600*1000);
+            const qs=[db.collection("trades").where("status","in",["OPEN","PENDING"]),
+              db.collection("trades").where("created",">=",since),
+              db.collection("trades").where("slHitAtMs",">=",nowMs-48*3600*1000)];
+            const byId=new Map();
+            for(const q of qs){const snap=tx?await tx.get(q):await q.get();
+              snap.forEach(d=>byId.set(d.id,{id:d.id,...d.data()}));}
+            return[...byId.values()];
+          }
+          async function writeStatus(db,mode,result,extra){
+            try{await db.collection("settings").doc("app").set({
+              serverAutoLastCheckAtMs:Date.now(),serverAutoLastMode:mode,
+              serverAutoLastResult:String(result||"").slice(0,500),...(extra||{})},{merge:true});}
+            catch(e){console.warn("Server status write fail:",e.message);}
+          }
+          async function acquireLock(db,owner,nowMs){
+            const ref=db.collection("settings").doc("serverAutoLock");
+            return db.runTransaction(async tx=>{const s=await tx.get(ref);const c=s.exists?s.data():null;
+              if(c&&Number(c.expiresAtMs)>nowMs&&c.owner!==owner)return false;
+              tx.set(ref,{owner,expiresAtMs:nowMs+4*60*1000,updatedAtMs:nowMs},{merge:true});return true;});
+          }
+          async function releaseLock(db,owner){
+            try{const ref=db.collection("settings").doc("serverAutoLock");
+              await db.runTransaction(async tx=>{const s=await tx.get(ref);
+                if(s.exists&&s.data().owner===owner)tx.set(ref,{owner:null,expiresAtMs:0,updatedAtMs:Date.now()},{merge:true});});
+            }catch(e){}
+          }
+          function buildTradeDoc(a,nowMs){
+            const note="[Server Auto Signal (GitHub, bina card) — data band ho tab bhi server ne diya. Entry live price "+a.entryAnchorPrice+" par — "+a.entryAnchorSource+"]";
+            return{market:a.market,direction:a.direction,orderType:a.orderType||"Market",
+              setupType:a.setupType||(a.direction==="SELL"?"Sell Setup":"Buy Setup"),
+              source:"server-auto",basisPrimary:a.basisPrimary||null,basisBreakdown:a.basisBreakdown||null,
+              fundamentalLabel:a.fundamental?a.fundamental.label:null,
+              fundamentalReason:a.fundamental?a.fundamental.reason:null,
+              entry:a.entry,sl:a.sl,tp1:a.tp1,tp2:a.tp2,tp3:a.tp3,tp4:a.tp4,
+              entryAnchorPrice:a.entryAnchorPrice,entryAnchorAtMs:a.entryAnchorAtMs,
+              entryAnchorSource:a.entryAnchorSource,analysisPrice:a.analysisPrice,
+              score:a.score,confluenceCount:a.confluenceCount||null,
+              notes:("Auto SMC: "+a.reason+" "+note).trim(),
+              status:a.orderType==="Limit"?"PENDING":"OPEN",outcome:null,tpHits:[],image:null,
+              expiresAtMs:a.orderType==="Limit"?nowMs+12*3600*1000:null,
+              created:FieldValue.serverTimestamp(),createdAtMs:nowMs,createdBy:"server-auto"};
+          }
+          async function publishCandidate(db,sig,nowMs,deps){
+            const fresh=await deps.freshLiveForPublish(sig.market);
+            const anchored=deps.anchorSignalToLive(sig,fresh.price,fresh.source,nowMs);
+            const mismatch=deps.priceMismatchReason(anchored.market,anchored.direction,anchored.orderType||"Market",anchored.entry,anchored.sl,anchored.tp1,fresh.price);
+            if(mismatch)throw new Error(mismatch+" Signal roka gaya.");
+            const pk=new Date(nowMs+5*3600*1000);
+            const hhmm=String(pk.getUTCHours()).padStart(2,"0")+String(pk.getUTCMinutes()).padStart(2,"0");
+            const docId="server-"+deps.pkDateKey(nowMs)+"-"+hhmm+"-"+anchored.market+"-"+anchored.direction;
+            const ref=db.collection("trades").doc(docId);
+            const outcome=await db.runTransaction(async tx=>{
+              const ss=await tx.get(db.collection("settings").doc("app"));
+              const mode=ss.exists?ss.data().serverAutoMode:"off";
+              if(mode!=="live")return{published:false,reason:"mode Live nahi raha ("+mode+")"};
+              const ex=await tx.get(ref);
+              if(ex.exists)return{published:false,reason:"duplicate signal pehle se hai"};
+              const trades=await loadTrades(db,nowMs,tx);deps.setGuardTrades(trades);
+              const active=activeForPair(trades,anchored.market);
+              if(active)return{published:false,reason:anchored.market+" par pehla signal open hai ("+active.direction+")"};
+              const pre=deps.generatedPreBlock(anchored.market,nowMs);
+              if(pre)return{published:false,reason:pre};
+              const dup=trades.some(t=>t.market===anchored.market&&t.direction===anchored.direction&&
+                Math.abs(Number(t.entry)-anchored.entry)/anchored.entry<0.001&&nowMs-tradeCreatedMs(t)<3600*1000);
+              if(dup)return{published:false,reason:"duplicate signal (pichle 1 ghante mein aisa hi gaya tha)"};
+              tx.create(ref,buildTradeDoc(anchored,nowMs));
+              return{published:true,id:docId};
+            });
+            return{...outcome,anchored};
+          }
+
+          // Ek check cycle. opts.othersDue=false ho to sirf Gold (ya weekend BTC/ETH).
+          async function runServerAuto(db,nowMs,depsOverride,opts){
+            const deps=depsOverride||A;nowMs=nowMs||Date.now();opts=opts||{};
+            const ss=await db.collection("settings").doc("app").get();
+            const mode=ss.exists?String(ss.data().serverAutoMode||"off"):"off";
+            if(mode!=="test"&&mode!=="live")return{mode:"off",result:"Server Auto Signal OFF hai"};
+            if(!deps.autoWindowOpen(nowMs)){
+              const result="NO TRADE — Auto window band hai (subah 5:00 – raat 11:00 Pakistan time). Server zinda hai, window khulte hi check hoga.";
+              await writeStatus(db,mode,result,{});return{mode,result};
+            }
+            const owner="gh-"+nowMs+"-"+Math.random().toString(36).slice(2,8);
+            const locked=await acquireLock(db,owner,nowMs).catch(()=>false);
+            if(!locked)return{mode,result:"Doosri server check chal rahi hai, ye skip"};
+            try{
+              const trades=await loadTrades(db,nowMs);deps.setGuardTrades(trades);
+              const allowed=deps.generatedAllowedMarkets(nowMs);
+              const weekend=!allowed.includes("XAUUSD");
+              const primary=weekend?allowed:["XAUUSD"];
+              const others=weekend?[]:allowed.filter(m=>m!=="XAUUSD");
+              const checked=[];const candidates=[];
+              async function checkMarket(market){
+                const active=activeForPair(trades,market);
+                if(active){checked.push(market+" intezaar (pehla signal open "+active.direction+")");return null;}
+                const pre=deps.generatedPreBlock(market,nowMs);
+                if(pre){checked.push(market+" NO TRADE ("+pre+")");return null;}
+                try{
+                  const data=await deps.fetchSmcData(market,nowMs);
+                  const sig=deps.analyseSmc(data,market);
+                  checked.push(market+" "+(sig.noTrade?"NO TRADE":sig.direction)+" score "+sig.score+"/10"+(sig.noTrade?" — "+shortReason(sig):""));
+                  return sig;
+                }catch(e){checked.push(market+" NO TRADE — "+String(e&&e.message||e).slice(0,160));return null;}
+              }
+              let goldSig=null;
+              for(const m of primary){const sig=await checkMarket(m);if(m==="XAUUSD")goldSig=sig;
+                if(sig&&deps.smcQualifies(sig))candidates.push(sig);}
+              // Gold priority: Gold qualify kare ya near-qualify (>=6.5) ho to baqi rukte hain.
+              const goldNear=goldSig&&Number(goldSig.score)>=6.5;
+              if(!weekend&&opts.othersDue&&!candidates.length&&!goldNear){
+                for(const m of others){const sig=await checkMarket(m);
+                  if(sig&&deps.smcQualifies(sig))candidates.push(sig);}
+              }else if(!weekend&&opts.othersDue&&goldNear&&!candidates.length){
+                checked.push("Gold setup ban raha hai (score "+goldSig.score+"/10) — Gold priority, baqi pairs is cycle ruke");
+              }
+              if(!candidates.length){
+                const result="NO TRADE — "+checked.join(" · ");
+                await writeStatus(db,mode,result,{serverAutoLastMarket:allowed.join(",")});
+                return{mode,result};
+              }
+              if(mode==="test"){
+                const c=candidates[0];
+                const result="TEST — signal banta tha: "+candidates.map(x=>x.market+" "+x.direction+" score "+x.score+"/10 Entry "+x.entry+" SL "+x.sl+" TP1 "+x.tp1).join(" · ")+". Test mode hai, publish NAHI kiya.";
+                await writeStatus(db,mode,result,{serverAutoLastMarket:c.market,serverAutoLastScore:c.score});
+                return{mode,result,candidates};
+              }
+              const results=[];
+              for(const c of candidates){
+                try{const pub=await publishCandidate(db,c,nowMs,deps);
+                  results.push(pub.published?("Signal publish: "+pub.anchored.market+" "+pub.anchored.direction+" Entry "+pub.anchored.entry+" SL "+pub.anchored.sl+" TP1 "+pub.anchored.tp1+" (score "+pub.anchored.score+"/10)")
+                    :("NO TRADE "+c.market+" — publish roka: "+pub.reason));
+                }catch(e){results.push("NO TRADE "+c.market+" — "+String(e&&e.message||e).slice(0,160));}
+              }
+              const result=results.join(" · ")+" · "+checked.join(" · ");
+              await writeStatus(db,mode,result,{serverAutoLastMarket:candidates[0].market,serverAutoLastScore:candidates[0].score});
+              return{mode,result,published:results.some(r=>r.startsWith("Signal publish"))};
+            }catch(e){
+              const result="Server check error: "+String(e&&e.message||e).slice(0,200)+" — signal nahi diya gaya.";
+              console.error("Server auto error",e);await writeStatus(db,mode,result,{});
+              return{mode,result,error:true};
+            }finally{await releaseLock(db,owner);}
+          }
+
+          // Push listener ke saath loop: Gold har 60s, baqi har 5 minute.
+          function startServerSignalLoop(db,state,log){
+            log=log||console.log;
+            let lastOthers=0,busy=false;
+            async function tick(){
+              if(busy||state.stopping)return;busy=true;
+              try{
+                const now=Date.now();
+                const othersDue=now-lastOthers>=5*60*1000;
+                if(othersDue)lastOthers=now;
+                const out=await runServerAuto(db,now,null,{othersDue});
+                if(out.mode!=="off")log("Server Auto ["+out.mode+"]: "+out.result);
+              }catch(e){console.warn("Server Auto tick fail:",e.message);}
+              finally{busy=false;}
+            }
+            tick();
+            const timer=setInterval(tick,60*1000);
+            state.serverTimer=timer;
+            log("Server Auto Signal loop shuru — Gold har minute, baqi pairs har 5 minute (05:00–23:00 PKT, mode app se Off/Test/Live).");
+            return timer;
+          }
+          module.exports={runServerAuto,startServerSignalLoop,buildTradeDoc,activeForPair};
+          EOF_SERVER_JS
           cat > push-notify.js <<'EOF_PUSH_JS'
           // Suleman Trade Pro — closed-site push notifications WITHOUT Firebase Blaze/card.
           //
-          // One GitHub Actions run stays alive for up to ~5.5 hours holding a Firestore
-          // onSnapshot listener on new trades, so a notification goes out within
+          // One GitHub Actions run stays alive for up to ~5.5 hours holding Firestore
+          // onSnapshot listeners on new trades, new member registrations and new
+          // payment requests (admin-only alerts for the last two), so a notification goes out within
           // ~1 second of a signal being published — no polling, and almost no
           // Firestore reads (1-second polling would be 86,400 queries/day and blow
           // the free 50k reads/day quota). A cron schedule restarts the run, so
@@ -66,6 +1801,7 @@ jobs:
           const { initializeApp, cert } = require("firebase-admin/app");
           const { getFirestore, FieldValue, Timestamp } = require("firebase-admin/firestore");
           const { getMessaging } = require("firebase-admin/messaging");
+          const { startServerSignalLoop } = require("./server-signal");
 
           const DRY_RUN =
             process.argv.includes("--dry-run") ||
@@ -204,6 +1940,105 @@ jobs:
             return tokenToUids;
           }
 
+          // Admin-only tokens (new member / payment alerts go to admin only).
+          async function collectAdminTokens(db) {
+            const snap = await db.collection("users").doc(ADMIN_UID).get();
+            const user = snap.exists ? snap.data() || {} : {};
+            const tokenToUids = new Map();
+            if (Array.isArray(user.fcmTokens)) {
+              for (const token of user.fcmTokens) {
+                if (typeof token === "string" && token) tokenToUids.set(token, [ADMIN_UID]);
+              }
+            }
+            return tokenToUids;
+          }
+
+          function docCreatedMs(data) {
+            for (const field of ["createdAt", "created"]) {
+              const v = data && data[field];
+              if (v && typeof v.toMillis === "function") return v.toMillis();
+            }
+            const ms = Number(data && data.createdAtMs);
+            return Number.isFinite(ms) && ms > 0 ? ms : 0;
+          }
+
+          function planLabel(plan) {
+            return plan === "quarterly" ? "3 Months" : plan === "monthly" ? "Monthly" : String(plan || "Plan");
+          }
+
+          // Generic admin alert (new member / payment request), same claim+mark
+          // idempotency as trades but with its own fields so nothing collides.
+          async function notifyAdminEvent(db, kind, id, ref, title, body) {
+            const tokenToUids = await collectAdminTokens(db);
+            const tokens = [...tokenToUids.keys()];
+            if (!tokens.length) {
+              console.log(title + ": admin ne abhi notification ON nahi kiya. Mark nahi kiya, sweep dobara koshish karega.");
+              return;
+            }
+            if (DRY_RUN) {
+              console.log("[DRY RUN] Admin ko bheja jata: " + title + " — " + body + " -> " + tokens.length + " mobile");
+              return;
+            }
+            const claimed = await db.runTransaction(async (tx) => {
+              const snap = await tx.get(ref);
+              if (!snap.exists) return false;
+              const d = snap.data() || {};
+              if (d.adminPushNotifiedAtMs) return false;
+              const claimedAt = Number(d.adminPushClaimedAtMs) || 0;
+              if (claimedAt && Date.now() - claimedAt < CLAIM_STALE_MS) return false;
+              tx.update(ref, { adminPushClaimedAtMs: Date.now() });
+              return true;
+            });
+            if (!claimed) { console.log("Chhor diya (pehle se bheja/claim): " + title); return; }
+            const siteUrl = (process.env.SITE_URL || "").trim();
+            const message = {
+              tokens,
+              notification: { title, body },
+              data: { kind, docId: String(id), title, body, url: siteUrl || "./" },
+              webpush: {
+                notification: { title, body, tag: kind + "-" + id, requireInteraction: true },
+                ...(siteUrl ? { fcmOptions: { link: siteUrl } } : {}),
+              },
+            };
+            try {
+              let success = 0, failure = 0;
+              for (let i = 0; i < tokens.length; i += 500) {
+                const chunk = tokens.slice(i, i + 500);
+                const response = await getMessaging().sendEachForMulticast({ ...message, tokens: chunk });
+                success += response.successCount; failure += response.failureCount;
+                await pruneInvalidTokens(db, tokenToUids, chunk, response.responses);
+              }
+              console.log(title + ": admin ke " + success + " mobile par notification gayi, " + failure + " par nahi.");
+              if (success > 0) {
+                await ref.update({ adminPushNotifiedAtMs: Date.now(), adminPushClaimedAtMs: FieldValue.delete() });
+              } else {
+                await ref.update({ adminPushClaimedAtMs: FieldValue.delete() });
+              }
+            } catch (e) {
+              await ref.update({ adminPushClaimedAtMs: FieldValue.delete() }).catch(() => {});
+              console.warn(title + " bhejne mein masla: " + e.message);
+            }
+          }
+
+          function memberAlert(user) {
+            const name = user.fullName || user.name || user.email || "Naya member";
+            return { title: "👤 Naya member register hua: " + name,
+                     body: (user.email || "") + " — Members mein ja kar approve karein." };
+          }
+          function paymentAlert(req) {
+            const name = req.name || req.email || "Member";
+            return { title: "💰 Payment request aayi: " + name,
+                     body: planLabel(req.plan) + " · Rs " + fmt(req.amount) + " — screenshot check karke approve karein." };
+          }
+          function isNotifiableMember(uid, user, sinceMs) {
+            return uid !== ADMIN_UID && user && !user.adminPushNotifiedAtMs &&
+              user.role !== "admin" && docCreatedMs(user) >= sinceMs;
+          }
+          function isNotifiablePayment(req, sinceMs) {
+            return req && !req.adminPushNotifiedAtMs && req.status === "pending" &&
+              docCreatedMs(req) >= sinceMs;
+          }
+
           // Atomically claim a trade so overlapping runs / listener + sweep cannot
           // both notify it. Returns true if this caller owns the notification.
           async function claimTrade(db, ref, nowMs) {
@@ -331,12 +2166,36 @@ jobs:
               }
             });
             candidates.sort((a, b) => tradeCreatedMs(a.trade) - tradeCreatedMs(b.trade));
-            if (!candidates.length) {
-              if (!quiet) console.log("Koi naya signal nahi mila jis ki notification baqi ho.");
-              return;
+            if (candidates.length) {
+              console.log("Sweep: notification ke liye signal mile: " + candidates.length);
+              for (const c of candidates) await notifyTrade(db, c.id, c.ref, c.trade);
+            } else if (!quiet) {
+              console.log("Koi naya signal nahi mila jis ki notification baqi ho.");
             }
-            console.log("Sweep: notification ke liye signal mile: " + candidates.length);
-            for (const c of candidates) await notifyTrade(db, c.id, c.ref, c.trade);
+            await sweepAdminEvents(db, sinceMs, quiet);
+          }
+
+          // Admin events sweep: recent new members + pending payment requests.
+          async function sweepAdminEvents(db, sinceMs, quiet) {
+            const [usersSnap, paySnap] = await Promise.all([
+              db.collection("users").where("createdAt", ">=", Timestamp.fromMillis(sinceMs)).get(),
+              db.collection("paymentRequests").where("createdAt", ">=", Timestamp.fromMillis(sinceMs)).get(),
+            ]);
+            let found = 0;
+            const jobs = [];
+            usersSnap.forEach((d) => {
+              const u = d.data() || {};
+              if (isNotifiableMember(d.id, u, sinceMs)) { found++; const a = memberAlert(u);
+                jobs.push(notifyAdminEvent(db, "member", d.id, d.ref, a.title, a.body)); }
+            });
+            paySnap.forEach((d) => {
+              const r = d.data() || {};
+              if (isNotifiablePayment(r, sinceMs)) { found++; const a = paymentAlert(r);
+                jobs.push(notifyAdminEvent(db, "payment", d.id, d.ref, a.title, a.body)); }
+            });
+            if (found) console.log("Sweep: admin notification ke liye naye member/payment mile: " + found);
+            else if (!quiet) console.log("Koi naya member/payment nahi mila jis ki admin notification baqi ho.");
+            for (const j of jobs) await j;
           }
 
           const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -376,6 +2235,7 @@ jobs:
               (err) => {
                 console.warn("Listener band ho gaya (" + err.message + ") — dobara jor raha hai…");
                 if (state.unsubscribe) state.unsubscribe();
+            for (const u of state.unsubscribes || []) { try { u(); } catch (e) {} }
                 state.unsubscribe = null;
                 if (!state.stopping) {
                   const wait = state.backoffMs;
@@ -386,6 +2246,42 @@ jobs:
                 }
               }
             );
+          }
+
+
+          // Real-time admin listeners: new member registration + payment request.
+          function listenAdminEvents(db, state) {
+            const sinceMs = Date.now() - LOOKBACK_MINUTES * 60 * 1000;
+            const specs = [
+              { kind: "member", col: "users",
+                ok: (d, data) => isNotifiableMember(d.id, data, sinceMs),
+                alert: (data) => memberAlert(data),
+                log: "Naya member register hua" },
+              { kind: "payment", col: "paymentRequests",
+                ok: (d, data) => isNotifiablePayment(data, sinceMs),
+                alert: (data) => paymentAlert(data),
+                log: "Nayi payment request aayi" },
+            ];
+            for (const spec of specs) {
+              const query = db.collection(spec.col)
+                .where("createdAt", ">=", Timestamp.fromMillis(sinceMs));
+              const unsub = query.onSnapshot(
+                (snap) => {
+                  for (const change of snap.docChanges()) {
+                    if (change.type !== "added") continue;
+                    const data = change.doc.data() || {};
+                    if (!spec.ok(change.doc, data)) continue;
+                    const a = spec.alert(data);
+                    console.log(spec.log + ": " + a.title + " — admin ko notification bhej raha hai…");
+                    notifyAdminEvent(db, spec.kind, change.doc.id, change.doc.ref, a.title, a.body)
+                      .catch((e) => console.warn("Admin notification masla: " + e.message));
+                  }
+                },
+                (err) => console.warn(spec.col + " listener band ho gaya (" + err.message + ") — sweep phir bhi check karega.")
+              );
+              state.unsubscribes.push(unsub);
+            }
+            console.log("Admin listener lag gaya — naya member ya payment request aate hi admin ko ~1 second mein notification jayegi.");
           }
 
           async function main() {
@@ -404,7 +2300,7 @@ jobs:
             // Long-running listener: exit gracefully before GitHub's 6-hour job
             // limit; the cron schedule restarts us (queued run takes over).
             const deadline = Date.now() + LOOP_MINUTES * 60 * 1000;
-            const state = { stopping: false, unsubscribe: null, reconnectTimer: null, backoffMs: 5000 };
+            const state = { stopping: false, unsubscribe: null, unsubscribes: [], reconnectTimer: null, backoffMs: 5000 };
             const stop = () => { state.stopping = true; };
             process.on("SIGTERM", stop);
             process.on("SIGINT", stop);
@@ -413,6 +2309,11 @@ jobs:
                 (DRY_RUN ? " (DRY RUN)" : "") + "."
             );
             listen(db, state);
+            listenAdminEvents(db, state);
+            // Server Auto Signal (bina card): website band ho tab bhi Gold har
+            // minute / baqi har 5 minute check. DRY RUN mein publish wala loop band.
+            if (!DRY_RUN) startServerSignalLoop(db, state);
+            else console.log("DRY RUN: Server Auto Signal loop band hai.");
 
             let lastSweep = Date.now();
             while (!state.stopping && Date.now() < deadline) {
@@ -428,7 +2329,9 @@ jobs:
             }
             state.stopping = true;
             if (state.reconnectTimer) clearTimeout(state.reconnectTimer);
+            if (state.serverTimer) clearInterval(state.serverTimer);
             if (state.unsubscribe) state.unsubscribe();
+            for (const u of state.unsubscribes || []) { try { u(); } catch (e) {} }
             console.log("Push listener khatam — agli scheduled run isay dobara shuru karegi.");
           }
 
@@ -439,8 +2342,9 @@ jobs:
           EOF_PUSH_JS
           npm init -y >/dev/null
           npm install --no-audit --no-fund firebase-admin@^12.0.0
+          node --check analysis.js && node --check server-signal.js && node --check push-notify.js
 
-      - name: Notification listener chalayein (~1 second mein notification)
+      - name: Push + Server Auto Signal chalayein
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
