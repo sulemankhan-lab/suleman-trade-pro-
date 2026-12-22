@@ -409,7 +409,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
   <button class="tab" data-tab="all">All Trades</button>
   <button class="tab" data-tab="news" id="newsTab">📰 News</button>
   <a class="tab wa-tab hidden" id="waChannelMenuBtn" href="#" target="_blank" rel="noopener noreferrer">💬 WhatsApp Channel</a>
-  <button class="tab hidden" data-tab="guardeer" id="guardeerTab">🎯 Guardeer Indicator</button>
+  <button class="tab hidden" data-tab="guardeer" id="guardeerTab">📈 Strategy Live Signal</button>
   <button class="tab hidden" data-tab="members" id="membersTab">Members <span id="pendingBadge" class="badge open" style="margin-left:5px">0</span></button>
  </nav>
  <div class="drawer-foot">
@@ -590,8 +590,8 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
 <section id="all" class="panel hidden"><div class="card"><div class="sectionhead"><h3>All Trades</h3><button class="btn danger small" id="clearAll" style="margin:0">Clear all</button></div><div id="allList"></div></div></section>
 
 <section id="guardeer" class="panel hidden"><div class="card">
-<div class="sectionhead"><h3>🎯 Guardeer Indicator</h3><span class="chip">ADMIN ONLY</span></div>
-<p class="muted">Ye sirf admin ko nazar aata hai — members ko nahi. Har timeframe (M1, M5, M15, H1, H4) alag check hota hai: swing high/low conqueror zone breakout + retest + confirmation candle par arrow banta hai. <strong>Signal khud upload NAHI hota</strong> — aap dekh kar khud <strong>Publish to members</strong> dabayein ge. Bara timeframe = bara SL. Sideways market aur bari news ke qareeb NO TRADE.</p>
+<div class="sectionhead"><h3>📈 Strategy Live Signal</h3><span class="chip">ADMIN ONLY</span></div>
+<p class="muted">Ye sirf admin ko nazar aata hai — members ko nahi. <strong>Sab strategies ek jagah:</strong> Guardeer style (M1, M5, M15, H1, H4 alag), Forex Guide RSI hidden divergence (M15), Trade with Pat ORB flip zone + Supply/Demand (M5), Stock Learners PDH/PDL sweep (M1). Jab market mein kisi strategy ka setup ban jaye to card par <strong>BUY NOW / SELL NOW</strong> ke saath Entry, SL, TP1–TP4 aur time likha aayega. <strong>Signal khud upload NAHI hota</strong> — aap dekh kar khud <strong>Publish to members</strong> dabayein ge. Bara timeframe = bara SL. Sideways market aur bari news ke qareeb NO TRADE.</p>
 <div class="mem-form"><div><label>Pair</label><select id="guardeerMarket">
 <option value="XAUUSD" selected>XAUUSD Gold</option><option value="XAGUSD">XAGUSD Silver</option>
 <option value="BTCUSD">BTCUSD</option><option value="ETHUSD">ETHUSD</option><option value="EURUSD">EURUSD</option>
@@ -716,7 +716,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
 <div class="notice"><strong>Important:</strong> This website automatically activates Buy Limit / Sell Limit orders when live price reaches the limit entry, and detects TP1, TP2, TP3, TP4 and SL hits from live market prices while the admin or any approved member page is open — jo bhi online hoga, usi ke mobile se TP/SL mark ho jayega. Agar sab offline hon aur us doran TP/SL hit ho jaye, to admin ya koi approved member ke wapas online aate hi website pichli M1 candles check karke woh hit khud mark kar deti hai (hit ka asal time bhi likha hota hai) — koi SL/TP chhupaya nahi jata. Pending limit signals wait for entry (SMC limits expire after 12 hours if entry is not hit). TP1 hit ho jaye to woh trade WINNING trade hai — baad mein SL ya break-even par close ho jaye to bhi Winning Trades mein rahegi, Losing Trades mein kabhi nahi jayegi. Live prices may differ slightly from your broker, so always confirm on your own chart before trading. <span id="dataNotice">Your account view is protected by Firestore rules.</span></div>
 <div class="notice"><button class="btn secondary small" id="signOutBtn">Sign Out</button> <span id="roleLabel" class="muted"></span></div>
 </main></div>
-<footer>© Suleman Trade Pro · Version 1.03 · Trade journal with live prices and automatic TP/SL tracking</footer>
+<footer>© Suleman Trade Pro · Version 1.04 · Trade journal with live prices and automatic TP/SL tracking</footer>
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
@@ -1469,7 +1469,7 @@ function firestoreRulesText(){
 "      allow write: if isAdmin();",
 "    }",
 "",
-"    // Guardeer Indicator scan (server heartbeat): sirf admin parh/likh sakta",
+"    // Strategy Live Signal scan (server heartbeat): sirf admin parh/likh sakta",
 "    // hai - members ko ye signal publish hone se pehle nazar nahi aana chahiye.",
 "    match /adminOnly/{id} {",
 "      allow read, write: if isAdmin();",
@@ -3422,7 +3422,7 @@ function marketClosedReason(market,data){
   return null;
 }
 
-/* ---------- GOLD FOCUS + quality sakhti (Version 1.03: Guardeer Indicator admin menu) ----------
+/* ---------- GOLD FOCUS + quality sakhti (Version 1.04: Strategy Live Signal admin menu) ----------
    Suleman: SL zyada lagte hain, log trust nahi karenge. Generated system
    sakht hai: weekday sirf Gold, weekend sirf BTC/ETH (kam), score 8.0+,
    roz ki had, 3 SL par band, SL ke baad cooldown. Manual Add Trade band
@@ -3519,7 +3519,7 @@ function maybeResumeSmcAnalysis(){
 }
 function smcFmt(v,dec){return Number(v).toLocaleString(undefined,{minimumFractionDigits:dec,maximumFractionDigits:dec});}
 function isSmcTrade(t){
-  if(t&&(t.source==='smc'||t.source==='server-auto'||t.source==='guardeer'))return true;
+  if(t&&(t.source==='smc'||t.source==='server-auto'||t.source==='guardeer'||t.source==='strategy'))return true;
   const n=String((t&&t.notes)||'');
   return n.startsWith('Auto SMC:')||n.startsWith('SMC')||n.includes('SMC setup');
 }
@@ -4622,7 +4622,7 @@ function guardeerChipHtml(g){
 }
 /* Har timeframe ka ALAG Guardeer signal: direction/entry/SL/TP/time.
    Bara timeframe = bara SL (H4 ka SL M1 se bara hoga), TP 1R/2R/2.5R/3R.
-   Ye signal khud publish NAHI hota — admin Guardeer Indicator menu mein
+   Ye signal khud publish NAHI hota — admin Strategy Live Signal menu mein
    dekh kar khud "Publish to members" dabata hai. */
 const GUARDEER_TF_SL={
   M1:{goldMin:40,goldMax:90,pctMin:0.0011,pctMax:0.0040},
@@ -4694,12 +4694,337 @@ function guardeerScan(data,market,nowMs){
   });
 }
 
+
+/* ---------- Strategy Live Signal (ADMIN ONLY panel) ----------
+   Sab strategies ek jagah, har card par strategy ka naam + timeframe:
+   1) Guardeer style — swing conqueror zone breakout + retest + confirmation
+      (M1/M5/M15/H1/H4 alag, upar guardeerScan).
+   2) Forex Guide — RSI hidden divergence (M15) + EMA 5 confirmation candle.
+   3) Trade with Pat — Opening Range Breakout flip zone (M5) aur
+      Supply/Demand zone rejection (M5, HTF momentum ki direction mein).
+   4) Stock Learners — Previous Day High/Low sweep + M1 confirmation.
+   Ye sab apni likhi hui logic hai, kisi paid indicator/channel ki copy nahi.
+   Panel ka signal khud publish NAHI hota — admin dekh kar khud
+   "Publish to members" dabata hai. Sideways aur bari news par NO TRADE. */
+function stratEmaSeries(closes,period){
+  const out=new Array(closes.length).fill(null);
+  if(closes.length<period)return out;
+  const k=2/(period+1);let ema=closes.slice(0,period).reduce((a,b)=>a+b,0)/period;
+  out[period-1]=ema;
+  for(let i=period;i<closes.length;i++){ema=closes[i]*k+ema*(1-k);out[i]=ema;}
+  return out;
+}
+function stratRsiSeries(closes,period){
+  period=period||14;
+  const out=new Array(closes.length).fill(null);
+  if(closes.length<=period)return out;
+  let gain=0,loss=0;
+  for(let i=1;i<=period;i++){const d=closes[i]-closes[i-1];if(d>0)gain+=d;else loss-=d;}
+  gain/=period;loss/=period;
+  out[period]=loss===0?100:100-100/(1+gain/loss);
+  for(let i=period+1;i<closes.length;i++){
+    const d=closes[i]-closes[i-1];
+    gain=(gain*(period-1)+(d>0?d:0))/period;
+    loss=(loss*(period-1)+(d<0?-d:0))/period;
+    out[i]=loss===0?100:100-100/(1+gain/loss);
+  }
+  return out;
+}
+function stratSideways(candles){
+  if(!candles||candles.length<30)return false;
+  const win=candles.slice(-30);
+  const netMove=Math.abs(win[win.length-1].c-win[0].o);
+  const totalRange=win.reduce((a,k)=>a+(k.h-k.l),0);
+  return totalRange>0&&(netMove/totalRange)<0.06;
+}
+function stratCard(strategy,tf,market,nowMs){
+  return {strategy,tf,market,status:'scanning',direction:null,entry:null,sl:null,
+    tp1:null,tp2:null,tp3:null,tp4:null,slPips:null,rr:'1:2 – 1:3',
+    timeMs:nowMs,obFvg:false,sideways:false,reason:'Scanning — abhi signal nahi bana'};
+}
+/* Entry live price, SL invalidation level ke paar, TP 1R/2R/2.5R/3R.
+   TF ke hisaab se minimum/maximum SL (bara TF = bara SL). */
+function stratLevels(card,price,dir,slLevel,market,reason,timeMs){
+  const isGold=market==='XAUUSD';
+  const cfg=(typeof SMC_MARKETS!=='undefined'&&SMC_MARKETS[market])||{};
+  const dec=cfg.dec!==undefined?cfg.dec:2;
+  const round=v=>Number(Number(v).toFixed(dec));
+  const lim=GUARDEER_TF_SL[card.tf]||GUARDEER_TF_SL.M15;
+  const buy=dir==='BUY',sign=buy?1:-1;
+  const buffer=isGold?0.7:price*0.0003; // ~7 pips gold spread buffer
+  let slDist=Math.abs(price-slLevel)+buffer;
+  const minSl=isGold?lim.goldMin/10:price*lim.pctMin;
+  const maxSl=isGold?lim.goldMax/10:price*lim.pctMax;
+  if(!(slDist>0)||slDist>maxSl){
+    card.status='no-trade';card.direction=dir;
+    card.reason='NO TRADE — '+card.strategy+' ('+card.tf+') setup bana lekin honest SL bohat bara hai ('
+      +(isGold?Math.round(slDist/0.1)+' pips':(slDist/price*100).toFixed(2)+'%')+'), setup skip karein';
+    return card;
+  }
+  const widened=slDist<minSl;
+  slDist=Math.max(minSl,slDist);
+  return {...card,status:'arrow',direction:dir,entry:round(price),
+    sl:round(price-sign*slDist),
+    tp1:round(price+sign*slDist*1),tp2:round(price+sign*slDist*2),
+    tp3:round(price+sign*slDist*2.5),tp4:round(price+sign*slDist*3),
+    slPips:isGold?Math.round(slDist/0.1):null,
+    timeMs:Number(timeMs)>0?Number(timeMs):card.timeMs,
+    reason:reason+' · SL invalidation ke paar'+(widened?' (minimum distance tak barhaya)':'')
+      +' · TP 1R/2R/2.5R/3R (1:2 – 1:3)'};
+}
+/* 2) Forex Guide: M15 RSI hidden divergence + EMA5 confirmation.
+   SELL: downtrend mein price lower high, RSI higher high.
+   BUY: uptrend mein price higher low, RSI lower low.
+   RSI points 30–70 zone ke andar; entry sirf strong candle EMA5 ke
+   paar close kare tab. Range/sideways mein NO TRADE. */
+function forexGuideCard(data,market,price,nowMs){
+  const card=stratCard('Forex Guide RSI Divergence','M15',market,nowMs);
+  const candles=data.m15||[];
+  if(candles.length<60||!(price>0)){card.reason='Scanning — M15 data adhoora hai';return card;}
+  card.sideways=stratSideways(candles);
+  if(card.sideways){card.status='no-trade';
+    card.reason='NO TRADE — M15 sideways/range hai, RSI divergence range mein kaam nahi karti';return card;}
+  const closes=candles.map(k=>k.c);
+  const rsi=stratRsiSeries(closes,14),ema5=stratEmaSeries(closes,5);
+  const {highs,lows}=smcSwings(candles.slice(0,candles.length-2));
+  const avgBody=smcAvgBody(candles.slice(-40))||price*0.0005;
+  const n=candles.length;
+  function tryDir(dir){
+    const swings=(dir==='SELL'?highs:lows).filter(s=>s.i>=n-70&&rsi[s.i]!==null);
+    if(swings.length<2)return null;
+    const a=swings[swings.length-2],b=swings[swings.length-1];
+    if(b.i-a.i<4)return null;
+    const ra=rsi[a.i],rb=rsi[b.i];
+    // RSI points 30–70 zone mein (doosra point halka sa bahar chalega)
+    if(ra<30||ra>70||rb<27||rb>73)return null;
+    const div=dir==='SELL'?(b.p<a.p&&rb>ra+1):(b.p>a.p&&rb<ra-1);
+    if(!div)return null;
+    // Trend ki direction mein hi: M15 bias ulta ho to trade nahi
+    const bias=smcBias(candles);
+    if(bias&&bias!==dir)return null;
+    // Confirmation: aakhri 2 candles mein strong candle EMA5 ke paar close
+    let confirm=null;
+    for(let i=n-1;i>=Math.max(b.i+1,n-3);i--){
+      const k=candles[i],body=Math.abs(k.c-k.o);
+      const oppWick=dir==='SELL'?(k.h-Math.max(k.o,k.c)):(Math.min(k.o,k.c)-k.l);
+      const ok=dir==='SELL'
+        ?(k.c<k.o&&ema5[i]!==null&&k.c<ema5[i])
+        :(k.c>k.o&&ema5[i]!==null&&k.c>ema5[i]);
+      if(ok&&body>=1.1*avgBody&&oppWick<=0.6*body){confirm=k;break;}
+    }
+    return {dir,a,b,ra,rb,confirm};
+  }
+  const sell=tryDir('SELL'),buy=tryDir('BUY');
+  const hit=(sell&&sell.confirm)?sell:((buy&&buy.confirm)?buy:(sell||buy));
+  if(!hit){card.reason='Scanning — M15 par RSI hidden divergence abhi nahi bani';return card;}
+  if(!hit.confirm){
+    card.status='waiting';card.direction=hit.dir;
+    card.reason=hit.dir+' RSI hidden divergence bani hai (price '
+      +(hit.dir==='SELL'?'lower high':'higher low')+', RSI '+hit.ra.toFixed(0)+' → '+hit.rb.toFixed(0)
+      +') — EMA 5 ke paar strong confirmation candle ka intezaar, abhi entry nahi';
+    return card;
+  }
+  const slLevel=hit.b.p; // SL doosre (aakhri) swing extreme ke paar
+  return stratLevels(card,price,hit.dir,slLevel,market,
+    'Forex Guide RSI hidden divergence '+hit.dir+' (M15): price '
+    +(hit.dir==='SELL'?'lower high':'higher low')+', RSI '+hit.ra.toFixed(0)+' → '+hit.rb.toFixed(0)
+    +' (30–70 zone) + EMA 5 ke paar strong confirmation candle',
+    hit.confirm.t);
+}
+/* 3a) Trade with Pat ORB: session ki pehli M15 candle ka high/low range,
+   M5 break+close bias, phir flip zone (range boundary) retest par
+   rejection + displacement candle par entry. Pehli breakout candle par
+   entry NAHI. */
+function patOrbCard(data,market,price,nowMs){
+  const card=stratCard('Trade with Pat ORB Flip Zone','M5',market,nowMs);
+  const m15=data.m15||[],m5=data.m5||[];
+  if(m15.length<20||m5.length<30||!(price>0)){card.reason='Scanning — M5/M15 data adhoora hai';return card;}
+  // Opening range: aaj (Pakistan) subah 5:00 wali M15 candle; na mile to
+  // sab se recent aisi candle, warna aakhri 96 M15 mein sab se purani din-wali.
+  function pkParts(t){
+    try{const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Karachi',hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',hour12:false}).formatToParts(new Date(t));
+      const g=k=>Number((p.find(x=>x.type===k)||{}).value||0);
+      return {h:g('hour')%24,m:g('minute'),d:g('day'),mo:g('month')};}catch(e){return null;}
+  }
+  let rangeCandle=null;
+  for(let i=m15.length-1;i>=0;i--){
+    const p=m15[i].t?pkParts(m15[i].t):null;
+    if(p&&p.h===5&&p.m<15){rangeCandle=m15[i];break;}
+  }
+  if(!rangeCandle)rangeCandle=m15[Math.max(0,m15.length-96)];
+  const rHi=rangeCandle.h,rLo=rangeCandle.l;
+  if(!(rHi>rLo)){card.reason='Scanning — opening range nahi bani';return card;}
+  const after=m5.filter(k=>!rangeCandle.t||!k.t||k.t>rangeCandle.t);
+  const seq=after.length>=10?after:m5.slice(-60);
+  const avgBody=smcAvgBody(m5.slice(-40))||price*0.0004;
+  // Break + close direction, phir boundary retest rejection + displacement
+  let bias=null,breakIdx=-1;
+  for(let i=0;i<seq.length;i++){
+    if(seq[i].c>rHi){bias='BUY';breakIdx=i;break;}
+    if(seq[i].c<rLo){bias='SELL';breakIdx=i;break;}
+  }
+  if(!bias){card.reason='Scanning — price opening range ke andar hai ('
+    +rLo+' – '+rHi+'), breakout ka intezaar';return card;}
+  const buy=bias==='BUY',boundary=buy?rHi:rLo;
+  let confirm=null,retestExtreme=null;
+  for(let i=breakIdx+1;i<seq.length;i++){
+    const k=seq[i],body=Math.abs(k.c-k.o);
+    const touched=buy?k.l<=boundary+ (rHi-rLo)*0.15:k.h>=boundary-(rHi-rLo)*0.15;
+    const rejected=buy?(k.c>boundary&&k.c>k.o):(k.c<boundary&&k.c<k.o);
+    if(touched&&rejected&&body>=1.2*avgBody){confirm=k;retestExtreme=buy?k.l:k.h;}
+    if(buy?k.c<rLo:k.c>rHi){bias=null;break;} // range ke doosri taraf — bias khatam
+  }
+  if(!bias){card.status='no-trade';
+    card.reason='NO TRADE — opening range dono taraf toot gayi, flip zone fail';return card;}
+  if(!confirm){
+    card.status='waiting';card.direction=bias;
+    card.reason=bias+' bias — M5 ne opening range '+(buy?'upar':'neeche')
+      +' break+close kiya, ab flip zone ('+boundary+') retest + displacement candle ka intezaar';
+    return card;
+  }
+  // Confirmation purani ho (aakhri 12 M5 se pehle) to entry late hai
+  const confirmAge=seq.length-1-seq.indexOf(confirm);
+  if(confirmAge>12){card.status='waiting';card.direction=bias;
+    card.reason=bias+' flip zone retest ho chuka hai lekin confirmation purani hai — naye retest ka intezaar, late entry nahi';return card;}
+  const slLevel=buy?Math.min(boundary,retestExtreme):Math.max(boundary,retestExtreme);
+  return stratLevels(card,price,bias,slLevel,market,
+    'Trade with Pat ORB flip zone '+bias+' (M5): opening range '+(buy?'upar':'neeche')
+    +' break+close, flip zone retest rejection + displacement candle',
+    confirm.t);
+}
+/* 3b) Trade with Pat Supply/Demand: HTF momentum ki direction mein,
+   aggressive push se pehle wali aakhri opposite candle zone hai.
+   Price zone par wapas aaye aur rejection confirmation de tab entry. */
+function patSupplyDemandCard(data,market,price,nowMs){
+  const card=stratCard('Trade with Pat Supply/Demand','M5',market,nowMs);
+  const m5=data.m5||[],h1=data.h1||[];
+  if(m5.length<50||!(price>0)){card.reason='Scanning — M5 data adhoora hai';return card;}
+  const momentum=smcBias(h1.length>=20?h1:m5);
+  if(!momentum){card.reason='Scanning — HTF momentum wazeh nahi, supply/demand trade nahi';return card;}
+  const buy=momentum==='BUY';
+  const avgBody=smcAvgBody(m5.slice(-60))||price*0.0004;
+  const n=m5.length;
+  // Zone: aggressive push (structure break + bara body) se pehle ki aakhri
+  // opposite candle, pichli 60 M5 candles ke andar, sab se recent.
+  let zone=null;
+  for(let i=n-4;i>=Math.max(1,n-60);i--){
+    const k=m5[i],push=m5[i+1];
+    const oppCandle=buy?k.c<k.o:k.c>k.o;
+    const pushBody=Math.abs(push.c-push.o);
+    const pushDir=buy?push.c>push.o:push.c<push.o;
+    const broke=buy?push.c>k.h:push.c<k.l;
+    if(oppCandle&&pushDir&&pushBody>=1.5*avgBody&&broke){
+      zone={lo:Math.min(k.o,k.c),hi:Math.max(k.o,k.c),extreme:buy?k.l:k.h,i};
+      break;
+    }
+  }
+  if(!zone){card.reason='Scanning — '+momentum+' momentum hai lekin wazeh '
+    +(buy?'demand':'supply')+' zone nahi bani';return card;}
+  // Price zone par wapas aaya ho aur aakhri candles mein rejection ho
+  const pad=(zone.hi-zone.lo)*0.5+price*0.0005;
+  const nearZone=price>=zone.lo-pad&&price<=zone.hi+pad;
+  let confirm=null;
+  for(let i=n-1;i>=Math.max(zone.i+2,n-4);i--){
+    const k=m5[i],body=Math.abs(k.c-k.o);
+    const touched=buy?k.l<=zone.hi+pad:k.h>=zone.lo-pad;
+    const wick=buy?(Math.min(k.o,k.c)-k.l):(k.h-Math.max(k.o,k.c));
+    const rejected=buy?(k.c>k.o&&k.c>=zone.lo):(k.c<k.o&&k.c<=zone.hi);
+    if(touched&&rejected&&(body>=1.1*avgBody||wick>=0.8*body)){confirm=k;break;}
+  }
+  if(!confirm){
+    card.status=nearZone?'waiting':'scanning';card.direction=momentum;
+    card.reason=momentum+' momentum — '+(buy?'demand':'supply')+' zone '
+      +zone.lo+' – '+zone.hi+(nearZone
+        ?' par price hai, rejection confirmation candle ka intezaar'
+        :' bani hai, price ke zone par wapas aane ka intezaar');
+    return card;
+  }
+  return stratLevels(card,price,momentum,zone.extreme,market,
+    'Trade with Pat '+(buy?'demand':'supply')+' zone '+momentum
+    +' (M5): HTF momentum ki direction, zone par wapas aa kar rejection confirmation',
+    confirm.t);
+}
+/* 4) Stock Learners: Previous Day High/Low ke paar sweep, phir M1 par
+   fresh body candle, us ke baad wali candle us ka extreme tode tab entry.
+   Lines ke beech mein koi trade nahi. Gold SL 90 pips se bara ho to skip. */
+function stockLearnersCard(data,market,price,nowMs){
+  const card=stratCard('Stock Learners PDH/PDL Sweep','M1',market,nowMs);
+  const d1=data.d1||[],m1=data.m1||[];
+  if(d1.length<2||m1.length<30||!(price>0)){card.reason='Scanning — D1/M1 data adhoora hai';return card;}
+  function pkDay(t){
+    try{return new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Karachi',day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date(t));}
+    catch(e){return '';}
+  }
+  const lastD=d1[d1.length-1];
+  const prev=(lastD.t&&pkDay(lastD.t)===pkDay(nowMs))?d1[d1.length-2]:lastD;
+  const pdh=prev.h,pdl=prev.l;
+  if(!(pdh>pdl)){card.reason='Scanning — previous day high/low nahi mile';return card;}
+  const n=m1.length;
+  // Aakhri 20 M1 mein: line ke paar fresh body candle, phir agli candle
+  // us ka extreme tode (doosri confirmation).
+  let hit=null;
+  for(let i=Math.max(1,n-20);i<n;i++){
+    const a=m1[i-1],b=m1[i];
+    // PDH ke upar red candle, phir us ki low tooti -> SELL
+    if(a.h>pdh&&a.c<a.o&&a.c>pdh-price*0.001&&b.c<a.l)hit={dir:'SELL',a,b,line:pdh};
+    // PDL ke neeche green candle, phir us ki high tooti -> BUY
+    if(a.l<pdl&&a.c>a.o&&a.c<pdl+price*0.001&&b.c>a.h)hit={dir:'BUY',a,b,line:pdl};
+  }
+  if(!hit){
+    const outside=price>pdh?'PDH ke upar':(price<pdl?'PDL ke neeche':'PDH/PDL lines ke beech mein');
+    card.reason='Scanning — price '+outside+' hai (PDH '+pdh+' · PDL '+pdl
+      +'), sweep + M1 confirmation ka intezaar. Beech mein trade nahi';
+    return card;
+  }
+  const slLevel=hit.dir==='SELL'?hit.a.h:hit.a.l;
+  const out=stratLevels(card,price,hit.dir,slLevel,market,
+    'Stock Learners PDH/PDL sweep '+hit.dir+' (M1): price previous day '
+    +(hit.dir==='SELL'?'high':'low')+' ('+hit.line+') ke paar gaya, fresh '
+    +(hit.dir==='SELL'?'red':'green')+' candle ke baad doosri candle ne us ka extreme toda',
+    hit.b.t);
+  // Gold par 90 pips se bara SL skip (creator rule)
+  if(out.status==='arrow'&&market==='XAUUSD'&&out.slPips>90){
+    out.status='no-trade';
+    out.reason='NO TRADE — PDH/PDL setup bana lekin Gold SL '+out.slPips
+      +' pips hai (90 se bara), setup skip karein';
+    out.entry=out.sl=out.tp1=out.tp2=out.tp3=out.tp4=null;
+  }
+  return out;
+}
+/* Sab strategies ka ek scan: Guardeer 5 TF + Forex Guide + Pat ORB +
+   Pat Supply/Demand + Stock Learners. News block sab par. */
+function strategyScan(data,market,nowMs){
+  nowMs=Number(nowMs)||Date.now();
+  const m15=data.m15||[];
+  const price=Number(data.spotPrice)>0?Number(data.spotPrice)
+    :(m15.length?m15[m15.length-1].c:0);
+  const fundState=fundamentalState(market,nowMs,data.fundEvents||fundamentalCalendarEvents(nowMs));
+  const guardeer=guardeerScan(data,market,nowMs).map(g=>({strategy:'Guardeer style',...g}));
+  let cards=guardeer.concat([
+    forexGuideCard(data,market,price,nowMs),
+    patOrbCard(data,market,price,nowMs),
+    patSupplyDemandCard(data,market,price,nowMs),
+    stockLearnersCard(data,market,price,nowMs)
+  ]);
+  if(fundState.block){
+    cards=cards.map(c=>c.status==='arrow'||c.status==='waiting'
+      ?{...c,status:'no-trade',entry:null,sl:null,tp1:null,tp2:null,tp3:null,tp4:null,
+        reason:'NO TRADE — '+fundState.blockReason}
+      :c);
+  }
+  return cards;
+}
+
 /* ---------- Signal basis: kis base par signal di hai (SMC / ICT / CRT / Price Action) ---------- */
 function basisFromReasons(reasons){
-  const schools={'Guardeer style':[],'SMC':[],'CRT':[],'ICT':[],'Price Action':[],'Fundamental':[],'Big Player / Pressure':[]};
+  const schools={'Guardeer style':[],'Forex Guide RSI Divergence':[],'Trade with Pat ORB Flip Zone':[],'Trade with Pat Supply/Demand':[],'Stock Learners PDH/PDL Sweep':[],'SMC':[],'CRT':[],'ICT':[],'Price Action':[],'Fundamental':[],'Big Player / Pressure':[]};
   const rules=[
     ['Guardeer style',/guardeer style arrow/i,'Guardeer arrow (breakout + retest + confirmation)'],
     ['Guardeer style',/conqueror zone/i,'Conqueror zone'],
+    ['Forex Guide RSI Divergence',/rsi hidden divergence/i,'RSI hidden divergence + EMA 5 confirmation'],
+    ['Trade with Pat ORB Flip Zone',/orb flip zone/i,'Opening range flip zone retest'],
+    ['Trade with Pat Supply/Demand',/(supply|demand) zone/i,'Supply/Demand zone rejection'],
+    ['Stock Learners PDH/PDL Sweep',/pdh\/pdl sweep/i,'Previous day high/low sweep + M1 confirmation'],
     ['CRT',/crt/i,'CRT range sweep + reversal'],
     ['ICT',/ote zone/i,'OTE'],
     ['ICT',/judas/i,'Judas swing'],
@@ -4745,14 +5070,14 @@ function basisFromReasons(reasons){
       if(re.test(text)&&!schools[school].includes(label))schools[school].push(label);
     }
   }
-  const order=['Guardeer style','SMC','CRT','ICT','Price Action','Fundamental','Big Player / Pressure'];
+  const order=['Guardeer style','Forex Guide RSI Divergence','Trade with Pat ORB Flip Zone','Trade with Pat Supply/Demand','Stock Learners PDH/PDL Sweep','SMC','CRT','ICT','Price Action','Fundamental','Big Player / Pressure'];
   const found=order.filter(k=>schools[k].length).sort((a,b)=>schools[b].length-schools[a].length||order.indexOf(a)-order.indexOf(b));
   const primarySchools=found.slice(0,2); // sab se mazboot 2 bases, masalan Base: SMC + CRT
   return {
     primary:primarySchools.length?primarySchools.join(' + '):'',
     breakdown:found.map(k=>k+': '+schools[k].join(', ')).join(' · '),
     counts:Object.fromEntries(order.map(k=>[k,schools[k].length])),
-    missing:['Guardeer style','SMC','CRT','ICT','Price Action'].filter(k=>!schools[k].length)
+    missing:['Guardeer style','Forex Guide RSI Divergence','Trade with Pat ORB Flip Zone','Trade with Pat Supply/Demand','Stock Learners PDH/PDL Sweep','SMC','CRT','ICT','Price Action'].filter(k=>!schools[k].length)
   };
 }
 function seeMoreHtml(shortHtml,fullHtml){
@@ -5846,15 +6171,15 @@ function tradeTimeMs(t){
   if(t.created?.toDate)return t.created.toDate().getTime();
   const v=Number(t.created);return Number.isFinite(v)?v:0;
 }
-/* ---------- Guardeer Indicator (ADMIN ONLY) ----------
+/* ---------- Strategy Live Signal (ADMIN ONLY) ----------
    Har timeframe alag: M1, M5, M15, H1, H4. Arrow bane to saaf label:
    "BUY NOW" / "SELL NOW" + system ke hisaab se Entry, SL, TP1-TP4, time.
    Signal khud upload NAHI hota — admin dekh kar "Publish to members"
    dabata hai. Members ko ye menu/panel nazar hi nahi aata. */
 let guardeerSignals=[],guardeerScanning=false,guardeerTimer=null;
 function guardeerCardHtml(g,i){
-  const head='<div class="trade-top"><div><div class="trade-title">'+esc(g.tf)
-    +' · '+esc(g.market)+'</div><div class="muted">Time: '+esc(fmtPkTime(g.timeMs))+'</div></div>';
+  const head='<div class="trade-top"><div><div class="trade-title">'+esc(g.strategy||'Guardeer style')
+    +' · '+esc(g.tf)+' · '+esc(g.market)+'</div><div class="muted">Time: '+esc(fmtPkTime(g.timeMs))+'</div></div>';
   if(g.status==='arrow'){
     const buy=g.direction==='BUY';
     return '<article class="trade">'+head
@@ -5881,16 +6206,16 @@ async function scanGuardeer(){
   guardeerScanning=true;
   const market=($('guardeerMarket')||{}).value||'XAUUSD';
   const status=$('guardeerStatus'),list=$('guardeerList');
-  if(status)status.textContent='🔍 Scanning '+market+' — M1, M5, M15, H1, H4 alag alag check ho rahe hain…';
+  if(status)status.textContent='🔍 Scanning '+market+' — sab strategies (Guardeer M1–H4, RSI Divergence M15, Pat ORB + Supply/Demand M5, PDH/PDL M1) check ho rahi hain…';
   try{
     const data=await fetchSmcData(market);
-    guardeerSignals=guardeerScan(data,market,Date.now());
+    guardeerSignals=strategyScan(data,market,Date.now());
     if(list)list.innerHTML=guardeerSignals.map(guardeerCardHtml).join('');
     const arrows=guardeerSignals.filter(g=>g.status==='arrow');
     if(status)status.textContent=arrows.length
-      ?('✅ '+arrows.map(g=>g.tf+' '+(g.direction==='BUY'?'BUY NOW':'SELL NOW')).join(' · ')
+      ?('✅ '+arrows.map(g=>(g.strategy||'')+' '+g.tf+' '+(g.direction==='BUY'?'BUY NOW':'SELL NOW')).join(' · ')
         +' — dekh kar Publish to members dabayein. Signal khud upload nahi hoga.')
-      :'🔍 Scanning — abhi kisi timeframe par arrow nahi bana. Har minute khud dobara check hoga jab ye page khula hai.';
+      :'🔍 Scanning — abhi kisi strategy par signal nahi bana. Har minute khud dobara check hoga jab ye page khula hai.';
     loadGuardeerServerNote();
   }catch(e){
     if(status)status.textContent='Scan nahi ho saka: '+e.message;
@@ -5903,10 +6228,10 @@ async function loadGuardeerServerNote(){
   // hon to ye khamoshi se skip ho jata hai, browser scan phir bhi chalta hai.
   const el=$('guardeerServerNote');if(!el||!isAdmin)return;
   try{
-    const snap=await getDoc(doc(db,'adminOnly','guardeer'));
+    const snap=await getDoc(doc(db,'adminOnly','strategy'));
     if(snap.exists()){
       const d=snap.data();
-      el.textContent='🖥 Server Guardeer check: '+fmtPkTime(Number(d.atMs)||0)
+      el.textContent='🖥 Server Strategy Live Signal check: '+fmtPkTime(Number(d.atMs)||0)
         +' · '+(d.summary||'');
     }
   }catch(e){/* rules update ke baad nazar aayega */}
@@ -5915,7 +6240,7 @@ async function publishGuardeerSignal(idx){
   if(!isAdmin||!currentUser){alert('Admin only');return;}
   const g=guardeerSignals[idx];
   if(!g||g.status!=='arrow'){alert('Is timeframe par abhi signal nahi hai.');return;}
-  if(!confirm(g.market+' '+g.tf+' — '+(g.direction==='BUY'?'BUY NOW':'SELL NOW')
+  if(!confirm((g.strategy||'Guardeer style')+' · '+g.market+' '+g.tf+' — '+(g.direction==='BUY'?'BUY NOW':'SELL NOW')
     +'\nEntry '+g.entry+' · SL '+g.sl+' · TP1 '+g.tp1+' · TP2 '+g.tp2
     +'\nMembers ko publish kar dein?'))return;
   const btn=document.querySelector('[data-guardeer-publish="'+idx+'"]');
@@ -5936,9 +6261,10 @@ async function publishGuardeerSignal(idx){
     if(mismatch)throw new Error(mismatch+' Dobara scan karein.');
     const tradeData={
       market:g.market,direction:g.direction,orderType:'Market',
-      setupType:g.direction==='BUY'?'Buy Setup':'Sell Setup',source:'guardeer',
-      basisPrimary:'Guardeer style',
-      basisBreakdown:'Guardeer style: Guardeer arrow (breakout + retest + confirmation), Conqueror zone · Timeframe '+g.tf,
+      setupType:g.direction==='BUY'?'Buy Setup':'Sell Setup',source:'strategy',
+      basisPrimary:g.strategy||'Guardeer style',
+      basisBreakdown:(g.strategy||'Guardeer style')+': '+g.reason+' · Timeframe '+g.tf,
+      strategy:g.strategy||'Guardeer style',strategyTf:g.tf,
       guardeer:{direction:g.direction,arrow:true,arrowTfs:[g.tf],tf:g.tf,
         breakoutTfs:[],obFvgTfs:g.obFvg?[g.tf]:[],sidewaysBlock:false,text:g.reason},
       fundamentalLabel:null,fundamentalReason:null,
@@ -5946,7 +6272,7 @@ async function publishGuardeerSignal(idx){
       tp3:anchored.tp3,tp4:anchored.tp4,
       entryAnchorPrice:anchored.entryAnchorPrice,entryAnchorAtMs:anchored.entryAnchorAtMs,
       entryAnchorSource:anchored.entryAnchorSource,analysisPrice:anchored.analysisPrice,
-      notes:('Guardeer Indicator ('+g.tf+'): '+(g.direction==='BUY'?'BUY NOW':'SELL NOW')
+      notes:('Strategy Live Signal — '+(g.strategy||'Guardeer style')+' ('+g.tf+'): '+(g.direction==='BUY'?'BUY NOW':'SELL NOW')
         +' — '+g.reason+' Admin ne dekh kar publish kiya.').trim(),
       status:'OPEN',outcome:null,tpHits:[],image:null,expiresAtMs:null,
       created:serverTimestamp(),createdAtMs:Date.now(),createdBy:currentUser.uid};
@@ -5965,7 +6291,7 @@ async function publishGuardeerSignal(idx){
       tx.set(doc(collection(db,'trades')),tradeData);
     });
     if(btn)btn.textContent='✅ Published to members';
-    alert('✅ '+g.market+' '+g.tf+' '+(g.direction==='BUY'?'BUY':'SELL')
+    alert('✅ '+(g.strategy||'')+' '+g.market+' '+g.tf+' '+(g.direction==='BUY'?'BUY':'SELL')
       +' signal members ko publish ho gaya. Entry '+anchored.entry+' · SL '+anchored.sl+' · TP1 '+anchored.tp1);
   }catch(e){
     if(btn){btn.disabled=false;btn.textContent='📤 Publish to members';}
@@ -5991,7 +6317,7 @@ async function publishSmcTrade(sig,auto){
   // Guardeer arrow wala signal auto upload NAHI hota — admin Guardeer
   // Indicator menu mein dekh kar khud publish karega.
   if(auto&&sig.guardeer&&sig.guardeer.arrow)
-    throw new Error('Guardeer arrow mila hai ('+(sig.guardeer.arrowTfs||[]).join(', ')+') — auto upload roka gaya. Guardeer Indicator menu mein dekh kar khud Publish karein.');
+    throw new Error('Guardeer arrow mila hai ('+(sig.guardeer.arrowTfs||[]).join(', ')+') — auto upload roka gaya. Strategy Live Signal menu mein dekh kar khud Publish karein.');
   if(!SMC_ORDER.includes(sig.market))throw new Error('Trade sirf XAUUSD, XAGUSD, BTCUSD, ETHUSD aur EURUSD mein hota hai.');
   const preBlock=generatedPreBlock(sig.market);
   if(preBlock)throw new Error(preBlock);
