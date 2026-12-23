@@ -26,6 +26,9 @@
 <meta name="twitter:description" content="Suleman Trade Pro — Gold (XAUUSD) trading signals based on SMC, ICT, CRT and Price Action, with live prices, entry, SL and TP levels, honest win/loss results and a free trial for new members in Pakistan.">
 <meta name="twitter:image" content="https://sulemankhan-lab.github.io/suleman-trade-pro-/icon-512.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"Suleman Trade Pro","url":"https://sulemankhan-lab.github.io/suleman-trade-pro-/","description":"Suleman Trade Pro — Gold (XAUUSD) trading signals based on SMC, ICT, CRT and Price Action, with live prices, entry, SL and TP levels, honest win/loss results and a free trial for new members in Pakistan.","inLanguage":"en"},{"@type":"Organization","name":"Suleman Trade Pro","url":"https://sulemankhan-lab.github.io/suleman-trade-pro-/","logo":"https://sulemankhan-lab.github.io/suleman-trade-pro-/icon-512.png"}]}</script>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
@@ -454,8 +457,12 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
 <div class="auth-points" style="text-align:left"><div class="auth-point" style="grid-column:1/-1"><h2 style="font-size:17px;margin:0 0 6px">Gold (XAUUSD) Trading Signals — SMC, ICT, CRT &amp; Price Action</h2><p class="muted" style="margin:0 0 6px">Suleman Trade Pro gives quality-first trading signals for Gold (XAUUSD), Silver, BTC, ETH and EURUSD. Every signal shows its entry, stop loss (SL) and take profit (TP) levels, the basis of the trade (SMC order block, FVG, ICT, CRT or Price Action), and honest results — wins and losses are both recorded, TP and SL hits are marked from live prices.</p><h2 style="font-size:15px;margin:8px 0 4px">Free Trial for New Members</h2><p class="muted" style="margin:0">Create a free account to start your free trial. After admin approval you can see live signals, live Gold prices and signal notifications. Trading involves risk — no signal can guarantee profit, so always use proper risk management.</p></div></div>
 <script>
 /* Login/Create Account form foran khule - ye chhota script Firebase
-   module se pehle chalta hai, taake module load mein dair/error ho
-   to bhi Login button murda na ho. Asal sign-in module karta hai. */
+   module se pehle chalta hai. Agar bara module slow load ho ya kisi
+   error par ruk jaye to bhi Login murda nahi hota:
+   - Login dabane par system ready hone ka intezaar karke khud
+     dobara try hota hai (user ko baar baar dabana nahi padta).
+   - Phir bhi ready na ho to seedha Firebase Auth se sign-in try
+     hota hai (fallback), aur asal error screen par likha aata hai. */
 (function(){
   function el(id){return document.getElementById(id);}
   function show(which){
@@ -468,13 +475,89 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
     if(f)setTimeout(function(){try{f.focus();}catch(e){}},50);
   }
   window.__stpShowAuth=show;
+  function setMsg(t){var m=el('authMessage');if(m)m.textContent=t;}
+  /* Module load error pakdo taake wajah screen par nazar aaye */
+  window.__stpAuthError='';
+  window.addEventListener('error',function(e){
+    if(window.__stpAuthReady)return;
+    var t=(e&&e.message)||'';
+    if(t&&!/ResizeObserver/.test(t))window.__stpAuthError=t;
+  },true);
+  /* Login guard (5 ghalat = 5 minute band) fallback mein bhi waisa hi */
+  function guard(){try{var g=JSON.parse(localStorage.getItem('stpLoginGuard')||'{}');
+    return{fails:Number(g.fails)||0,lockUntil:Number(g.lockUntil)||0};}catch(e){return{fails:0,lockUntil:0};}}
+  function saveGuard(g){try{localStorage.setItem('stpLoginGuard',JSON.stringify(g));}catch(e){}}
+  var waiting=false;
+  function waitReady(cb){
+    var started=Date.now();
+    (function poll(){
+      if(window.__stpAuthReady){waiting=false;cb(true);return;}
+      if(Date.now()-started>12000){waiting=false;cb(false);return;}
+      setMsg('Login system load ho raha hai… '+Math.max(1,Math.ceil((12000-(Date.now()-started))/1000))+' second. Khud login try ho jayega, dobara dabane ki zaroorat nahi.');
+      setTimeout(poll,500);
+    })();
+  }
+  function fallbackSignIn(){
+    var email=(el('authEmail')||{}).value||'', pass=(el('authPassword')||{}).value||'';
+    email=email.trim();
+    if(!email||!pass){setMsg('Email aur password likh kar Login dabayein.');return;}
+    var g=guard(), left=Math.ceil((g.lockUntil-Date.now())/1000);
+    if(left>0){setMsg('Bohat zyada ghalat login koshishen. Security ke liye login abhi band hai, '+Math.ceil(left/60)+' minute baad try karein.');return;}
+    setMsg('Login system slow hai — seedha sign-in try ho raha hai…');
+    var imp=window.__stpFallbackImport||function(u){return import(u);};
+    Promise.all([
+      imp('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js'),
+      imp('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js')
+    ]).then(function(mods){
+      var cfg={apiKey:'AIzaSyBLt7HMyturEXKa2weU4ifOtRFcucKeYU8',authDomain:'suleman-trader-pro-d4134.firebaseapp.com',projectId:'suleman-trader-pro-d4134',storageBucket:'suleman-trader-pro-d4134.firebasestorage.app',messagingSenderId:'783719131716',appId:'1:783719131716:web:b3000a68da04e187026a11'};
+      var app;
+      try{app=mods[0].initializeApp(cfg,'stp-auth-fallback');}
+      catch(e){app=mods[0].getApp('stp-auth-fallback');}
+      var auth=mods[1].getAuth(app);
+      return mods[1].setPersistence(auth,mods[1].browserLocalPersistence).catch(function(){})
+        .then(function(){return mods[1].signInWithEmailAndPassword(auth,email,pass);});
+    }).then(function(){
+      saveGuard({fails:0,lockUntil:0});
+      setMsg('✅ Signed in. Page dobara khul raha hai…');
+      setTimeout(function(){location.reload();},700);
+    }).catch(function(e){
+      var code=(e&&e.code)||'';
+      if(/wrong-password|invalid-credential|user-not-found|invalid-email/.test(code)){
+        var g2=guard();g2.fails+=1;
+        if(g2.fails>=5){g2.lockUntil=Date.now()+5*60*1000;g2.fails=0;saveGuard(g2);
+          setMsg('Login nahi hua. 5 ghalat koshishon par login 5 minute band ho gaya hai.');}
+        else{saveGuard(g2);setMsg('Login nahi hua. Email/password check karein. ('+g2.fails+'/5 ghalat koshish)');}
+      }else{
+        setMsg('❌ Login system load nahi hua. Internet check karke page refresh karein, phir Login dabayein.'
+          +(window.__stpAuthError?' (Error: '+window.__stpAuthError+')':'')
+          +((e&&e.message)?' ['+e.message+']':''));
+      }
+    });
+  }
   var b;
   if(b=el('showLoginBtn'))b.addEventListener('click',function(){show('login');});
   if(b=el('showRegistrationBtn'))b.addEventListener('click',function(){show('register');});
   if(b=el('backToChoicesBtn'))b.addEventListener('click',function(){show('choices');});
   if(b=el('cancelRegistrationBtn'))b.addEventListener('click',function(){show('choices');});
   if(b=el('signInBtn'))b.addEventListener('click',function(){
-    if(!window.__stpAuthReady){var m=el('authMessage');if(m)m.textContent='Login system load ho raha hai, 2 second ruk kar dobara Login dabayein. Agar phir bhi na ho to page refresh karein.';}
+    if(window.__stpAuthReady||waiting)return; /* ready ho to module handler chalega */
+    if(!((el('authEmail')||{}).value||'').trim()||!((el('authPassword')||{}).value||'')){
+      setMsg('Email aur password likh kar Login dabayein.');return;}
+    waiting=true;
+    waitReady(function(ready){
+      if(ready&&window.__stpModuleSignIn)window.__stpModuleSignIn();
+      else if(!ready)fallbackSignIn();
+    });
+  });
+  var rf=el('registrationForm');
+  if(rf)rf.addEventListener('submit',function(e){
+    if(window.__stpAuthReady||waiting)return;
+    e.preventDefault();waiting=true;
+    waitReady(function(ready){
+      if(ready){if(rf.requestSubmit)rf.requestSubmit();}
+      else setMsg('❌ Account system load nahi hua. Internet check karke page refresh karein, phir dobara try karein.'
+        +(window.__stpAuthError?' (Error: '+window.__stpAuthError+')':''));
+    });
   });
   ['authEmail','authPassword'].forEach(function(id){
     var i=el(id);if(i)i.addEventListener('keydown',function(e){
@@ -851,14 +934,12 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
 <div class="notice"><strong>Important:</strong> This website automatically activates Buy Limit / Sell Limit orders when live price reaches the limit entry, and detects TP1, TP2, TP3, TP4 and SL hits from live market prices while the admin or any approved member page is open — jo bhi online hoga, usi ke mobile se TP/SL mark ho jayega. Agar sab offline hon aur us doran TP/SL hit ho jaye, to admin ya koi approved member ke wapas online aate hi website pichli M1 candles check karke woh hit khud mark kar deti hai (hit ka asal time bhi likha hota hai) — koi SL/TP chhupaya nahi jata. Pending limit signals wait for entry (SMC limits expire after 12 hours if entry is not hit). TP1 hit ho jaye to woh trade WINNING trade hai — baad mein SL ya break-even par close ho jaye to bhi Winning Trades mein rahegi, Losing Trades mein kabhi nahi jayegi. Live prices may differ slightly from your broker, so always confirm on your own chart before trading. <span id="dataNotice">Your account view is protected by Firestore rules.</span></div>
 <div class="notice"><button class="btn secondary small" id="signOutBtn">Sign Out</button> <span id="roleLabel" class="muted"></span></div>
 </main></div>
-<footer>© Suleman Trade Pro · Version 1.10 · Trade journal with live prices and automatic TP/SL tracking</footer>
+<footer>© Suleman Trade Pro · Version 1.11 · Trade journal with live prices and automatic TP/SL tracking</footer>
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence, EmailAuthProvider, reauthenticateWithCredential, updatePassword } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import { getFirestore, doc, setDoc, getDoc, collection, addDoc, getDocs, updateDoc, deleteDoc, query, orderBy, where, serverTimestamp, writeBatch, onSnapshot, arrayUnion, runTransaction } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
-import { getMessaging, getToken, onMessage } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js';
-import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js';
 
 const firebaseConfig = {
   apiKey: "AIzaSyBLt7HMyturEXKa2weU4ifOtRFcucKeYU8",
@@ -881,6 +962,38 @@ const WHATSAPP_OTP_ENABLED = false;
 const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
 // Stay logged in on this device until the user presses Sign Out.
 setPersistence(auth, browserLocalPersistence).catch(()=>{});
+/* Login handler sab se pehle laga do: baad ke kisi hisse mein error
+   aa bhi jaye to sign-in phir bhi chalega. Guard ki cheezen bhi
+   yahin hain taake handler kabhi adhoora na ho. */
+const LOGIN_GUARD_KEY='stpLoginGuard';
+let loginLockTimer=null;
+async function doSignIn(){
+  if(refreshLoginLock()>0)return;
+  const btn=$('signInBtn');if(btn)btn.disabled=true;
+  try{
+    await signInWithEmailAndPassword(auth,$('authEmail').value.trim(),$('authPassword').value);
+    saveLoginGuard({fails:0,lockUntil:0});
+    msg('Signed in. Checking access...');
+    if(!window.__stpAuthListenerReady){
+      /* Sign-in ho gaya lekin baqi page load nahi hua — ek dafa
+         reload karo, session save hai, dashboard khul jayega. */
+      let reloaded=false;
+      try{reloaded=sessionStorage.getItem('stpLoginReloaded')==='1';
+        sessionStorage.setItem('stpLoginReloaded','1');}catch(e){}
+      if(!reloaded){msg('✅ Signed in. Page dobara khul raha hai…');
+        setTimeout(()=>location.reload(),700);}
+      else msg('✅ Signed in, lekin page poora load nahi hua. Page refresh karein.'
+        +(window.__stpAuthError?' (Error: '+window.__stpAuthError+')':''));
+    }
+  }catch(e){
+    const g=loginGuardState();g.fails+=1;
+    if(g.fails>=5){g.lockUntil=Date.now()+5*60*1000;g.fails=0;saveLoginGuard(g);refreshLoginLock();}
+    else{saveLoginGuard(g);msg('Login nahi hua. Email/password check karein. ('+g.fails+'/5 ghalat koshish — 5 par login 5 minute band ho jayega)');}
+  }finally{if(btn&&loginLockRemainingSec()<=0)btn.disabled=false;}
+}
+document.getElementById('signInBtn')?.addEventListener('click',doSignIn);
+window.__stpModuleSignIn=doSignIn;
+window.__stpAuthReady=true;
 const $ = id => document.getElementById(id);
 let trades = [], members = [], currentUser = null, isAdmin = false, isApproved = false, currentUserName = '', lastLoginText = '';
 let currentMembership = null, membershipExpired = false;
@@ -2376,6 +2489,7 @@ $('sendOtpBtn').addEventListener('click',async()=>{
  if(!WHATSAPP_OTP_ENABLED){status.textContent='WhatsApp verification is temporarily off.';return;}
  btn.disabled=true; status.textContent='Sending code to your WhatsApp…';
  try{
+   const {getFunctions,httpsCallable}=await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js');
    const sendOtp=httpsCallable(getFunctions(app),'sendWhatsAppOtp');
    await sendOtp({phone:info.phone});
    status.textContent='Code sent to your WhatsApp '+info.phone+'. Write the 6-digit code above, then press Create Account. Code works for 5 minutes.';
@@ -2400,6 +2514,7 @@ $('registrationForm').addEventListener('submit',async e=>{
    if(!/^[0-9]{6}$/.test(otp)){msg('First press “Send WhatsApp Code”, then write the 6-digit code that came on your WhatsApp.');return;}
    try{
      msg('Checking your WhatsApp code…');
+     const {getFunctions,httpsCallable}=await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js');
      const verifyOtp=httpsCallable(getFunctions(app),'verifyWhatsAppOtp');
      const res=await verifyOtp({phone,code:otp});
      if(!res.data||res.data.verified!==true){msg('WhatsApp code is not correct. Please check the code and try again.');return;}
@@ -2410,8 +2525,6 @@ $('registrationForm').addEventListener('submit',async e=>{
  catch(err){msg(err.message);}
 });
 /* ---------- Login protection: 5 failed attempts = 5 minute lock (this device) ---------- */
-const LOGIN_GUARD_KEY='stpLoginGuard';
-let loginLockTimer=null;
 function loginGuardState(){
   try{const g=JSON.parse(localStorage.getItem(LOGIN_GUARD_KEY)||'{}');
     return {fails:Number(g.fails)||0,lockUntil:Number(g.lockUntil)||0};}catch(e){return {fails:0,lockUntil:0};}
@@ -2433,23 +2546,10 @@ function refreshLoginLock(){
   return left;
 }
 refreshLoginLock();
-$('signInBtn').addEventListener('click',async()=>{
-  if(refreshLoginLock()>0)return;
-  const btn=$('signInBtn');btn.disabled=true;
-  try{
-    await signInWithEmailAndPassword(auth,$('authEmail').value.trim(),$('authPassword').value);
-    saveLoginGuard({fails:0,lockUntil:0});
-    msg('Signed in. Checking access...');
-  }catch(e){
-    const g=loginGuardState();g.fails+=1;
-    if(g.fails>=5){g.lockUntil=Date.now()+5*60*1000;g.fails=0;saveLoginGuard(g);refreshLoginLock();}
-    else{saveLoginGuard(g);msg('Login nahi hua. Email/password check karein. ('+g.fails+'/5 ghalat koshish — 5 par login 5 minute band ho jayega)');}
-  }finally{if(loginLockRemainingSec()<=0)btn.disabled=false;}
-});
-window.__stpAuthReady=true;
 $('signOutBtn').addEventListener('click',()=>signOutWithPresence());
 if($('settingsSignOutBtn'))$('settingsSignOutBtn').addEventListener('click',()=>signOutWithPresence());
 
+window.__stpAuthListenerReady=true;
 onAuthStateChanged(auth,async user=>{
   currentUser=user; trades=[]; members=[]; isAdmin=false; isApproved=false; currentMembership=null; membershipExpired=false;
   if(!user){stopPresence(false);presenceUid='';stopTradeListener();renderWhatsAppChannel();currentUserName='';$('menuBtn').classList.add('hidden');closeDrawer();$('authGate').classList.remove('hidden');$('appShell').classList.add('hidden');msg('');return;}
@@ -6834,6 +6934,7 @@ async function setupPushNotifications(){
     if(!registration.active)
       return fail('Service worker active nahi hua. Page refresh karke Push wala button dobara dabayein.');
     setNote('⏳ Push token ban raha hai…');
+    const {getMessaging,getToken,onMessage}=await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js');
     const messaging=getMessaging(app);
     let token='';
     try{
