@@ -395,6 +395,9 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
 .mt5-levels{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}
 .mt5-lock{border:1px solid rgba(251,122,134,.55);border-radius:14px;padding:14px;background:rgba(251,122,134,.07)}
 .mt5-note{border:1px solid rgba(240,199,94,.45);border-radius:12px;padding:10px 12px;background:rgba(240,199,94,.07)}
+.mt5-web-wrap{margin-top:12px;border:1px solid rgba(240,199,94,.45);border-radius:14px;overflow:hidden;background:#0b1220}
+.mt5-web-frame{display:block;width:100%;height:min(78vh,720px);min-height:480px;border:0;background:#fff}
+@media(max-width:640px){.mt5-web-frame{height:72vh;min-height:440px}}
 </style></head>
 <body><div class="candles" aria-hidden="true"><div class="candle-group cg1"><i class="candle up" style="height:55px"></i><i class="candle up" style="height:82px"></i><i class="candle down" style="height:105px"></i><i class="candle up" style="height:70px"></i><i class="candle up" style="height:92px"></i></div><div class="candle-group cg2"><i class="candle up" style="height:75px"></i><i class="candle up" style="height:110px"></i><i class="candle down" style="height:58px"></i><i class="candle up" style="height:88px"></i><i class="candle up" style="height:120px"></i></div><div class="candle-group cg3"><i class="candle up" style="height:62px"></i><i class="candle up" style="height:96px"></i><i class="candle down" style="height:78px"></i></div></div>
 <header><div style="display:flex;align-items:center;gap:12px;min-width:0"><button type="button" class="menu-btn hidden" id="menuBtn" aria-label="Open menu" aria-expanded="false">☰</button><div class="brand"><div class="logo"><span class="logo-s">SK</span><span class="logo-candles" aria-hidden="true"><i></i><i></i><i></i></span></div><div><h1>Suleman <span>Trade&nbsp;Pro</span></h1><small>Plan • Track • Review</small></div></div></div><div style="display:flex;gap:9px;align-items:center"><button type="button" class="install-btn" id="installAppBtn">⬇ Download App</button><div class="status hidden" id="accountStatus" style="display:none"></div></div></header>
@@ -682,9 +685,21 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
  </div>
  <p class="muted" style="margin:8px 0"><strong>Server ka exact naam Demo/Real ke saath likhein.</strong> Xtream Markets ki misal: Demo = <strong>XtreamMarkets-Demo</strong>, Real = <strong>XtreamMarkets-Real</strong> ya <strong>XtreamMarkets-Real2</strong>. Sirf <strong>XtreamMarkets</strong> akela likhne se MetaTrader loading par ruk sakta hai. MT5 mein broker search mein <strong>Xtream</strong> likhein aur list se wohi exact server chunein jo aap ke account wali email mein likha hai. Har broker ka server naam usi ki email/app mein hota hai.</p>
  <p class="muted" style="margin:8px 0"><strong>⚠ Auto trade sirf computer/VPS ke MT5 par chalega.</strong> MetaTrader <strong>Web aur mobile par EA nahi chalta</strong>, is liye wahan auto trade nahi lagegi. Computer/VPS par MT5 khula aur Algo Trading ON rehna lazmi hai.</p>
- <div class="actions">
-  <button type="button" class="btn" id="mt5OpenBtn">🖥 Official MT5 Web Terminal Kholein</button>
-  <button type="button" class="btn secondary" id="mt5AutoBtn">Auto Ticket: OFF</button>
+ <div class="mem-box" style="margin-top:12px"><strong>🌐 MT5 Web — isi website ke andar</strong>
+  <p class="muted" style="margin:8px 0">Upar broker, exact server naam aur account number likh kar <strong>“MT5 Web Yahan Kholein”</strong> dabayein — Official MetaTrader Web isi page ke andar khul jayega, server/login pehle se bhara milega (jahan MetaQuotes ijazat de). Password sirf MT5 Web ke andar likhein, is website par password ka koi box nahi hai.</p>
+  <p class="muted" style="margin:8px 0"><strong>⚠ Zaroori note:</strong> Ye aam (generic) MetaTrader Web hai — is mein aam tor par sirf <strong>MetaQuotes-Demo</strong> chalta hai. Apne asal broker (masalan Xtream Markets) ka Real/Demo account kholne ke liye usi broker ka apna <strong>WebTrader</strong> ya mobile MT5 app istemal karein; yahan server ka naam likhne se har broker ka account nahi khulta aur loading par ruk sakta hai.</p>
+  <p class="muted" style="margin:8px 0"><strong>🤖 Auto trade yahan nahi lagegi:</strong> EA sirf <strong>computer/VPS par khule MT5</strong> mein chalta hai. MT5 Web sirf account dekhne / khud trade lagane ke liye hai — signal par khud trade lagne ke liye computer/VPS par MT5 + EA + Algo Trading ON lazmi hai.</p>
+  <div class="actions">
+   <button type="button" class="btn" id="mt5WebInsideBtn">🌐 MT5 Web Yahan Kholein</button>
+   <button type="button" class="btn secondary" id="mt5OpenBtn">↗ Nayi Tab Mein Kholein</button>
+   <button type="button" class="btn secondary hidden" id="mt5WebCloseBtn">✕ MT5 Web Band Karein</button>
+   <button type="button" class="btn secondary" id="mt5AutoBtn">Auto Ticket: OFF</button>
+  </div>
+  <p class="muted" id="mt5WebStatus" aria-live="polite" style="margin:8px 0 0"></p>
+  <div class="mt5-web-wrap hidden" id="mt5WebWrap">
+   <iframe class="mt5-web-frame" id="mt5WebFrame" title="Official MetaTrader Web Terminal" loading="lazy" referrerpolicy="no-referrer" allow="fullscreen"></iframe>
+  </div>
+  <p class="muted hidden" id="mt5WebFallback" style="margin:8px 0 0">Agar upar MT5 Web khali / loading par ruka rahe to browser ya MetaQuotes ne is website ke andar khulna rok diya hoga — phir <strong>“Nayi Tab Mein Kholein”</strong> dabayein. Asal broker account ke liye broker ka apna WebTrader ya mobile MT5 app istemal karein.</p>
  </div>
  <p class="muted" id="mt5Status" aria-live="polite" style="margin:10px 0 0"></p>
  <h3 style="margin:16px 0 4px">🎫 Mere MT5 Tickets</h3>
@@ -805,7 +820,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
 <div class="notice"><strong>Important:</strong> This website automatically activates Buy Limit / Sell Limit orders when live price reaches the limit entry, and detects TP1, TP2, TP3, TP4 and SL hits from live market prices while the admin or any approved member page is open — jo bhi online hoga, usi ke mobile se TP/SL mark ho jayega. Agar sab offline hon aur us doran TP/SL hit ho jaye, to admin ya koi approved member ke wapas online aate hi website pichli M1 candles check karke woh hit khud mark kar deti hai (hit ka asal time bhi likha hota hai) — koi SL/TP chhupaya nahi jata. Pending limit signals wait for entry (SMC limits expire after 12 hours if entry is not hit). TP1 hit ho jaye to woh trade WINNING trade hai — baad mein SL ya break-even par close ho jaye to bhi Winning Trades mein rahegi, Losing Trades mein kabhi nahi jayegi. Live prices may differ slightly from your broker, so always confirm on your own chart before trading. <span id="dataNotice">Your account view is protected by Firestore rules.</span></div>
 <div class="notice"><button class="btn secondary small" id="signOutBtn">Sign Out</button> <span id="roleLabel" class="muted"></span></div>
 </main></div>
-<footer>© Suleman Trade Pro · Version 1.08 · Trade journal with live prices and automatic TP/SL tracking</footer>
+<footer>© Suleman Trade Pro · Version 1.09 · Trade journal with live prices and automatic TP/SL tracking</footer>
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
@@ -3224,6 +3239,42 @@ function mt5OpenTerminal(){
   const st=mt5State();
   window.open(mt5TerminalUrl(st),'_blank','noopener');
 }
+/* MT5 Web isi website ke andar (iframe). Generic MetaTrader Web mein
+   aam tor par sirf MetaQuotes-Demo chalta hai — asal broker account ke
+   liye broker ka apna WebTrader/mobile app chahiye. Iframe block ho
+   jaye (X-Frame-Options/CSP) to nayi tab wala button fallback hai.
+   EA/auto trade is Web mein nahi chalta — computer/VPS MT5 lazmi hai. */
+let mt5WebLoadTimer=null;
+function mt5CloseWebInside(){
+  const wrap=$('mt5WebWrap'),frame=$('mt5WebFrame'),closeBtn=$('mt5WebCloseBtn'),fallback=$('mt5WebFallback');
+  clearTimeout(mt5WebLoadTimer);
+  if(frame)frame.removeAttribute('src');
+  if(wrap)wrap.classList.add('hidden');
+  if(closeBtn)closeBtn.classList.add('hidden');
+  if(fallback)fallback.classList.add('hidden');
+}
+function mt5OpenWebInside(){
+  if(!mt5PaidAccess()){mt5CloseWebInside();renderMt5Panel();return;}
+  mt5SaveForm();
+  const st=mt5State();
+  const wrap=$('mt5WebWrap'),frame=$('mt5WebFrame'),closeBtn=$('mt5WebCloseBtn'),
+    fallback=$('mt5WebFallback'),status=$('mt5WebStatus');
+  if(!wrap||!frame){mt5OpenTerminal();return;}
+  wrap.classList.remove('hidden');
+  if(closeBtn)closeBtn.classList.remove('hidden');
+  if(fallback)fallback.classList.remove('hidden');
+  if(status)status.textContent='MT5 Web khul raha hai… Broker: '+mt5BrokerName(st)
+    +(st.server?' · Server: '+st.server:' · Server nahi likha (MetaQuotes-Demo khulega)')
+    +(st.account?' · Account: '+st.account:'')
+    +' — password sirf MT5 Web ke andar likhein. Generic Web mein aam tor par sirf MetaQuotes-Demo chalta hai; asal broker account ke liye broker ka WebTrader/mobile app istemal karein.';
+  frame.src=mt5TerminalUrl(st);
+  clearTimeout(mt5WebLoadTimer);
+  mt5WebLoadTimer=setTimeout(()=>{
+    if(status&&wrap&&!wrap.classList.contains('hidden'))
+      status.textContent='Agar MT5 Web abhi tak khali/loading par hai to “Nayi Tab Mein Kholein” dabayein — kuch browser/MetaQuotes settings website ke andar khulna rok deti hain. Asal broker account ke liye broker ka apna WebTrader ya mobile MT5 app istemal karein.';
+  },12000);
+  wrap.scrollIntoView({behavior:'smooth',block:'start'});
+}
 function mt5TicketOpen(tk){return tk&&tk.status!=='CLOSED';}
 function mt5OnSignal(t){
   if(!t||!mt5PaidAccess())return;
@@ -3342,7 +3393,7 @@ function renderMt5Panel(){
     +'<button type="button" class="btn secondary small" data-copy-payment style="margin-top:0">Copy number</button>'
     +'<br><span class="muted">'+esc(fmtRs(mt5PriceValue()))+' bhejne ke baad neeche screenshot upload karke "MT5 payment bhej di hai" dabayein — admin approve karega to '+mt5DurationValue()+' din ka MT5 access mil jayega.</span>';
   if(currentUser&&!isAdmin)startMyPaymentRequestsSync();
-  if(!paid){const lt=$('mt5LockText');if(lt)lt.textContent=mt5LockReason();return;}
+  if(!paid){mt5CloseWebInside();const lt=$('mt5LockText');if(lt)lt.textContent=mt5LockReason();return;}
   const addonStatus=$('mt5AddonStatus');
   if(addonStatus)addonStatus.textContent=isAdmin
     ?'Admin access — MT5 panel hamesha khula hai. Member ke liye qeemat: '+fmtRs(mt5PriceValue())+' / '+mt5DurationValue()+' din (Members hisse se badal sakte hain).'
@@ -3412,6 +3463,16 @@ if($('mt5LicenseCopyBtn'))$('mt5LicenseCopyBtn').addEventListener('click',async(
   catch(e){prompt('Ye license code copy kar lein:',code);}
 });
 $('mt5OpenBtn').addEventListener('click',()=>{mt5SaveForm();mt5OpenTerminal();});
+if($('mt5WebInsideBtn'))$('mt5WebInsideBtn').addEventListener('click',mt5OpenWebInside);
+if($('mt5WebCloseBtn'))$('mt5WebCloseBtn').addEventListener('click',()=>{
+  mt5CloseWebInside();
+  const s=$('mt5WebStatus');if(s)s.textContent='MT5 Web band kar diya. Dobara kholna ho to “MT5 Web Yahan Kholein” dabayein.';
+});
+if($('mt5WebFrame'))$('mt5WebFrame').addEventListener('load',()=>{
+  const wrap=$('mt5WebWrap'),s=$('mt5WebStatus');
+  if(s&&wrap&&!wrap.classList.contains('hidden')&&$('mt5WebFrame').getAttribute('src'))
+    s.textContent='MT5 Web load ho gaya — Login/Password/Server wahan likhein. Generic Web mein aam tor par sirf MetaQuotes-Demo chalta hai; asal broker account ke liye broker ka WebTrader/mobile app istemal karein. Auto trade ke liye computer/VPS par MT5 + EA lazmi hai.';
+});
 $('mt5AutoBtn').addEventListener('click',()=>{
   if(!mt5PaidAccess()){renderMt5Panel();return;}
   mt5SaveForm();const st=mt5State();st.autoTicket=!st.autoTicket;
