@@ -640,6 +640,8 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
  <div class="actions"><button type="button" class="btn" id="mt5PaySubmitBtn">MT5 payment bhej di hai</button></div>
  <p class="muted" id="mt5PaySubmitMsg" aria-live="polite" style="margin:8px 0 0"></p>
  <p class="muted" id="mt5PayRequestStatus" style="margin:8px 0 0"></p>
+ <p class="muted" style="margin:8px 0"><strong>⚠ Payment se pehle zaroor parhein:</strong> Auto trade sirf <strong>computer ya VPS par khule MT5</strong> mein chalega. <strong>MetaTrader Web aur mobile par EA nahi chalta</strong> — wahan auto trade nahi lagegi. Computer/VPS par MT5 khula aur Algo Trading ON rehna lazmi hai.</p>
+ <p class="muted" style="margin:8px 0"><strong>MT5 Server ka exact naam:</strong> Demo account par masalan <strong>XtreamMarkets-Demo</strong>, Real account par <strong>XtreamMarkets-Real</strong> ya <strong>XtreamMarkets-Real2</strong>. Sirf <strong>XtreamMarkets</strong> akela likhne se loading par ruk sakta hai. Broker search mein <strong>Xtream</strong> likh kar list se wohi server chunein jo aap ke account wali email mein likha hai.</p>
  <p class="muted" style="margin:8px 0 0">Admin approve karega to MT5 panel, license code aur EA file download khul jayegi. EA file download karke computer/VPS ke MT5 mein <strong>File → Open Data Folder → MQL5 → Experts</strong> mein rakhni hogi (poore steps panel khulne par nazar aayenge).</p>
 </div>
 <div id="mt5Content" class="hidden">
@@ -674,11 +676,12 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
  <div class="mem-form" style="margin-top:12px">
   <div><label>Broker chunein</label><select id="mt5Broker"></select></div>
   <div><label>Doosra broker (agar list mein na ho)</label><input id="mt5CustomBroker" type="text" placeholder="Broker ka naam likhein" autocomplete="off"></div>
-  <div><label>MT5 Server ka exact naam</label><input id="mt5Server" type="text" placeholder="Masalan: Exness-MT5Real" autocomplete="off"></div>
+  <div><label>MT5 Server ka exact naam</label><input id="mt5Server" type="text" placeholder="Masalan: XtreamMarkets-Real / XtreamMarkets-Demo" autocomplete="off"></div>
   <div><label>MT5 Account Number (sirf number, password nahi)</label><input id="mt5Account" type="text" inputmode="numeric" placeholder="Account number" autocomplete="off"></div>
   <div><label>Default Lot Size</label><input id="mt5Lot" type="number" min="0.01" max="100" step="0.01" value="0.01"></div>
  </div>
- <p class="muted" style="margin:8px 0">Server ka exact naam broker ki email/app mein likha hota hai. Kuch brokers Web Terminal support nahi karte — wahan broker ki apni MT5 app use karein, ticket ki details yahan se copy kar lein.</p>
+ <p class="muted" style="margin:8px 0"><strong>Server ka exact naam Demo/Real ke saath likhein.</strong> Xtream Markets ki misal: Demo = <strong>XtreamMarkets-Demo</strong>, Real = <strong>XtreamMarkets-Real</strong> ya <strong>XtreamMarkets-Real2</strong>. Sirf <strong>XtreamMarkets</strong> akela likhne se MetaTrader loading par ruk sakta hai. MT5 mein broker search mein <strong>Xtream</strong> likhein aur list se wohi exact server chunein jo aap ke account wali email mein likha hai. Har broker ka server naam usi ki email/app mein hota hai.</p>
+ <p class="muted" style="margin:8px 0"><strong>⚠ Auto trade sirf computer/VPS ke MT5 par chalega.</strong> MetaTrader <strong>Web aur mobile par EA nahi chalta</strong>, is liye wahan auto trade nahi lagegi. Computer/VPS par MT5 khula aur Algo Trading ON rehna lazmi hai.</p>
  <div class="actions">
   <button type="button" class="btn" id="mt5OpenBtn">🖥 Official MT5 Web Terminal Kholein</button>
   <button type="button" class="btn secondary" id="mt5AutoBtn">Auto Ticket: OFF</button>
@@ -802,7 +805,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
 <div class="notice"><strong>Important:</strong> This website automatically activates Buy Limit / Sell Limit orders when live price reaches the limit entry, and detects TP1, TP2, TP3, TP4 and SL hits from live market prices while the admin or any approved member page is open — jo bhi online hoga, usi ke mobile se TP/SL mark ho jayega. Agar sab offline hon aur us doran TP/SL hit ho jaye, to admin ya koi approved member ke wapas online aate hi website pichli M1 candles check karke woh hit khud mark kar deti hai (hit ka asal time bhi likha hota hai) — koi SL/TP chhupaya nahi jata. Pending limit signals wait for entry (SMC limits expire after 12 hours if entry is not hit). TP1 hit ho jaye to woh trade WINNING trade hai — baad mein SL ya break-even par close ho jaye to bhi Winning Trades mein rahegi, Losing Trades mein kabhi nahi jayegi. Live prices may differ slightly from your broker, so always confirm on your own chart before trading. <span id="dataNotice">Your account view is protected by Firestore rules.</span></div>
 <div class="notice"><button class="btn secondary small" id="signOutBtn">Sign Out</button> <span id="roleLabel" class="muted"></span></div>
 </main></div>
-<footer>© Suleman Trade Pro · Version 1.07 · Trade journal with live prices and automatic TP/SL tracking</footer>
+<footer>© Suleman Trade Pro · Version 1.08 · Trade journal with live prices and automatic TP/SL tracking</footer>
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
