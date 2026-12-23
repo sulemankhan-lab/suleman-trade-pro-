@@ -934,7 +934,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
 <div class="notice"><strong>Important:</strong> This website automatically activates Buy Limit / Sell Limit orders when live price reaches the limit entry, and detects TP1, TP2, TP3, TP4 and SL hits from live market prices while the admin or any approved member page is open — jo bhi online hoga, usi ke mobile se TP/SL mark ho jayega. Agar sab offline hon aur us doran TP/SL hit ho jaye, to admin ya koi approved member ke wapas online aate hi website pichli M1 candles check karke woh hit khud mark kar deti hai (hit ka asal time bhi likha hota hai) — koi SL/TP chhupaya nahi jata. Pending limit signals wait for entry (SMC limits expire after 12 hours if entry is not hit). TP1 hit ho jaye to woh trade WINNING trade hai — baad mein SL ya break-even par close ho jaye to bhi Winning Trades mein rahegi, Losing Trades mein kabhi nahi jayegi. Live prices may differ slightly from your broker, so always confirm on your own chart before trading. <span id="dataNotice">Your account view is protected by Firestore rules.</span></div>
 <div class="notice"><button class="btn secondary small" id="signOutBtn">Sign Out</button> <span id="roleLabel" class="muted"></span></div>
 </main></div>
-<footer>© Suleman Trade Pro · Version 1.11 · Trade journal with live prices and automatic TP/SL tracking</footer>
+<footer>© Suleman Trade Pro · Version 1.12 · Trade journal with live prices and automatic TP/SL tracking</footer>
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
@@ -974,17 +974,37 @@ async function doSignIn(){
     await signInWithEmailAndPassword(auth,$('authEmail').value.trim(),$('authPassword').value);
     saveLoginGuard({fails:0,lockUntil:0});
     msg('Signed in. Checking access...');
-    if(!window.__stpAuthListenerReady){
-      /* Sign-in ho gaya lekin baqi page load nahi hua — ek dafa
-         reload karo, session save hai, dashboard khul jayega. */
-      let reloaded=false;
-      try{reloaded=sessionStorage.getItem('stpLoginReloaded')==='1';
-        sessionStorage.setItem('stpLoginReloaded','1');}catch(e){}
-      if(!reloaded){msg('✅ Signed in. Page dobara khul raha hai…');
-        setTimeout(()=>location.reload(),700);}
-      else msg('✅ Signed in, lekin page poora load nahi hua. Page refresh karein.'
-        +(window.__stpAuthError?' (Error: '+window.__stpAuthError+')':''));
-    }
+    /* Dashboard khulne tak watchdog: agar 6 second mein appShell
+       nazar na aye to khud ek dafa reload (manual refresh nahi).
+       Reload flag waqt ke saath khatam hota hai, purani koshish
+       nayi login ko kabhi nahi rokti. */
+    msg('✅ Signed in. Dashboard khul raha hai…');
+    let waited=0;
+    const watch=setInterval(()=>{
+      waited+=500;
+      const shell=document.getElementById('appShell');
+      if(shell&&!shell.classList.contains('hidden')){
+        clearInterval(watch);
+        try{sessionStorage.removeItem('stpLoginReloadAt');}catch(e){}
+        return;
+      }
+      if(waited>=6000){
+        clearInterval(watch);
+        let last=0;
+        try{last=+sessionStorage.getItem('stpLoginReloadAt')||0;
+          sessionStorage.setItem('stpLoginReloadAt',String(Date.now()));}catch(e){}
+        if(Date.now()-last>120000){
+          msg('✅ Signed in. Dashboard khul raha hai…');
+          location.reload();
+        }else{
+          msg('✅ Signed in. Dashboard khul raha hai, thoda intezar karein…'
+            +(window.__stpAuthError?' (Error: '+window.__stpAuthError+')':''));
+          /* Aakhri koshish: 8 second baad khud dobara reload */
+          setTimeout(()=>{const sh=document.getElementById('appShell');
+            if(sh&&sh.classList.contains('hidden'))location.reload();},8000);
+        }
+      }
+    },500);
   }catch(e){
     const g=loginGuardState();g.fails+=1;
     if(g.fails>=5){g.lockUntil=Date.now()+5*60*1000;g.fails=0;saveLoginGuard(g);refreshLoginLock();}
@@ -2576,6 +2596,7 @@ onAuthStateChanged(auth,async user=>{
       msg('This account is blocked. Please contact the administrator.');return;
     }
     $('authGate').classList.add('hidden');$('appShell').classList.remove('hidden');
+    try{sessionStorage.removeItem('stpLoginReloadAt');sessionStorage.removeItem('stpLoginReloaded');}catch(e){}
     startPresence();
     loadWhatsAppChannel();
     if(isAdmin){
