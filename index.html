@@ -388,6 +388,13 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
 .mem-history{margin-top:8px}
 .mem-history ul{margin:6px 0;padding-left:18px;line-height:1.6}
 .mem-msg{font-weight:700}
+
+/* MT5 panel + auto-trade EA (Version 1.03) */
+.mt5-card{border-color:rgba(240,199,94,.5)}
+.mt5-ticket{border:1px solid rgba(240,199,94,.45);border-radius:14px;padding:12px;margin:10px 0;background:rgba(255,255,255,.03)}
+.mt5-levels{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}
+.mt5-lock{border:1px solid rgba(251,122,134,.55);border-radius:14px;padding:14px;background:rgba(251,122,134,.07)}
+.mt5-note{border:1px solid rgba(240,199,94,.45);border-radius:12px;padding:10px 12px;background:rgba(240,199,94,.07)}
 </style></head>
 <body><div class="candles" aria-hidden="true"><div class="candle-group cg1"><i class="candle up" style="height:55px"></i><i class="candle up" style="height:82px"></i><i class="candle down" style="height:105px"></i><i class="candle up" style="height:70px"></i><i class="candle up" style="height:92px"></i></div><div class="candle-group cg2"><i class="candle up" style="height:75px"></i><i class="candle up" style="height:110px"></i><i class="candle down" style="height:58px"></i><i class="candle up" style="height:88px"></i><i class="candle up" style="height:120px"></i></div><div class="candle-group cg3"><i class="candle up" style="height:62px"></i><i class="candle up" style="height:96px"></i><i class="candle down" style="height:78px"></i></div></div>
 <header><div style="display:flex;align-items:center;gap:12px;min-width:0"><button type="button" class="menu-btn hidden" id="menuBtn" aria-label="Open menu" aria-expanded="false">☰</button><div class="brand"><div class="logo"><span class="logo-s">SK</span><span class="logo-candles" aria-hidden="true"><i></i><i></i><i></i></span></div><div><h1>Suleman <span>Trade&nbsp;Pro</span></h1><small>Plan • Track • Review</small></div></div></div><div style="display:flex;gap:9px;align-items:center"><button type="button" class="install-btn" id="installAppBtn">⬇ Download App</button><div class="status hidden" id="accountStatus" style="display:none"></div></div></header>
@@ -408,6 +415,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
   <button class="tab" data-tab="losses">Losing Trades</button>
   <button class="tab" data-tab="all">All Trades</button>
   <button class="tab" data-tab="news" id="newsTab">📰 News</button>
+  <button class="tab" data-tab="mt5" id="mt5Tab">🖥 MT5 <span class="badge open" style="margin-left:5px">PAID</span></button>
   <a class="tab wa-tab hidden" id="waChannelMenuBtn" href="#" target="_blank" rel="noopener noreferrer">💬 WhatsApp Channel</a>
   <button class="tab hidden" data-tab="guardeer" id="guardeerTab">📈 Strategy Live Signal</button>
   <button class="tab hidden" data-tab="members" id="membersTab">Members <span id="pendingBadge" class="badge open" style="margin-left:5px">0</span></button>
@@ -452,6 +460,10 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
  <div id="liveSignalList"><div class="empty">No live signal right now.</div></div></div>
  <div class="card membership-card hidden" id="membershipCard"><div class="livehead"><h3 style="margin:0;font-size:16px">🎫 Meri Membership</h3><span class="chip" id="membershipBadge">MEMBERSHIP</span></div>
  <div id="membershipCardBody"></div></div>
+ 
+ <div class="card mt5-card" id="mt5DashCard"><div class="livehead"><h3 style="margin:0;font-size:16px">🖥 MT5</h3><span class="chip" id="mt5DashBadge">PAID MEMBERS</span></div>
+ <p class="muted" style="margin:0 0 10px" id="mt5DashText">Paid members ke liye MT5 auto trade — EA signal par aap ke apne MT5 mein khud trade lagayega (Entry, SL, sirf TP1).</p>
+ <div class="actions"><button type="button" class="btn" id="mt5DashBtn">MT5 Panel Kholein</button></div></div>
  <div class="card hidden" id="paymentUploadCard"><div class="livehead"><h3 style="margin:0;font-size:16px" id="paymentUploadTitle">🧾 Payment Screenshot Bhejein</h3><span class="chip">EASYPAISA</span></div>
  <p class="muted" id="paymentUploadIntro" style="margin:0 0 10px">Fees Easypaisa par bhejne ke baad screenshot ki picture yahan upload karein. Admin check karke approve karega to membership chal jayegi — WhatsApp par screenshot bhejne ki zaroorat nahi.</p>
  <div class="mem-form">
@@ -532,7 +544,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
  <div class="smc-result" id="smcResult"><p class="muted" style="margin:0">Press “Generate SMC Signal” for a full all-timeframe analysis (about 2 minutes). <strong>Signals:</strong> 5 pairs mein, Gold focus zyada — Auto mein Gold har minute, baqi pairs har 5 minute baad check honge. Score <strong>8.0/10+</strong> aur kam az kam 3 confluences lazmi, warna <strong>NO TRADE</strong>. Jitne mazboot setup banein utne signal — 10 banein to 10, 15 banein to 15; roz ki 5 wali had khatam. Auto Signals subah <strong>5:00</strong> – raat <strong>11:00</strong> Pakistan time. Hafta/Itwaar sirf BTC/ETH. Ek pair par ek waqt mein ek signal; TP1/SL ke baad usi pair par naya signal aa sakta hai. Wajah mein sirf asal confluence likhi aati hai, masalan Order Block ya Mitigation.</p><button type="button" class="see-more-btn" data-see-more>See more ▾</button><div class="see-more-full hidden"><p class="muted" style="margin:0">Press “Generate SMC Signal” for a full ALL-timeframe SMC analysis (M1, M5, M15, M30, H1, H4, D1 and W1 — structure, order blocks/FVGs, zone taps and liquidity sweeps are checked on every timeframe, not only M15/H1). Manual analysis takes about 2 minutes, step by step, with fresh prices checked again at the end before the signal is given — not only order blocks: liquidity sweep/stop hunt, equal highs/lows, inducement, premium/discount, order block, FVG/IFVG, BPR, QM, breaker &amp; mitigation blocks, rejection block, BOS/CHoCH, M1 MSS with displacement, CISD, SMT, session high/low, kill-zone timing, CRT (Candle Range Theory), ICT concepts (OTE, Judas swing, Silver Bullet, PO3/AMD, NWOG/NDOG, liquidity void), price action (engulfing, pin bar, inside bar, S/R flip, double top/bottom, trendline break) buyers vs sellers pressure (taker volume, order-book bids/asks, long/short ratio where available) and big player / whale volume (unusually large volume candles, taker volume spikes and order-book walls — signal is stronger where big players invest). Every concept found is listed in the signal reason, and the signal clearly shows its <strong>Base</strong> — kis base par di hai: SMC, CRT, ICT, Price Action (e.g. “Base: SMC + CRT” with per-base breakdown). If the setup is weak, it will say NO TRADE instead of forcing a signal. <strong>Generate SMC — All Pairs</strong> weekday 5 pairs check karta hai (Gold pehle), Hafta/Itwaar sirf BTC/ETH; jitne pairs qualify karein sab publish ho sakte hain, ek pair par ek signal. Admin can also turn <strong>Auto Signals ON</strong>: subah 5:00 – raat 11:00 Pakistan time, while the admin page stays open it checks Gold every 60 seconds and the other weekday pairs only every 5 minutes (BTC/ETH every minute on Saturday/Sunday, when Gold is closed); if a Gold setup is near-qualifying (score 6.5+) other pairs wait that cycle so Gold gets priority, but they are not closed and publishes automatically only high-quality setups (score 8.0/10 or more, at least 3 actual confluences, MSS/CHoCH ya displacement confirmation lazmi). Roz ki 5 wali had khatam hai — jitne mazboot setup banein utne signal (10 banein to 10, 15 banein to 15), sirf 100 ki safety had hai. SL ke baad us pair par 30 minute cooldown hota hai, doosre pairs chalte rehte hain. H4 ya D1 direction ke khilaf ho, buyer/seller pressure mazbooti se khilaf ho, ya Fundamental Gold ke khilaf ho to NO TRADE. <strong>Server Auto Signal</strong> (admin control, Off/Test/Live) server par chalta hai — data band ho tab bhi signal ban sakta hai aur mobile ke ooper notification aayegi. Price pehle hi bari move kar chuki ho to chase nahi hoga — NO TRADE, limit retest ka intezaar karein. <strong>Direction safety:</strong> agar price Sell OB (bearish order block) mein ho to BUY nahi diya jata, aur price Buy OB mein ho to SELL nahi diya jata — pehle zone break/MSS confirm hona chahiye, warna NO TRADE. Gold ka generated SL 40–80 pips hota hai; is se bara SL chahiye to NO TRADE. Gold TP1 50 pips hai (pehle 60 tha, TP2 100, TP3 150, TP4 250) taake TP1 qareeb ho — ye TP ki guarantee nahi hai. <strong>Fundamental (news) guard:</strong> bari USD news (CPI, NFP, FOMC, PPI, Retail Sales, GDP, PCE) se 60 minute pehle ya release ke 30 minute baad tak Gold, Silver aur EURUSD par NO TRADE hota hai — news ke baad confirmation par trade hoga, pehle entry nahi. Medium news qareeb ho to score kam ho jata hai. Dollar ki taqat (EURUSD/GBPUSD H4), news forecast aur risk sentiment se Fundamental bias bhi score mein shamil hota hai aur signal par chip mein likha aata hai ke Fundamental haq mein hai, khilaf hai ya neutral. <strong>Weekend guard:</strong> on Saturday &amp; Sunday (Pakistan time) Gold, Silver and EURUSD give NO TRADE because their real market is closed — signals for them resume Monday; BTC and Ethereum keep working on the weekend (generated sirf yehi do). Manual Add Trade admin ki marzi se 5 pairs mein ho sakta hai. If Gold/Silver/Forex data is stale (latest M1 candle over 30 minutes old, e.g. Friday-night close or a holiday), NO TRADE is also given.</p></div></div>
  <div class="smc-result" id="smcAllResult" style="margin-top:11px;display:none"></div>
  <p class="muted" id="autoSignalStatus" style="margin:10px 0 0">Auto Signals are OFF.</p>
- <p class="muted" id="autoSlStatus" style="margin:10px 0 0">Auto SL Improve is ON: while the admin page stays open, every 2–3 minutes each running (OPEN) trade is re-checked. If a better/correct SL place is found (new swing, order block/FVG edge or liquidity sweep extreme), the SL is moved there automatically — only in the favourable direction, never widened, and never too close to the current price. After TP2 the SL locks at least at TP1, after TP3 at least at TP2. Pending limit trades are not touched.</p>
+ <p class="muted" id="autoSlStatus" style="margin:10px 0 0">Auto SL Improve is ON: while the admin page stays open, every 2–3 minutes each running (OPEN) trade is re-checked. If a better/correct SL place is found (new swing, order block/FVG edge or liquidity sweep extreme), the SL is moved there automatically — only in the favourable direction, never widened, and never too close to the current price. After TP2 the SL locks at least at TP1, after TP3 at least at TP2. SL kabhi current price ke qareeb/through nahi rakha jata, agla TP qareeb ho to SL modify rok diya jata hai, aur SL modify hone ke foran baad purani price/candle par trade band nahi hota — band sirf tab hota hai jab modify ke baad fresh price asal mein SL cross kare. Pending limit trades are not touched.</p>
  <p class="muted" style="margin:10px 0 0">Gold/Silver analysis candles are calibrated to the live spot price (proxy structure shifted by the spot offset), so entry, SL and TP are in real spot terms — phir bhi levels apne broker chart par confirm karein. Publish ke lamhe fresh live price dobara li jati hai aur Market entry usi live price par set hoti hai (SL/TP distances waisi hi shift ho jati hain; Limit entry zone level par fixed rehti hai). Analysis ke baad price bohat move ho chuki ho (Gold 100 pips se zyada) to publish rok kar dobara analyse karne ko kaha jata hai. Agar entry live price se door ho ya TP/SL pehle hi cross ho chuka ho to signal rok diya jata hai (NO TRADE — price mismatch). This is analysis, not a guarantee — trading carries risk.</p></div>
  <div id="adminRegistrationAlert" class="card hidden" style="margin-bottom:14px;border-color:rgba(240,199,94,.45);background:linear-gradient(150deg,rgba(74,58,24,.55),rgba(18,27,44,.96))"><div class="sectionhead"><div><h3>New Registration Alerts</h3><p class="muted">New accounts waiting for your approval.</p></div><span id="pendingCount" class="badge open">0 pending</span></div><p id="pendingSummary" class="muted">No pending registrations.</p><button class="btn" id="reviewRegistrationsBtn" type="button">Review New Users</button><button class="btn secondary" id="refreshRegistrationsBtn" type="button">Refresh</button></div>
  <div class="stats">
@@ -603,6 +615,56 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
 </div></section>
 
 <section id="members" class="panel hidden"><div class="card"><div class="sectionhead"><h3>Member management</h3><span class="chip">ADMIN ONLY</span></div><p class="muted">New registrations appear here as PENDING. Approve members to show complete trade details. Blocked members cannot access trade data. Har member ki membership (plan, payment aur expiry) neeche usi ke card mein set hoti hai — <strong>Free Trial admin ki setting ke mutabiq (neeche Free Trial control se ON/OFF aur din tay karein), <span id="membershipPricesIntro">Monthly aur 3 Months ki qeemat neeche Qeemat control se tay karein</span></strong>. Expiry guzar jaye to us member ko full signals band ho jate hain (sirf public stats dikhte hain) aur notifications bhi nahi jati. Jin purane members ki expiry abhi set nahi, un ki access chalti rahegi — un par &quot;Expiry set nahi&quot; badge aayega, aap wahan se expiry set kar dein. Membership/payment fields sirf admin badal sakta hai; is ki asal hifazat ke liye Settings &gt; Security mein di gayi nayi Firestore Rules Firebase Console mein dobara Publish karna zaroori hai.</p><p class="muted">🟢 Online / last online aur signal-news "dekha" ki maloomat sirf admin ko nazar aati hai. Agar online/seen update na ho to Firebase Firestore Rules mein ijazat chahiye: member apni profile (users) mein online/lastOnlineAt update kar sake, aur approved member trades/newsAnalysis mein sirf seenBy/seenNames field update kar sake.</p><p class="muted">⚠ TP/SL marking ab admin ya kisi bhi online approved member ke mobile se ho sakti hai — jo online hoga, usi ke page se SL/TP/limit activation mark ho jayega. Is ke liye Firestore Rules mein approved members ko trades ke sirf result fields update karne ki ijazat chahiye, masalan: <code>allow update: if isApprovedMember() &amp;&amp; request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','outcome','tpHits','hitAtMs','slHitAtMs','tpHitAtMs','closedPrice','sl','breakEven','slAutoImproved','activatedAt','activatedAtMs','expiresAtMs','cancelledAt','notes','seenBy','seenNames']);</code> Agar ye rule na ho to member ke mobile se marking khamoshi se ruk jayegi (member ko error nahi aayega) aur marking sirf admin ke online hone par hogi.</p><button class="btn secondary small" id="refreshMembersBtn" type="button">Refresh registrations</button><div class="mem-box" id="freeTrialControl"><strong>🎁 Free Trial control</strong><div class="muted" id="trialControlState">Free Trial setting load ho rahi hai…</div><div class="actions"><button class="btn small" type="button" id="trialOnBtn">Free Trial ON</button><button class="btn secondary small" type="button" id="trialOffBtn">Free Trial OFF (rokein)</button></div><div class="mem-form"><div><label>Trial kitne din ka ho (1 se 90 din)</label><input id="trialDaysInput" type="number" min="1" max="90" step="1" value="7"></div></div><div class="actions"><button class="btn small" type="button" id="trialSaveBtn">Trial din save karein</button></div><p class="muted" id="trialControlMsg" aria-live="polite" style="margin:6px 0 0"></p><p class="muted" style="margin:6px 0 0">OFF karne se naya free trial nahi milega aur member ko trial ki peshkash nazar nahi aayegi. Jin ka trial pehle se chal raha hai, un ka trial band nahi hoga. Kisi ek member ka trial rokna ho to us ke card mein &quot;Trial rokein&quot; button hai.</p></div><div class="mem-box" id="membershipPriceControl"><strong>💰 Membership qeemat control</strong><div class="muted" id="priceControlState">Qeemat setting load ho rahi hai…</div><div class="mem-form"><div><label>Monthly qeemat (Rs)</label><input id="monthlyPriceInput" type="number" min="0" max="1000000" step="1"></div><div><label>3 Months qeemat (Rs)</label><input id="quarterlyPriceInput" type="number" min="0" max="1000000" step="1"></div></div><div class="actions"><button class="btn small" type="button" id="priceSaveBtn">Qeemat save karein</button></div><p class="muted" id="priceControlMsg" aria-live="polite" style="margin:6px 0 0"></p><p class="muted" style="margin:6px 0 0">Qeemat badalne se chal rahi memberships par asar nahi hoga — nayi qeemat nayi payment aur renewal par lagegi. Purani payment history bhi nahi badlegi.</p></div><div id="membershipSummary"></div><h3 style="margin:16px 0 8px">🧾 Payment Requests (sirf pending)</h3><div id="paymentRequestsList"><div class="empty">Payment requests load ho rahi hain…</div></div><div id="membersList"></div></div></section>
+
+
+<section id="mt5" class="panel hidden"><div class="card mt5-card">
+<div class="sectionhead"><h3>🖥 MT5 Panel</h3><span class="chip">PAID MEMBERS ONLY</span></div>
+<div id="mt5Lock" class="mt5-lock hidden">
+ <strong>🔒 MT5 sirf paid members ke liye hai</strong>
+ <p class="muted" id="mt5LockText" style="margin:8px 0">Monthly ya 3 Months paid membership active ho to MT5 panel khulega. Free Trial par MT5 locked rahega.</p>
+ <div class="actions"><button type="button" class="btn" id="mt5PayBtn">Membership Payment Karein</button></div>
+</div>
+<div id="mt5Content" class="hidden">
+ <div class="mt5-note"><strong>🤖 Auto Trade (EA):</strong> Signal aane par <strong>Expert Advisor (EA)</strong> aap ke <strong>apne MT5</strong> mein khud trade lagayega — Entry, SL aur sirf <strong>TP1</strong>. Ek waqt mein sirf <strong>1 trade</strong>; doosri sirf bohat mazboot signal (score 9.5/10) par. TP aap MT5 mein khud TP3/TP4 tak modify kar sakte hain, EA TP ko nahi chhedega. SL modify / break-even EA khud follow karega. <strong>MT5 password yahan kabhi na likhein</strong> — password sirf aap ke MT5 mein rehta hai, is website par password ka koi box nahi hai.</div>
+ <div class="mem-box" style="margin-top:12px"><strong>🔑 Mera MT5 License Code</strong>
+  <p class="muted" style="margin:8px 0">Ye code EA ki settings mein dalna hai. Code kisi ko na dein — jis ke paas code hoga, us ka EA aap ki membership par chalega. Membership renew ho to yahan <strong>Code Refresh</strong> dabayein, expiry khud barh jayegi.</p>
+  <div class="actions" style="align-items:center"><code id="mt5LicenseCode" style="font-size:15px;font-weight:700;letter-spacing:1px">— abhi code nahi bana —</code></div>
+  <div class="actions">
+   <button type="button" class="btn small" id="mt5LicenseBtn">License Code Banayein / Refresh Karein</button>
+   <button type="button" class="btn secondary small" id="mt5LicenseCopyBtn">📋 Code Copy Karein</button>
+   <a class="btn secondary small" id="mt5EaDownload" href="SulemanTradeProAutoTrade.mq5" download>⬇ EA File Download Karein (.mq5)</a>
+  </div>
+  <p class="muted" id="mt5LicenseMsg" aria-live="polite" style="margin:8px 0 0"></p>
+  <strong style="display:block;margin-top:12px">EA lagane ke steps (computer / VPS par MT5):</strong>
+  <ol class="muted" style="margin:8px 0;padding-left:20px;line-height:1.7">
+   <li>Upar se <strong>EA file (.mq5) download</strong> karein.</li>
+   <li>MT5 kholein → <strong>File → Open Data Folder → MQL5 → Experts</strong> — file wahan paste karein.</li>
+   <li>MT5 band karke dobara kholein (ya Navigator mein right-click → Refresh). EA <strong>Navigator → Expert Advisors</strong> mein nazar aayega.</li>
+   <li><strong>Tools → Options → Expert Advisors</strong> mein <strong>“Allow WebRequest for listed URL”</strong> ON karein aur ye URL add karein: <code>https://firestore.googleapis.com</code></li>
+   <li>Upar wala <strong>Algo Trading</strong> button ON karein.</li>
+   <li>Gold (XAUUSD) chart par EA drag karein → settings mein apna <strong>License Code</strong>, <strong>Lot Size</strong> aur broker ke symbol naam (masalan XAUUSD, kuch brokers par GOLD ya XAUUSDm) likh kar OK karein.</li>
+   <li><strong>Pehle DEMO account par test karein.</strong> MT5 computer/VPS par <strong>khula rehna chahiye</strong> — MT5 band ho to auto trade nahi lagegi.</li>
+  </ol>
+  <p class="muted" style="margin:6px 0 0">⚠ Auto trade mein bhi loss ho sakta hai, koi signal 100% confirm nahi hota. Lot size apne risk ke mutabiq rakhein.</p>
+ </div>
+ <div class="mem-form" style="margin-top:12px">
+  <div><label>Broker chunein</label><select id="mt5Broker"></select></div>
+  <div><label>Doosra broker (agar list mein na ho)</label><input id="mt5CustomBroker" type="text" placeholder="Broker ka naam likhein" autocomplete="off"></div>
+  <div><label>MT5 Server ka exact naam</label><input id="mt5Server" type="text" placeholder="Masalan: Exness-MT5Real" autocomplete="off"></div>
+  <div><label>MT5 Account Number (sirf number, password nahi)</label><input id="mt5Account" type="text" inputmode="numeric" placeholder="Account number" autocomplete="off"></div>
+  <div><label>Default Lot Size</label><input id="mt5Lot" type="number" min="0.01" max="100" step="0.01" value="0.01"></div>
+ </div>
+ <p class="muted" style="margin:8px 0">Server ka exact naam broker ki email/app mein likha hota hai. Kuch brokers Web Terminal support nahi karte — wahan broker ki apni MT5 app use karein, ticket ki details yahan se copy kar lein.</p>
+ <div class="actions">
+  <button type="button" class="btn" id="mt5OpenBtn">🖥 Official MT5 Web Terminal Kholein</button>
+  <button type="button" class="btn secondary" id="mt5AutoBtn">Auto Ticket: OFF</button>
+ </div>
+ <p class="muted" id="mt5Status" aria-live="polite" style="margin:10px 0 0"></p>
+ <h3 style="margin:16px 0 4px">🎫 Mere MT5 Tickets</h3>
+ <p class="muted" style="margin:0 0 6px">Rule: ek waqt mein sirf <strong>1 open ticket</strong>. Doosra ticket sirf bohat mazboot signal (score 9.5/10) par bane ga — koi signal 100% confirm nahi hota. Ticket mein pehle sirf <strong>TP1</strong> hoga; aap TP ko TP2, TP3 ya TP4 tak modify kar sakte hain. SL app wali trade ke SL modify ke saath yahan bhi badal jayega.</p>
+ <div id="mt5Tickets"><div class="empty">Abhi koi ticket nahi. Auto Ticket ON karein, agla signal aate hi ticket yahan ban jayega.</div></div>
+</div>
+</div></section>
 
 <section id="news" class="panel hidden"><div class="card">
   <div class="sectionhead"><div><h3>📰 News — Economic Calendar</h3><p class="muted">News kis date ko aur kis exact time par hai — pehle 🇵🇰 Pakistan ka date/time, phir 🇺🇸 New York ka. Kis pair par asar hoga ye bhi likha hai. High aur Medium impact news (USD, EUR, GBP). Admin news se pehle (1-2 din ya 1 ghanta pehle) Gold/BTC ki BUY ya SELL side prediction bana sakta hai; members ko woh sirf admin ke Publish karne ke baad nazar aati hai. Admin apni news khud bhi upload kar sakta hai (neeche "Apni News Upload Karein") — apna data/analysis likh kar Gold BUY ya SELL ki apni call members ko de sakta hai.</p></div><span class="chip">NEWS</span></div>
@@ -716,7 +778,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
 <div class="notice"><strong>Important:</strong> This website automatically activates Buy Limit / Sell Limit orders when live price reaches the limit entry, and detects TP1, TP2, TP3, TP4 and SL hits from live market prices while the admin or any approved member page is open — jo bhi online hoga, usi ke mobile se TP/SL mark ho jayega. Agar sab offline hon aur us doran TP/SL hit ho jaye, to admin ya koi approved member ke wapas online aate hi website pichli M1 candles check karke woh hit khud mark kar deti hai (hit ka asal time bhi likha hota hai) — koi SL/TP chhupaya nahi jata. Pending limit signals wait for entry (SMC limits expire after 12 hours if entry is not hit). TP1 hit ho jaye to woh trade WINNING trade hai — baad mein SL ya break-even par close ho jaye to bhi Winning Trades mein rahegi, Losing Trades mein kabhi nahi jayegi. Live prices may differ slightly from your broker, so always confirm on your own chart before trading. <span id="dataNotice">Your account view is protected by Firestore rules.</span></div>
 <div class="notice"><button class="btn secondary small" id="signOutBtn">Sign Out</button> <span id="roleLabel" class="muted"></span></div>
 </main></div>
-<footer>© Suleman Trade Pro · Version 1.0 · Trade journal with live prices and automatic TP/SL tracking</footer>
+<footer>© Suleman Trade Pro · Version 1.03 · Trade journal with live prices and automatic TP/SL tracking</footer>
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
@@ -1300,6 +1362,7 @@ function switchTab(tab){
   document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
   closeDrawer();
   if(tab==='guardeer'&&typeof scanGuardeer==='function')scanGuardeer();
+  if(tab==='mt5'&&typeof renderMt5Panel==='function')renderMt5Panel();
 }
 function openDrawer(){
   $('sideDrawer').classList.add('open');$('drawerOverlay').classList.add('open');
@@ -1377,7 +1440,7 @@ function firestoreRulesText(){
 "service cloud.firestore {",
 "  match /databases/{database}/documents {",
 "    function isSignedIn() { return request.auth != null; }",
-"    function isAdmin() { return isSignedIn() && request.auth.uid == '" + ADMIN_UID + "'; }",
+"    function isAdmin() { return isSignedIn() && request.auth.uid == '\" + ADMIN_UID + \"'; }",
 "    function myData() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }",
 "    function isApproved() {",
 "      // Approved + blocked nahi + membership expiry guzri nahi honi chahiye.",
@@ -1469,8 +1532,8 @@ function firestoreRulesText(){
 "      allow write: if isAdmin();",
 "    }",
 "",
-"    // Strategy Live Signal scan (server heartbeat): sirf admin parh/likh sakta",
-"    // hai - members ko ye signal publish hone se pehle nazar nahi aana chahiye.",
+"    // Guardeer Indicator scan (server heartbeat): sirf admin parh/likh sakta",
+"    // hai — members ko ye signal publish hone se pehle nazar nahi aana chahiye.",
 "    match /adminOnly/{id} {",
 "      allow read, write: if isAdmin();",
 "    }",
@@ -1479,6 +1542,46 @@ function firestoreRulesText(){
 "    match /publicStats/{id} {",
 "      allow read: if true;",
 "      allow write: if isAdmin();",
+"    }",
+"",
+"    function isPaidMember() {",
+"      // MT5 auto-trade sirf paid (Monthly/3 Months) active members ke liye.",
+"      return isSignedIn()",
+"        && exists(/databases/$(database)/documents/users/$(request.auth.uid))",
+"        && myData().approved == true && myData().blocked != true",
+"        && (myData().get('membershipPlan','') == 'monthly'",
+"            || myData().get('membershipPlan','') == 'quarterly')",
+"        && myData().get('membershipExpiresAtMs',0) > request.time.toMillis();",
+"    }",
+"",
+"    // MT5 auto-trade signal feed: EA (member ke apne MT5 mein) bina login",
+"    // ke sirf 'current' doc parhta hai, is liye get khula hai lekin list",
+"    // band hai. Is doc mein sirf trade levels hote hain. Likhna sirf admin",
+"    // (app) ya server (Admin SDK, rules bypass) kar sakta hai.",
+"    match /mt5Feed/{id} {",
+"      allow get: if id == 'current';",
+"      allow list: if false;",
+"      allow write: if isAdmin();",
+"    }",
+"",
+"    // MT5 license codes: code khud hi secret hai (lamba random code), EA",
+"    // usi code se doc parh kar expiry check karta hai — list band hai taake",
+"    // codes ginay na ja saken. Member sirf apna code bana/refresh kar",
+"    // sakta hai aur expiry apni paid membership se aage nahi barha sakta.",
+"    match /mt5Licenses/{code} {",
+"      allow get: if true;",
+"      allow list: if false;",
+"      allow create, update: if isAdmin() || (isPaidMember()",
+"        && request.resource.data.uid == request.auth.uid",
+"        && request.resource.data.active == true",
+"        && (request.resource.data.plan == 'monthly'",
+"            || request.resource.data.plan == 'quarterly')",
+"        && request.resource.data.expiryMs is number",
+"        && request.resource.data.expiryMs <= myData().membershipExpiresAtMs",
+"        && request.resource.data.keys().hasOnly(",
+"             ['uid','plan','expiryMs','active','createdAtMs','updatedAtMs']));",
+"      allow delete: if isAdmin()",
+"        || (isSignedIn() && resource.data.uid == request.auth.uid);",
 "    }",
 "",
 "    // Baqi sab band.",
@@ -1673,6 +1776,7 @@ async function publishPublicStats(){
   await setDoc(doc(db,'publicStats','summary'),{total:s.total,wins:s.wins,losses:s.losses,winRate:s.winRate,updatedAt:serverTimestamp()});
 }
 function render(){
+  if(typeof renderMt5Panel==='function')renderMt5Panel();
   const s=calcStats(trades), open=trades.filter(t=>t.status==='OPEN');
   $('total').textContent=s.total; $('winCount').textContent=s.wins; $('lossCount').textContent=s.losses;
   $('winRate').textContent=s.total ? s.winRate+'%' : '—';
@@ -1701,6 +1805,7 @@ function render(){
     ? liveOpen.slice().reverse().map(tradeMarkup).join('')
     : '<div class="empty">No live signal right now.</div>';
   renderMembershipCard();
+  if(typeof renderMt5Panel==='function')renderMt5Panel();
   updateMenuAccount();
   listInto('recent',trades.slice(-5));
   listInto('winsList',trades.filter(isWinTrade));
@@ -1841,6 +1946,8 @@ function startTradeListener(){
     if(tradeListenerInitial){
       docs.forEach(t=>{knownTradeIds.add(t.id);knownTradeStatus.set(t.id,t.status);});
       tradeListenerInitial=false;
+      if(typeof mt5SyncTickets==='function')mt5SyncTickets(docs);
+      if(typeof mt5SyncFeed==='function')mt5SyncFeed(docs);
       return;
     }
     let changed=false;
@@ -1849,6 +1956,7 @@ function startTradeListener(){
       if(change.type==='added'&&!knownTradeIds.has(change.doc.id)){
         knownTradeIds.add(change.doc.id);
         notifyNewTrade(docData);
+        if(typeof mt5OnSignal==='function')mt5OnSignal(docData);
         changed=true;
       }
       if(change.type==='modified'&&knownTradeStatus.get(change.doc.id)==='PENDING'&&docData.status==='OPEN'&&!isAdmin){
@@ -1860,6 +1968,8 @@ function startTradeListener(){
       knownTradeStatus.set(change.doc.id,docData.status);
       if(change.type!=='added')changed=true;
     }
+    if(typeof mt5SyncTickets==='function')mt5SyncTickets(docs);
+    if(typeof mt5SyncFeed==='function')mt5SyncFeed(docs);
     if(changed){trades=docs;render();}
   },err=>console.warn('Trade listener failed',err));
 }
@@ -2742,6 +2852,264 @@ document.addEventListener('click',async e=>{
   }catch(err){alert('Trade update failed: '+err.message);}
 });
 
+
+/* ---------- MT5 panel + auto-trade EA (Version 1.03) ----------
+   Paid members only (Monthly/3 Months active; Free Trial aur legacy
+   expiry-set-nahi members locked). Yahan MT5 password kabhi nahi liya
+   jata — sirf broker/server/account number, woh bhi sirf is device ke
+   localStorage mein. Official MT5 Web Terminal:
+   https://trade.mql5.com/trade?version=5&servers=<server>&trade_server=<server>&login=<account>
+   (servers/trade_server/login parameters MQL5 web-terminal widget ke
+   documented parameters hain; kuch brokers web terminal support nahi
+   karte). AUTO TRADE: member apne MT5 (desktop/VPS) mein
+   SulemanTradeProAutoTrade.mq5 EA lagata hai; EA license code se
+   mt5Licenses/{code} parh kar paid expiry check karta hai aur
+   mt5Feed/current se signal le kar member ke apne account mein market
+   order lagata hai (TP sirf TP1, member TP modify kar sakta hai, EA TP
+   nahi chhedta; SL modify/break-even aur close feed se follow hota
+   hai). MT5 password kabhi website/EA mein nahi aata. Feed admin page
+   khula ho to yahan se, warna GitHub server (push-notify) se update
+   hoti hai. Ticket rule: 1 open ticket; doosra
+   sirf score >= 9.5 (bohat mazboot) par — 100% confirm koi nahi hota.
+   Ticket mein sirf TP1 default; member TP2/TP3/TP4 modify kar sakta hai.
+   SL app trade ke SL (modify/break-even/auto-improve) ko follow karta hai. */
+const MT5_BROKERS=['Exness','XM','FBS','Octa','IC Markets','Pepperstone','FP Markets','RoboForex','FXTM','HFM (HotForex)','AvaTrade','IG','OANDA','FXPro','ThinkMarkets','Tickmill','Vantage','Axi','BlackBull Markets','Deriv','Weltrade','JustMarkets','Headway','InstaForex','LiteFinance','NordFX','AMarkets','GTCFX','VT Markets','PU Prime','Doosra broker (neeche naam likhein)'];
+let mt5FormUid='';
+function mt5PaidAccess(){
+  if(isAdmin)return true;
+  if(!currentUser||!isApproved)return false;
+  const info=membershipInfo(currentMembership);
+  return info.expiryMs>Date.now()&&(info.planKey==='monthly'||info.planKey==='quarterly');
+}
+function mt5LockReason(){
+  if(!currentUser)return 'Pehle login karein.';
+  if(membershipExpired)return 'Aap ki membership expire ho chuki hai — renew karein, phir MT5 khulega.';
+  const info=membershipInfo(currentMembership);
+  if(info.planKey==='trial'&&info.expiryMs>Date.now())return 'Aap abhi Free Trial par hain — MT5 sirf paid (Monthly / 3 Months) members ke liye hai. Payment karke paid membership lein to MT5 khul jayega.';
+  if(!info.expiryMs)return 'Aap ki paid membership expiry abhi set nahi hai — MT5 ke liye Monthly ya 3 Months paid membership active hona zaroori hai. Payment screenshot bhejein, admin approve kare to MT5 khul jayega.';
+  return 'MT5 sirf paid (Monthly / 3 Months) members ke liye hai. Payment karke membership active karein.';
+}
+function mt5Key(){return 'stp_mt5_v1_'+(currentUser?currentUser.uid:'guest');}
+function mt5State(){
+  const def={broker:'Exness',customBroker:'',server:'',account:'',lot:0.01,autoTicket:false,tickets:[],lastNote:'',licenseCode:''};
+  try{const raw=localStorage.getItem(mt5Key());if(raw){const o=JSON.parse(raw);if(o&&typeof o==='object')return {...def,...o,tickets:Array.isArray(o.tickets)?o.tickets:[]};}}catch(e){}
+  return def;
+}
+function mt5Save(st){try{localStorage.setItem(mt5Key(),JSON.stringify(st));}catch(e){}}
+function mt5BrokerName(st){return (st.customBroker&&st.customBroker.trim())?st.customBroker.trim():st.broker;}
+function mt5TerminalUrl(st){
+  let url='https://trade.mql5.com/trade?version=5';
+  const server=(st.server||'').trim(), account=(st.account||'').trim();
+  if(server)url+='&servers='+encodeURIComponent(server)+'&trade_server='+encodeURIComponent(server);
+  if(account)url+='&login='+encodeURIComponent(account);
+  return url;
+}
+function mt5OpenTerminal(){
+  if(!mt5PaidAccess()){renderMt5Panel();return;}
+  const st=mt5State();
+  window.open(mt5TerminalUrl(st),'_blank','noopener');
+}
+function mt5TicketOpen(tk){return tk&&tk.status!=='CLOSED';}
+function mt5OnSignal(t){
+  if(!t||!mt5PaidAccess())return;
+  const st=mt5State();
+  if(!st.autoTicket)return;
+  if(t.status!=='OPEN'&&t.status!=='PENDING')return;
+  if(st.tickets.some(tk=>tk.tradeId===t.id))return;
+  const open=st.tickets.filter(mt5TicketOpen);
+  const score=Number(t.score);
+  if(open.length>=2){st.lastNote='Naya signal aaya lekin 2 ticket pehle se open hain — naya ticket nahi bana.';mt5Save(st);renderMt5Panel();return;}
+  if(open.length===1&&!(score>=9.5)){st.lastNote='Naya signal aaya lekin 1 ticket pehle se open hai — doosra ticket sirf bohat mazboot signal (score 9.5/10) par banta hai, is liye naya ticket nahi bana.';mt5Save(st);renderMt5Panel();return;}
+  st.tickets.unshift({tradeId:t.id,market:t.market,direction:t.direction,orderType:t.orderType||'Market',
+    entry:Number(t.entry),sl:Number(t.sl),tp1:t.tp1??null,tp2:t.tp2??null,tp3:t.tp3??null,tp4:t.tp4??null,
+    tpChoice:1,lot:Number(st.lot)||0.01,score:Number.isFinite(score)?score:null,
+    status:'PREPARED',createdAtMs:Date.now(),note:open.length===1?'Doosra ticket — bohat mazboot signal (score 9.5/10). 100% confirm phir bhi nahi hota.':''});
+  st.lastNote='Naya signal: '+t.market+' '+t.direction+' — EA laga ho aur MT5 khula ho to trade khud lag jayegi (Entry, SL, sirf TP1). Ticket bhi tayyar hai.';
+  mt5Save(st);renderMt5Panel();
+}
+function mt5SyncTickets(docs){
+  if(!currentUser||!Array.isArray(docs))return;
+  const st=mt5State();let changed=false;
+  for(const tk of st.tickets){
+    const t=docs.find(x=>x.id===tk.tradeId);if(!t)continue;
+    if(Number(t.sl)!==Number(tk.sl)){tk.sl=Number(t.sl);changed=true;}
+    for(const k of ['tp1','tp2','tp3','tp4'])if((t[k]??null)!==(tk[k]??null)){tk[k]=t[k]??null;changed=true;}
+    if(t.status==='WIN'||t.status==='LOSS'||t.status==='CANCELLED'){
+      if(tk.status!=='CLOSED'){tk.status='CLOSED';tk.closedNote='App trade band ho gayi ('+t.status+') — MT5 mein bhi apni trade check kar lein.';changed=true;}
+    }else if(t.status==='OPEN'&&tk.status==='PREPARED'){/* prepared hi rahega jab tak member khud band na kare */}
+  }
+  if(changed){mt5Save(st);renderMt5Panel();}
+}
+function mt5LivePrice(market){
+  try{const st=(typeof liveState!=='undefined')?liveState[market]:null;return st&&Number.isFinite(st.price)?st.price:null;}catch(e){return null;}
+}
+
+/* ----- MT5 license code + signal feed (EA ke liye) ----- */
+function mt5LicenseExpiry(){
+  if(isAdmin)return Date.now()+365*24*60*60*1000;
+  const info=membershipInfo(currentMembership);
+  return info.expiryMs||0;
+}
+async function mt5MakeLicense(){
+  const msg=$('mt5LicenseMsg');
+  if(!mt5PaidAccess()){renderMt5Panel();return;}
+  const st=mt5State();
+  let code=(st.licenseCode||'').trim();
+  if(!code){
+    const chars='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let rand='';
+    const buf=new Uint32Array(20);crypto.getRandomValues(buf);
+    for(let i=0;i<20;i++)rand+=chars[buf[i]%chars.length];
+    code='STP-'+rand;
+  }
+  const info=membershipInfo(currentMembership);
+  const plan=isAdmin?'admin':info.planKey;
+  try{
+    const licDoc={uid:currentUser.uid,plan:plan,expiryMs:mt5LicenseExpiry(),active:true,updatedAtMs:Date.now()};
+    if(!st.licenseCode)licDoc.createdAtMs=Date.now();
+    await setDoc(doc(db,'mt5Licenses',code),licDoc,{merge:true});
+    st.licenseCode=code;mt5Save(st);
+    if(msg){msg.textContent='✅ License code tayyar hai — yehi code EA ki settings mein dalna hai. Expiry: '+new Date(mt5LicenseExpiry()).toLocaleDateString('en-GB')+' tak.';msg.style.color='#79e0bd';}
+  }catch(e){
+    if(msg){msg.textContent='Code nahi bana: '+e.message+' — agar permission error hai to admin ko nayi Firestore Rules Publish karni hongi (Settings > Security).';msg.style.color='#ffb0b5';}
+  }
+  renderMt5Panel();
+}
+/* Feed format (EA isi ko parhta hai), har line:
+   tradeId|pair|direction|entry|sl|tp1|tp2|tp3|tp4|score|status|createdAtMs|updatedAtMs
+   Sirf admin page se likhi jati hai; server (GitHub) bhi yahi doc
+   update karta hai taake admin offline ho tab bhi EA ko signal mile. */
+let mt5FeedTimer=null,mt5FeedLast='';
+function mt5FeedData(docs){
+  const now=Date.now();
+  const rows=(docs||[]).filter(t=>t&&t.id&&t.market&&t.direction
+      &&Number.isFinite(Number(t.entry))&&Number.isFinite(Number(t.sl)))
+    .filter(t=>t.status==='OPEN'||t.status==='PENDING'
+      ||now-(Number(t.hitAtMs)||Number(t.createdAtMs)||0)<48*60*60*1000)
+    .sort((a,b)=>(Number(b.createdAtMs)||0)-(Number(a.createdAtMs)||0))
+    .slice(0,20);
+  return rows.map(t=>[t.id,t.market,t.direction,Number(t.entry),Number(t.sl),
+    t.tp1??'',t.tp2??'',t.tp3??'',t.tp4??'',
+    (t.score!=null&&Number.isFinite(Number(t.score)))?Number(t.score):'',
+    t.status||'OPEN',Number(t.createdAtMs)||now,
+    Math.max(Number(t.createdAtMs)||0,Number(t.slImprovedAtMs)||0,Number(t.hitAtMs)||0)||now
+  ].join('|')).join('\n');
+}
+function mt5SyncFeed(docs){
+  if(!isAdmin||!currentUser)return;
+  const data=mt5FeedData(docs);
+  if(data===mt5FeedLast)return;
+  clearTimeout(mt5FeedTimer);
+  mt5FeedTimer=setTimeout(async()=>{
+    try{
+      await setDoc(doc(db,'mt5Feed','current'),{data:data,updatedAtMs:Date.now()});
+      mt5FeedLast=data;
+    }catch(e){console.warn('MT5 feed update nahi hui',e);}
+  },1500);
+}
+function renderMt5Panel(){
+  const lock=$('mt5Lock'),content=$('mt5Content');if(!lock||!content)return;
+  const paid=mt5PaidAccess();
+  const dashBadge=$('mt5DashBadge'),dashText=$('mt5DashText');
+  if(dashBadge)dashBadge.textContent=isAdmin?'ADMIN':paid?'PAID · KHULA HAI':'PAID MEMBERS';
+  if(dashText)dashText.textContent=paid
+    ?'MT5 auto trade khula hai — license code bana kar EA apne MT5 mein lagayein, signal par trade khud lagegi (Entry, SL, sirf TP1).'
+    :'Paid members ke liye MT5 panel — Monthly ya 3 Months membership active ho to khulega. Free Trial par locked rahega.';
+  lock.classList.toggle('hidden',paid);
+  content.classList.toggle('hidden',!paid);
+  if(!paid){const lt=$('mt5LockText');if(lt)lt.textContent=mt5LockReason();return;}
+  const st=mt5State();
+  const sel=$('mt5Broker');
+  if(sel&&!sel.options.length)sel.innerHTML=MT5_BROKERS.map(b=>'<option value="'+esc(b)+'">'+esc(b)+'</option>').join('');
+  const uid=currentUser?currentUser.uid:'';
+  if(mt5FormUid!==uid){
+    mt5FormUid=uid;
+    if(sel)sel.value=MT5_BROKERS.includes(st.broker)?st.broker:'Exness';
+    $('mt5CustomBroker').value=st.customBroker||'';
+    $('mt5Server').value=st.server||'';
+    $('mt5Account').value=st.account||'';
+    $('mt5Lot').value=Number(st.lot)||0.01;
+  }
+  const licEl=$('mt5LicenseCode');
+  if(licEl)licEl.textContent=st.licenseCode?st.licenseCode:'— abhi code nahi bana —';
+  const autoBtn=$('mt5AutoBtn');
+  if(autoBtn)autoBtn.textContent='Auto Ticket: '+(st.autoTicket?'ON ✓':'OFF');
+  const status=$('mt5Status');
+  if(status)status.textContent=st.lastNote||(st.autoTicket?'Auto Ticket ON hai — agla signal aate hi ticket ban jayega (1 open ticket ka rule lagega).':'Auto Ticket OFF hai — ON karein to har naye signal par ticket tayyar hoga.');
+  const host=$('mt5Tickets');if(!host)return;
+  if(!st.tickets.length){host.innerHTML='<div class="empty">Abhi koi ticket nahi. Auto Ticket ON karein, agla signal aate hi ticket yahan ban jayega.</div>';return;}
+  host.innerHTML=st.tickets.map((tk,i)=>{
+    const tpVal=tk['tp'+tk.tpChoice];
+    const live=mt5LivePrice(tk.market);
+    const closed=tk.status==='CLOSED';
+    return '<div class="mt5-ticket" style="'+(closed?'opacity:.65':'')+'">'
+      +'<div class="livehead"><strong>'+esc(tk.market)+' · '+esc(tk.direction)+(tk.orderType==='Limit'?' Limit':'')+'</strong><span class="chip">'+(closed?'BAND':'TAYYAR — MT5 MEIN PLACE KAREIN')+'</span></div>'
+      +(tk.score!==null&&tk.score!==undefined?'<div class="muted">Signal score: '+esc(tk.score)+'/10'+(tk.score>=9.5?' · bohat mazboot':'')+'</div>':'')
+      +(tk.note?'<div class="muted">'+esc(tk.note)+'</div>':'')
+      +'<div class="mt5-levels"><span class="level">Entry: '+esc(fmt(tk.entry))+'</span><span class="level">SL: '+esc(fmt(tk.sl))+'</span><span class="level">TP'+esc(tk.tpChoice)+': '+esc(fmt(tpVal))+'</span><span class="level">Live: <b data-mt5-live="'+esc(tk.market)+'">'+(live!==null?esc(fmt(live)):'—')+'</b></span></div>'
+      +'<div class="mem-form"><div><label>TP modify karein</label><select data-mt5-tp="'+i+'" '+(closed?'disabled':'')+'>'
+      +[1,2,3,4].map(n=>'<option value="'+n+'"'+(tk.tpChoice===n?' selected':'')+(tk['tp'+n]===null||tk['tp'+n]===undefined?' disabled':'')+'>TP'+n+(tk['tp'+n]!==null&&tk['tp'+n]!==undefined?' — '+esc(fmt(tk['tp'+n])):' (nahi hai)')+'</option>').join('')
+      +'</select></div><div><label>Lot size</label><input type="number" min="0.01" max="100" step="0.01" value="'+esc(tk.lot)+'" data-mt5-lot="'+i+'" '+(closed?'disabled':'')+'></div></div>'
+      +(tk.closedNote?'<p class="muted" style="margin:8px 0 0">'+esc(tk.closedNote)+'</p>':'')
+      +'<div class="actions"><button type="button" class="btn small" data-mt5-open="'+i+'">🖥 MT5 Kholein</button>'
+      +'<button type="button" class="btn secondary small" data-mt5-copy="'+i+'">📋 Details Copy Karein</button>'
+      +(closed?'':'<button type="button" class="btn danger small" data-mt5-close="'+i+'">Ticket Band Karein</button>')
+      +'</div></div>';
+  }).join('');
+}
+function updateMt5LivePrices(key){
+  document.querySelectorAll('[data-mt5-live]').forEach(el=>{
+    if(key&&el.dataset.mt5Live!==key)return;
+    const live=mt5LivePrice(el.dataset.mt5Live);
+    if(live!==null)el.textContent=fmt(live);
+  });
+}
+function mt5SaveForm(){
+  const st=mt5State();
+  st.broker=$('mt5Broker').value;st.customBroker=$('mt5CustomBroker').value.trim();
+  st.server=$('mt5Server').value.trim();st.account=$('mt5Account').value.trim();
+  const lot=Number($('mt5Lot').value);if(lot>0)st.lot=lot;
+  mt5Save(st);
+}
+['mt5Broker','mt5CustomBroker','mt5Server','mt5Account','mt5Lot'].forEach(id=>{
+  const el=$(id);if(el){el.addEventListener('change',mt5SaveForm);el.addEventListener('input',mt5SaveForm);}
+});
+$('mt5DashBtn').addEventListener('click',()=>switchTab('mt5'));
+if($('mt5LicenseBtn'))$('mt5LicenseBtn').addEventListener('click',mt5MakeLicense);
+if($('mt5LicenseCopyBtn'))$('mt5LicenseCopyBtn').addEventListener('click',async()=>{
+  const code=(mt5State().licenseCode||'').trim();
+  if(!code){alert('Pehle License Code Banayein dabayein.');return;}
+  try{await navigator.clipboard.writeText(code);$('mt5LicenseCopyBtn').textContent='✓ Copy ho gaya';}
+  catch(e){prompt('Ye license code copy kar lein:',code);}
+});
+$('mt5PayBtn').addEventListener('click',()=>{switchTab('overview');const c=$('paymentUploadCard');if(c&&!c.classList.contains('hidden'))c.scrollIntoView({behavior:'smooth'});});
+$('mt5OpenBtn').addEventListener('click',()=>{mt5SaveForm();mt5OpenTerminal();});
+$('mt5AutoBtn').addEventListener('click',()=>{
+  if(!mt5PaidAccess()){renderMt5Panel();return;}
+  mt5SaveForm();const st=mt5State();st.autoTicket=!st.autoTicket;
+  st.lastNote=st.autoTicket?'Auto Ticket ON hai — agla signal aate hi Entry, SL aur sirf TP1 wala ticket ban jayega.':'Auto Ticket OFF kar diya.';
+  mt5Save(st);renderMt5Panel();
+});
+$('mt5Tickets').addEventListener('change',e=>{
+  const st=mt5State();
+  const tpSel=e.target.closest('[data-mt5-tp]'),lotIn=e.target.closest('[data-mt5-lot]');
+  if(tpSel){const tk=st.tickets[Number(tpSel.dataset.mt5Tp)];if(tk){tk.tpChoice=Number(tpSel.value)||1;st.lastNote='Ticket ka TP, TP'+tk.tpChoice+' par modify ho gaya. MT5 mein trade place karte waqt yehi TP likhein.';mt5Save(st);renderMt5Panel();}}
+  if(lotIn){const tk=st.tickets[Number(lotIn.dataset.mt5Lot)];const v=Number(lotIn.value);if(tk&&v>0){tk.lot=v;mt5Save(st);}}
+});
+$('mt5Tickets').addEventListener('click',async e=>{
+  const openBtn=e.target.closest('[data-mt5-open]'),copyBtn=e.target.closest('[data-mt5-copy]'),closeBtn=e.target.closest('[data-mt5-close]');
+  const st=mt5State();
+  if(openBtn){mt5SaveForm();mt5OpenTerminal();return;}
+  if(closeBtn){const tk=st.tickets[Number(closeBtn.dataset.mt5Close)];if(tk){tk.status='CLOSED';tk.closedNote='Ticket aap ne band kiya. Agar MT5 mein trade lagi hai to woh wahan se khud band karein.';mt5Save(st);renderMt5Panel();}return;}
+  if(copyBtn){
+    const tk=st.tickets[Number(copyBtn.dataset.mt5Copy)];if(!tk)return;
+    const text='MT5 Trade Ticket\nBroker: '+mt5BrokerName(st)+(st.server?'\nServer: '+st.server:'')+(st.account?'\nAccount: '+st.account:'')
+      +'\n'+tk.market+' '+tk.direction+(tk.orderType==='Limit'?' Limit':'')+'\nLot: '+tk.lot+'\nEntry: '+tk.entry+'\nSL: '+tk.sl+'\nTP'+tk.tpChoice+': '+tk['tp'+tk.tpChoice]
+      +'\nNote: Trade MT5 mein khud place karein, levels apne broker chart par confirm karein.';
+    try{await navigator.clipboard.writeText(text);copyBtn.textContent='✓ Copy ho gaya';}
+    catch(err){prompt('Ye details copy kar lein:',text);}
+  }
+});
+
 /* ---------- Live prices ---------- */
 const liveItems=[
  {key:'XAUUSD',name:'Gold',dec:2,gold:true},
@@ -2830,8 +3198,9 @@ function setLivePrice(key,price,changePct,markPrice){ // markPrice: TP/SL markin
   liveState[key]={price,markPrice:mp,ts:Date.now()};
   lastAnyPriceTs=Date.now();
   updateTradeLivePrices(key);
+  if(typeof updateMt5LivePrices==='function')updateMt5LivePrices(key);
   $('liveUpdated').textContent='Updated '+new Date().toLocaleTimeString()+' · Crypto/EUR tick-by-tick live · TradingView live price upar direct TradingView se · Signal price: Gold/Silver/EURUSD MT5 live feed har ~1 second (fallback calibrated) · TP/SL hit hote hi foran mark hota hai';
-  if(mp!==null&&Number.isFinite(mp)&&(prev===undefined||price!==prev||mp!==prevMark)){checkAutoHits(key,mp);checkWeakening(key,mp);}
+  if(mp!==null&&Number.isFinite(mp)&&(prev===undefined||price!==prev||mp!==prevMark)){checkAutoHits(key,mp,Date.now());checkWeakening(key,mp);}
 }
 function checkWeakening(symbol,price){
   if(!isAdmin)return;
@@ -3015,7 +3384,15 @@ async function expirePendingLimits(){
   }
 }
 setInterval(expirePendingLimits,60000);
-async function checkAutoHits(symbol,price){
+/* SL-modify guard: Auto SL Improve ke foran baad (15s) koi SL/BE close
+   nahi — stale/pre-modification tick trade band nahi kar sakta. TP is
+   doran bhi pehle check hota hai. Guard ke baad fresh tick asal mein
+   SL cross kare tab hi close hoga. */
+function slModifyGuardActive(t,nowMs){
+  const improvedMs=Number(t&&t.slImprovedAtMs)||tsMs(t&&t.slImprovedAt);
+  return !!(t&&t.slAutoImproved&&improvedMs&&(nowMs||Date.now())-improvedMs<15000);
+}
+async function checkAutoHits(symbol,price,tickMs){
   if(!canMarkResults())return;
   // 1) Pending limit orders: expiry first, then activation. TP/SL never
   //    trigger before activation.
@@ -3047,9 +3424,10 @@ async function checkAutoHits(symbol,price){
     if(t.status!=='OPEN'||t.market!==symbol||autoHitBusy.has(t.id))continue;
     const buy=t.direction==='BUY';
     const hits=tpHitsOf(t);
-    const slHit=!hits.includes(1)&&(buy?price<=t.sl:price>=t.sl);
+    const guard=slModifyGuardActive(t,tickMs);
+    const slHit=!guard&&!hits.includes(1)&&(buy?price<=t.sl:price>=t.sl);
     const protectedLevel=buy?Math.max(Number(t.sl),Number(t.entry)):Math.min(Number(t.sl),Number(t.entry));
-    const beHit=hits.includes(1)&&(buy?price<=protectedLevel:price>=protectedLevel);
+    const beHit=!guard&&hits.includes(1)&&(buy?price<=protectedLevel:price>=protectedLevel);
     const available=[1,2,3,4].filter(i=>t['tp'+i]!==null&&t['tp'+i]!==undefined);
     const newHits=available.filter(i=>!hits.includes(i)&&(buy?price>=t['tp'+i]:price<=t['tp'+i]));
     if(!slHit&&!beHit&&!newHits.length)continue;
@@ -3059,11 +3437,12 @@ async function checkAutoHits(symbol,price){
         if(fresh.status!=='OPEN'||fresh.market!==symbol)return null;
         const fbuy=fresh.direction==='BUY';
         const fhits=tpHitsOf(fresh);
-        const fslHit=!fhits.includes(1)&&(fbuy?price<=fresh.sl:price>=fresh.sl);
+        const fguard=slModifyGuardActive(fresh,tickMs);
+        const fslHit=!fguard&&!fhits.includes(1)&&(fbuy?price<=fresh.sl:price>=fresh.sl);
         // After TP1 the protected level is the SL itself if Auto SL Improve
         // has trailed it beyond entry (profit locked), otherwise entry.
         const fprot=fbuy?Math.max(Number(fresh.sl),Number(fresh.entry)):Math.min(Number(fresh.sl),Number(fresh.entry));
-        const fbeHit=fhits.includes(1)&&(fbuy?price<=fprot:price>=fprot);
+        const fbeHit=!fguard&&fhits.includes(1)&&(fbuy?price<=fprot:price>=fprot);
         const favailable=[1,2,3,4].filter(i=>fresh['tp'+i]!==null&&fresh['tp'+i]!==undefined);
         const fnew=favailable.filter(i=>!fhits.includes(i)&&(fbuy?price>=fresh['tp'+i]:price<=fresh['tp'+i]));
         if(!fslHit&&!fbeHit&&!fnew.length)return null;
@@ -3982,11 +4361,23 @@ function reconcileTradeCandles(t,candles,nowMs){
     }
     if(status!=='OPEN')continue;
     const tpReached=available.filter(i=>!hits.includes(i)&&(buy?k.h>=Number(t['tp'+i]):k.l<=Number(t['tp'+i])));
+    /* Auto SL Improve retroactive nahi: modify se pehle wali candle par
+       naya (trailed) SL apply nahi hoga — warna purani candle ki range
+       (jo modify se pehle ki hai) trade ko foran band kar deti thi, jabke
+       price modify ke baad SL cross hi nahi hui thi. Modify wali minute
+       ki candle par bhi SL/BE close nahi (uski range modify se pehle ki
+       ho sakti hai); TP us candle mein bhi gina jayega. */
+    const improvedMs=Number(t.slImprovedAtMs)||tsMs(t.slImprovedAt);
+    const candleBeforeModify=!!(t.slAutoImproved&&improvedMs&&k.t<improvedMs);
+    const modifyMinute=!!(candleBeforeModify&&k.t+60000>improvedMs);
+    const effSl=candleBeforeModify
+      ?(hits.includes(1)?entry:(Number.isFinite(Number(t.slImprovedFrom))&&Number(t.slImprovedFrom)>0?Number(t.slImprovedFrom):sl))
+      :sl;
     if(!hits.includes(1)){
-      const slReached=buy?k.l<=sl:k.h>=sl;
+      const slReached=!modifyMinute&&(buy?k.l<=effSl:k.h>=effSl);
       if(slReached){
         // Ek hi candle mein TP bhi ho to ehtiyaat: SL pehle (honest).
-        closed={status:(buy?sl>entry:sl<entry)?'WIN':'LOSS',outcome:'SL',atMs:k.t,closedPrice:sl};
+        closed={status:(buy?effSl>entry:effSl<entry)?'WIN':'LOSS',outcome:'SL',atMs:k.t,closedPrice:effSl};
         events.push({type:'SL',atMs:k.t,sameCandleTp:tpReached.length>0});
         break;
       }
@@ -4000,15 +4391,19 @@ function reconcileTradeCandles(t,candles,nowMs){
       }
     }else{
       // TP1 hit: SL protected — break-even (ya trailed SL) level.
-      const prot=buy?Math.max(sl,entry):Math.min(sl,entry);
-      const beReached=tp1Confirmed&&(buy?k.l<=prot:k.h>=prot);
-      if(beReached){
-        // Ehtiyaat: ek hi candle mein agla TP bhi ho to pehle protected
-        // close gina jata hai — munafa barha kar nahi dikhaya jata.
+      // Modify se pehle wali candle par protected level sirf entry hai,
+      // trailed SL nahi; modify wali candle par close nahi hoga.
+      const prot=buy?Math.max(effSl,entry):Math.min(effSl,entry);
+      const beReached=!modifyMinute&&tp1Confirmed&&(buy?k.l<=prot:k.h>=prot);
+      if(beReached&&!tpReached.length){
         closed={status:'WIN',outcome:'TP'+Math.max(...hits),atMs:k.t,closedPrice:prot};
         events.push({type:'BE_CLOSE',atMs:k.t});
         break;
       }
+      /* TP precedence: ek hi candle mein agla TP (masalan TP2) aur
+         protected SL dono cross hon to pehle TP hit mark hoga, trade
+         usi candle par band nahi hoga. Band sirf agli fresh candle/tick
+         par hoga agar price waqai SL ke paar rahe. */
       if(tpReached.length){
         for(const n of tpReached){hits.push(n);tpHitAtMs[n]=k.t;events.push({type:'TP'+n,atMs:k.t});}
         hits.sort((a,b)=>a-b);
@@ -6277,6 +6672,7 @@ async function publishGuardeerSignal(idx){
       tp3:anchored.tp3,tp4:anchored.tp4,
       entryAnchorPrice:anchored.entryAnchorPrice,entryAnchorAtMs:anchored.entryAnchorAtMs,
       entryAnchorSource:anchored.entryAnchorSource,analysisPrice:anchored.analysisPrice,
+      score:(g.score!=null?Number(g.score):null),
       notes:('Strategy Live Signal — '+(g.strategy||'Guardeer style')+' ('+g.tf+'): '+(g.direction==='BUY'?'BUY NOW':'SELL NOW')
         +' — '+g.reason+' Admin ne dekh kar publish kiya.').trim(),
       status:'OPEN',outcome:null,tpHits:[],image:null,expiresAtMs:null,
@@ -6350,7 +6746,7 @@ async function publishSmcTrade(sig,auto){
     guardeer:anchored.guardeer||null,
     fundamentalLabel:anchored.fundamental?anchored.fundamental.label:null,
     fundamentalReason:anchored.fundamental?anchored.fundamental.reason:null,
-    entry:anchored.entry,sl:anchored.sl,
+    entry:anchored.entry,sl:anchored.sl,score:(sig.score!=null?Number(sig.score):null),
     tp1:anchored.tp1,tp2:anchored.tp2,tp3:anchored.tp3,tp4:anchored.tp4,
     entryAnchorPrice:anchored.entryAnchorPrice,entryAnchorAtMs:anchored.entryAnchorAtMs,
     entryAnchorSource:anchored.entryAnchorSource,analysisPrice:anchored.analysisPrice,
@@ -6474,7 +6870,7 @@ function decideSlImprovement(t,price,candidates){
   const hits=tpHitsOf(t);
   const isGold=t.market==='XAUUSD';
   const minMove=isGold?1.0:price*0.0003;          // Gold >=10 pips, others >=0.03%
-  const priceBuffer=isGold?1.0:price*0.0003;      // keep SL at least this far from price
+  const priceBuffer=isGold?2.0:price*0.0005;      // Gold SL price se kam az kam 20 pips door
   const structBuffer=isGold?0.5:price*0.0002;     // beyond the invalidation level
   // Eligibility: price in profit at least ~30% toward TP1 (or TP1 already hit),
   // OR the new structure formed after entry, OR it is a TP-step lock.
@@ -6483,6 +6879,16 @@ function decideSlImprovement(t,price,candidates){
   if(!progressOk&&Number.isFinite(tp1)&&Math.abs(tp1-entry)>0){
     const progress=(buy?(price-entry):(entry-price))/Math.abs(tp1-entry);
     progressOk=progress>=0.3;
+  }
+  /* Agla TP qareeb ho (Gold 15 pips ke andar) to SL modify bilkul nahi:
+     TP2 hit hone wala ho aur usi waqt SL qareeb aa jaye to trade TP se
+     pehle band ho sakta hai. Pehle TP hit hone do, phir agli check mein
+     SL trail hoga. */
+  const nextTp=[1,2,3,4].find(i=>!hits.includes(i)&&Number.isFinite(Number(t['tp'+i]))&&Number(t['tp'+i])>0);
+  if(nextTp){
+    const tpDist=buy?(Number(t['tp'+nextTp])-price):(price-Number(t['tp'+nextTp]));
+    const tpNear=isGold?1.5:price*0.0004;
+    if(tpDist<=tpNear)return null;
   }
   const entryTime=(t.activatedAt&&t.activatedAt.toMillis)?t.activatedAt.toMillis():tradeTimeMs(t);
   const all=(candidates||[]).slice();
@@ -6565,15 +6971,25 @@ async function checkAutoSlImprove(){
       const sets=[{label:'M5',candles:m5},{label:'M15',candles:m15},{label:'H1',candles:h1}];
       for(const t of byMarket[market]){
         if(autoHitBusy.has(t.id))continue;
-        const decision=decideSlImprovement(t,price,slStructureCandidates(t,sets));
+        const candidates=slStructureCandidates(t,sets);
+        let decision=decideSlImprovement(t,price,candidates);
         if(!decision)continue;
+        /* Write se bilkul pehle freshest live price par dobara check:
+           candles fetch hote hote price move ho chuki ho sakti hai —
+           agar ab SL price ke qareeb/through hai ya agla TP qareeb hai
+           to modify rok do. Stale price par SL kabhi nahi lagega. */
+        const freshPrice=(liveState[market]&&liveState[market].price)||price;
+        if(freshPrice!==price){
+          decision=decideSlImprovement(t,freshPrice,candidates);
+          if(!decision)continue;
+        }
         const oldSl=Number(t.sl);
         autoHitBusy.add(t.id);
         try{
           await updateDoc(doc(db,'trades',t.id),{
             sl:decision.newSl,
             slAutoImproved:true,slImprovedFrom:oldSl,slImprovedLabel:decision.label,
-            slImprovedAt:serverTimestamp(),
+            slImprovedAt:serverTimestamp(),slImprovedAtMs:Date.now(),slImprovedPrice:freshPrice,
             breakEven:Number(decision.newSl)===Number(t.entry),
             notes:((t.notes||'')+' [SL auto-moved to '+fmt(decision.newSl)+' — better structure: '+decision.label+']').trim()
           });
