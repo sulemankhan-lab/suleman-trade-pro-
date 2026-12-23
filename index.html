@@ -689,8 +689,8 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
  <p class="muted" style="margin:8px 0"><strong>Server ka exact naam Demo/Real ke saath likhein.</strong> Xtream Markets ki misal: Demo = <strong>XtreamMarkets-Demo</strong>, Real = <strong>XtreamMarkets-Real</strong> ya <strong>XtreamMarkets-Real2</strong>. Sirf <strong>XtreamMarkets</strong> akela likhne se MetaTrader loading par ruk sakta hai. MT5 mein broker search mein <strong>Xtream</strong> likhein aur list se wohi exact server chunein jo aap ke account wali email mein likha hai. Har broker ka server naam usi ki email/app mein hota hai.</p>
  <p class="muted" style="margin:8px 0"><strong>⚠ Auto trade sirf computer/VPS ke MT5 par chalega.</strong> MetaTrader <strong>Web aur mobile par EA nahi chalta</strong>, is liye wahan auto trade nahi lagegi. Computer/VPS par MT5 khula aur Algo Trading ON rehna lazmi hai.</p>
  <div class="mem-box" style="margin-top:12px"><strong>🌐 MT5 Web — isi website ke andar</strong>
-  <p class="muted" style="margin:8px 0">Upar broker, exact server naam aur account number likh kar <strong>“MT5 Web Yahan Kholein”</strong> dabayein — Official <strong>MetaTrader 5 (5 wala)</strong> Web isi page ke andar khul jayega, <strong>MetaTrader 4 nahi</strong>. Server/login pehle se bhara milega (jahan MetaQuotes ijazat de). Agar purana MT4 account browser mein save hai aur dialog mein phir bhi MetaTrader 4 select dikhe to wahan <strong>MetaTrader 5</strong> wala option select karein. Password sirf MT5 Web ke andar likhein, is website par password ka koi box nahi hai.</p>
-  <p class="muted" style="margin:8px 0"><strong>⚠ Zaroori note:</strong> Ye aam (generic) MetaTrader Web hai — is mein aam tor par sirf <strong>MetaQuotes-Demo</strong> chalta hai. Apne asal broker (masalan Xtream Markets) ka Real/Demo account kholne ke liye usi broker ka apna <strong>WebTrader</strong> ya mobile MT5 app istemal karein; yahan server ka naam likhne se har broker ka account nahi khulta aur loading par ruk sakta hai.</p>
+  <p class="muted" style="margin:8px 0">Upar broker, exact server naam aur account number likh kar <strong>“MT5 Web Yahan Kholein”</strong> dabayein — <strong>Xtream / Xtreme Markets</strong> ke liye broker ka apna official <strong>MT5 WebTrader</strong> isi page ke andar khulega, purana aam MetaTrader Web (jo sirf MT4 / MetaQuotes-Demo dikhata tha) ab nahi khulega. Wahan apna account number, password aur exact server (masalan <strong>XtreamMarkets-Demo</strong> ya <strong>XtreamMarkets-Real</strong>) likhein. Password sirf broker ke WebTrader ke andar likhein, is website par password ka koi box nahi hai.</p>
+  <p class="muted" style="margin:8px 0"><strong>⚠ Zaroori note:</strong> Agar broker website ke andar khulna rok de (khali / loading screen) to <strong>“Nayi Tab Mein Kholein”</strong> dabayein. Doosre brokers ke liye yahan galat MT4 wala page nahi khulega — un ka account mobile <strong>MetaTrader 5</strong> app mein broker search karke, ya broker ke apne WebTrader se kholein.</p>
   <p class="muted" style="margin:8px 0"><strong>🤖 Auto trade yahan nahi lagegi:</strong> EA sirf <strong>computer/VPS par khule MT5</strong> mein chalta hai. MT5 Web sirf account dekhne / khud trade lagane ke liye hai — signal par khud trade lagne ke liye computer/VPS par MT5 + EA + Algo Trading ON lazmi hai.</p>
   <div class="actions">
    <button type="button" class="btn" id="mt5WebInsideBtn">🌐 MT5 Web Yahan Kholein</button>
@@ -700,9 +700,9 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
   </div>
   <p class="muted" id="mt5WebStatus" aria-live="polite" style="margin:8px 0 0"></p>
   <div class="mt5-web-wrap hidden" id="mt5WebWrap">
-   <iframe class="mt5-web-frame" id="mt5WebFrame" title="Official MetaTrader Web Terminal" loading="lazy" referrerpolicy="no-referrer" allow="fullscreen"></iframe>
+   <iframe class="mt5-web-frame" id="mt5WebFrame" title="Broker MT5 WebTrader" loading="lazy" referrerpolicy="no-referrer" allow="fullscreen"></iframe>
   </div>
-  <p class="muted hidden" id="mt5WebFallback" style="margin:8px 0 0">Agar upar MT5 Web khali / loading par ruka rahe to browser ya MetaQuotes ne is website ke andar khulna rok diya hoga — phir <strong>“Nayi Tab Mein Kholein”</strong> dabayein. Asal broker account ke liye broker ka apna WebTrader ya mobile MT5 app istemal karein.</p>
+  <p class="muted hidden" id="mt5WebFallback" style="margin:8px 0 0">Agar upar broker ka MT5 WebTrader khali / loading par ruka rahe to broker ne is website ke andar khulna rok diya hoga — phir <strong>“Nayi Tab Mein Kholein”</strong> dabayein. Agar wahan bhi na khule to mobile <strong>MetaTrader 5</strong> app mein broker search karke account kholein.</p>
  </div>
  <p class="muted" id="mt5Status" aria-live="polite" style="margin:10px 0 0"></p>
  <h3 style="margin:16px 0 4px">🎫 Mere MT5 Tickets</h3>
@@ -823,7 +823,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
 <div class="notice"><strong>Important:</strong> This website automatically activates Buy Limit / Sell Limit orders when live price reaches the limit entry, and detects TP1, TP2, TP3, TP4 and SL hits from live market prices while the admin or any approved member page is open — jo bhi online hoga, usi ke mobile se TP/SL mark ho jayega. Agar sab offline hon aur us doran TP/SL hit ho jaye, to admin ya koi approved member ke wapas online aate hi website pichli M1 candles check karke woh hit khud mark kar deti hai (hit ka asal time bhi likha hota hai) — koi SL/TP chhupaya nahi jata. Pending limit signals wait for entry (SMC limits expire after 12 hours if entry is not hit). TP1 hit ho jaye to woh trade WINNING trade hai — baad mein SL ya break-even par close ho jaye to bhi Winning Trades mein rahegi, Losing Trades mein kabhi nahi jayegi. Live prices may differ slightly from your broker, so always confirm on your own chart before trading. <span id="dataNotice">Your account view is protected by Firestore rules.</span></div>
 <div class="notice"><button class="btn secondary small" id="signOutBtn">Sign Out</button> <span id="roleLabel" class="muted"></span></div>
 </main></div>
-<footer>© Suleman Trade Pro · Version 1.14 · Trade journal with live prices and automatic TP/SL tracking</footer>
+<footer>© Suleman Trade Pro · Version 1.15 · Trade journal with live prices and automatic TP/SL tracking</footer>
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
@@ -3193,16 +3193,12 @@ document.addEventListener('click',async e=>{
    to panel/license/EA khulta hai. Admin ko hamesha access hai.
    Yahan MT5 password kabhi nahi liya
    jata — sirf broker/server/account number, woh bhi sirf is device ke
-   localStorage mein. Official MT5 Web Terminal:
-   https://trade.mql5.com/trade?startup_version=5&version=5
-     &startup_mode=no_autologin&servers=<server>
-     &trade_server=<server>&login=<account>
-   (startup_version=5 MQL5 web-terminal widget ka documented
-   parameter hai jo platform ko MetaTrader 5 par set karta hai;
-   sirf version=5 se purana saved MT4 account/platform dobara
-   khul sakta tha. Server na likha ho to demo_all_servers=1 jata
-   hai taake MT4/MT5 switch ke saath MT5 default khule.
-   Kuch brokers web terminal support nahi karte). AUTO TRADE: member apne MT5 (desktop/VPS) mein
+   localStorage mein. MT5 Web: Xtream/Xtreme Markets ke liye broker
+   ka apna official MT5 WebTrader
+   https://xtrememarkets.com/mt5-webtrader khulta hai; purana generic
+   MetaTrader Web (sirf MT4/MetaQuotes-Demo) istemal nahi hota.
+   Doosre brokers ke liye koi galat MT4 page nahi khulta — mobile
+   MetaTrader 5 app ya broker ka apna WebTrader istemal hota hai. AUTO TRADE: member apne MT5 (desktop/VPS) mein
    SulemanTradeProAutoTrade.mq5 EA lagata hai; EA license code se
    mt5Licenses/{code} parh kar MT5 add-on expiry check karta hai aur
    mt5Feed/current se signal le kar member ke apne account mein market
@@ -3237,30 +3233,32 @@ function mt5State(){
 }
 function mt5Save(st){try{localStorage.setItem(mt5Key(),JSON.stringify(st));}catch(e){}}
 function mt5BrokerName(st){return (st.customBroker&&st.customBroker.trim())?st.customBroker.trim():st.broker;}
+function mt5IsXtream(st){
+  const hay=((st.broker||'')+' '+(st.customBroker||'')+' '+(st.server||'')).toLowerCase();
+  return hay.includes('xtream')||hay.includes('xtreme');
+}
 function mt5TerminalUrl(st){
-  /* Platform lazmi MetaTrader 5: documented startup_version=5
-     ke saath version=5 bhi bhejte hain. startup_mode=no_autologin
-     purane saved (MT4) account ko khud connect hone se rokta hai. */
-  const q=new URLSearchParams();
-  q.set('startup_version','5');
-  q.set('version','5');
-  q.set('startup_mode','no_autologin');
-  const server=(st.server||'').trim(), account=(st.account||'').trim();
-  if(server){q.set('servers',server);q.set('trade_server',server);}
-  else q.set('demo_all_servers','1');
-  if(account)q.set('login',account);
-  return 'https://trade.mql5.com/trade?'+q.toString();
+  /* Sirf broker ka apna MT5 WebTrader. Generic MetaTrader Web
+     MT4/MetaQuotes-Demo dikhata tha, is liye woh band kar diya. */
+  if(mt5IsXtream(st))return 'https://xtrememarkets.com/mt5-webtrader';
+  return '';
+}
+function mt5WebUnavailableText(st){
+  return mt5BrokerName(st)+' ka MT5 WebTrader yahan set nahi hai, is liye galat MT4 wala page nahi khola gaya. '
+    +'Mobile MetaTrader 5 app kholein, upar + dabayein, broker search mein “'+mt5BrokerName(st)+'” likhein, '
+    +'list se apni account email wala exact server chunein, phir account number aur password laga kar Sign in karein. '
+    +'Ya broker ki apni website se us ka MT5 WebTrader kholein.';
 }
 function mt5OpenTerminal(){
   if(!mt5PaidAccess()){renderMt5Panel();return;}
-  const st=mt5State();
-  window.open(mt5TerminalUrl(st),'_blank','noopener');
+  const st=mt5State(),url=mt5TerminalUrl(st),status=$('mt5WebStatus');
+  if(!url){if(status)status.textContent=mt5WebUnavailableText(st);return;}
+  window.open(url,'_blank','noopener');
 }
-/* MT5 Web isi website ke andar (iframe). Generic MetaTrader Web mein
-   aam tor par sirf MetaQuotes-Demo chalta hai — asal broker account ke
-   liye broker ka apna WebTrader/mobile app chahiye. Iframe block ho
-   jaye (X-Frame-Options/CSP) to nayi tab wala button fallback hai.
-   EA/auto trade is Web mein nahi chalta — computer/VPS MT5 lazmi hai. */
+/* Broker MT5 WebTrader isi website ke andar (iframe). Broker iframe
+   block kar de (X-Frame-Options/CSP) to nayi tab wala button fallback
+   hai, aur mobile MetaTrader 5 app doosra rasta hai.
+   EA/auto trade Web/mobile mein nahi chalta — computer/VPS MT5 lazmi hai. */
 function mt5CloseWebInside(){
   const wrap=$('mt5WebWrap'),frame=$('mt5WebFrame'),closeBtn=$('mt5WebCloseBtn'),fallback=$('mt5WebFallback');
   clearTimeout(mt5WebLoadTimer);
@@ -3275,19 +3273,26 @@ function mt5OpenWebInside(){
   const st=mt5State();
   const wrap=$('mt5WebWrap'),frame=$('mt5WebFrame'),closeBtn=$('mt5WebCloseBtn'),
     fallback=$('mt5WebFallback'),status=$('mt5WebStatus');
+  const url=mt5TerminalUrl(st);
+  if(!url){
+    mt5CloseWebInside();
+    if(status)status.textContent=mt5WebUnavailableText(st);
+    if(status)status.scrollIntoView({behavior:'smooth',block:'center'});
+    return;
+  }
   if(!wrap||!frame){mt5OpenTerminal();return;}
   wrap.classList.remove('hidden');
   if(closeBtn)closeBtn.classList.remove('hidden');
   if(fallback)fallback.classList.remove('hidden');
-  if(status)status.textContent='MetaTrader 5 (5 wala) Web khul raha hai, MT4 nahi… Broker: '+mt5BrokerName(st)
-    +(st.server?' · Server: '+st.server:' · Server nahi likha (MetaQuotes-Demo khulega)')
-    +(st.account?' · Account: '+st.account:'')
-    +' — password sirf MT5 Web ke andar likhein. Generic Web mein aam tor par sirf MetaQuotes-Demo chalta hai; asal broker account ke liye broker ka WebTrader/mobile app istemal karein.';
-  frame.src=mt5TerminalUrl(st);
+  if(status)status.textContent='Xtream / Xtreme Markets ka official MT5 WebTrader khul raha hai, MT4 wala page nahi…'
+    +(st.server?' Server: '+st.server+' ·':' Apna exact server wahan likhein ·')
+    +(st.account?' Account: '+st.account+' ·':'')
+    +' Password sirf broker ke WebTrader ke andar likhein.';
+  frame.src=url;
   clearTimeout(mt5WebLoadTimer);
   mt5WebLoadTimer=setTimeout(()=>{
     if(status&&wrap&&!wrap.classList.contains('hidden'))
-      status.textContent='Agar MT5 Web abhi tak khali/loading par hai to “Nayi Tab Mein Kholein” dabayein — kuch browser/MetaQuotes settings website ke andar khulna rok deti hain. Asal broker account ke liye broker ka apna WebTrader ya mobile MT5 app istemal karein.';
+      status.textContent='Agar broker ka MT5 WebTrader abhi tak khali/loading par hai to broker ne website ke andar khulna rok diya hoga — “Nayi Tab Mein Kholein” dabayein. Agar wahan bhi na khule to mobile MetaTrader 5 app mein XtreamMarkets search karke account kholein.';
   },12000);
   wrap.scrollIntoView({behavior:'smooth',block:'start'});
 }
@@ -3487,7 +3492,7 @@ if($('mt5WebCloseBtn'))$('mt5WebCloseBtn').addEventListener('click',()=>{
 if($('mt5WebFrame'))$('mt5WebFrame').addEventListener('load',()=>{
   const wrap=$('mt5WebWrap'),s=$('mt5WebStatus');
   if(s&&wrap&&!wrap.classList.contains('hidden')&&$('mt5WebFrame').getAttribute('src'))
-    s.textContent='MT5 Web load ho gaya — Login/Password/Server wahan likhein. Generic Web mein aam tor par sirf MetaQuotes-Demo chalta hai; asal broker account ke liye broker ka WebTrader/mobile app istemal karein. Auto trade ke liye computer/VPS par MT5 + EA lazmi hai.';
+    s.textContent='Broker ka MT5 WebTrader load ho gaya — wahan account number, password aur exact server likhein. Agar screen khali hai to “Nayi Tab Mein Kholein” dabayein, ya mobile MetaTrader 5 app istemal karein. Auto trade ke liye computer/VPS par MT5 + EA lazmi hai.';
 });
 $('mt5AutoBtn').addEventListener('click',()=>{
   if(!mt5PaidAccess()){renderMt5Panel();return;}
