@@ -7,6 +7,10 @@
 # (2) Server Auto Signal: website/data band ho tab bhi subah 5:00 – raat
 # 11:00 PKT Gold har minute, baqi 4 pairs har 5 minute check; mode app se
 # Off/Test/Live (Test mein publish nahi, sirf result/heartbeat app mein).
+# Guardeer Auto Publish (default ON, app se OFF ho sakta hai): Server LIVE ho
+# to confirmed Guardeer arrow (M1/M5/M15/H1/H4 sab check) admin offline bhi
+# khud website trade + MT5 feed publish hota hai. Forex Guide RSI M5+M15 aur
+# baqi strategies direct publish NAHI — admin khud Publish dabata hai.
 # Repo PUBLIC ho to Actions minutes muft hain.
 name: Push Notifications + Server Auto Signal
 
@@ -64,7 +68,7 @@ jobs:
           function hasTp1(t){return tpHitsOf(t).includes(1);}
           function isSmcTrade(t){
             if(!t)return false;
-            if(t.source==='smc'||t.source==='server-auto')return true;
+            if(t.source==='smc'||t.source==='server-auto'||t.source==='guardeer'||t.source==='guardeer-auto'||t.source==='strategy')return true;
             const n=String(t.notes||'');
             return n.startsWith('Auto SMC:')||n.startsWith('SMC')||n.includes('SMC setup');
           }
@@ -586,10 +590,531 @@ jobs:
             return out;
           }
 
+          /* ---------- Guardeer-style (apna banaya hua, paid indicator ki copy nahi) ----------
+             Har timeframe ALAG check: M1, M5, M15, H1, H4.
+             Swing high/low ke gird "conqueror zone" -> zone ke paar breakout candle
+             close -> price wapas zone par retest -> confirmation candle (strong body /
+             engulfing) direction mein band ho to arrow (BUY/SELL) banta hai.
+             OB/FVG support alag se check hota hai. Sideways market mein arrow nahi —
+             NO TRADE. News block fundamental layer pehle se lagata hai. */
+          function guardeerTfCheck(candles,dir,price){
+            const out={arrow:false,breakout:false,retest:false,confirm:false,obFvg:false,
+              sideways:false,swingLevel:null,zoneLo:null,zoneHi:null,retestExtreme:null,bias:null,confirmTimeMs:null};
+            if(!candles||candles.length<40)return out;
+            const buy=dir==='BUY',n=candles.length;
+            out.bias=smcBias(candles);
+            const avgBody=smcAvgBody(candles.slice(-60))||price*0.0005;
+            const avgRange=candles.slice(-60).reduce((a,k)=>a+(k.h-k.l),0)/Math.min(60,n)||avgBody*2;
+            // Sideways: pichli 30 candles mein net move total range ke muqable bohat kam
+            // aur bias bhi nahi — aisi market mein breakout aksar fake hota hai.
+            const win=candles.slice(-30);
+            const netMove=Math.abs(win[win.length-1].c-win[0].o);
+            const totalRange=win.reduce((a,k)=>a+(k.h-k.l),0);
+            out.sideways=totalRange>0&&(netMove/totalRange)<0.06;
+            // Conqueror zone: aakhri wazeh swing high (BUY) / swing low (SELL) jo
+            // breakout se PEHLE bana ho (aakhri 3 candles swing nahi ban sakti).
+            const sw=smcSwings(candles.slice(0,n-3));
+            const swings=buy?sw.highs:sw.lows;
+            if(!swings.length)return out;
+            // Sab se qareeb woh swing jo price ne abhi abhi conquer kiya ho sakta hai:
+            // pichli 25 candles ke andar bana swing, warna aakhri swing.
+            const cand=swings.filter(s=>s.i>=n-28);
+            const swing=(cand.length?cand[cand.length-1]:swings[swings.length-1]);
+            const level=swing.p;
+            const half=Math.max(avgRange*0.35,price*0.0003);
+            const zoneLo=level-half,zoneHi=level+half;
+            out.swingLevel=level;out.zoneLo=zoneLo;out.zoneHi=zoneHi;
+            // Sequence swing ke BAAD ki candles mein dhoondo (zyada se zyada 24 candles):
+            // 1) breakout: strong candle zone ke paar close
+            // 2) retest: wick zone mein aaye, close direction wali side par rahe
+            // 3) confirmation: strong body / engulfing candle direction mein close
+            let stage=0; // 0 breakout ka intezaar, 1 retest ka, 2 confirmation ka
+            const start=Math.max(swing.i+1,n-24);
+            for(let i=start;i<n;i++){
+              const k=candles[i],body=Math.abs(k.c-k.o);
+              const dirCandle=buy?k.c>k.o:k.c<k.o;
+              if(stage===0){
+                const broke=buy?k.c>zoneHi:k.c<zoneLo;
+                if(broke&&dirCandle&&body>=0.9*avgBody){stage=1;out.breakout=true;}
+              }else if(stage===1){
+                const touched=buy?(k.l<=zoneHi&&k.c>=zoneLo):(k.h>=zoneLo&&k.c<=zoneHi);
+                const held=buy?k.c>zoneLo:k.c<zoneHi;
+                if(touched&&held){
+                  stage=2;out.retest=true;
+                  out.retestExtreme=buy?k.l:k.h;
+                  // Retest candle khud strong confirmation ho to arrow yahin ban jata hai.
+                  const prev=candles[i-1];
+                  const engulf=prev&&(buy?(k.c>k.o&&k.c>=prev.h):(k.c<k.o&&k.c<=prev.l));
+                  if(dirCandle&&(body>=1.2*avgBody||engulf)){out.confirm=true;out.confirmTimeMs=Number(k.t)||null;break;}
+                }else if(buy?k.c<zoneLo:k.c>zoneHi){
+                  // Zone ke andar wapas band — breakout fail, sequence khatam.
+                  out.breakout=false;stage=0;
+                }
+              }else if(stage===2){
+                const prev=candles[i-1];
+                const engulf=prev&&(buy?(k.c>k.o&&k.c>=prev.h):(k.c<k.o&&k.c<=prev.l));
+                const stillHeld=buy?k.c>zoneLo:k.c<zoneHi;
+                if(dirCandle&&(body>=1.1*avgBody||engulf)&&stillHeld){out.confirm=true;out.confirmTimeMs=Number(k.t)||null;break;}
+                if(!stillHeld){out.retest=false;stage=0;out.breakout=false;}
+              }
+            }
+            out.arrow=!!(out.breakout&&out.retest&&out.confirm);
+            // OB/FVG support: apni direction ka order block ya FVG price ke qareeb/tapped.
+            const z=smcZones(candles);
+            const ownZones=(buy?[z.bullOb,...z.bullFvg.slice(-3)]:[z.bearOb,...z.bearFvg.slice(-3)]).filter(Boolean);
+            out.obFvg=ownZones.some(zz=>zoneTapped(zz,price,candles.slice(-8)));
+            return out;
+          }
+          function guardeerStyleCheck(data,dir,price){
+            const defs=[['M1',data.m1],['M5',data.m5],['M15',data.m15],['H1',data.h1],['H4',data.h4]];
+            const perTf={};const arrowTfs=[],breakoutTfs=[],obFvgTfs=[],sidewaysTfs=[];
+            let swingLevel=null,zoneLo=null,zoneHi=null,retestExtreme=null;
+            for(const [tf,candles] of defs){
+              const r=guardeerTfCheck(candles||[],dir,price);
+              perTf[tf]=r;
+              if(r.arrow)arrowTfs.push(tf);
+              else if(r.breakout)breakoutTfs.push(tf);
+              if(r.obFvg)obFvgTfs.push(tf);
+              if(r.sideways)sidewaysTfs.push(tf);
+              // SL ke liye sab se mazboot (bara TF) arrow wali swing/retest rakho.
+              if(r.arrow&&(tf==='M15'||tf==='H1'||tf==='H4'||swingLevel===null)){
+                swingLevel=r.swingLevel;zoneLo=r.zoneLo;zoneHi=r.zoneHi;retestExtreme=r.retestExtreme;
+              }
+            }
+            const buy=dir==='BUY';
+            // Sideways block: M15 aur H1 dono sideways hon aur koi arrow na bana ho.
+            const sidewaysBlock=sidewaysTfs.includes('M15')&&sidewaysTfs.includes('H1')&&!arrowTfs.length;
+            return {arrow:arrowTfs.length>0,arrowTfs,breakoutTfs,obFvgTfs,sidewaysTfs,sidewaysBlock,
+              perTf,swingLevel,zoneLo,zoneHi,retestExtreme,
+              slLevel:arrowTfs.length?(buy?Math.min(zoneLo??Infinity,retestExtreme??Infinity)
+                                            :Math.max(zoneHi??-Infinity,retestExtreme??-Infinity)):null,
+              text:arrowTfs.length?('Guardeer style arrow '+dir+' on '+arrowTfs.join(', ')
+                +': swing '+(buy?'high':'low')+' conqueror zone breakout + retest + confirmation candle'
+                +(obFvgTfs.length?' with OB/FVG support on '+obFvgTfs.join(', '):''))
+                :(breakoutTfs.length?('Guardeer style breakout '+dir+' on '+breakoutTfs.join(', ')
+                  +' — retest/confirmation candle ka intezaar, arrow abhi nahi'):null)};
+          }
+          function guardeerChipHtml(g){
+            if(!g||!g.arrow)return '';
+            const tfs=(g.arrowTfs||[]).join(', ');
+            return '<div class="basis-chips"><span class="basis-chip">'
+              +(g.direction==='SELL'?'🔻 SELL':'🔺 BUY')+' Guardeer style arrow'
+              +(tfs?' · '+esc(tfs):'')+' · breakout + retest + confirmation</span></div>';
+          }
+          /* Har timeframe ka ALAG Guardeer signal: direction/entry/SL/TP/time.
+             Bara timeframe = bara SL (H4 ka SL M1 se bara hoga), TP 1R/2R/2.5R/3R.
+             Server LIVE + Guardeer Auto Publish ON (default) ho to confirmed arrow server khud website + MT5 feed par publish karta hai; OFF ho to admin khud Publish dabata hai. */
+          const GUARDEER_TF_SL={
+            M1:{goldMin:40,goldMax:90,pctMin:0.0011,pctMax:0.0040},
+            M5:{goldMin:50,goldMax:110,pctMin:0.0014,pctMax:0.0048},
+            M15:{goldMin:60,goldMax:140,pctMin:0.0017,pctMax:0.0058},
+            H1:{goldMin:80,goldMax:190,pctMin:0.0022,pctMax:0.0080},
+            H4:{goldMin:120,goldMax:280,pctMin:0.0032,pctMax:0.0115}};
+          function guardeerScan(data,market,nowMs){
+            nowMs=Number(nowMs)||Date.now();
+            const m15=data.m15||[];
+            const price=Number(data.spotPrice)>0?Number(data.spotPrice)
+              :(m15.length?m15[m15.length-1].c:0);
+            const isGold=market==='XAUUSD';
+            const cfg=(typeof SMC_MARKETS!=='undefined'&&SMC_MARKETS[market])||{};
+            const dec=cfg.dec!==undefined?cfg.dec:2;
+            const round=v=>Number(Number(v).toFixed(dec));
+            const fundState=fundamentalState(market,nowMs,data.fundEvents||fundamentalCalendarEvents(nowMs));
+            const defs=[['M1',data.m1],['M5',data.m5],['M15',data.m15],['H1',data.h1],['H4',data.h4]];
+            return defs.map(([tf,candles])=>{
+              const base={tf,market,status:'scanning',direction:null,entry:null,sl:null,
+                tp1:null,tp2:null,tp3:null,tp4:null,slPips:null,rr:'1:2 – 1:3',
+                timeMs:nowMs,obFvg:false,sideways:false,reason:'Scanning — abhi arrow nahi bana'};
+              if(!candles||candles.length<40||!(price>0)){
+                base.reason='Scanning — data adhoora hai, signal nahi';return base;}
+              const buyR=guardeerTfCheck(candles,'BUY',price);
+              const sellR=guardeerTfCheck(candles,'SELL',price);
+              const r=buyR.arrow?buyR:(sellR.arrow?sellR:null);
+              const dir=buyR.arrow?'BUY':(sellR.arrow?'SELL':null);
+              base.sideways=!!(buyR.sideways||sellR.sideways);
+              if(fundState.block){
+                base.status='no-trade';base.reason='NO TRADE — '+fundState.blockReason;return base;}
+              if(!r){
+                const brk=buyR.breakout?'BUY':(sellR.breakout?'SELL':null);
+                if(base.sideways){base.status='no-trade';
+                  base.reason='NO TRADE — '+tf+' sideways market hai, breakout fake ho sakta hai';}
+                else if(brk){base.status='waiting';
+                  base.reason=brk+' breakout ho gaya — retest + confirmation candle ka intezaar';}
+                return base;
+              }
+              if(base.sideways){
+                base.status='no-trade';base.direction=dir;
+                base.reason='NO TRADE — '+tf+' sideways market hai, Guardeer arrow par bhi auto/manual entry nahi (fake breakout ka khatra)';
+                return base;}
+              const buy=dir==='BUY';
+              const lim=GUARDEER_TF_SL[tf];
+              const buffer=isGold?1.0:price*0.0003;
+              const slLevel=buy?Math.min(r.zoneLo,r.retestExtreme??Infinity)
+                               :Math.max(r.zoneHi,r.retestExtreme??-Infinity);
+              let slDist=Math.abs(price-slLevel)+buffer;
+              const minSl=isGold?lim.goldMin/10:price*lim.pctMin;   // Gold pip = $0.10
+              const maxSl=isGold?lim.goldMax/10:price*lim.pctMax;
+              if(slDist>maxSl){
+                base.status='no-trade';base.direction=dir;
+                base.reason='NO TRADE — '+tf+' arrow bana lekin honest SL bohat bara hai ('
+                  +(isGold?Math.round(slDist/0.1)+' pips':(slDist/price*100).toFixed(2)+'%')
+                  +'), setup skip karein';return base;}
+              const widened=slDist<minSl;
+              slDist=Math.max(minSl,slDist);
+              const sign=buy?1:-1;
+              const lastT=candles[candles.length-1].t;
+              return {...base,status:'arrow',direction:dir,entry:round(price),
+                sl:round(price-sign*slDist),
+                tp1:round(price+sign*slDist*1),tp2:round(price+sign*slDist*2),
+                tp3:round(price+sign*slDist*2.5),tp4:round(price+sign*slDist*3),
+                slPips:isGold?Math.round(slDist/0.1):null,obFvg:!!r.obFvg,
+                score:Math.min(9.5,8.2+(r.obFvg?0.5:0)+({M1:0,M5:0.1,M15:0.2,H1:0.3,H4:0.4}[tf]||0)),
+                confirmTimeMs:Number(r.confirmTimeMs)||null,autoPublish:true,
+                swingLevel:round(r.swingLevel),zoneLo:round(r.zoneLo),zoneHi:round(r.zoneHi),
+                timeMs:Number(r.confirmTimeMs)>0?Number(r.confirmTimeMs):(Number(lastT)>0?Number(lastT):nowMs),
+                reason:'Guardeer style arrow '+dir+' ('+tf+'): swing '+(buy?'high':'low')
+                  +' conqueror zone breakout + retest + confirmation candle'
+                  +(r.obFvg?' · OB/FVG support bhi hai':'')
+                  +' · SL swing/retest ke paar'+(widened?' (minimum distance tak barhaya)':'')
+                  +' · TP 1R/2R/2.5R/3R (1:2 – 1:3)'};
+            });
+          }
+
+
+          /* ---------- Strategy Live Signal (ADMIN ONLY panel) ----------
+             Sab strategies ek jagah, har card par strategy ka naam + timeframe:
+             1) Guardeer style — swing conqueror zone breakout + retest + confirmation
+                (M1/M5/M15/H1/H4 alag, upar guardeerScan).
+             2) Forex Guide — RSI hidden divergence (M5 aur M15 alag) + EMA 5 confirmation candle; direct publish NAHI, manual only.
+             3) Trade with Pat — Opening Range Breakout flip zone (M5) aur
+                Supply/Demand zone rejection (M5, HTF momentum ki direction mein).
+             4) Stock Learners — Previous Day High/Low sweep + M1 confirmation.
+             Ye sab apni likhi hui logic hai, kisi paid indicator/channel ki copy nahi.
+             Guardeer arrow Server LIVE + Guardeer Auto Publish ON ho to server khud publish karta hai (admin offline bhi); baqi sab strategies (Forex Guide M5/M15 samet) manual Publish only. Sideways aur bari news par NO TRADE. */
+          function stratEmaSeries(closes,period){
+            const out=new Array(closes.length).fill(null);
+            if(closes.length<period)return out;
+            const k=2/(period+1);let ema=closes.slice(0,period).reduce((a,b)=>a+b,0)/period;
+            out[period-1]=ema;
+            for(let i=period;i<closes.length;i++){ema=closes[i]*k+ema*(1-k);out[i]=ema;}
+            return out;
+          }
+          function stratRsiSeries(closes,period){
+            period=period||14;
+            const out=new Array(closes.length).fill(null);
+            if(closes.length<=period)return out;
+            let gain=0,loss=0;
+            for(let i=1;i<=period;i++){const d=closes[i]-closes[i-1];if(d>0)gain+=d;else loss-=d;}
+            gain/=period;loss/=period;
+            out[period]=loss===0?100:100-100/(1+gain/loss);
+            for(let i=period+1;i<closes.length;i++){
+              const d=closes[i]-closes[i-1];
+              gain=(gain*(period-1)+(d>0?d:0))/period;
+              loss=(loss*(period-1)+(d<0?-d:0))/period;
+              out[i]=loss===0?100:100-100/(1+gain/loss);
+            }
+            return out;
+          }
+          function stratSideways(candles){
+            if(!candles||candles.length<30)return false;
+            const win=candles.slice(-30);
+            const netMove=Math.abs(win[win.length-1].c-win[0].o);
+            const totalRange=win.reduce((a,k)=>a+(k.h-k.l),0);
+            return totalRange>0&&(netMove/totalRange)<0.06;
+          }
+          function stratCard(strategy,tf,market,nowMs){
+            return {strategy,tf,market,status:'scanning',direction:null,entry:null,sl:null,
+              tp1:null,tp2:null,tp3:null,tp4:null,slPips:null,rr:'1:2 – 1:3',
+              timeMs:nowMs,obFvg:false,sideways:false,reason:'Scanning — abhi signal nahi bana'};
+          }
+          /* Entry live price, SL invalidation level ke paar, TP 1R/2R/2.5R/3R.
+             TF ke hisaab se minimum/maximum SL (bara TF = bara SL). */
+          function stratLevels(card,price,dir,slLevel,market,reason,timeMs){
+            const isGold=market==='XAUUSD';
+            const cfg=(typeof SMC_MARKETS!=='undefined'&&SMC_MARKETS[market])||{};
+            const dec=cfg.dec!==undefined?cfg.dec:2;
+            const round=v=>Number(Number(v).toFixed(dec));
+            const lim=GUARDEER_TF_SL[card.tf]||GUARDEER_TF_SL.M15;
+            const buy=dir==='BUY',sign=buy?1:-1;
+            const buffer=isGold?0.7:price*0.0003; // ~7 pips gold spread buffer
+            let slDist=Math.abs(price-slLevel)+buffer;
+            const minSl=isGold?lim.goldMin/10:price*lim.pctMin;
+            const maxSl=isGold?lim.goldMax/10:price*lim.pctMax;
+            if(!(slDist>0)||slDist>maxSl){
+              card.status='no-trade';card.direction=dir;
+              card.reason='NO TRADE — '+card.strategy+' ('+card.tf+') setup bana lekin honest SL bohat bara hai ('
+                +(isGold?Math.round(slDist/0.1)+' pips':(slDist/price*100).toFixed(2)+'%')+'), setup skip karein';
+              return card;
+            }
+            const widened=slDist<minSl;
+            slDist=Math.max(minSl,slDist);
+            return {...card,status:'arrow',direction:dir,entry:round(price),
+              sl:round(price-sign*slDist),
+              tp1:round(price+sign*slDist*1),tp2:round(price+sign*slDist*2),
+              tp3:round(price+sign*slDist*2.5),tp4:round(price+sign*slDist*3),
+              slPips:isGold?Math.round(slDist/0.1):null,
+              timeMs:Number(timeMs)>0?Number(timeMs):card.timeMs,
+              reason:reason+' · SL invalidation ke paar'+(widened?' (minimum distance tak barhaya)':'')
+                +' · TP 1R/2R/2.5R/3R (1:2 – 1:3)'};
+          }
+          /* 2) Forex Guide: M5 aur M15 RSI hidden divergence + EMA5 confirmation.
+             Dono timeframe alag card; signal direct/auto publish NAHI hota, sirf manual Publish.
+             SELL: downtrend mein price lower high, RSI higher high.
+             BUY: uptrend mein price higher low, RSI lower low.
+             RSI points 30–70 zone ke andar; entry sirf strong candle EMA5 ke
+             paar close kare tab. Range/sideways mein NO TRADE. */
+          function forexGuideCard(data,market,price,nowMs,tf){
+            tf=(tf==='M5'?'M5':'M15');
+            const card=stratCard('Forex Guide RSI Divergence',tf,market,nowMs);
+            card.autoPublish=false;card.manualPublishOnly=true;
+            const candles=(tf==='M5'?data.m5:data.m15)||[];
+            if(candles.length<60||!(price>0)){card.reason='Scanning — '+tf+' data adhoora hai';return card;}
+            card.sideways=stratSideways(candles);
+            if(card.sideways){card.status='no-trade';
+              card.reason='NO TRADE — '+tf+' sideways/range hai, RSI divergence range mein kaam nahi karti';return card;}
+            const closes=candles.map(k=>k.c);
+            const rsi=stratRsiSeries(closes,14),ema5=stratEmaSeries(closes,5);
+            const {highs,lows}=smcSwings(candles.slice(0,candles.length-2));
+            const avgBody=smcAvgBody(candles.slice(-40))||price*0.0005;
+            const n=candles.length;
+            function tryDir(dir){
+              const swings=(dir==='SELL'?highs:lows).filter(s=>s.i>=n-70&&rsi[s.i]!==null);
+              if(swings.length<2)return null;
+              const a=swings[swings.length-2],b=swings[swings.length-1];
+              if(b.i-a.i<4)return null;
+              const ra=rsi[a.i],rb=rsi[b.i];
+              // RSI points 30–70 zone mein (doosra point halka sa bahar chalega)
+              if(ra<30||ra>70||rb<27||rb>73)return null;
+              const div=dir==='SELL'?(b.p<a.p&&rb>ra+1):(b.p>a.p&&rb<ra-1);
+              if(!div)return null;
+              // Trend ki direction mein hi: usi timeframe ka bias ulta ho to trade nahi
+              const bias=smcBias(candles);
+              if(bias&&bias!==dir)return null;
+              // Confirmation: aakhri 2 candles mein strong candle EMA5 ke paar close
+              let confirm=null;
+              for(let i=n-1;i>=Math.max(b.i+1,n-3);i--){
+                const k=candles[i],body=Math.abs(k.c-k.o);
+                const oppWick=dir==='SELL'?(k.h-Math.max(k.o,k.c)):(Math.min(k.o,k.c)-k.l);
+                const ok=dir==='SELL'
+                  ?(k.c<k.o&&ema5[i]!==null&&k.c<ema5[i])
+                  :(k.c>k.o&&ema5[i]!==null&&k.c>ema5[i]);
+                if(ok&&body>=1.1*avgBody&&oppWick<=0.6*body){confirm=k;break;}
+              }
+              return {dir,a,b,ra,rb,confirm};
+            }
+            const sell=tryDir('SELL'),buy=tryDir('BUY');
+            const hit=(sell&&sell.confirm)?sell:((buy&&buy.confirm)?buy:(sell||buy));
+            if(!hit){card.reason='Scanning — '+tf+' par RSI hidden divergence abhi nahi bani';return card;}
+            if(!hit.confirm){
+              card.status='waiting';card.direction=hit.dir;
+              card.reason=hit.dir+' RSI hidden divergence bani hai (price '
+                +(hit.dir==='SELL'?'lower high':'higher low')+', RSI '+hit.ra.toFixed(0)+' → '+hit.rb.toFixed(0)
+                +') — EMA 5 ke paar strong confirmation candle ka intezaar, abhi entry nahi';
+              return card;
+            }
+            const slLevel=hit.b.p; // SL doosre (aakhri) swing extreme ke paar
+            return stratLevels(card,price,hit.dir,slLevel,market,
+              'Forex Guide RSI hidden divergence '+hit.dir+' ('+tf+'): price '
+              +(hit.dir==='SELL'?'lower high':'higher low')+', RSI '+hit.ra.toFixed(0)+' → '+hit.rb.toFixed(0)
+              +' (30–70 zone) + EMA 5 ke paar strong confirmation candle',
+              hit.confirm.t);
+          }
+          /* 3a) Trade with Pat ORB: session ki pehli M15 candle ka high/low range,
+             M5 break+close bias, phir flip zone (range boundary) retest par
+             rejection + displacement candle par entry. Pehli breakout candle par
+             entry NAHI. */
+          function patOrbCard(data,market,price,nowMs){
+            const card=stratCard('Trade with Pat ORB Flip Zone','M5',market,nowMs);
+            const m15=data.m15||[],m5=data.m5||[];
+            if(m15.length<20||m5.length<30||!(price>0)){card.reason='Scanning — M5/M15 data adhoora hai';return card;}
+            // Opening range: aaj (Pakistan) subah 5:00 wali M15 candle; na mile to
+            // sab se recent aisi candle, warna aakhri 96 M15 mein sab se purani din-wali.
+            function pkParts(t){
+              try{const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Karachi',hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',hour12:false}).formatToParts(new Date(t));
+                const g=k=>Number((p.find(x=>x.type===k)||{}).value||0);
+                return {h:g('hour')%24,m:g('minute'),d:g('day'),mo:g('month')};}catch(e){return null;}
+            }
+            let rangeCandle=null;
+            for(let i=m15.length-1;i>=0;i--){
+              const p=m15[i].t?pkParts(m15[i].t):null;
+              if(p&&p.h===5&&p.m<15){rangeCandle=m15[i];break;}
+            }
+            if(!rangeCandle)rangeCandle=m15[Math.max(0,m15.length-96)];
+            const rHi=rangeCandle.h,rLo=rangeCandle.l;
+            if(!(rHi>rLo)){card.reason='Scanning — opening range nahi bani';return card;}
+            const after=m5.filter(k=>!rangeCandle.t||!k.t||k.t>rangeCandle.t);
+            const seq=after.length>=10?after:m5.slice(-60);
+            const avgBody=smcAvgBody(m5.slice(-40))||price*0.0004;
+            // Break + close direction, phir boundary retest rejection + displacement
+            let bias=null,breakIdx=-1;
+            for(let i=0;i<seq.length;i++){
+              if(seq[i].c>rHi){bias='BUY';breakIdx=i;break;}
+              if(seq[i].c<rLo){bias='SELL';breakIdx=i;break;}
+            }
+            if(!bias){card.reason='Scanning — price opening range ke andar hai ('
+              +rLo+' – '+rHi+'), breakout ka intezaar';return card;}
+            const buy=bias==='BUY',boundary=buy?rHi:rLo;
+            let confirm=null,retestExtreme=null;
+            for(let i=breakIdx+1;i<seq.length;i++){
+              const k=seq[i],body=Math.abs(k.c-k.o);
+              const touched=buy?k.l<=boundary+ (rHi-rLo)*0.15:k.h>=boundary-(rHi-rLo)*0.15;
+              const rejected=buy?(k.c>boundary&&k.c>k.o):(k.c<boundary&&k.c<k.o);
+              if(touched&&rejected&&body>=1.2*avgBody){confirm=k;retestExtreme=buy?k.l:k.h;}
+              if(buy?k.c<rLo:k.c>rHi){bias=null;break;} // range ke doosri taraf — bias khatam
+            }
+            if(!bias){card.status='no-trade';
+              card.reason='NO TRADE — opening range dono taraf toot gayi, flip zone fail';return card;}
+            if(!confirm){
+              card.status='waiting';card.direction=bias;
+              card.reason=bias+' bias — M5 ne opening range '+(buy?'upar':'neeche')
+                +' break+close kiya, ab flip zone ('+boundary+') retest + displacement candle ka intezaar';
+              return card;
+            }
+            // Confirmation purani ho (aakhri 12 M5 se pehle) to entry late hai
+            const confirmAge=seq.length-1-seq.indexOf(confirm);
+            if(confirmAge>12){card.status='waiting';card.direction=bias;
+              card.reason=bias+' flip zone retest ho chuka hai lekin confirmation purani hai — naye retest ka intezaar, late entry nahi';return card;}
+            const slLevel=buy?Math.min(boundary,retestExtreme):Math.max(boundary,retestExtreme);
+            return stratLevels(card,price,bias,slLevel,market,
+              'Trade with Pat ORB flip zone '+bias+' (M5): opening range '+(buy?'upar':'neeche')
+              +' break+close, flip zone retest rejection + displacement candle',
+              confirm.t);
+          }
+          /* 3b) Trade with Pat Supply/Demand: HTF momentum ki direction mein,
+             aggressive push se pehle wali aakhri opposite candle zone hai.
+             Price zone par wapas aaye aur rejection confirmation de tab entry. */
+          function patSupplyDemandCard(data,market,price,nowMs){
+            const card=stratCard('Trade with Pat Supply/Demand','M5',market,nowMs);
+            const m5=data.m5||[],h1=data.h1||[];
+            if(m5.length<50||!(price>0)){card.reason='Scanning — M5 data adhoora hai';return card;}
+            const momentum=smcBias(h1.length>=20?h1:m5);
+            if(!momentum){card.reason='Scanning — HTF momentum wazeh nahi, supply/demand trade nahi';return card;}
+            const buy=momentum==='BUY';
+            const avgBody=smcAvgBody(m5.slice(-60))||price*0.0004;
+            const n=m5.length;
+            // Zone: aggressive push (structure break + bara body) se pehle ki aakhri
+            // opposite candle, pichli 60 M5 candles ke andar, sab se recent.
+            let zone=null;
+            for(let i=n-4;i>=Math.max(1,n-60);i--){
+              const k=m5[i],push=m5[i+1];
+              const oppCandle=buy?k.c<k.o:k.c>k.o;
+              const pushBody=Math.abs(push.c-push.o);
+              const pushDir=buy?push.c>push.o:push.c<push.o;
+              const broke=buy?push.c>k.h:push.c<k.l;
+              if(oppCandle&&pushDir&&pushBody>=1.5*avgBody&&broke){
+                zone={lo:Math.min(k.o,k.c),hi:Math.max(k.o,k.c),extreme:buy?k.l:k.h,i};
+                break;
+              }
+            }
+            if(!zone){card.reason='Scanning — '+momentum+' momentum hai lekin wazeh '
+              +(buy?'demand':'supply')+' zone nahi bani';return card;}
+            // Price zone par wapas aaya ho aur aakhri candles mein rejection ho
+            const pad=(zone.hi-zone.lo)*0.5+price*0.0005;
+            const nearZone=price>=zone.lo-pad&&price<=zone.hi+pad;
+            let confirm=null;
+            for(let i=n-1;i>=Math.max(zone.i+2,n-4);i--){
+              const k=m5[i],body=Math.abs(k.c-k.o);
+              const touched=buy?k.l<=zone.hi+pad:k.h>=zone.lo-pad;
+              const wick=buy?(Math.min(k.o,k.c)-k.l):(k.h-Math.max(k.o,k.c));
+              const rejected=buy?(k.c>k.o&&k.c>=zone.lo):(k.c<k.o&&k.c<=zone.hi);
+              if(touched&&rejected&&(body>=1.1*avgBody||wick>=0.8*body)){confirm=k;break;}
+            }
+            if(!confirm){
+              card.status=nearZone?'waiting':'scanning';card.direction=momentum;
+              card.reason=momentum+' momentum — '+(buy?'demand':'supply')+' zone '
+                +zone.lo+' – '+zone.hi+(nearZone
+                  ?' par price hai, rejection confirmation candle ka intezaar'
+                  :' bani hai, price ke zone par wapas aane ka intezaar');
+              return card;
+            }
+            return stratLevels(card,price,momentum,zone.extreme,market,
+              'Trade with Pat '+(buy?'demand':'supply')+' zone '+momentum
+              +' (M5): HTF momentum ki direction, zone par wapas aa kar rejection confirmation',
+              confirm.t);
+          }
+          /* 4) Stock Learners: Previous Day High/Low ke paar sweep, phir M1 par
+             fresh body candle, us ke baad wali candle us ka extreme tode tab entry.
+             Lines ke beech mein koi trade nahi. Gold SL 90 pips se bara ho to skip. */
+          function stockLearnersCard(data,market,price,nowMs){
+            const card=stratCard('Stock Learners PDH/PDL Sweep','M1',market,nowMs);
+            const d1=data.d1||[],m1=data.m1||[];
+            if(d1.length<2||m1.length<30||!(price>0)){card.reason='Scanning — D1/M1 data adhoora hai';return card;}
+            function pkDay(t){
+              try{return new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Karachi',day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date(t));}
+              catch(e){return '';}
+            }
+            const lastD=d1[d1.length-1];
+            const prev=(lastD.t&&pkDay(lastD.t)===pkDay(nowMs))?d1[d1.length-2]:lastD;
+            const pdh=prev.h,pdl=prev.l;
+            if(!(pdh>pdl)){card.reason='Scanning — previous day high/low nahi mile';return card;}
+            const n=m1.length;
+            // Aakhri 20 M1 mein: line ke paar fresh body candle, phir agli candle
+            // us ka extreme tode (doosri confirmation).
+            let hit=null;
+            const nearTol=price*0.0008;
+            for(let i=Math.max(1,n-3);i<n;i++){
+              const a=m1[i-1],b=m1[i];
+              if(a.h>pdh&&a.c<a.o&&a.c>pdh-nearTol&&a.c<pdh+nearTol&&b.c<a.l)hit={dir:'SELL',a,b,line:pdh};
+              if(a.l<pdl&&a.c>a.o&&a.c<pdl+nearTol&&a.c>pdl-nearTol&&b.c>a.h)hit={dir:'BUY',a,b,line:pdl};
+            }
+            if(hit&&Math.abs(price-hit.line)>price*0.0015)hit=null;
+            if(!hit){
+              const outside=price>pdh?'PDH ke upar':(price<pdl?'PDL ke neeche':'PDH/PDL lines ke beech mein');
+              card.reason='Scanning — price '+outside+' hai (PDH '+pdh+' · PDL '+pdl
+                +'), sweep + M1 confirmation ka intezaar. Beech mein trade nahi';
+              return card;
+            }
+            const slLevel=hit.dir==='SELL'?hit.a.h:hit.a.l;
+            const out=stratLevels(card,price,hit.dir,slLevel,market,
+              'Stock Learners PDH/PDL sweep '+hit.dir+' (M1): price previous day '
+              +(hit.dir==='SELL'?'high':'low')+' ('+hit.line+') ke paar gaya, fresh '
+              +(hit.dir==='SELL'?'red':'green')+' candle ke baad doosri candle ne us ka extreme toda',
+              hit.b.t);
+            // Gold par 90 pips se bara SL skip (creator rule)
+            if(out.status==='arrow'&&market==='XAUUSD'&&out.slPips>90){
+              out.status='no-trade';
+              out.reason='NO TRADE — PDH/PDL setup bana lekin Gold SL '+out.slPips
+                +' pips hai (90 se bara), setup skip karein';
+              out.entry=out.sl=out.tp1=out.tp2=out.tp3=out.tp4=null;
+            }
+            return out;
+          }
+          /* Sab strategies ka ek scan: Guardeer 5 TF + Forex Guide + Pat ORB +
+             Pat Supply/Demand + Stock Learners. News block sab par. */
+          function strategyScan(data,market,nowMs){
+            nowMs=Number(nowMs)||Date.now();
+            const m15=data.m15||[];
+            const price=Number(data.spotPrice)>0?Number(data.spotPrice)
+              :(m15.length?m15[m15.length-1].c:0);
+            const fundState=fundamentalState(market,nowMs,data.fundEvents||fundamentalCalendarEvents(nowMs));
+            const guardeer=guardeerScan(data,market,nowMs).map(g=>({strategy:'Guardeer style',...g}));
+            let cards=guardeer.concat([
+              forexGuideCard(data,market,price,nowMs,'M5'),
+              forexGuideCard(data,market,price,nowMs,'M15'),
+              patOrbCard(data,market,price,nowMs),
+              patSupplyDemandCard(data,market,price,nowMs),
+              stockLearnersCard(data,market,price,nowMs)
+            ]);
+            cards.forEach(c=>{if(c.strategy!=='Guardeer style'){c.autoPublish=false;c.manualPublishOnly=true;}});
+            if(fundState.block){
+              cards=cards.map(c=>c.status==='arrow'||c.status==='waiting'
+                ?{...c,status:'no-trade',entry:null,sl:null,tp1:null,tp2:null,tp3:null,tp4:null,
+                  reason:'NO TRADE — '+fundState.blockReason}
+                :c);
+            }
+            return cards;
+          }
+
           /* ---------- Signal basis: kis base par signal di hai (SMC / ICT / CRT / Price Action) ---------- */
           function basisFromReasons(reasons){
-            const schools={'SMC':[],'CRT':[],'ICT':[],'Price Action':[],'Fundamental':[],'Big Player / Pressure':[]};
+            const schools={'Guardeer style':[],'Forex Guide RSI Divergence':[],'Trade with Pat ORB Flip Zone':[],'Trade with Pat Supply/Demand':[],'Stock Learners PDH/PDL Sweep':[],'SMC':[],'CRT':[],'ICT':[],'Price Action':[],'Fundamental':[],'Big Player / Pressure':[]};
             const rules=[
+              ['Guardeer style',/guardeer style arrow/i,'Guardeer arrow (breakout + retest + confirmation)'],
+              ['Guardeer style',/conqueror zone/i,'Conqueror zone'],
+              ['Forex Guide RSI Divergence',/rsi hidden divergence/i,'RSI hidden divergence + EMA 5 confirmation'],
+              ['Trade with Pat ORB Flip Zone',/orb flip zone/i,'Opening range flip zone retest'],
+              ['Trade with Pat Supply/Demand',/(supply|demand) zone/i,'Supply/Demand zone rejection'],
+              ['Stock Learners PDH/PDL Sweep',/pdh\/pdl sweep/i,'Previous day high/low sweep + M1 confirmation'],
               ['CRT',/crt/i,'CRT range sweep + reversal'],
               ['ICT',/ote zone/i,'OTE'],
               ['ICT',/judas/i,'Judas swing'],
@@ -635,14 +1160,14 @@ jobs:
                 if(re.test(text)&&!schools[school].includes(label))schools[school].push(label);
               }
             }
-            const order=['SMC','CRT','ICT','Price Action','Fundamental','Big Player / Pressure'];
+            const order=['Guardeer style','Forex Guide RSI Divergence','Trade with Pat ORB Flip Zone','Trade with Pat Supply/Demand','Stock Learners PDH/PDL Sweep','SMC','CRT','ICT','Price Action','Fundamental','Big Player / Pressure'];
             const found=order.filter(k=>schools[k].length).sort((a,b)=>schools[b].length-schools[a].length||order.indexOf(a)-order.indexOf(b));
             const primarySchools=found.slice(0,2); // sab se mazboot 2 bases, masalan Base: SMC + CRT
             return {
               primary:primarySchools.length?primarySchools.join(' + '):'',
               breakdown:found.map(k=>k+': '+schools[k].join(', ')).join(' · '),
               counts:Object.fromEntries(order.map(k=>[k,schools[k].length])),
-              missing:['SMC','CRT','ICT','Price Action'].filter(k=>!schools[k].length)
+              missing:['Guardeer style','Forex Guide RSI Divergence','Trade with Pat ORB Flip Zone','Trade with Pat Supply/Demand','Stock Learners PDH/PDL Sweep','SMC','CRT','ICT','Price Action'].filter(k=>!schools[k].length)
             };
           }
           function seeMoreHtml(shortHtml,fullHtml){
@@ -656,7 +1181,7 @@ jobs:
               const i=part.indexOf(': '); if(i<0)continue;
               for(const l of part.slice(i+2).split(', ')) if(l&&!labels.includes(l))labels.push(l);
             }
-            const pri=['Order Block','Mitigation block','FVG','IFVG','MSS','CRT range sweep + reversal','Liquidity sweep','BPR','QM level','Breaker block'];
+            const pri=['Guardeer arrow (breakout + retest + confirmation)','Conqueror zone','Order Block','Mitigation block','FVG','IFVG','MSS','CRT range sweep + reversal','Liquidity sweep','BPR','QM level','Breaker block'];
             labels.sort((a,b)=>(pri.indexOf(a)<0?99:pri.indexOf(a))-(pri.indexOf(b)<0?99:pri.indexOf(b)));
             return labels.slice(0,3);
           }
@@ -927,6 +1452,16 @@ jobs:
               if(trendlineBreak(m15,dir)){paPts+=0.25;paReasons.push('price action: trendline break '+(buy?'up':'down'));}
               if(roundNumber(price,market)){paPts+=0.25;paReasons.push('price action: round-number level');}
               score+=Math.min(0.75,paPts);reasons.push(...paReasons);
+              // Guardeer style: har TF alag — conqueror zone breakout + retest +
+              // confirmation candle par arrow. Arrow confluence hai, lekin akela arrow
+              // quality gate bypass nahi karta (score 8+ aur baqi gate waisa hi hai).
+              const guardeer=guardeerStyleCheck(data,dir,price);
+              if(guardeer.arrow){
+                add(guardeer.arrowTfs.length>=2?1.5:0.75,guardeer.text);
+                if(guardeer.obFvgTfs.length)add(0.25,'Guardeer OB/FVG support on '+guardeer.obFvgTfs.join(', '));
+              }else if(guardeer.text){
+                add(0.25,guardeer.text);
+              }
               const pres=pressureSummary(data);
               const alignedPct=buy?pres.buyPct:pres.sellPct;
               const presDetail='buyers '+Math.round(pres.buyPct)+'% · sellers '+Math.round(pres.sellPct)+'%'
@@ -993,7 +1528,7 @@ jobs:
                 displacement:displacementConfirm(data,dir),pressureStrongAgainst,alignedPct,
                 h4Bias,d1Bias,h4d1Against:(!!h4Bias&&h4Bias!==dir)||(!!d1Bias&&d1Bias!==dir),
                 oppZoneBlock,oppZoneTap:!!oppTap,fundPts:fundDir.pts,fundReason:fundDir.reason,
-                sweep,choch:!!(bc&&bc.type==='CHoCH'),crt:!!crt,zone:h1Tap||m15Tap||null,
+                sweep,choch:!!(bc&&bc.type==='CHoCH'),crt:!!crt,zone:h1Tap||m15Tap||null,guardeer,
                 htfOpposition,tfAgree:agreeCount,tfTotal:tfAll.length,tfText};
             }
             const buyS=scoreDir('BUY'),sellS=scoreDir('SELL');
@@ -1042,6 +1577,8 @@ jobs:
               if(!buy&&level>entry)list.push({dist:(level-entry)+buffer,label});
             };
             if(best.zone)addCandidate(buy?best.zone.lo:best.zone.hi,(buy?'bullish ':'bearish ')+best.zone.type+' invalidation');
+            if(best.guardeer&&best.guardeer.arrow&&Number.isFinite(best.guardeer.slLevel))
+              addCandidate(best.guardeer.slLevel,'Guardeer style swing/retest invalidation (conqueror zone ke paar)');
             addCandidate(sweepExtreme(m15,direction),'liquidity sweep wick extreme');
             addCandidate(sweepExtreme(data.h1||[],direction),'H1 liquidity sweep wick extreme');
             addCandidate(sweepExtreme(data.m1||[],direction),'M1 liquidity sweep wick extreme');
@@ -1081,10 +1618,10 @@ jobs:
             if(slForcedMin)best.score=Math.max(0,Math.round((best.score-0.5)*10)/10);
             if(slTooWide)best.score=Math.min(best.score,5.9);  // below auto-publish threshold
             // QUALITY GATE (sakht): kamzor setup kabhi signal nahi banta.
-            const hasZoneConfirm=best.htfTap||best.sweep||best.crt;
-            const hasTriggerConfirm=best.mss||best.choch||best.displacement;
+            const hasZoneConfirm=best.htfTap||best.sweep||best.crt||!!(best.guardeer&&best.guardeer.arrow);
+            const hasTriggerConfirm=best.mss||best.choch||best.displacement||!!(best.guardeer&&best.guardeer.arrow);
             const basisEarly=basisFromReasons(best.reasons);
-            const confluenceCount=['SMC','CRT','ICT','Price Action']
+            const confluenceCount=['Guardeer style','SMC','CRT','ICT','Price Action']
               .reduce((a,k)=>a+((basisEarly.counts&&basisEarly.counts[k])||0),0);
             const missing=[];
             const genBlock=generatedMarketBlock(market,fundNow);
@@ -1100,6 +1637,7 @@ jobs:
             if(best.h4d1Against)missing.push('H4/D1 direction is '+direction+' ke khilaf hai (H4 '+(best.h4Bias||'range')+', D1 '+(best.d1Bias||'range')+') — NO TRADE');
             if(best.pressureStrongAgainst)missing.push('buyer/seller pressure mazbooti se is '+direction+' ke khilaf hai — NO TRADE');
             if(isGold&&best.fundPts<-0.25)missing.push('Fundamental Gold ke is '+direction+' ke khilaf hai — NO TRADE');
+            if(best.guardeer&&best.guardeer.sidewaysBlock)missing.push('Guardeer style: M15 aur H1 dono sideways hain aur arrow nahi bana — sideways market mein NO TRADE');
             if(chaseBlock)missing.push('price pehle hi ~1 ghante mein '+chaseMoveText+' move kar chuki hai — chase na karein, limit retest ka intezaar karein');
             if(slTooWide)missing.push(isGold?'honest SL 80 pips se bara chahiye ('+(slPips||'—')+' pips) — NO TRADE':'honest SL is too wide for this setup');
             if(best.oppZoneBlock)missing.push('price '+(buy?'Sell OB (bearish order block)':'Buy OB (bullish order block)')+' mein hai — zone break/MSS confirmation nahi, is direction ('+direction+') mein entry nahi');
@@ -1117,7 +1655,11 @@ jobs:
             const closedReason=marketClosedReason(market,data);
             if(closedReason)missing.push(closedReason);
             let noTrade=missing.length>0;
-            const tpDist=isGold?[5,10,15,25]:[0.0015,0.0025,0.00375,0.00625].map(x=>price*x); // Gold TP 50/100/150/250 pips (TP1 pehle 60 tha); others same % of price
+            let tpDist=isGold?[5,10,15,25]:[0.0015,0.0025,0.00375,0.00625].map(x=>price*x); // Gold TP 50/100/150/250 pips (TP1 pehle 60 tha); others same % of price
+            // Guardeer arrow ho to TP SL ke hisaab se 1R/2R/2.5R/3R (1:2 – 1:3),
+            // lekin maujooda TP se kam nahi hoga.
+            if(best.guardeer&&best.guardeer.arrow)
+              tpDist=tpDist.map((d,i)=>Math.max(d,slDist*[1,2,2.5,3][i]));
             const sign=buy?1:-1,dec=(cfg.dec!==undefined?cfg.dec:2),round=v=>Number(v.toFixed(dec));
             const liveRef=Number(data.spotPrice)>0?Number(data.spotPrice):price;
             const mismatch=priceMismatchReason(market,direction,orderType,entry,entry-sign*slDist,entry+sign*tpDist[0],liveRef);
@@ -1134,6 +1676,9 @@ jobs:
               noTrade,missing,marketClosed:!!closedReason,closedReason,pressure:pressureSummary(data),
               spotPrice:round(liveRef),calibrationOffset:data.calibrationOffset||0,priceMismatch:!!mismatch,
               basisPrimary:basis.primary,basisBreakdown:basis.breakdown,basisMissing:basis.missing,
+              guardeer:best.guardeer?{direction,arrow:!!best.guardeer.arrow,arrowTfs:best.guardeer.arrowTfs,
+                breakoutTfs:best.guardeer.breakoutTfs,obFvgTfs:best.guardeer.obFvgTfs,
+                sidewaysBlock:!!best.guardeer.sidewaysBlock,text:best.guardeer.text}:null,
               fundamental,fundamentalBlock:fundState.block,
               reason:(noTrade?(fundState.block?'NO TRADE — fundamental news qareeb hai. ':mismatch?'NO TRADE — price mismatch. ':'NO TRADE — weak setup. '):'')+'Base: '+(basis.primary||'koi strong base nahi')+(basis.breakdown?' ('+basis.breakdown+')':'')+'. '+(buy?'Bullish':'Bearish')+' setup (score '+best.score+'/10): '+(best.reasons.length?best.reasons.join(', '):'no strong confluence yet')+'. '+slReason
                 +(isGold?' Gold TP1 50 pips hai (pehle 60), TP2 100, TP3 150, TP4 250 — TP ki guarantee nahi.':'')+orderNote
@@ -1574,8 +2119,9 @@ jobs:
           function smcQualifies(sig){
             return Boolean(sig&&!sig.noTrade&&!sig.marketClosed&&sig.score>=GENERATED_MIN_SCORE
               &&(sig.confluenceCount||0)>=3
-              &&(sig.htfTap||sig.liquiditySweep||sig.crt)
-              &&(sig.m1Mss||sig.choch||sig.displacement)
+              &&(sig.htfTap||sig.liquiditySweep||sig.crt||!!(sig.guardeer&&sig.guardeer.arrow))
+              &&(sig.m1Mss||sig.choch||sig.displacement||!!(sig.guardeer&&sig.guardeer.arrow))
+              &&!(sig.guardeer&&sig.guardeer.sidewaysBlock)
               &&!sig.h4d1Against&&!sig.pressureStrongAgainst&&!sig.chaseBlock&&!sig.slTooWide&&!sig.fundamentalBlock
               &&!sig.goldFocusBlocked&&!sig.sessionBlocked
               &&!(sig.market==='XAUUSD'&&sig.fundamental&&sig.fundamental.pts<-0.25));
@@ -1584,7 +2130,7 @@ jobs:
             analyseSmc,fetchSmcData,freshLiveForPublish,anchorSignalToLive,priceMismatchReason,
             generatedAllowedMarkets,generatedMarketBlock,generatedPreBlock,generatedDailyGuard,
             isGeneratedTrade,isSmcTrade,isWeekendKarachi,goldSessionOpen,autoWindowOpen,pkMinutesOfDay,pkClock,pkDateKey,
-            smcQualifies,setGuardTrades,fundamentalState,fundamentalCalendarEvents,
+            smcQualifies,setGuardTrades,guardeerScan,strategyScan,forexGuideCard,patOrbCard,patSupplyDemandCard,stockLearnersCard,guardeerStyleCheck,guardeerTfCheck,fundamentalState,fundamentalCalendarEvents,
             fetchNewsEventsServer,fetchMarketKlines,fetchKlines,fetchBiquoteKlines,
             fetchBiquoteLatest,liveRatioPrice,GENERATED_MIN_SCORE,GOLD_SESSION_TEXT,
           };
@@ -1597,6 +2143,10 @@ jobs:
           // Rules: 05:00-23:00 PKT, 5 pairs, Gold har minute / baqi har 5 minute,
           // Gold near-qualifying (score>=6.5) ho to baqi us cycle rukte hain,
           // score>=8 + 3 confluences + trigger, per-pair ek active signal, dedupe.
+          // Guardeer-style confirmed arrow: Server LIVE + settings/app.guardeerAutoPublish
+          // ON (default ON) ho to admin offline bhi server khud website trade + mt5Feed
+          // publish karta hai. Forex Guide (M5/M15) aur baqi strategies direct publish
+          // NAHI hoti — sirf admin manual Publish dabata hai.
           "use strict";
           const { FieldValue, Timestamp } = require("firebase-admin/firestore");
           const A = require("./analysis");
@@ -1618,6 +2168,7 @@ jobs:
           }
           async function writeStatus(db,mode,result,extra){
             try{await db.collection("settings").doc("app").set({
+              serverHeartbeatAtMs:Date.now(),
               serverAutoLastCheckAtMs:Date.now(),serverAutoLastMode:mode,
               serverAutoLastResult:String(result||"").slice(0,500),...(extra||{})},{merge:true});}
             catch(e){console.warn("Server status write fail:",e.message);}
@@ -1638,18 +2189,72 @@ jobs:
             const note="[Server Auto Signal (GitHub, bina card) — data band ho tab bhi server ne diya. Entry live price "+a.entryAnchorPrice+" par — "+a.entryAnchorSource+"]";
             return{market:a.market,direction:a.direction,orderType:a.orderType||"Market",
               setupType:a.setupType||(a.direction==="SELL"?"Sell Setup":"Buy Setup"),
-              source:"server-auto",basisPrimary:a.basisPrimary||null,basisBreakdown:a.basisBreakdown||null,
+              source:a.source||"server-auto",basisPrimary:a.basisPrimary||null,basisBreakdown:a.basisBreakdown||null,
+              strategy:a.strategy||null,strategyTf:a.strategyTf||null,
+              guardeer:a.guardeer||null,
               fundamentalLabel:a.fundamental?a.fundamental.label:null,
               fundamentalReason:a.fundamental?a.fundamental.reason:null,
               entry:a.entry,sl:a.sl,tp1:a.tp1,tp2:a.tp2,tp3:a.tp3,tp4:a.tp4,
               entryAnchorPrice:a.entryAnchorPrice,entryAnchorAtMs:a.entryAnchorAtMs,
               entryAnchorSource:a.entryAnchorSource,analysisPrice:a.analysisPrice,
               score:a.score,confluenceCount:a.confluenceCount||null,
-              notes:("Auto SMC: "+a.reason+" "+note).trim(),
+              notes:((a.source==="guardeer-auto"?"Guardeer Auto Publish (server, admin offline bhi): ":"Auto SMC: ")+a.reason+" "+note).trim(),
               status:a.orderType==="Limit"?"PENDING":"OPEN",outcome:null,tpHits:[],image:null,
               expiresAtMs:a.orderType==="Limit"?nowMs+12*3600*1000:null,
               created:FieldValue.serverTimestamp(),createdAtMs:nowMs,createdBy:"server-auto"};
           }
+          // MT5 feed format EA parhta hai. Server publish ke saath hi feed bhi
+          // usi Firestore transaction mein likhi jati hai: admin offline ho to
+          // website trade aur MT5 signal dono ek saath jate hain, push listener
+          // ke intezaar par nahi rukte.
+          function mt5FeedData(docs,now){
+            const rows=(docs||[]).filter(t=>t&&t.id&&t.market&&t.direction&&
+                Number.isFinite(Number(t.entry))&&Number.isFinite(Number(t.sl)))
+              .filter(t=>t.status==="OPEN"||t.status==="PENDING"||
+                now-(Number(t.hitAtMs)||Number(t.createdAtMs)||0)<48*60*60*1000)
+              .sort((a,b)=>(Number(b.createdAtMs)||0)-(Number(a.createdAtMs)||0)).slice(0,20);
+            return rows.map(t=>[t.id,t.market,t.direction,Number(t.entry),Number(t.sl),
+              t.tp1??"",t.tp2??"",t.tp3??"",t.tp4??"",
+              (t.score!=null&&Number.isFinite(Number(t.score)))?Number(t.score):"",
+              t.status||"OPEN",Number(t.createdAtMs)||now,
+              Math.max(Number(t.createdAtMs)||0,Number(t.slImprovedAtMs)||0,Number(t.hitAtMs)||0)||now].join("|")).join("\n");
+          }
+
+          // Guardeer auto candidate: sirf confirmed Guardeer arrow, score>=8, fresh
+          // confirmation, sideways/news pehle hi card mein NO TRADE. Mukhtalif TF par
+          // ulta direction ho to conflict — koi publish nahi. Ek pair par sab se bara
+          // timeframe chuna jata hai (bara TF = bara SL); dedupe pair+TF+confirm time.
+          const GUARDEER_FRESH_MS={M1:4*60*1000,M5:12*60*1000,M15:35*60*1000,H1:130*60*1000,H4:500*60*1000};
+          const GUARDEER_TF_WEIGHT={M1:1,M5:2,M15:3,H1:4,H4:5};
+          function guardeerAutoCandidate(scan,market,nowMs){
+            const arrows=(scan||[]).filter(g=>g&&g.strategy==="Guardeer style"&&g.status==="arrow"
+              &&g.direction&&Number(g.score)>=8&&!g.sideways
+              &&Number.isFinite(Number(g.entry))&&Number.isFinite(Number(g.sl))
+              &&Number.isFinite(Number(g.tp1)));
+            if(!arrows.length)return null;
+            const dirs=[...new Set(arrows.map(g=>g.direction))];
+            if(dirs.length>1)return {conflict:true,market,reason:"Guardeer timeframes mein direction conflict ("+arrows.map(g=>g.tf+" "+g.direction).join(", ")+") — auto publish roka"};
+            const fresh=arrows.filter(g=>{
+              const ct=Number(g.confirmTimeMs||g.timeMs)||0;
+              return ct>0&&nowMs-ct>=-60*1000&&nowMs-ct<=(GUARDEER_FRESH_MS[g.tf]||35*60*1000);
+            });
+            if(!fresh.length)return {stale:true,market,reason:"Guardeer arrow purana hai — fresh confirmation ka intezaar, late entry nahi"};
+            fresh.sort((a,b)=>(GUARDEER_TF_WEIGHT[b.tf]-GUARDEER_TF_WEIGHT[a.tf])||(Number(b.score)-Number(a.score)));
+            const g=fresh[0];
+            return {market,direction:g.direction,orderType:"Market",
+              setupType:g.direction==="SELL"?"Sell Setup":"Buy Setup",
+              source:"guardeer-auto",strategy:"Guardeer style",strategyTf:g.tf,
+              basisPrimary:"Guardeer style",
+              basisBreakdown:"Guardeer style: "+g.reason+" · Timeframe "+g.tf+" · Sab timeframes check: M1, M5, M15, H1, H4",
+              guardeer:{direction:g.direction,arrow:true,arrowTfs:fresh.map(x=>x.tf),tf:g.tf,
+                breakoutTfs:[],obFvgTfs:g.obFvg?[g.tf]:[],sidewaysBlock:false,text:g.reason,
+                confirmTimeMs:Number(g.confirmTimeMs||g.timeMs)||null},
+              currentPrice:g.entry,entry:g.entry,sl:g.sl,tp1:g.tp1,tp2:g.tp2,tp3:g.tp3,tp4:g.tp4,
+              score:Number(g.score),confluenceCount:g.obFvg?3:2,reason:g.reason,
+              confirmTimeMs:Number(g.confirmTimeMs||g.timeMs)||nowMs,
+              dec:market==="EURUSD"?5:(market==="XAGUSD"?3:(market==="BTCUSD"?0:2))};
+          }
+
           async function publishCandidate(db,sig,nowMs,deps){
             const fresh=await deps.freshLiveForPublish(sig.market);
             const anchored=deps.anchorSignalToLive(sig,fresh.price,fresh.source,nowMs);
@@ -1657,12 +2262,17 @@ jobs:
             if(mismatch)throw new Error(mismatch+" Signal roka gaya.");
             const pk=new Date(nowMs+5*3600*1000);
             const hhmm=String(pk.getUTCHours()).padStart(2,"0")+String(pk.getUTCMinutes()).padStart(2,"0");
-            const docId="server-"+deps.pkDateKey(nowMs)+"-"+hhmm+"-"+anchored.market+"-"+anchored.direction;
+            const isGuardeer=anchored.source==="guardeer-auto";
+            const docId=isGuardeer
+              ?"guardeer-"+anchored.market+"-"+anchored.strategyTf+"-"+anchored.direction+"-"+(Number(anchored.confirmTimeMs)||nowMs)
+              :"server-"+deps.pkDateKey(nowMs)+"-"+hhmm+"-"+anchored.market+"-"+anchored.direction;
             const ref=db.collection("trades").doc(docId);
             const outcome=await db.runTransaction(async tx=>{
               const ss=await tx.get(db.collection("settings").doc("app"));
               const mode=ss.exists?ss.data().serverAutoMode:"off";
               if(mode!=="live")return{published:false,reason:"mode Live nahi raha ("+mode+")"};
+              if(isGuardeer&&ss.exists&&ss.data().guardeerAutoPublish===false)
+                return{published:false,reason:"Guardeer Auto Publish OFF hai — admin khud Publish karega"};
               const ex=await tx.get(ref);
               if(ex.exists)return{published:false,reason:"duplicate signal pehle se hai"};
               const trades=await loadTrades(db,nowMs,tx);deps.setGuardTrades(trades);
@@ -1673,7 +2283,21 @@ jobs:
               const dup=trades.some(t=>t.market===anchored.market&&t.direction===anchored.direction&&
                 Math.abs(Number(t.entry)-anchored.entry)/anchored.entry<0.001&&nowMs-tradeCreatedMs(t)<3600*1000);
               if(dup)return{published:false,reason:"duplicate signal (pichle 1 ghante mein aisa hi gaya tha)"};
-              tx.create(ref,buildTradeDoc(anchored,nowMs));
+              if(isGuardeer){
+                const sameTf=trades.some(t=>t.market===anchored.market&&t.strategyTf===anchored.strategyTf
+                  &&(t.source==="guardeer-auto"||t.strategy==="Guardeer style")
+                  &&nowMs-tradeCreatedMs(t)<4*3600*1000);
+                if(sameTf)return{published:false,reason:anchored.market+" "+anchored.strategyTf+" Guardeer signal pehle ja chuka hai — dedupe, dobara nahi"};
+              }
+              const tradeDoc=buildTradeDoc(anchored,nowMs);
+              tx.create(ref,tradeDoc);
+              // Website trade + MT5 feed atomic: dono ek saath publish hote hain.
+              const feedDoc={...tradeDoc,id:docId,createdAtMs:nowMs};
+              tx.set(db.collection("mt5Feed").doc("current"),{
+                data:mt5FeedData([...trades,feedDoc],nowMs),updatedAtMs:nowMs,
+                lastSignalAtMs:nowMs,lastSignalId:docId,
+                lastSignalMarket:anchored.market,lastSignalDirection:anchored.direction,
+                feedSource:isGuardeer?"guardeer-auto":"server-auto"},{merge:true});
               return{published:true,id:docId};
             });
             return{...outcome,anchored};
@@ -1684,7 +2308,11 @@ jobs:
             const deps=depsOverride||A;nowMs=nowMs||Date.now();opts=opts||{};
             const ss=await db.collection("settings").doc("app").get();
             const mode=ss.exists?String(ss.data().serverAutoMode||"off"):"off";
-            if(mode!=="test"&&mode!=="live")return{mode:"off",result:"Server Auto Signal OFF hai"};
+            const guardeerAutoPublish=!(ss.exists&&ss.data().guardeerAutoPublish===false); // default ON
+            if(mode!=="test"&&mode!=="live"){
+              const result="Server Auto Signal OFF hai — server zinda hai (heartbeat), lekin Live karne par hi offline signal publish hoga.";
+              await writeStatus(db,"off",result,{});return{mode:"off",result};
+            }
             if(!deps.autoWindowOpen(nowMs)){
               const result="NO TRADE — Auto window band hai (subah 5:00 – raat 11:00 Pakistan time). Server zinda hai, window khulte hi check hoga.";
               await writeStatus(db,mode,result,{});return{mode,result};
@@ -1698,7 +2326,7 @@ jobs:
               const weekend=!allowed.includes("XAUUSD");
               const primary=weekend?allowed:["XAUUSD"];
               const others=weekend?[]:allowed.filter(m=>m!=="XAUUSD");
-              const checked=[];const candidates=[];
+              const checked=[];const candidates=[];const guardeerCandidates=[];
               async function checkMarket(market){
                 const active=activeForPair(trades,market);
                 if(active){checked.push(market+" intezaar (pehla signal open "+active.direction+")");return null;}
@@ -1707,42 +2335,71 @@ jobs:
                 try{
                   const data=await deps.fetchSmcData(market,nowMs);
                   const sig=deps.analyseSmc(data,market);
+                  // Strategy scan: Guardeer M1-H4 confirmed arrow Server LIVE +
+                  // Guardeer Auto Publish ON ho to khud publish (website + MT5).
+                  // Forex Guide M5/M15 aur baqi strategies direct publish NAHI —
+                  // admin app mein dekh kar khud Publish to members dabata hai.
+                  try{
+                    const scan=deps.strategyScan(data,market,nowMs);
+                    const arrows=scan.filter(g=>g.status==="arrow");
+                    const summary=market+" "+scan.map(g=>(g.strategy||"")+" "+g.tf+" "+(g.status==="arrow"
+                      ?(g.direction==="BUY"?"BUY NOW":"SELL NOW")+" Entry "+g.entry+" SL "+g.sl+" TP1 "+g.tp1
+                      :g.status)).join(" · ");
+                    await db.collection("adminOnly").doc("strategy").set(
+                      {atMs:nowMs,market,summary,scan,arrowCount:arrows.length,
+                       guardeerAutoPublish,guardeerAutoMode:mode},{merge:true});
+                    const gCand=guardeerAutoCandidate(scan,market,nowMs);
+                    if(gCand&&gCand.direction){
+                      if(guardeerAutoPublish)guardeerCandidates.push(gCand);
+                      checked.push(market+" Guardeer "+gCand.strategyTf+" "+gCand.direction+" score "+gCand.score+"/10 — "
+                        +(guardeerAutoPublish?(mode==="live"?"auto publish hoga (website + MT5)":"Test mode: auto publish hota, abhi publish NAHI")
+                                             :"Guardeer Auto Publish OFF hai, admin khud Publish karega"));
+                    }else if(gCand&&(gCand.conflict||gCand.stale)){
+                      checked.push(market+" "+gCand.reason);
+                    }
+                    const manualArrows=arrows.filter(g=>g.strategy!=="Guardeer style");
+                    if(manualArrows.length)checked.push(market+" Manual strategy signal "+manualArrows.map(g=>(g.strategy||"")+" "+g.tf+" "+g.direction).join(", ")
+                      +" — direct publish NAHI, admin khud Publish dabayega");
+                  }catch(e){console.warn("Strategy heartbeat fail:",e.message);}
                   checked.push(market+" "+(sig.noTrade?"NO TRADE":sig.direction)+" score "+sig.score+"/10"+(sig.noTrade?" — "+shortReason(sig):""));
                   return sig;
                 }catch(e){checked.push(market+" NO TRADE — "+String(e&&e.message||e).slice(0,160));return null;}
               }
               let goldSig=null;
               for(const m of primary){const sig=await checkMarket(m);if(m==="XAUUSD")goldSig=sig;
-                if(sig&&deps.smcQualifies(sig))candidates.push(sig);}
-              // Gold priority: Gold qualify kare ya near-qualify (>=6.5) ho to baqi rukte hain.
+                if(sig&&deps.smcQualifies(sig)&&!(sig.guardeer&&sig.guardeer.arrow))candidates.push(sig);}
+              // Gold priority SMC ke liye: Gold qualify/near-qualify ho to baqi SMC
+              // rukte hain, lekin Guardeer sab pairs/timeframes par phir bhi check hota hai.
               const goldNear=goldSig&&Number(goldSig.score)>=6.5;
-              if(!weekend&&opts.othersDue&&!candidates.length&&!goldNear){
+              if(!weekend&&opts.othersDue){
                 for(const m of others){const sig=await checkMarket(m);
-                  if(sig&&deps.smcQualifies(sig))candidates.push(sig);}
-              }else if(!weekend&&opts.othersDue&&goldNear&&!candidates.length){
-                checked.push("Gold setup ban raha hai (score "+goldSig.score+"/10) — Gold priority, baqi pairs is cycle ruke");
+                  if(!candidates.length&&!goldNear&&sig&&deps.smcQualifies(sig)&&!(sig.guardeer&&sig.guardeer.arrow))candidates.push(sig);}
+                if(goldNear&&!candidates.length)
+                  checked.push("Gold setup ban raha hai (score "+goldSig.score+"/10) — Gold priority, baqi SMC is cycle ruke (Guardeer phir bhi check hua)");
               }
-              if(!candidates.length){
+              const guardeerPairs=new Set(guardeerCandidates.map(x=>x.market));
+              const allCandidates=[...guardeerCandidates,...candidates.filter(x=>!guardeerPairs.has(x.market))];
+              if(!allCandidates.length){
                 const result="NO TRADE — "+checked.join(" · ");
-                await writeStatus(db,mode,result,{serverAutoLastMarket:allowed.join(",")});
-                return{mode,result};
+                await writeStatus(db,mode,result,{serverAutoLastMarket:allowed.join(","),guardeerAutoPublish});
+                return{mode,result,guardeerAutoPublish};
               }
               if(mode==="test"){
-                const c=candidates[0];
-                const result="TEST — signal banta tha: "+candidates.map(x=>x.market+" "+x.direction+" score "+x.score+"/10 Entry "+x.entry+" SL "+x.sl+" TP1 "+x.tp1).join(" · ")+". Test mode hai, publish NAHI kiya.";
-                await writeStatus(db,mode,result,{serverAutoLastMarket:c.market,serverAutoLastScore:c.score});
-                return{mode,result,candidates};
+                const c=allCandidates[0];
+                const result="TEST — signal banta tha: "+allCandidates.map(x=>(x.source==="guardeer-auto"?"Guardeer "+x.strategyTf+" ":"")+x.market+" "+x.direction+" score "+x.score+"/10 Entry "+x.entry+" SL "+x.sl+" TP1 "+x.tp1).join(" · ")+". Test mode hai, publish NAHI kiya.";
+                await writeStatus(db,mode,result,{serverAutoLastMarket:c.market,serverAutoLastScore:c.score,guardeerAutoPublish});
+                return{mode,result,candidates:allCandidates,guardeerAutoPublish};
               }
               const results=[];
-              for(const c of candidates){
+              for(const c of allCandidates){
                 try{const pub=await publishCandidate(db,c,nowMs,deps);
                   results.push(pub.published?("Signal publish: "+pub.anchored.market+" "+pub.anchored.direction+" Entry "+pub.anchored.entry+" SL "+pub.anchored.sl+" TP1 "+pub.anchored.tp1+" (score "+pub.anchored.score+"/10)")
                     :("NO TRADE "+c.market+" — publish roka: "+pub.reason));
                 }catch(e){results.push("NO TRADE "+c.market+" — "+String(e&&e.message||e).slice(0,160));}
               }
               const result=results.join(" · ")+" · "+checked.join(" · ");
-              await writeStatus(db,mode,result,{serverAutoLastMarket:candidates[0].market,serverAutoLastScore:candidates[0].score});
-              return{mode,result,published:results.some(r=>r.startsWith("Signal publish"))};
+              await writeStatus(db,mode,result,{serverAutoLastMarket:allCandidates[0].market,serverAutoLastScore:allCandidates[0].score,guardeerAutoPublish});
+              return{mode,result,published:results.some(r=>r.startsWith("Signal publish")),guardeerAutoPublish};
             }catch(e){
               const result="Server check error: "+String(e&&e.message||e).slice(0,200)+" — signal nahi diya gaya.";
               console.error("Server auto error",e);await writeStatus(db,mode,result,{});
@@ -1771,7 +2428,7 @@ jobs:
             log("Server Auto Signal loop shuru — Gold har minute, baqi pairs har 5 minute (05:00–23:00 PKT, mode app se Off/Test/Live).");
             return timer;
           }
-          module.exports={runServerAuto,startServerSignalLoop,buildTradeDoc,activeForPair};
+          module.exports={runServerAuto,startServerSignalLoop,buildTradeDoc,activeForPair,mt5FeedData,publishCandidate,guardeerAutoCandidate};
           EOF_SERVER_JS
           cat > push-notify.js <<'EOF_PUSH_JS'
           // Suleman Trade Pro — closed-site push notifications WITHOUT Firebase Blaze/card.
@@ -2173,6 +2830,8 @@ jobs:
               console.log("Koi naya signal nahi mila jis ki notification baqi ho.");
             }
             await sweepAdminEvents(db, sinceMs, quiet);
+            await refreshMt5Feed(db).catch((e) =>
+              console.warn("MT5 feed sweep refresh nahi hua: " + e.message));
           }
 
           // Admin events sweep: recent new members + pending payment requests.
@@ -2249,6 +2908,95 @@ jobs:
           }
 
 
+
+          // MT5 auto-trade feed: EA (member ke apne MT5 mein) mt5Feed/current doc
+          // parh kar trade lagata hai. Har trade change (naya signal, SL modify,
+          // TP/SL hit, close) par feed dobara likhi jati hai — admin offline ho
+          // tab bhi server signal EA tak pohanchta hai. Format app wali hi hai:
+          // tradeId|pair|direction|entry|sl|tp1|tp2|tp3|tp4|score|status|createdAtMs|updatedAtMs
+          function mt5FeedData(docs, now) {
+            const rows = (docs || [])
+              .filter((t) => t && t.id && t.market && t.direction &&
+                Number.isFinite(Number(t.entry)) && Number.isFinite(Number(t.sl)))
+              .filter((t) => t.status === "OPEN" || t.status === "PENDING" ||
+                now - (Number(t.hitAtMs) || Number(t.createdAtMs) || 0) < 48 * 60 * 60 * 1000)
+              .sort((a, b) => (Number(b.createdAtMs) || 0) - (Number(a.createdAtMs) || 0))
+              .slice(0, 20);
+            return rows.map((t) => [t.id, t.market, t.direction, Number(t.entry), Number(t.sl),
+              t.tp1 ?? "", t.tp2 ?? "", t.tp3 ?? "", t.tp4 ?? "",
+              (t.score != null && Number.isFinite(Number(t.score))) ? Number(t.score) : "",
+              t.status || "OPEN", Number(t.createdAtMs) || now,
+              Math.max(Number(t.createdAtMs) || 0, Number(t.slImprovedAtMs) || 0,
+                Number(t.hitAtMs) || 0) || now].join("|")).join("\n");
+          }
+          let mt5FeedTimer = null, mt5FeedLast = null;
+          function scheduleMt5Feed(db, docs) {
+            if (DRY_RUN) return;
+            const data = mt5FeedData(docs, Date.now());
+            if (data === mt5FeedLast) return;
+            clearTimeout(mt5FeedTimer);
+            mt5FeedTimer = setTimeout(async () => {
+              try {
+                const rows = data ? data.split("\n") : [];
+                const lastSignalAtMs = rows.reduce((m, r) =>
+                  Math.max(m, Number((r.split("|")[11]) || 0)), 0) || null;
+                await db.collection("mt5Feed").doc("current")
+                  .set({ data, updatedAtMs: Date.now(), lastSignalAtMs,
+                         feedSignalCount: rows.length, feedSource: "github-server" },
+                       { merge: true });
+                mt5FeedLast = data;
+                console.log("MT5 feed update ho gayi (" + rows.length + " signal).");
+              } catch (e) { console.warn("MT5 feed update nahi hui: " + e.message); }
+            }, 2000);
+          }
+          // Feed ke liye do query merge hoti hain: (1) saare OPEN/PENDING trades
+          // (chahe 48 ghante se purane hon — SL modify/close EA tak jana chahiye),
+          // (2) pichhle 48 ghante ke band trades (EA apni trade band kar sake).
+          async function refreshMt5Feed(db) {
+            const sinceMs = Date.now() - 48 * 60 * 60 * 1000;
+            const [openSnap, recentSnap] = await Promise.all([
+              db.collection("trades").where("status", "in", ["OPEN", "PENDING"]).get(),
+              db.collection("trades").where("created", ">=", Timestamp.fromMillis(sinceMs)).get(),
+            ]);
+            const byId = new Map();
+            for (const snap of [openSnap, recentSnap])
+              snap.forEach((d) => byId.set(d.id, { id: d.id, ...d.data() }));
+            scheduleMt5Feed(db, [...byId.values()]);
+          }
+          function listenMt5Feed(db, state) {
+            const sinceMs = Date.now() - 48 * 60 * 60 * 1000;
+            const queries = [
+              db.collection("trades").where("status", "in", ["OPEN", "PENDING"]),
+              db.collection("trades").where("created", ">=", Timestamp.fromMillis(sinceMs)),
+            ];
+            const parts = queries.map(() => new Map());
+            const emit = () => {
+              const byId = new Map();
+              for (const part of parts) for (const [id, doc] of part) byId.set(id, doc);
+              scheduleMt5Feed(db, [...byId.values()]);
+            };
+            queries.forEach((query, i) => {
+              const attach = () => {
+                if (state.stopping) return;
+                const unsub = query.onSnapshot(
+                  (snap) => {
+                    parts[i] = new Map(snap.docs.map((d) => [d.id, { id: d.id, ...d.data() }]));
+                    emit();
+                  },
+                  (err) => {
+                    console.warn("MT5 feed listener band ho gaya (" + err.message +
+                      ") — 10 second mein dobara jor raha hai, sweep bhi feed refresh karega.");
+                    try { unsub(); } catch (e) {}
+                    if (!state.stopping) setTimeout(attach, 10000);
+                  }
+                );
+                state.unsubscribes.push(unsub);
+              };
+              attach();
+            });
+            console.log("MT5 feed listener lag gaya — signal/SL/close EA tak jayega (admin offline ho tab bhi).");
+          }
+
           // Real-time admin listeners: new member registration + payment request.
           function listenAdminEvents(db, state) {
             const sinceMs = Date.now() - LOOKBACK_MINUTES * 60 * 1000;
@@ -2284,6 +3032,98 @@ jobs:
             console.log("Admin listener lag gaya — naya member ya payment request aate hi admin ko ~1 second mein notification jayegi.");
           }
 
+          // Admin Test Push: app adminOnly/pushTest mein status:'requested' likhti
+          // hai, server sirf admin ke tokens par test notification bhej kar result
+          // (sent/failed + wajah) wahi likh deta hai. Members ko kuch nahi jata.
+          async function handleTestPush(db, messagingOverride) {
+            const ref = db.collection("adminOnly").doc("pushTest");
+            const snap = await ref.get();
+            if (!snap.exists) return { handled: false, reason: "koi test request nahi" };
+            const d = snap.data() || {};
+            if (d.status !== "requested") return { handled: false, reason: "status " + d.status };
+            const reqMs = Number(d.requestedAtMs) || 0;
+            if (!reqMs || Date.now() - reqMs > 10 * 60 * 1000) {
+              await ref.set({ status: "failed", error: "Test request purani ho gayi — dobara Test Push dabayein.", resultAtMs: Date.now() }, { merge: true });
+              return { handled: true, sent: 0, error: "purani request" };
+            }
+            // Claim: doosri run wohi request dobara na bheje.
+            const claimed = await db.runTransaction(async (tx) => {
+              const s = await tx.get(ref);
+              if (!s.exists) return false;
+              const cur = s.data() || {};
+              if (cur.status !== "requested" || Number(cur.requestedAtMs) !== reqMs) return false;
+              tx.set(ref, { status: "sending", claimedAtMs: Date.now() }, { merge: true });
+              return true;
+            });
+            if (!claimed) return { handled: false, reason: "doosri run ne le liya" };
+            const tokenToUids = await collectAdminTokens(db);
+            const tokens = [...tokenToUids.keys()];
+            if (!tokens.length) {
+              const error = "Admin ka push token nahi mila — pehle app mein Push Notification ON karein, phir Test Push dabayein.";
+              await ref.set({ status: "failed", error, sentCount: 0, failCount: 0, resultAtMs: Date.now() }, { merge: true });
+              console.log("Test Push fail: " + error);
+              return { handled: true, sent: 0, error };
+            }
+            if (DRY_RUN) {
+              console.log("[DRY RUN] Test Push admin ke " + tokens.length + " mobile par bheja jata.");
+              await ref.set({ status: "failed", error: "DRY RUN mode hai — asal notification nahi bheji gayi.", resultAtMs: Date.now() }, { merge: true });
+              return { handled: true, sent: 0, error: "dry run" };
+            }
+            const siteUrl = (process.env.SITE_URL || "").trim();
+            const title = "🔔 Test Push — Suleman Trade Pro";
+            const body = "Push notification chal rahi hai. Website band ho tab bhi signal ki notification isi tarah aayegi.";
+            const message = {
+              notification: { title, body },
+              data: { kind: "test", title, body, url: siteUrl || "./" },
+              webpush: {
+                notification: { title, body, tag: "test-push-" + reqMs, requireInteraction: true },
+                ...(siteUrl ? { fcmOptions: { link: siteUrl } } : {}),
+              },
+            };
+            try {
+              const messaging = messagingOverride || getMessaging();
+              let success = 0, failure = 0; const errors = [];
+              for (let i = 0; i < tokens.length; i += 500) {
+                const chunk = tokens.slice(i, i + 500);
+                const response = await messaging.sendEachForMulticast({ ...message, tokens: chunk });
+                success += response.successCount; failure += response.failureCount;
+                (response.responses || []).forEach((r) => {
+                  if (!r.success && r.error) errors.push(r.error.code || r.error.message || "error");
+                });
+                await pruneInvalidTokens(db, tokenToUids, chunk, response.responses);
+              }
+              const ok = success > 0;
+              await ref.set({
+                status: ok ? "sent" : "failed", sentCount: success, failCount: failure,
+                error: ok ? null : ("Notification kisi mobile par nahi gayi: " + (errors[0] || "wajah maloom nahi")
+                  + " — Push dobara register karke Test Push dabayein."),
+                resultAtMs: Date.now(),
+              }, { merge: true });
+              console.log("Test Push: admin ke " + success + " mobile par gayi, " + failure + " par nahi.");
+              return { handled: true, sent: success, failed: failure };
+            } catch (e) {
+              await ref.set({ status: "failed", error: "Test Push bhejne mein masla: " + e.message, resultAtMs: Date.now() }, { merge: true })
+                .catch(() => {});
+              console.warn("Test Push masla: " + e.message);
+              return { handled: true, sent: 0, error: e.message };
+            }
+          }
+          function listenTestPush(db, state) {
+            const ref = db.collection("adminOnly").doc("pushTest");
+            const unsub = ref.onSnapshot(
+              (snap) => {
+                if (!snap.exists) return;
+                const d = snap.data() || {};
+                if (d.status !== "requested") return;
+                console.log("Admin ne Test Push manga hai — bhej raha hai…");
+                handleTestPush(db).catch((e) => console.warn("Test Push masla: " + e.message));
+              },
+              (err) => console.warn("Test Push listener band ho gaya (" + err.message + ") — sweep phir bhi check karega.")
+            );
+            state.unsubscribes.push(unsub);
+            console.log("Test Push listener lag gaya — admin app se Test Push dabaye to sirf admin ko notification jayegi.");
+          }
+
           async function main() {
             initializeApp({ credential: cert(parseServiceAccount()) });
             const db = getFirestore();
@@ -2309,7 +3149,9 @@ jobs:
                 (DRY_RUN ? " (DRY RUN)" : "") + "."
             );
             listen(db, state);
+            listenMt5Feed(db, state);
             listenAdminEvents(db, state);
+            listenTestPush(db, state);
             // Server Auto Signal (bina card): website band ho tab bhi Gold har
             // minute / baqi har 5 minute check. DRY RUN mein publish wala loop band.
             if (!DRY_RUN) startServerSignalLoop(db, state);
@@ -2322,6 +3164,7 @@ jobs:
                 lastSweep = Date.now();
                 try {
                   await sweep(db, true);
+                  await handleTestPush(db).catch(()=>{});
                 } catch (e) {
                   console.warn("Sweep fail (listener jaari hai): " + e.message);
                 }
@@ -2335,10 +3178,13 @@ jobs:
             console.log("Push listener khatam — agli scheduled run isay dobara shuru karegi.");
           }
 
-          main().catch((e) => {
-            console.error("Push notification run fail: " + e.message);
-            process.exit(1);
-          });
+          if (require.main === module) {
+            main().catch((e) => {
+              console.error("Push notification run fail: " + e.message);
+              process.exit(1);
+            });
+          }
+          module.exports = { handleTestPush, listenTestPush, collectAdminTokens, canReceivePush, mt5FeedData, refreshMt5Feed };
           EOF_PUSH_JS
           npm init -y >/dev/null
           npm install --no-audit --no-fund firebase-admin@^12.0.0
