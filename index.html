@@ -389,7 +389,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
 .mem-history ul{margin:6px 0;padding-left:18px;line-height:1.6}
 .mem-msg{font-weight:700}
 
-/* MT5 panel + auto-trade EA (Version 1.03) */
+/* MT5 panel + auto-trade EA (Version 1.06 — alag paid add-on) */
 .mt5-card{border-color:rgba(240,199,94,.5)}
 .mt5-ticket{border:1px solid rgba(240,199,94,.45);border-radius:14px;padding:12px;margin:10px 0;background:rgba(255,255,255,.03)}
 .mt5-levels{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}
@@ -415,7 +415,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
   <button class="tab" data-tab="losses">Losing Trades</button>
   <button class="tab" data-tab="all">All Trades</button>
   <button class="tab" data-tab="news" id="newsTab">📰 News</button>
-  <button class="tab" data-tab="mt5" id="mt5Tab">🖥 MT5 <span class="badge open" style="margin-left:5px">PAID</span></button>
+  <button class="tab" data-tab="mt5" id="mt5Tab">🖥 MT5 <span class="badge open" style="margin-left:5px">ADD-ON</span></button>
   <a class="tab wa-tab hidden" id="waChannelMenuBtn" href="#" target="_blank" rel="noopener noreferrer">💬 WhatsApp Channel</a>
   <button class="tab hidden" data-tab="guardeer" id="guardeerTab">📈 Strategy Live Signal</button>
   <button class="tab hidden" data-tab="members" id="membersTab">Members <span id="pendingBadge" class="badge open" style="margin-left:5px">0</span></button>
@@ -461,8 +461,8 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
  <div class="card membership-card hidden" id="membershipCard"><div class="livehead"><h3 style="margin:0;font-size:16px">🎫 Meri Membership</h3><span class="chip" id="membershipBadge">MEMBERSHIP</span></div>
  <div id="membershipCardBody"></div></div>
  
- <div class="card mt5-card" id="mt5DashCard"><div class="livehead"><h3 style="margin:0;font-size:16px">🖥 MT5</h3><span class="chip" id="mt5DashBadge">PAID MEMBERS</span></div>
- <p class="muted" style="margin:0 0 10px" id="mt5DashText">Paid members ke liye MT5 auto trade — EA signal par aap ke apne MT5 mein khud trade lagayega (Entry, SL, sirf TP1).</p>
+ <div class="card mt5-card" id="mt5DashCard"><div class="livehead"><h3 style="margin:0;font-size:16px">🖥 MT5</h3><span class="chip" id="mt5DashBadge">ALAG ADD-ON</span></div>
+ <p class="muted" style="margin:0 0 10px" id="mt5DashText">MT5 Auto Trade alag paid add-on hai — Monthly membership mein shamil nahi. EA signal par aap ke apne MT5 mein khud trade lagayega (Entry, SL, sirf TP1).</p>
  <div class="actions"><button type="button" class="btn" id="mt5DashBtn">MT5 Panel Kholein</button></div></div>
  <div class="card hidden" id="paymentUploadCard"><div class="livehead"><h3 style="margin:0;font-size:16px" id="paymentUploadTitle">🧾 Payment Screenshot Bhejein</h3><span class="chip">EASYPAISA</span></div>
  <p class="muted" id="paymentUploadIntro" style="margin:0 0 10px">Fees Easypaisa par bhejne ke baad screenshot ki picture yahan upload karein. Admin check karke approve karega to membership chal jayegi — WhatsApp par screenshot bhejne ki zaroorat nahi.</p>
@@ -470,6 +470,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
   <div><label>Plan chunein</label><select id="payPlan">
    <option value="monthly">Monthly</option>
    <option value="quarterly">3 Months</option>
+   <option value="mt5">MT5 Auto Trade (alag add-on)</option>
   </select></div>
   <div><label>Payment screenshot (picture)</label><input id="payScreenshot" type="file" accept="image/png,image/jpeg,image/webp"></div>
  </div>
@@ -603,7 +604,11 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
 
 <section id="guardeer" class="panel hidden"><div class="card">
 <div class="sectionhead"><h3>📈 Strategy Live Signal</h3><span class="chip">ADMIN ONLY</span></div>
-<p class="muted">Ye sirf admin ko nazar aata hai — members ko nahi. <strong>Sab strategies ek jagah:</strong> Guardeer style (M1, M5, M15, H1, H4 alag), Forex Guide RSI hidden divergence (M15), Trade with Pat ORB flip zone + Supply/Demand (M5), Stock Learners PDH/PDL sweep (M1). Jab market mein kisi strategy ka setup ban jaye to card par <strong>BUY NOW / SELL NOW</strong> ke saath Entry, SL, TP1–TP4 aur time likha aayega. <strong>Signal khud upload NAHI hota</strong> — aap dekh kar khud <strong>Publish to members</strong> dabayein ge. Bara timeframe = bara SL. Sideways market aur bari news ke qareeb NO TRADE.</p>
+<p class="muted">Ye sirf admin ko nazar aata hai — members ko nahi. <strong>Sab strategies ek jagah:</strong> Guardeer style (M1, M5, M15, H1, H4 sab alag check), Forex Guide RSI hidden divergence (<strong>M5 aur M15 dono</strong> alag), Trade with Pat ORB flip zone + Supply/Demand (M5), Stock Learners PDH/PDL sweep (M1). Card par <strong>BUY NOW / SELL NOW</strong> ke saath Entry, SL, TP1–TP4 aur time aayega. <strong>🎯 Guardeer Auto Publish ON (default) + Server Auto Signal LIVE</strong> ho to confirmed Guardeer arrow <strong>aap offline hon tab bhi server khud website par publish karega aur MT5 feed mein bhejega</strong> taake EA trade laga de. <strong>Forex Guide M5/M15 aur baqi strategies direct publish NAHI hoti</strong> — un par aap khud <strong>Publish to members</strong> dabayein ge. Bara timeframe = bara SL. Sideways market aur bari news ke qareeb NO TRADE.</p>
+<div class="mem-box" style="margin:10px 0"><strong>🎯 Guardeer Auto Publish</strong>
+<p class="muted" id="guardeerAutoStatus" style="margin:8px 0">Guardeer Auto Publish: ON (default) — Server Auto Signal LIVE ho to admin offline bhi Guardeer signal website + MT5 par khud publish hoga.</p>
+<div class="actions"><button type="button" class="btn small" id="guardeerAutoBtn">Guardeer Auto Publish: ON</button></div>
+<p class="muted" style="margin:8px 0 0">OFF kar dein to Guardeer signal bhi khud publish nahi hoga — aap dekh kar khud Publish dabayein ge. Forex Guide (M5/M15) hamesha manual hi rahegi.</p></div>
 <div class="mem-form"><div><label>Pair</label><select id="guardeerMarket">
 <option value="XAUUSD" selected>XAUUSD Gold</option><option value="XAGUSD">XAGUSD Silver</option>
 <option value="BTCUSD">BTCUSD</option><option value="ETHUSD">ETHUSD</option><option value="EURUSD">EURUSD</option>
@@ -614,20 +619,39 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
 <p class="muted" id="guardeerServerNote"></p>
 </div></section>
 
-<section id="members" class="panel hidden"><div class="card"><div class="sectionhead"><h3>Member management</h3><span class="chip">ADMIN ONLY</span></div><p class="muted">New registrations appear here as PENDING. Approve members to show complete trade details. Blocked members cannot access trade data. Har member ki membership (plan, payment aur expiry) neeche usi ke card mein set hoti hai — <strong>Free Trial admin ki setting ke mutabiq (neeche Free Trial control se ON/OFF aur din tay karein), <span id="membershipPricesIntro">Monthly aur 3 Months ki qeemat neeche Qeemat control se tay karein</span></strong>. Expiry guzar jaye to us member ko full signals band ho jate hain (sirf public stats dikhte hain) aur notifications bhi nahi jati. Jin purane members ki expiry abhi set nahi, un ki access chalti rahegi — un par &quot;Expiry set nahi&quot; badge aayega, aap wahan se expiry set kar dein. Membership/payment fields sirf admin badal sakta hai; is ki asal hifazat ke liye Settings &gt; Security mein di gayi nayi Firestore Rules Firebase Console mein dobara Publish karna zaroori hai.</p><p class="muted">🟢 Online / last online aur signal-news "dekha" ki maloomat sirf admin ko nazar aati hai. Agar online/seen update na ho to Firebase Firestore Rules mein ijazat chahiye: member apni profile (users) mein online/lastOnlineAt update kar sake, aur approved member trades/newsAnalysis mein sirf seenBy/seenNames field update kar sake.</p><p class="muted">⚠ TP/SL marking ab admin ya kisi bhi online approved member ke mobile se ho sakti hai — jo online hoga, usi ke page se SL/TP/limit activation mark ho jayega. Is ke liye Firestore Rules mein approved members ko trades ke sirf result fields update karne ki ijazat chahiye, masalan: <code>allow update: if isApprovedMember() &amp;&amp; request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','outcome','tpHits','hitAtMs','slHitAtMs','tpHitAtMs','closedPrice','sl','breakEven','slAutoImproved','activatedAt','activatedAtMs','expiresAtMs','cancelledAt','notes','seenBy','seenNames']);</code> Agar ye rule na ho to member ke mobile se marking khamoshi se ruk jayegi (member ko error nahi aayega) aur marking sirf admin ke online hone par hogi.</p><button class="btn secondary small" id="refreshMembersBtn" type="button">Refresh registrations</button><div class="mem-box" id="freeTrialControl"><strong>🎁 Free Trial control</strong><div class="muted" id="trialControlState">Free Trial setting load ho rahi hai…</div><div class="actions"><button class="btn small" type="button" id="trialOnBtn">Free Trial ON</button><button class="btn secondary small" type="button" id="trialOffBtn">Free Trial OFF (rokein)</button></div><div class="mem-form"><div><label>Trial kitne din ka ho (1 se 90 din)</label><input id="trialDaysInput" type="number" min="1" max="90" step="1" value="7"></div></div><div class="actions"><button class="btn small" type="button" id="trialSaveBtn">Trial din save karein</button></div><p class="muted" id="trialControlMsg" aria-live="polite" style="margin:6px 0 0"></p><p class="muted" style="margin:6px 0 0">OFF karne se naya free trial nahi milega aur member ko trial ki peshkash nazar nahi aayegi. Jin ka trial pehle se chal raha hai, un ka trial band nahi hoga. Kisi ek member ka trial rokna ho to us ke card mein &quot;Trial rokein&quot; button hai.</p></div><div class="mem-box" id="membershipPriceControl"><strong>💰 Membership qeemat control</strong><div class="muted" id="priceControlState">Qeemat setting load ho rahi hai…</div><div class="mem-form"><div><label>Monthly qeemat (Rs)</label><input id="monthlyPriceInput" type="number" min="0" max="1000000" step="1"></div><div><label>3 Months qeemat (Rs)</label><input id="quarterlyPriceInput" type="number" min="0" max="1000000" step="1"></div></div><div class="actions"><button class="btn small" type="button" id="priceSaveBtn">Qeemat save karein</button></div><p class="muted" id="priceControlMsg" aria-live="polite" style="margin:6px 0 0"></p><p class="muted" style="margin:6px 0 0">Qeemat badalne se chal rahi memberships par asar nahi hoga — nayi qeemat nayi payment aur renewal par lagegi. Purani payment history bhi nahi badlegi.</p></div><div id="membershipSummary"></div><h3 style="margin:16px 0 8px">🧾 Payment Requests (sirf pending)</h3><div id="paymentRequestsList"><div class="empty">Payment requests load ho rahi hain…</div></div><div id="membersList"></div></div></section>
+<section id="members" class="panel hidden"><div class="card"><div class="sectionhead"><h3>Member management</h3><span class="chip">ADMIN ONLY</span></div><p class="muted">New registrations appear here as PENDING. Approve members to show complete trade details. Blocked members cannot access trade data. Har member ki membership (plan, payment aur expiry) neeche usi ke card mein set hoti hai — <strong>Free Trial admin ki setting ke mutabiq (neeche Free Trial control se ON/OFF aur din tay karein), <span id="membershipPricesIntro">Monthly aur 3 Months ki qeemat neeche Qeemat control se tay karein</span></strong>. Expiry guzar jaye to us member ko full signals band ho jate hain (sirf public stats dikhte hain) aur notifications bhi nahi jati. Jin purane members ki expiry abhi set nahi, un ki access chalti rahegi — un par &quot;Expiry set nahi&quot; badge aayega, aap wahan se expiry set kar dein. Membership/payment fields sirf admin badal sakta hai; is ki asal hifazat ke liye Settings &gt; Security mein di gayi nayi Firestore Rules Firebase Console mein dobara Publish karna zaroori hai.</p><p class="muted">🟢 Online / last online aur signal-news "dekha" ki maloomat sirf admin ko nazar aati hai. Agar online/seen update na ho to Firebase Firestore Rules mein ijazat chahiye: member apni profile (users) mein online/lastOnlineAt update kar sake, aur approved member trades/newsAnalysis mein sirf seenBy/seenNames field update kar sake.</p><p class="muted">⚠ TP/SL marking ab admin ya kisi bhi online approved member ke mobile se ho sakti hai — jo online hoga, usi ke page se SL/TP/limit activation mark ho jayega. Is ke liye Firestore Rules mein approved members ko trades ke sirf result fields update karne ki ijazat chahiye, masalan: <code>allow update: if isApprovedMember() &amp;&amp; request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','outcome','tpHits','hitAtMs','slHitAtMs','tpHitAtMs','closedPrice','sl','breakEven','slAutoImproved','activatedAt','activatedAtMs','expiresAtMs','cancelledAt','notes','seenBy','seenNames']);</code> Agar ye rule na ho to member ke mobile se marking khamoshi se ruk jayegi (member ko error nahi aayega) aur marking sirf admin ke online hone par hogi.</p><button class="btn secondary small" id="refreshMembersBtn" type="button">Refresh registrations</button><div class="mem-box" id="freeTrialControl"><strong>🎁 Free Trial control</strong><div class="muted" id="trialControlState">Free Trial setting load ho rahi hai…</div><div class="actions"><button class="btn small" type="button" id="trialOnBtn">Free Trial ON</button><button class="btn secondary small" type="button" id="trialOffBtn">Free Trial OFF (rokein)</button></div><div class="mem-form"><div><label>Trial kitne din ka ho (1 se 90 din)</label><input id="trialDaysInput" type="number" min="1" max="90" step="1" value="7"></div></div><div class="actions"><button class="btn small" type="button" id="trialSaveBtn">Trial din save karein</button></div><p class="muted" id="trialControlMsg" aria-live="polite" style="margin:6px 0 0"></p><p class="muted" style="margin:6px 0 0">OFF karne se naya free trial nahi milega aur member ko trial ki peshkash nazar nahi aayegi. Jin ka trial pehle se chal raha hai, un ka trial band nahi hoga. Kisi ek member ka trial rokna ho to us ke card mein &quot;Trial rokein&quot; button hai.</p></div><div class="mem-box" id="membershipPriceControl"><strong>💰 Membership qeemat control</strong><div class="muted" id="priceControlState">Qeemat setting load ho rahi hai…</div><div class="mem-form"><div><label>Monthly qeemat (Rs)</label><input id="monthlyPriceInput" type="number" min="0" max="1000000" step="1"></div><div><label>3 Months qeemat (Rs)</label><input id="quarterlyPriceInput" type="number" min="0" max="1000000" step="1"></div></div><div class="actions"><button class="btn small" type="button" id="priceSaveBtn">Qeemat save karein</button></div><p class="muted" id="priceControlMsg" aria-live="polite" style="margin:6px 0 0"></p><p class="muted" style="margin:6px 0 0">Qeemat badalne se chal rahi memberships par asar nahi hoga — nayi qeemat nayi payment aur renewal par lagegi. Purani payment history bhi nahi badlegi.</p></div><div class="mem-box" id="mt5PriceControl"><strong>🖥 MT5 Auto Trade qeemat control (alag add-on)</strong><div class="muted" id="mt5PriceControlState">MT5 qeemat setting load ho rahi hai…</div><div class="mem-form"><div><label>MT5 Auto Trade qeemat (Rs)</label><input id="mt5PriceInput" type="number" min="0" max="1000000" step="1"></div><div><label>MT5 access kitne din ka ho (1 se 365 din)</label><input id="mt5DurationInput" type="number" min="1" max="365" step="1"></div></div><div class="actions"><button class="btn small" type="button" id="mt5PriceSaveBtn">MT5 qeemat save karein</button></div><p class="muted" id="mt5PriceControlMsg" aria-live="polite" style="margin:6px 0 0"></p><p class="muted" style="margin:6px 0 0">MT5 Auto Trade Monthly membership (masalan Rs 3,000) mein shamil nahi — member ko ye alag se lena hoga. Qeemat/din yahan se jab chahein badal dein; nayi qeemat nayi MT5 payment par lagegi, chal raha MT5 access nahi badlega.</p></div><div id="membershipSummary"></div><h3 style="margin:16px 0 8px">🧾 Payment Requests (sirf pending)</h3><div id="paymentRequestsList"><div class="empty">Payment requests load ho rahi hain…</div></div><div id="membersList"></div></div></section>
 
 
 <section id="mt5" class="panel hidden"><div class="card mt5-card">
-<div class="sectionhead"><h3>🖥 MT5 Panel</h3><span class="chip">PAID MEMBERS ONLY</span></div>
+<div class="sectionhead"><h3>🖥 MT5 Panel</h3><span class="chip">ALAG PAID ADD-ON</span></div>
+<div class="mem-box" style="margin-bottom:12px"><strong>📡 Offline Auto Trade Status</strong>
+ <p class="muted" id="mt5OfflineStatus" style="margin:8px 0">Server aur MT5 feed ki halat load ho rahi hai…</p>
+ <p class="muted" style="margin:0">✅ Admin offline ho aur <strong>Server Auto Signal LIVE</strong> ho to signal <strong>website par bhi</strong> aayega aur <strong>MT5 feed</strong> mein bhi jayega. Member ka <strong>phone/website band</strong> ho tab bhi trade lag jayegi — lekin member ka <strong>MT5 computer/VPS par khula</strong> rehna aur EA + Algo Trading ON hona zaroori hai. MT5 band ho to auto trade nahi lagegi.</p>
+</div>
 <div id="mt5Lock" class="mt5-lock hidden">
- <strong>🔒 MT5 sirf paid members ke liye hai</strong>
- <p class="muted" id="mt5LockText" style="margin:8px 0">Monthly ya 3 Months paid membership active ho to MT5 panel khulega. Free Trial par MT5 locked rahega.</p>
- <div class="actions"><button type="button" class="btn" id="mt5PayBtn">Membership Payment Karein</button></div>
+ <strong>🔒 MT5 Auto Trade alag paid add-on hai</strong>
+ <p class="muted" id="mt5LockText" style="margin:8px 0">MT5 Monthly membership mein shamil nahi — is ke liye alag payment karni hogi.</p>
+ <p style="margin:8px 0"><strong id="mt5LockPrice">MT5 Auto Trade qeemat load ho rahi hai…</strong></p>
+ <div class="mem-pay" style="margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px" id="mt5PayDetails"></div>
+ <div class="mem-form">
+  <div><label>MT5 payment screenshot (picture)</label><input id="mt5PayScreenshot" type="file" accept="image/png,image/jpeg,image/webp"></div>
+ </div>
+ <img id="mt5PayScreenshotPreview" alt="MT5 payment screenshot preview" style="display:none;max-width:100%;max-height:300px;border-radius:12px;margin-top:10px;border:1px solid var(--line)">
+ <div class="actions"><button type="button" class="btn" id="mt5PaySubmitBtn">MT5 payment bhej di hai</button></div>
+ <p class="muted" id="mt5PaySubmitMsg" aria-live="polite" style="margin:8px 0 0"></p>
+ <p class="muted" id="mt5PayRequestStatus" style="margin:8px 0 0"></p>
+ <p class="muted" style="margin:8px 0 0">Admin approve karega to MT5 panel, license code aur EA file download khul jayegi. EA file download karke computer/VPS ke MT5 mein <strong>File → Open Data Folder → MQL5 → Experts</strong> mein rakhni hogi (poore steps panel khulne par nazar aayenge).</p>
 </div>
 <div id="mt5Content" class="hidden">
+ <div class="mem-box" style="margin-bottom:12px"><strong>🖥 Mera MT5 Auto Trade Add-on</strong>
+  <p class="muted" id="mt5AddonStatus" style="margin:8px 0"></p>
+  <div class="mem-form"><div><label>MT5 renewal payment screenshot (expiry barhane ke liye)</label><input id="mt5RenewScreenshot" type="file" accept="image/png,image/jpeg,image/webp"></div></div>
+  <div class="actions"><button type="button" class="btn secondary small" id="mt5RenewSubmitBtn">MT5 renewal payment bhej di hai</button></div>
+  <p class="muted" id="mt5RenewSubmitMsg" aria-live="polite" style="margin:8px 0 0"></p>
+ </div>
  <div class="mt5-note"><strong>🤖 Auto Trade (EA):</strong> Signal aane par <strong>Expert Advisor (EA)</strong> aap ke <strong>apne MT5</strong> mein khud trade lagayega — Entry, SL aur sirf <strong>TP1</strong>. Ek waqt mein sirf <strong>1 trade</strong>; doosri sirf bohat mazboot signal (score 9.5/10) par. TP aap MT5 mein khud TP3/TP4 tak modify kar sakte hain, EA TP ko nahi chhedega. SL modify / break-even EA khud follow karega. <strong>MT5 password yahan kabhi na likhein</strong> — password sirf aap ke MT5 mein rehta hai, is website par password ka koi box nahi hai.</div>
  <div class="mem-box" style="margin-top:12px"><strong>🔑 Mera MT5 License Code</strong>
-  <p class="muted" style="margin:8px 0">Ye code EA ki settings mein dalna hai. Code kisi ko na dein — jis ke paas code hoga, us ka EA aap ki membership par chalega. Membership renew ho to yahan <strong>Code Refresh</strong> dabayein, expiry khud barh jayegi.</p>
+  <p class="muted" style="margin:8px 0">Ye code EA ki settings mein dalna hai. Code kisi ko na dein — jis ke paas code hoga, us ka EA aap ke MT5 add-on par chalega. MT5 add-on renew ho to yahan <strong>Code Refresh</strong> dabayein, license expiry khud barh jayegi.</p>
   <div class="actions" style="align-items:center"><code id="mt5LicenseCode" style="font-size:15px;font-weight:700;letter-spacing:1px">— abhi code nahi bana —</code></div>
   <div class="actions">
    <button type="button" class="btn small" id="mt5LicenseBtn">License Code Banayein / Refresh Karein</button>
@@ -778,7 +802,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
 <div class="notice"><strong>Important:</strong> This website automatically activates Buy Limit / Sell Limit orders when live price reaches the limit entry, and detects TP1, TP2, TP3, TP4 and SL hits from live market prices while the admin or any approved member page is open — jo bhi online hoga, usi ke mobile se TP/SL mark ho jayega. Agar sab offline hon aur us doran TP/SL hit ho jaye, to admin ya koi approved member ke wapas online aate hi website pichli M1 candles check karke woh hit khud mark kar deti hai (hit ka asal time bhi likha hota hai) — koi SL/TP chhupaya nahi jata. Pending limit signals wait for entry (SMC limits expire after 12 hours if entry is not hit). TP1 hit ho jaye to woh trade WINNING trade hai — baad mein SL ya break-even par close ho jaye to bhi Winning Trades mein rahegi, Losing Trades mein kabhi nahi jayegi. Live prices may differ slightly from your broker, so always confirm on your own chart before trading. <span id="dataNotice">Your account view is protected by Firestore rules.</span></div>
 <div class="notice"><button class="btn secondary small" id="signOutBtn">Sign Out</button> <span id="roleLabel" class="muted"></span></div>
 </main></div>
-<footer>© Suleman Trade Pro · Version 1.03 · Trade journal with live prices and automatic TP/SL tracking</footer>
+<footer>© Suleman Trade Pro · Version 1.06 · Trade journal with live prices and automatic TP/SL tracking</footer>
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
@@ -949,7 +973,7 @@ async function loadWhatsAppChannel(){
   try{
     const snap=await getDoc(doc(db,'settings','app'));
     if(snap.exists()){
-      applyFreeTrialSettings(snap.data());applyMembershipPriceSettings(snap.data());
+      applyFreeTrialSettings(snap.data());applyMembershipPriceSettings(snap.data());applyMt5AddonSettings(snap.data());
       const v=String(snap.data().whatsappChannel||'').trim();
       whatsappChannelLink=v;
       try{if(v)localStorage.setItem('stpWhatsappChannel',v);else localStorage.removeItem('stpWhatsappChannel');}catch(e){}
@@ -967,7 +991,39 @@ async function loadWhatsAppChannel(){
    ON reh sakte hain — duplicate publish ke waqt per-pair active/recent
    check se rukta hai (publishSmcTrade transaction), button band nahi hota. */
 let serverAutoMode='off',serverAutoSyncStarted=false;
+let guardeerAutoPublish=true; // default ON — settings/app.guardeerAutoPublish===false ho tab hi OFF
+let serverStatusData=null,mt5FeedStatusData=null,mt5FeedSyncStarted=false;
+function renderMt5OfflineStatus(){
+  const el=$('mt5OfflineStatus');if(!el)return;
+  const d=serverStatusData||{},f=mt5FeedStatusData||{};
+  const mode=String(d.serverAutoMode||serverAutoMode||'off');
+  const hb=Number(d.serverHeartbeatAtMs||d.serverAutoLastCheckAtMs)||0;
+  const hbAgeMin=hb?Math.max(0,Math.round((Date.now()-hb)/60000)):null;
+  const serverAlive=hbAgeMin!==null&&hbAgeMin<=3;
+  const feedUpdated=Number(f.updatedAtMs)||0;
+  let lastSignal=Number(f.lastSignalAtMs)||0;
+  if(!lastSignal&&f.data){String(f.data).split('\n').forEach(r=>{const v=Number((r.split('|')[11])||0);if(v>lastSignal)lastSignal=v;});}
+  el.innerHTML=
+    (mode==='live'?'🟢 <strong>Server Signal: LIVE ON</strong>':mode==='test'?'🟡 <strong>Server Signal: TEST</strong> (signal publish nahi hoga)':'🔴 <strong>Server Signal: OFF</strong> (admin ko LIVE karna hoga)')
+    +' · Server heartbeat: '+(hb?esc(fmtPkTime(hb))+' Pakistan ('+(hbAgeMin===0?'abhi':hbAgeMin+' minute pehle')+') '+(serverAlive?'✅ server chal raha hai':'⚠ heartbeat purana hai — GitHub server check karein'):'abhi nahi mila ⚠')
+    +'<br>📶 <strong>MT5 Feed:</strong> aakhri update '+(feedUpdated?esc(fmtPkTime(feedUpdated))+' Pakistan':'abhi nahi')
+    +' · aakhri signal '+(lastSignal?esc(fmtPkTime(lastSignal))+' Pakistan':'abhi koi signal feed mein nahi')
+    +(f.lastSignalMarket?' ('+esc(f.lastSignalMarket)+' '+esc(f.lastSignalDirection||'')+')':'')
+    +'<br>🎯 <strong>Guardeer Auto Publish: '+(guardeerAutoPublish?'ON':'OFF')+'</strong> — '+(guardeerAutoPublish?'Server LIVE ho to Guardeer arrow admin offline bhi website + MT5 par khud publish hoga':'Guardeer signal khud publish nahi hoga')
+    +(d.serverAutoLastResult?'<br><span class="muted">Aakhri server result: '+esc(String(d.serverAutoLastResult).slice(0,220))+'</span>':'');
+}
+setInterval(renderMt5OfflineStatus,30000);
+function renderGuardeerAuto(){
+  const btn=$('guardeerAutoBtn'),st=$('guardeerAutoStatus');
+  if(btn){btn.disabled=!(isAdmin&&currentUser);
+    btn.textContent='Guardeer Auto Publish: '+(guardeerAutoPublish?'ON':'OFF');
+    btn.className='btn small'+(guardeerAutoPublish?'':' secondary');}
+  if(st)st.textContent=guardeerAutoPublish
+    ?'Guardeer Auto Publish: ON — Server Auto Signal LIVE ho to confirmed Guardeer arrow (M1/M5/M15/H1/H4) admin offline bhi website par publish hoga aur MT5 feed mein jayega.'
+    :'Guardeer Auto Publish: OFF — Guardeer signal khud publish nahi hoga, admin dekh kar khud Publish dabayega.';
+}
 function renderServerAuto(){
+  renderGuardeerAuto();
   const btns=document.querySelectorAll('[data-server-auto]');
   btns.forEach(b=>{
     const active=b.dataset.serverAuto===serverAutoMode;
@@ -984,8 +1040,10 @@ function renderServerAuto(){
 }
 function applyServerAutoSettings(data){
   if(!data)return;
+  serverStatusData=data;renderMt5OfflineStatus();
   const mode=String(data.serverAutoMode||'off');
   serverAutoMode=['off','test','live'].includes(mode)?mode:'off';
+  guardeerAutoPublish=data.guardeerAutoPublish!==false;
   const st=$('serverAutoStatus');
   if(st&&data.serverAutoLastResult){
     const when=Number(data.serverAutoLastCheckAtMs)?fmtPkTime(Number(data.serverAutoLastCheckAtMs))+' (Pakistan)':'';
@@ -1001,10 +1059,16 @@ function startServerAutoSync(){
   serverAutoSyncStarted=true;
   try{
     onSnapshot(doc(db,'settings','app'),snap=>{
-      if(snap.exists()){applyServerAutoSettings(snap.data());applyFreeTrialSettings(snap.data());applyMembershipPriceSettings(snap.data());}
+      if(snap.exists()){applyServerAutoSettings(snap.data());applyFreeTrialSettings(snap.data());applyMembershipPriceSettings(snap.data());applyMt5AddonSettings(snap.data());}
     },()=>{});
   }catch(e){}
-  renderServerAuto();
+  if(!mt5FeedSyncStarted){
+    mt5FeedSyncStarted=true;
+    try{onSnapshot(doc(db,'mt5Feed','current'),snap=>{
+      mt5FeedStatusData=snap.exists()?snap.data():null;renderMt5OfflineStatus();
+    },()=>{});}catch(e){}
+  }
+  renderServerAuto();renderMt5OfflineStatus();
 }
 document.querySelectorAll('[data-server-auto]').forEach(b=>{
   b.addEventListener('click',async()=>{
@@ -1024,6 +1088,19 @@ document.querySelectorAll('[data-server-auto]').forEach(b=>{
   });
 });
 
+document.addEventListener('click',async e=>{
+  const b=e.target.closest?e.target.closest('#guardeerAutoBtn'):null;
+  if(!b)return;
+  if(!isAdmin||!currentUser){alert('Admin only');return;}
+  const next=!guardeerAutoPublish;
+  if(next&&!confirm('Guardeer Auto Publish ON kar dein? Server Auto Signal LIVE ho to confirmed Guardeer arrow aap offline hon tab bhi website + MT5 par khud publish hoga.'))return;
+  try{
+    await setDoc(doc(db,'settings','app'),
+      {guardeerAutoPublish:next,guardeerAutoPublishUpdatedAtMs:Date.now(),updatedBy:currentUser.uid},{merge:true});
+    guardeerAutoPublish=next;renderGuardeerAuto();
+    if(typeof scanGuardeer==='function'&&guardeerSignals.length)scanGuardeer();
+  }catch(err){alert('Guardeer Auto Publish setting save nahi ho saki: '+err.message+' — Firestore Rules check karein (Settings > Security).');}
+});
 function msg(t){ $('authMessage').textContent = t; }
 function esc(s){ return String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function safeImageSrc(v){
@@ -1053,6 +1130,36 @@ const MEMBERSHIP_PLANS={
 };
 const DEFAULT_MEMBERSHIP_PRICES={monthly:3000,quarterly:7500};
 let membershipPrices={...DEFAULT_MEMBERSHIP_PRICES};
+/* MT5 Auto Trade ALAG paid add-on hai — Monthly membership mein shamil
+   nahi. Default qeemat Rs 15,000, access 30 din; admin Members hisse ke
+   MT5 qeemat control se dono badal sakta hai (settings/app mein
+   mt5Price / mt5DurationDays, sirf admin likh sakta hai). */
+const DEFAULT_MT5_PRICE=15000, DEFAULT_MT5_DURATION_DAYS=30;
+let mt5AddonPrice=DEFAULT_MT5_PRICE, mt5AddonDurationDays=DEFAULT_MT5_DURATION_DAYS;
+function clampMt5DurationDays(v){
+  const n=Math.round(Number(v));
+  return Number.isFinite(n)?Math.min(365,Math.max(1,n)):DEFAULT_MT5_DURATION_DAYS;
+}
+function mt5PriceValue(){
+  const v=validateMembershipPrice(mt5AddonPrice);
+  return v===null?DEFAULT_MT5_PRICE:v;
+}
+function mt5DurationValue(){return clampMt5DurationDays(mt5AddonDurationDays);}
+function mt5AddonInfo(m,nowMs){
+  const now=nowMs||Date.now();
+  const expiryMs=m?(Number(m.mt5AddonExpiresAtMs)||0):0;
+  return {expiryMs,active:!!(expiryMs&&expiryMs>now),
+    expired:!!(expiryMs&&expiryMs<=now),
+    daysLeft:expiryMs?Math.ceil((expiryMs-now)/86400000):null,
+    amount:m&&m.mt5AddonAmount!==undefined&&m.mt5AddonAmount!==null?Number(m.mt5AddonAmount):null,
+    method:(m&&m.mt5AddonMethod)||'',note:(m&&m.mt5AddonNote)||'',
+    paidAtMs:m?(Number(m.mt5AddonPaidAtMs)||0):0};
+}
+function computeMt5AddonExpiry(currentExpiryMs,nowMs,durationDays){
+  const now=nowMs||Date.now();
+  const base=(currentExpiryMs&&currentExpiryMs>now)?currentExpiryMs:now;
+  return base+clampMt5DurationDays(durationDays===undefined?mt5DurationValue():durationDays)*86400000;
+}
 function validateMembershipPrice(v){
   if(v===null||v===undefined||String(v).trim()==='')return null;
   const n=Number(v);
@@ -1061,14 +1168,17 @@ function validateMembershipPrice(v){
 }
 function planAmount(planKey){
   if(planKey==='trial')return 0;
+  if(planKey==='mt5')return mt5PriceValue();
   const v=validateMembershipPrice(membershipPrices[planKey]);
   return v===null?(DEFAULT_MEMBERSHIP_PRICES[planKey]||0):v;
 }
 function planName(planKey){
+  if(planKey==='mt5')return 'MT5 Auto Trade (alag add-on)';
   return MEMBERSHIP_PLANS[planKey]?MEMBERSHIP_PLANS[planKey].name:(planKey||'Payment');
 }
 function planPriceLabel(planKey){
   if(planKey==='trial')return 'Trial — free (Rs 0)';
+  if(planKey==='mt5')return 'MT5 Auto Trade — '+fmtRs(mt5PriceValue())+' / '+mt5DurationValue()+' din (alag add-on)';
   return planName(planKey)+' — '+fmtRs(planAmount(planKey));
 }
 function renderMembershipPriceControl(){
@@ -1084,9 +1194,12 @@ function renderMembershipPriceControl(){
   if(payPlan){
     const mo=payPlan.querySelector('option[value="monthly"]');
     const qo=payPlan.querySelector('option[value="quarterly"]');
+    const to=payPlan.querySelector('option[value="mt5"]');
     if(mo)mo.textContent=planPriceLabel('monthly');
     if(qo)qo.textContent=planPriceLabel('quarterly');
+    if(to)to.textContent=planPriceLabel('mt5');
   }
+  renderMt5PriceControl();
   // Admin member cards: plan options aur amount prefill taaza kar do,
   // lekin jo amount admin khud likh chuka hai (custom) woh na mitao.
   document.querySelectorAll('select.mem-plan').forEach(sel=>{
@@ -1098,6 +1211,53 @@ function renderMembershipPriceControl(){
     const amt=card?card.querySelector('.mem-amount'):null;
     if(amt&&!amt.dataset.touched&&document.activeElement!==amt)amt.value=planAmount(sel.value);
   });
+}
+function renderMt5PriceControl(){
+  const state=$('mt5PriceControlState');
+  if(state)state.textContent='Abhi MT5 Auto Trade qeemat: '+fmtRs(mt5PriceValue())+' / '+mt5DurationValue()
+    +' din. Nayi qeemat/din likh kar save karein, member ko wahi nazar aayega.';
+  const pi=$('mt5PriceInput'),di=$('mt5DurationInput');
+  if(pi&&document.activeElement!==pi)pi.value=mt5PriceValue();
+  if(di&&document.activeElement!==di)di.value=mt5DurationValue();
+  const lockPrice=$('mt5LockPrice');
+  if(lockPrice)lockPrice.textContent='MT5 Auto Trade: '+fmtRs(mt5PriceValue())+' / '+mt5DurationValue()
+    +' din — ye Monthly membership se alag hai, alag se lena hoga.';
+  if(typeof renderMt5Panel==='function')renderMt5Panel();
+}
+function applyMt5AddonSettings(data){
+  if(!data)return;
+  const mp=validateMembershipPrice(data.mt5Price);
+  if(mp!==null)mt5AddonPrice=mp;
+  if(data.mt5DurationDays!==undefined)mt5AddonDurationDays=clampMt5DurationDays(data.mt5DurationDays);
+  renderMt5PriceControl();
+  if(typeof renderMembershipCard==='function')renderMembershipCard();
+}
+async function saveMt5AddonSettings(){
+  const m=$('mt5PriceControlMsg');
+  const say=(t,ok)=>{if(m){m.textContent=t;m.style.color=ok?'#79e0bd':'#ffb0b5';}};
+  if(!currentUser||!isAdmin){say('Sirf admin MT5 qeemat badal sakta hai.',false);return;}
+  const price=validateMembershipPrice($('mt5PriceInput')?$('mt5PriceInput').value:'');
+  const daysRaw=$('mt5DurationInput')?$('mt5DurationInput').value:'';
+  const days=clampMt5DurationDays(daysRaw);
+  if(price===null||String(daysRaw).trim()===''||Number(daysRaw)!==days){
+    say('MT5 qeemat Rs mein sahi likhein aur din 1 se 365 ke darmiyan likhein.',false);return;
+  }
+  const btn=$('mt5PriceSaveBtn');
+  if(btn){btn.disabled=true;btn.textContent='Save ho raha hai…';}
+  try{
+    await setDoc(doc(db,'settings','app'),
+      {mt5Price:price,mt5DurationDays:days,
+       mt5PriceUpdatedAtMs:Date.now(),updatedBy:currentUser.uid},{merge:true});
+    mt5AddonPrice=price;mt5AddonDurationDays=days;
+    renderMt5PriceControl();
+    if(typeof renderMembershipCard==='function')renderMembershipCard();
+    say('MT5 qeemat save ho gayi hai — ab MT5 Auto Trade '+fmtRs(price)+' / '+days
+      +' din hai. Chal raha MT5 access aur purani payment history par asar nahi hoga.',true);
+  }catch(e){
+    say('MT5 qeemat save nahi hui: '+e.message+' — Firestore Rules publish hain ya nahi, check karein (Settings > Security).',false);
+  }finally{
+    if(btn){btn.disabled=false;btn.textContent='MT5 qeemat save karein';}
+  }
 }
 function applyMembershipPriceSettings(data){
   if(!data)return;
@@ -1136,10 +1296,13 @@ async function saveMembershipPrices(){
   }
 }
 if($('priceSaveBtn'))$('priceSaveBtn').addEventListener('click',saveMembershipPrices);
-renderMembershipPriceControl();
+if($('mt5PriceSaveBtn'))$('mt5PriceSaveBtn').addEventListener('click',saveMt5AddonSettings);
 const MEMBERSHIP_METHODS=['Easypaisa','JazzCash','Bank','Cash','Other'];
-/* Membership payment details (sirf logged-in members ko dikhti hain). */
+/* Membership payment details (sirf logged-in members ko dikhti hain).
+   renderMembershipPriceControl() se pehle rakha hai kyun ke MT5 lock
+   panel ki payment details isi se banti hain. */
 const PAYMENT_DETAILS={method:'Easypaisa',accountName:'Abid Ali Khan',number:'0347-9255933'};
+renderMembershipPriceControl();
 /* Free Trial setting: admin Members hisse se ON/OFF aur din (1-90,
    default 7) tay karta hai; Firestore settings/app mein save hoti hai
    (freeTrialEnabled / freeTrialDays). Sirf admin badal sakta hai
@@ -1212,7 +1375,7 @@ function paymentBoxHtml(){
     +'<br>'+esc(PAYMENT_DETAILS.method)+' — Account name: <strong>'+esc(PAYMENT_DETAILS.accountName)+'</strong>'
     +'<br>Number: <strong>'+esc(PAYMENT_DETAILS.number)+'</strong> '
     +'<button type="button" class="btn secondary small" data-copy-payment style="margin-top:0">Copy number</button>'
-    +'<br><span class="muted">'+(freeTrialEnabled?'Trial '+freeTrialDays+' din free · ':'')+'Monthly '+fmtRs(planAmount('monthly'))+' · 3 Months '+fmtRs(planAmount('quarterly'))+'. Fees is number par bhejein, phir neeche app mein hi payment screenshot upload karke "Payment bhej di hai" dabayein — admin check karke approve karega to membership chal jayegi.</span></div>';
+    +'<br><span class="muted">'+(freeTrialEnabled?'Trial '+freeTrialDays+' din free · ':'')+'Monthly '+fmtRs(planAmount('monthly'))+' · 3 Months '+fmtRs(planAmount('quarterly'))+'. Fees is number par bhejein, phir neeche app mein hi payment screenshot upload karke "Payment bhej di hai" dabayein — admin check karke approve karega to membership chal jayegi.<br><strong>MT5 Auto Trade is membership mein shamil nahi</strong> — woh alag add-on hai: '+fmtRs(mt5PriceValue())+' / '+mt5DurationValue()+' din, MT5 panel se alag payment karke lena hoga.</span></div>';
 }
 document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-copy-payment]');if(!b)return;
@@ -1280,6 +1443,12 @@ function memDateTimeLocalValue(ms){
 function membershipCurrentlyExpired(){
   return !isAdmin&&!!currentUser&&membershipInfo(currentMembership).expired;
 }
+function mt5AddonLineHtml(){
+  const a=mt5AddonInfo(currentMembership);
+  if(a.active)return '<p style="margin:10px 0 0"><strong>🖥 MT5 Auto Trade:</strong> Active — expiry '+esc(fmtPkTime(a.expiryMs))+' ('+a.daysLeft+' din baqi)</p>';
+  if(a.expired)return '<p style="margin:10px 0 0"><strong>🖥 MT5 Auto Trade:</strong> Expired — MT5 panel se '+esc(fmtRs(mt5PriceValue()))+' / '+mt5DurationValue()+' din ka alag add-on renew karein.</p>';
+  return '<p style="margin:10px 0 0"><strong>🖥 MT5 Auto Trade:</strong> Membership mein shamil nahi — alag add-on '+esc(fmtRs(mt5PriceValue()))+' / '+mt5DurationValue()+' din, MT5 panel se lein.</p>';
+}
 function renderMembershipCard(){
   const card=$('membershipCard'),body=$('membershipCardBody'),badge=$('membershipBadge');
   if(!card||!body)return;
@@ -1311,7 +1480,7 @@ function renderMembershipCard(){
   if(badge)badge.textContent=info.badge.toUpperCase();
   const renew=showPayCard?paymentBoxHtml():'';
   if(info.status==='unset'){
-    body.innerHTML='<p class="muted" style="margin:6px 0 0">Aap ki membership expiry abhi set nahi hai — aap ki access abhi chal rahi hai. Expiry set hone par woh date yahan nazar aayegi.</p>'+renew;
+    body.innerHTML='<p class="muted" style="margin:6px 0 0">Aap ki membership expiry abhi set nahi hai — aap ki access abhi chal rahi hai. Expiry set hone par woh date yahan nazar aayegi.</p>'+mt5AddonLineHtml()+renew;
     return;
   }
   const daysText=info.expired?'Membership khatam ho chuki hai'
@@ -1323,14 +1492,14 @@ function renderMembershipCard(){
     +'</p>'
     +(info.expired?'<p class="mem-msg" style="color:#ffb3ba;margin:8px 0 0">Membership expired hai — full signals band hain, sirf public stats nazar aayenge. Neeche plan chun kar payment screenshot bhejein, admin approve karega to signals dobara milenge.</p>':'')
     +(info.status==='expiring'?'<p class="mem-msg" style="color:#ffe9a8;margin:8px 0 0">Membership expiry mein 3 din ya kam baqi hain — neeche payment screenshot bhej kar waqt par renew kar lein taake signals band na hon.</p>':'')
-    +renew;
+    +mt5AddonLineHtml()+renew;
 }
 function renderMembershipSummary(){
   const host=$('membershipSummary');
   if(!host)return;
   if(!isAdmin){host.innerHTML='';return;}
   const now=Date.now(), thisMonth=pkYearMonth(now);
-  let activePaid=0,trial=0,expiring=0,expired=0,collection=0;
+  let activePaid=0,trial=0,expiring=0,expired=0,collection=0,mt5Active=0;
   for(const m of members){
     const info=membershipInfo(m,now);
     if(info.status==='expired')expired++;
@@ -1338,6 +1507,7 @@ function renderMembershipSummary(){
       if(info.planKey==='trial')trial++;else activePaid++;
       if(info.daysLeft<=2)expiring++;
     }
+    if(mt5AddonInfo(m,now).active)mt5Active++;
     for(const pay of paymentsOf(m)){
       const at=Number(pay.paidAtMs)||0;
       if(at&&pkYearMonth(at)===thisMonth)collection+=Number(pay.amount)||0;
@@ -1346,7 +1516,8 @@ function renderMembershipSummary(){
   const box=(label,value)=>'<div class="mem-sum-box"><small>'+label+'</small><strong>'+value+'</strong></div>';
   host.innerHTML='<div class="mem-summary">'
     +box('Active paid members',activePaid)
-    +box('Trial members',trial)
+     +box('Trial members',trial)
+    +box('MT5 add-on active',mt5Active)
     +box('2 din mein expire',expiring)
     +box('Expired members',expired)
     +box('Is mahine ki collection',esc(fmtRs(collection)))
@@ -1440,7 +1611,7 @@ function firestoreRulesText(){
 "service cloud.firestore {",
 "  match /databases/{database}/documents {",
 "    function isSignedIn() { return request.auth != null; }",
-"    function isAdmin() { return isSignedIn() && request.auth.uid == '\" + ADMIN_UID + \"'; }",
+"    function isAdmin() { return isSignedIn() && request.auth.uid == '" + ADMIN_UID + "'; }",
 "    function myData() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }",
 "    function isApproved() {",
 "      // Approved + blocked nahi + membership expiry guzri nahi honi chahiye.",
@@ -1469,6 +1640,8 @@ function firestoreRulesText(){
 "        && !request.resource.data.keys().hasAny(['membershipPlan','membershipAmount',",
 "             'membershipMethod','membershipNote','membershipPaidAtMs',",
 "             'membershipExpiresAtMs','membershipTrialDays','trialStoppedAtMs',",
+"             'mt5AddonExpiresAtMs','mt5AddonPaidAtMs','mt5AddonAmount',",
+"             'mt5AddonMethod','mt5AddonNote','mt5AddonRevokedAtMs',",
 "             'paymentHistory']));",
 "      // Member sirf apni online/last-login/notification fields badal sakta hai.",
 "      // Membership expiry/payment sirf admin badal sakta hai (member khud expiry nahi barha sakta).",
@@ -1506,26 +1679,52 @@ function firestoreRulesText(){
 "                 plan == 'monthly' ? 3000 : 7500)",
 "        : (plan == 'monthly' ? 3000 : 7500);",
 "    }",
+"    function mt5Price() {",
+"      // MT5 Auto Trade alag add-on hai (membership mein shamil nahi).",
+"      // Qeemat admin settings/app mt5Price mein rakhta hai, default 15000.",
+"      return exists(/databases/$(database)/documents/settings/app)",
+"        ? get(/databases/$(database)/documents/settings/app).data",
+"            .get('mt5Price', 15000)",
+"        : 15000;",
+"    }",
+"    function mt5DurationDays() {",
+"      // MT5 access ke din admin settings/app mt5DurationDays mein rakhta",
+"      // hai, default 30 din.",
+"      return exists(/databases/$(database)/documents/settings/app)",
+"        ? get(/databases/$(database)/documents/settings/app).data",
+"            .get('mt5DurationDays', 30)",
+"        : 30;",
+"    }",
 "",
 "    // Payment requests: member sirf apni request bana/parh sakta hai, status",
 "    // hamesha pending se shuru hoga — khud approve nahi kar sakta.",
-"    // Approve/reject aur membership activate sirf admin karta hai.",
+"    // Approve/reject sirf admin karta hai. Plan 'mt5' alag add-on hai:",
+"    // amount mt5Price ke barabar aur durationDays admin setting ke",
+"    // barabar hona chahiye; approve par sirf MT5 access milta hai.",
 "    match /paymentRequests/{id} {",
 "      allow read: if isAdmin() || (isSignedIn() && resource.data.uid == request.auth.uid);",
 "      allow create: if isSignedIn()",
 "        && request.resource.data.uid == request.auth.uid",
 "        && request.resource.data.status == 'pending'",
 "        && request.resource.data.method == 'Easypaisa'",
-"        && (request.resource.data.plan == 'monthly' || request.resource.data.plan == 'quarterly')",
-"        && request.resource.data.amount == membershipPrice(request.resource.data.plan)",
+"        && (request.resource.data.plan == 'monthly'",
+"            || request.resource.data.plan == 'quarterly'",
+"            || request.resource.data.plan == 'mt5')",
+"        && request.resource.data.amount == (request.resource.data.plan == 'mt5'",
+"             ? mt5Price() : membershipPrice(request.resource.data.plan))",
+"        && (request.resource.data.plan != 'mt5'",
+"            || request.resource.data.get('durationDays', 0) == mt5DurationDays())",
+"        && (request.resource.data.plan == 'mt5'",
+"            || !('durationDays' in request.resource.data))",
 "        && request.resource.data.screenshot is string",
 "        && request.resource.data.screenshot.size() < 900000",
 "        && request.resource.data.keys().hasOnly(['uid','name','email','whatsapp',",
-"             'plan','amount','method','screenshot','status','createdAt','createdAtMs']);",
+"             'plan','amount','method','screenshot','status','createdAt','createdAtMs',",
+"             'durationDays']);",
 "      allow update, delete: if isAdmin();",
 "    }",
 "",
-"    // Settings (WhatsApp Channel link, Free Trial ON/OFF aur trial din, membership qeemat, Server Auto mode):",
+"    // Settings (WhatsApp Channel link, Free Trial ON/OFF aur trial din, membership qeemat, MT5 add-on qeemat/din, Server Auto mode):",
 "    // sab logged-in parh sakte hain, sirf admin badal sakta hai.",
 "    match /settings/{id} {",
 "      allow read: if isSignedIn();",
@@ -1544,14 +1743,14 @@ function firestoreRulesText(){
 "      allow write: if isAdmin();",
 "    }",
 "",
-"    function isPaidMember() {",
-"      // MT5 auto-trade sirf paid (Monthly/3 Months) active members ke liye.",
+"    function isMt5AddonMember() {",
+"      // MT5 auto-trade alag paid add-on hai — Monthly membership ya Free",
+"      // Trial se nahi khulta. Sirf woh member jis ka MT5 add-on expiry",
+"      // (admin approve ke baad) abhi baqi hai aur jo blocked nahi hai.",
 "      return isSignedIn()",
 "        && exists(/databases/$(database)/documents/users/$(request.auth.uid))",
-"        && myData().approved == true && myData().blocked != true",
-"        && (myData().get('membershipPlan','') == 'monthly'",
-"            || myData().get('membershipPlan','') == 'quarterly')",
-"        && myData().get('membershipExpiresAtMs',0) > request.time.toMillis();",
+"        && myData().blocked != true",
+"        && myData().get('mt5AddonExpiresAtMs',0) > request.time.toMillis();",
 "    }",
 "",
 "    // MT5 auto-trade signal feed: EA (member ke apne MT5 mein) bina login",
@@ -1567,17 +1766,16 @@ function firestoreRulesText(){
 "    // MT5 license codes: code khud hi secret hai (lamba random code), EA",
 "    // usi code se doc parh kar expiry check karta hai — list band hai taake",
 "    // codes ginay na ja saken. Member sirf apna code bana/refresh kar",
-"    // sakta hai aur expiry apni paid membership se aage nahi barha sakta.",
+"    // sakta hai aur expiry apne MT5 add-on expiry se aage nahi barha sakta.",
 "    match /mt5Licenses/{code} {",
 "      allow get: if true;",
 "      allow list: if false;",
-"      allow create, update: if isAdmin() || (isPaidMember()",
+"      allow create, update: if isAdmin() || (isMt5AddonMember()",
 "        && request.resource.data.uid == request.auth.uid",
 "        && request.resource.data.active == true",
-"        && (request.resource.data.plan == 'monthly'",
-"            || request.resource.data.plan == 'quarterly')",
+"        && request.resource.data.plan == 'mt5'",
 "        && request.resource.data.expiryMs is number",
-"        && request.resource.data.expiryMs <= myData().membershipExpiresAtMs",
+"        && request.resource.data.expiryMs <= myData().mt5AddonExpiresAtMs",
 "        && request.resource.data.keys().hasOnly(",
 "             ['uid','plan','expiryMs','active','createdAtMs','updatedAtMs']));",
 "      allow delete: if isAdmin()",
@@ -1587,7 +1785,7 @@ function firestoreRulesText(){
 "    // Baqi sab band.",
 "    match /{document=**} { allow read, write: if false; }",
 "  }",
-"}"
+"}",
   ].join("\n");
 }
 function syncSecurityPanel(){
@@ -2062,8 +2260,17 @@ async function loadMembers(){
       <div class="actions"><button class="btn secondary small" type="button" data-mem-expiry-save data-uid="${esc(m.uid)}">Save expiry date</button>${mem.expiryMs?`<button class="btn secondary small" type="button" data-mem-expiry-clear data-uid="${esc(m.uid)}">Expiry clear karein</button>`:''}</div>
       <p class="muted mem-result" aria-live="polite" style="margin:6px 0 0"></p>
     </div>`;
+    const mt5a=mt5AddonInfo(m,nowMs);
+    const mt5Badge=mt5a.active?'<span class="badge win">MT5 ACTIVE</span>'
+      :mt5a.expired?'<span class="badge loss">MT5 EXPIRED</span>':'<span class="badge cancelled">MT5 NAHI LIYA</span>';
+    const mt5Html=`<div class="mem-box"><strong>🖥 MT5 Auto Trade (alag add-on)</strong> ${mt5Badge}
+      <div class="muted">Qeemat: ${esc(fmtRs(mt5PriceValue()))} / ${mt5DurationValue()} din — Monthly membership mein shamil nahi, member ko alag se lena hota hai.</div>
+      <div class="muted">${mt5a.expiryMs?('MT5 expiry: '+esc(fmtPkTime(mt5a.expiryMs))+(mt5a.active?' · <strong>'+mt5a.daysLeft+' din baqi</strong>':' · <strong style="color:#ffb3ba">Expired — MT5 band hai</strong>')):'MT5 access abhi nahi diya gaya.'}${mt5a.amount!==null?' · Aakhri MT5 payment: '+esc(fmtRs(mt5a.amount)):''}${mt5a.paidAtMs?' · '+esc(fmtPkTime(mt5a.paidAtMs)):''}${mt5a.method?' · '+esc(mt5a.method):''}</div>
+      <div class="actions"><button class="btn small" type="button" data-mt5-admin-activate data-uid="${esc(m.uid)}">${mt5a.active?'MT5 access barhayein':'MT5 access dein'} (${esc(fmtRs(mt5PriceValue()))} / ${mt5DurationValue()} din)</button>${mt5a.active?`<button class="btn danger small" type="button" data-mt5-admin-revoke data-uid="${esc(m.uid)}">MT5 access band karein (revoke)</button>`:''}</div>
+      <p class="muted mt5-admin-result" aria-live="polite" style="margin:6px 0 0"></p>
+    </div>`;
 
-    return `<article class="trade"><div class="trade-top"><div><strong>${esc(m.fullName||'Name not provided')}</strong><div class="${isMemberOnline(m,nowMs)?'online-dot':'offline-dot'}">${esc(presenceLabel(m,nowMs))}</div>${seenLine}<div class="muted">${esc(m.email||'No email')}</div><div class="muted">Nationality: ${esc(m.nationality||'—')}</div><div class="muted">WhatsApp: ${esc(m.whatsappCountryCode?(m.whatsappCountryCode+' '+(m.whatsappNumber||'—')):(m.whatsappNumber?('+'+String(m.whatsappNumber).replace(/^\+/,'') ):'—'))}</div><div class="muted">Registered: ${m.createdAt?.toDate ? esc(m.createdAt.toDate().toLocaleString()) : 'Time unavailable'}</div><div class="muted">UID: ${esc(m.uid)}</div></div><span class="badge ${blocked?'loss':approved?'win':'open'}">${state}</span> ${memBadge}</div>${memHtml}<div class="actions">${!approved||blocked?`<button class="btn small" data-member-action="approve" data-uid="${esc(m.uid)}">Approve</button>`:''}${approved&&!blocked?`<button class="btn secondary small" data-member-action="pending" data-uid="${esc(m.uid)}">Revoke access</button>`:''}${!blocked?`<button class="btn danger small" data-member-action="block" data-uid="${esc(m.uid)}">Block</button>`:`<button class="btn small" data-member-action="unblock" data-uid="${esc(m.uid)}">Unblock</button>`}<button class="btn danger small" data-member-action="delete" data-uid="${esc(m.uid)}">Delete member</button></div></article>`;
+    return `<article class="trade"><div class="trade-top"><div><strong>${esc(m.fullName||'Name not provided')}</strong><div class="${isMemberOnline(m,nowMs)?'online-dot':'offline-dot'}">${esc(presenceLabel(m,nowMs))}</div>${seenLine}<div class="muted">${esc(m.email||'No email')}</div><div class="muted">Nationality: ${esc(m.nationality||'—')}</div><div class="muted">WhatsApp: ${esc(m.whatsappCountryCode?(m.whatsappCountryCode+' '+(m.whatsappNumber||'—')):(m.whatsappNumber?('+'+String(m.whatsappNumber).replace(/^\+/,'') ):'—'))}</div><div class="muted">Registered: ${m.createdAt?.toDate ? esc(m.createdAt.toDate().toLocaleString()) : 'Time unavailable'}</div><div class="muted">UID: ${esc(m.uid)}</div></div><span class="badge ${blocked?'loss':approved?'win':'open'}">${state}</span> ${memBadge}</div>${memHtml}${mt5Html}<div class="actions">${!approved||blocked?`<button class="btn small" data-member-action="approve" data-uid="${esc(m.uid)}">Approve</button>`:''}${approved&&!blocked?`<button class="btn secondary small" data-member-action="pending" data-uid="${esc(m.uid)}">Revoke access</button>`:''}${!blocked?`<button class="btn danger small" data-member-action="block" data-uid="${esc(m.uid)}">Block</button>`:`<button class="btn small" data-member-action="unblock" data-uid="${esc(m.uid)}">Unblock</button>`}<button class="btn danger small" data-member-action="delete" data-uid="${esc(m.uid)}">Delete member</button></div></article>`;
   }).join('');
 }
 async function refreshAdmin(){
@@ -2482,7 +2689,8 @@ document.addEventListener('click',e=>{
    Member fees Easypaisa par bhej kar app mein screenshot upload karta hai.
    Request Firestore paymentRequests mein pending status se save hoti hai.
    Admin Members hisse mein dekh kar Approve kare to membership usi plan
-   se activate/renew ho jati hai; Reject par membership nahi chalti.
+   se activate/renew ho jati hai; plan 'mt5' ho to sirf MT5 add-on
+   access milta hai (membership nahi chalti); Reject par kuch nahi chalta.
    Member khud approve nahi kar sakta (Firestore Rules). */
 let myPayReqSyncStarted=false, adminPayRequests=[];
 function readPaymentScreenshot(file){
@@ -2520,24 +2728,30 @@ function readPaymentScreenshot(file){
     reader.readAsDataURL(file);
   });
 }
-if($('payScreenshot'))$('payScreenshot').addEventListener('change',()=>{
-  const f=$('payScreenshot').files[0],prev=$('payScreenshotPreview');
-  if(f){prev.src=URL.createObjectURL(f);prev.style.display='block';}
-  else{prev.removeAttribute('src');prev.style.display='none';}
-});
-if($('paySubmitBtn'))$('paySubmitBtn').addEventListener('click',async()=>{
-  const msgEl=$('paySubmitMsg');
+function bindScreenshotPreview(inputId,previewId){
+  const inp=$(inputId);if(!inp)return;
+  inp.addEventListener('change',()=>{
+    const f=inp.files[0],prev=$(previewId);
+    if(!prev)return;
+    if(f){prev.src=URL.createObjectURL(f);prev.style.display='block';}
+    else{prev.removeAttribute('src');prev.style.display='none';}
+  });
+}
+bindScreenshotPreview('payScreenshot','payScreenshotPreview');
+bindScreenshotPreview('mt5PayScreenshot','mt5PayScreenshotPreview');
+async function submitPaymentRequest(planKey,fileInput,msgEl,btn,btnLabel,previewEl){
   const say=(t,ok)=>{if(msgEl){msgEl.textContent=t;msgEl.style.color=ok?'#79e0bd':'#ffb0b5';}};
   if(!currentUser||isAdmin){say('Sirf logged-in member payment request bhej sakta hai.',false);return;}
-  const planKey=$('payPlan').value,plan=MEMBERSHIP_PLANS[planKey];
-  if(!plan||planKey==='trial'){say('Plan chunein: '+planPriceLabel('monthly')+' ya '+planPriceLabel('quarterly')+'.',false);return;}
-  const btn=$('paySubmitBtn');btn.disabled=true;btn.textContent='Bhej raha hai…';
+  if(!['monthly','quarterly','mt5'].includes(planKey)){
+    say('Plan chunein: '+planPriceLabel('monthly')+', '+planPriceLabel('quarterly')+' ya '+planPriceLabel('mt5')+'.',false);return;
+  }
+  if(btn){btn.disabled=true;btn.textContent='Bhej raha hai…';}
   try{
-    const screenshot=await readPaymentScreenshot($('payScreenshot').files[0]);
+    const screenshot=await readPaymentScreenshot(fileInput?fileInput.files[0]:null);
     const m=currentMembership||{};
     const whatsapp=m.whatsappCountryCode?(m.whatsappCountryCode+' '+(m.whatsappNumber||''))
       :(m.whatsappNumber?('+'+String(m.whatsappNumber).replace(/^\+/,'')):'');
-    await addDoc(collection(db,'paymentRequests'),{
+    const reqDoc={
       uid:currentUser.uid,
       name:currentUserName||m.fullName||'',
       email:currentUser.email||m.email||'',
@@ -2545,20 +2759,37 @@ if($('paySubmitBtn'))$('paySubmitBtn').addEventListener('click',async()=>{
       plan:planKey,amount:planAmount(planKey),method:PAYMENT_DETAILS.method,
       screenshot,status:'pending',
       createdAt:serverTimestamp(),createdAtMs:Date.now()
-    });
-    $('payScreenshot').value='';
-    const prev=$('payScreenshotPreview');prev.removeAttribute('src');prev.style.display='none';
-    say('Payment request bhej di gayi hai ✓ Admin screenshot check karke approve karega to membership chal jayegi. Status neeche nazar aayega.',true);
+    };
+    if(planKey==='mt5')reqDoc.durationDays=mt5DurationValue();
+    await addDoc(collection(db,'paymentRequests'),reqDoc);
+    if(fileInput)fileInput.value='';
+    if(previewEl){previewEl.removeAttribute('src');previewEl.style.display='none';}
+    say(planKey==='mt5'
+      ?'MT5 payment request bhej di gayi hai ✓ Admin screenshot check karke approve karega to MT5 panel, license code aur EA file download khul jayegi. Status yahan nazar aayega.'
+      :'Payment request bhej di gayi hai ✓ Admin screenshot check karke approve karega to membership chal jayegi. Status neeche nazar aayega.',true);
+    startMyPaymentRequestsSync();
   }catch(err){
     say('Payment request nahi gayi: '+err.message+' — Agar "permission" error hai to admin ko Firestore Rules dobara Publish karne honge (Settings > Security).',false);
-  }finally{btn.disabled=false;btn.textContent='Payment bhej di hai';}
+  }finally{if(btn){btn.disabled=false;btn.textContent=btnLabel;}}
+}
+if($('paySubmitBtn'))$('paySubmitBtn').addEventListener('click',()=>{
+  submitPaymentRequest($('payPlan').value,$('payScreenshot'),$('paySubmitMsg'),
+    $('paySubmitBtn'),'Payment bhej di hai',$('payScreenshotPreview'));
+});
+if($('mt5PaySubmitBtn'))$('mt5PaySubmitBtn').addEventListener('click',()=>{
+  submitPaymentRequest('mt5',$('mt5PayScreenshot'),$('mt5PaySubmitMsg'),
+    $('mt5PaySubmitBtn'),'MT5 payment bhej di hai',$('mt5PayScreenshotPreview'));
+});
+if($('mt5RenewSubmitBtn'))$('mt5RenewSubmitBtn').addEventListener('click',()=>{
+  submitPaymentRequest('mt5',$('mt5RenewScreenshot'),$('mt5RenewSubmitMsg'),
+    $('mt5RenewSubmitBtn'),'MT5 renewal payment bhej di hai',null);
 });
 function paymentRequestStatusText(req){
   if(!req)return '';
   const plan=planName(req.plan);
   const when=Number(req.createdAtMs)?fmtPkTime(Number(req.createdAtMs)):'';
   if(req.status==='pending')return '⏳ Aap ki payment request pending hai ('+plan+' · '+fmtRs(req.amount)+(when?' · '+when:'')+') — admin check kar raha hai.';
-  if(req.status==='approved')return '✅ Payment approve ho gayi hai ('+plan+' · '+fmtRs(req.amount)+') — membership chal gayi hai.';
+  if(req.status==='approved')return '✅ Payment approve ho gayi hai ('+plan+' · '+fmtRs(req.amount)+') — '+(req.plan==='mt5'?'MT5 add-on chal gaya hai, MT5 panel khol lein.':'membership chal gayi hai.');
   if(req.status==='rejected')return '❌ Payment request reject ho gayi hai ('+plan+' · '+fmtRs(req.amount)+') — sahi screenshot ke sath dobara bhejein ya admin se rabta karein.';
   return '';
 }
@@ -2572,6 +2803,9 @@ function startMyPaymentRequestsSync(){
         .sort((a,b)=>(Number(b.createdAtMs)||0)-(Number(a.createdAtMs)||0));
       const el=$('payRequestStatus');
       if(el)el.textContent=reqs.length?paymentRequestStatusText(reqs[0]):'';
+      const mt5Req=reqs.find(r=>r.plan==='mt5');
+      const mel=$('mt5PayRequestStatus');
+      if(mel)mel.textContent=mt5Req?paymentRequestStatusText(mt5Req):'';
     },()=>{});
   }catch(e){}
 }
@@ -2596,12 +2830,12 @@ async function loadPaymentRequests(){
     const shot=safeImageSrc(req.screenshot);
     return '<article class="trade"><div class="trade-top"><div><strong>'+esc(req.name||'Member')+'</strong> '+badge
       +'<div class="muted">'+esc(req.email||'')+(req.whatsapp?' · WhatsApp: '+esc(req.whatsapp):'')+'</div>'
-      +'<div class="muted">Plan: '+esc(plan)+' · Fees: '+esc(fmtRs(req.amount||0))+' · '+esc(req.method||'Easypaisa')
+      +'<div class="muted">Plan: '+esc(plan)+(req.plan==='mt5'?' · '+clampMt5DurationDays(req.durationDays)+' din ka access':'')+' · Fees: '+esc(fmtRs(req.amount||0))+' · '+esc(req.method||'Easypaisa')
       +(Number(req.createdAtMs)?' · '+esc(fmtPkTime(Number(req.createdAtMs)))+' (Pakistan)':'')+'</div></div></div>'
       +(shot?'<div style="margin-top:10px"><img src="'+esc(shot)+'" alt="Payment screenshot" loading="lazy" style="max-width:100%;max-height:360px;border-radius:12px;border:1px solid var(--line);cursor:pointer" onclick="window.open(this.src,\'_blank\',\'noopener\')"><div class="muted">Screenshot bara dekhne ke liye picture par tap karein.</div></div>'
         :'<div class="muted">Screenshot picture nahi mili.</div>')
       +(req.status==='pending'
-        ?'<div class="actions"><button class="btn small" type="button" data-pay-approve="'+esc(req.id)+'">Approve — membership chala dein</button>'
+        ?'<div class="actions"><button class="btn small" type="button" data-pay-approve="'+esc(req.id)+'">'+(req.plan==='mt5'?'Approve — MT5 access dein':'Approve — membership chala dein')+'</button>'
           +'<button class="btn danger small" type="button" data-pay-reject="'+esc(req.id)+'">Reject</button></div>'
         :'')
       +'</article>';
@@ -2617,10 +2851,10 @@ document.addEventListener('click',async e=>{
   const req=adminPayRequests.find(x=>x.id===reqId);
   if(!req){alert('Payment request nahi mili — Refresh registrations dabayein.');return;}
   const plan=MEMBERSHIP_PLANS[req.plan];
-  if(approveBtn&&!plan){alert('Is request ka plan samajh nahi aaya.');return;}
+  if(approveBtn&&!plan&&req.plan!=='mt5'){alert('Is request ka plan samajh nahi aaya.');return;}
   if(!confirm(approveBtn
-    ?((req.name||req.email||'Member')+' ki payment approve kar dein?\nPlan: '+planName(req.plan)+' · '+fmtRs(req.amount)+'\nMembership isi plan se activate/renew ho jayegi.')
-    :((req.name||req.email||'Member')+' ki payment request reject kar dein? Membership nahi chalegi.')))return;
+    ?((req.name||req.email||'Member')+' ki payment approve kar dein?\nPlan: '+planName(req.plan)+' · '+fmtRs(req.amount)+'\n'+(req.plan==='mt5'?('Sirf MT5 add-on access milega ('+clampMt5DurationDays(req.durationDays)+' din) — membership is se nahi chalegi.'):'Membership isi plan se activate/renew ho jayegi.'))
+    :((req.name||req.email||'Member')+' ki payment request reject kar dein? '+(req.plan==='mt5'?'MT5 access nahi milega.':'Membership nahi chalegi.'))))return;
   btn.disabled=true;btn.textContent=approveBtn?'Approve ho raha hai…':'Reject ho raha hai…';
   try{
     const now=Date.now();
@@ -2639,6 +2873,25 @@ document.addEventListener('click',async e=>{
       const userSnap=await tx.get(userRef);
       if(!userSnap.exists())throw new Error('Member record nahi mila.');
       const member=userSnap.data();
+      if(freshReq.plan==='mt5'){
+        // MT5 alag add-on: sirf MT5 expiry barhti hai, membership/approved
+        // status ko haath nahi lagta.
+        const durDays=clampMt5DurationDays(freshReq.durationDays);
+        expiryMs=computeMt5AddonExpiry(mt5AddonInfo(member,now).expiryMs,now,durDays);
+        const mt5Entry={plan:'mt5',amount:Number(freshReq.amount)||mt5PriceValue(),
+          method:freshReq.method||PAYMENT_DETAILS.method,
+          note:'App MT5 payment screenshot approve kiya (request '+reqId+')',
+          paidAtMs:now,expiryAfterMs:expiryMs,durationDays:durDays,recordedBy:currentUser.uid};
+        tx.update(userRef,{
+          mt5AddonExpiresAtMs:expiryMs,mt5AddonPaidAtMs:now,
+          mt5AddonAmount:mt5Entry.amount,mt5AddonMethod:mt5Entry.method,
+          mt5AddonNote:mt5Entry.note,
+          paymentHistory:arrayUnion(mt5Entry),
+          updatedAt:serverTimestamp(),updatedBy:currentUser.uid
+        });
+        tx.update(reqRef,{status:'approved',reviewedAtMs:now,reviewedBy:currentUser.uid,expiryAfterMs:expiryMs});
+        return;
+      }
       expiryMs=computeMembershipExpiry(membershipInfo(member,now).expiryMs,freshReq.plan,now);
       const entry={plan:freshReq.plan,amount:Number(freshReq.amount)||planAmount(freshReq.plan),
         method:freshReq.method||PAYMENT_DETAILS.method,
@@ -2656,12 +2909,69 @@ document.addEventListener('click',async e=>{
     });
     await loadMembers();
     alert(approveBtn
-      ?('Payment approve ho gayi hai aur membership chal gayi hai.\nPlan: '+planName(req.plan)+'\nExpiry: '+fmtPkTime(expiryMs))
-      :'Payment request reject kar di gayi hai. Membership nahi chali.');
+      ?('Payment approve ho gayi hai aur '+(req.plan==='mt5'?'MT5 add-on chal gaya hai.':'membership chal gayi hai.')+'\nPlan: '+planName(req.plan)+'\nExpiry: '+fmtPkTime(expiryMs))
+      :'Payment request reject kar di gayi hai. '+(req.plan==='mt5'?'MT5 access nahi mila.':'Membership nahi chali.'));
   }catch(err){
     alert('Kaam nahi hua: '+err.message+' — Agar "permission" error hai to Settings > Security wali Firestore Rules Firebase Console mein dobara Publish karein.');
     btn.disabled=false;
-    btn.textContent=approveBtn?'Approve — membership chala dein':'Reject';
+    btn.textContent=approveBtn?(req.plan==='mt5'?'Approve — MT5 access dein':'Approve — membership chala dein'):'Reject';
+  }
+});
+
+/* MT5 add-on admin controls — sirf admin, handler mein bhi guard hai.
+   Activate: current qeemat/din se MT5 expiry barhti hai (payment history
+   mein plan 'mt5' entry). Revoke: MT5 expiry abhi khatam + member ke
+   license codes band, taake EA bhi ruk jaye. */
+document.addEventListener('click',async e=>{
+  const actBtn=e.target.closest('button[data-mt5-admin-activate]');
+  const revBtn=e.target.closest('button[data-mt5-admin-revoke]');
+  const btn=actBtn||revBtn;
+  if(!btn)return;
+  if(!currentUser||!isAdmin){alert('Sirf admin MT5 access de/band kar sakta hai.');return;}
+  const uid=btn.dataset.uid;
+  const member=members.find(x=>x.uid===uid);
+  const card=btn.closest('article');
+  const result=card?card.querySelector('.mt5-admin-result'):null;
+  const say=(t,ok)=>{if(result){result.textContent=t;result.style.color=ok?'#79e0bd':'#ffb0b5';}};
+  if(!member){alert('Member record nahi mila — Refresh registrations dabayein.');return;}
+  const name=member.fullName||member.email||'Member';
+  try{
+    if(actBtn){
+      const now=Date.now();
+      const expiryMs=computeMt5AddonExpiry(mt5AddonInfo(member,now).expiryMs,now);
+      if(!confirm(name+' ko MT5 Auto Trade access dein?\nQeemat: '+fmtRs(mt5PriceValue())+' / '+mt5DurationValue()+' din (membership se alag)\nMT5 expiry: '+fmtPkTime(expiryMs)))return;
+      btn.disabled=true;btn.textContent='Save ho raha hai…';
+      const entry={plan:'mt5',amount:mt5PriceValue(),method:'Admin',
+        note:'Admin ne MT5 add-on access diya',paidAtMs:now,expiryAfterMs:expiryMs,
+        durationDays:mt5DurationValue(),recordedBy:currentUser.uid};
+      await updateDoc(doc(db,'users',uid),{
+        mt5AddonExpiresAtMs:expiryMs,mt5AddonPaidAtMs:now,
+        mt5AddonAmount:entry.amount,mt5AddonMethod:entry.method,mt5AddonNote:entry.note,
+        paymentHistory:arrayUnion(entry),
+        updatedAt:serverTimestamp(),updatedBy:currentUser.uid
+      });
+      await loadMembers();
+      alert('MT5 access mil gaya hai.\nMember: '+name+'\nMT5 expiry: '+fmtPkTime(expiryMs));
+      return;
+    }
+    if(!confirm(name+' ka MT5 access abhi band (revoke) kar dein? Us ka MT5 panel aur EA license band ho jayega. Membership par asar nahi hoga.'))return;
+    btn.disabled=true;btn.textContent='Band ho raha hai…';
+    const now=Date.now();
+    await updateDoc(doc(db,'users',uid),{
+      mt5AddonExpiresAtMs:now,mt5AddonRevokedAtMs:now,
+      updatedAt:serverTimestamp(),updatedBy:currentUser.uid
+    });
+    try{
+      const licSnap=await getDocs(query(collection(db,'mt5Licenses'),where('uid','==',uid)));
+      for(const d of licSnap.docs)
+        await updateDoc(doc(db,'mt5Licenses',d.id),{active:false,expiryMs:now,updatedAtMs:now});
+    }catch(licErr){console.warn('MT5 license band nahi hua',licErr);}
+    await loadMembers();
+    alert('MT5 access band kar diya gaya hai. Member: '+name);
+  }catch(err){
+    say('Kaam nahi hua: '+err.message+' — Agar "permission" error hai to Settings > Security wali Firestore Rules Firebase Console mein Publish karein.',false);
+    btn.disabled=false;
+    btn.textContent=actBtn?'MT5 access dein':'MT5 access band karein (revoke)';
   }
 });
 
@@ -2853,9 +3163,12 @@ document.addEventListener('click',async e=>{
 });
 
 
-/* ---------- MT5 panel + auto-trade EA (Version 1.03) ----------
-   Paid members only (Monthly/3 Months active; Free Trial aur legacy
-   expiry-set-nahi members locked). Yahan MT5 password kabhi nahi liya
+/* ---------- MT5 panel + auto-trade EA (Version 1.06) ----------
+   MT5 Auto Trade ALAG paid add-on hai (default Rs 15,000 / 30 din,
+   admin qeemat/din badal sakta hai) — Monthly membership ya Free Trial
+   se MT5 nahi khulta; sirf admin-approved MT5 add-on expiry active ho
+   to panel/license/EA khulta hai. Admin ko hamesha access hai.
+   Yahan MT5 password kabhi nahi liya
    jata — sirf broker/server/account number, woh bhi sirf is device ke
    localStorage mein. Official MT5 Web Terminal:
    https://trade.mql5.com/trade?version=5&servers=<server>&trade_server=<server>&login=<account>
@@ -2863,7 +3176,7 @@ document.addEventListener('click',async e=>{
    documented parameters hain; kuch brokers web terminal support nahi
    karte). AUTO TRADE: member apne MT5 (desktop/VPS) mein
    SulemanTradeProAutoTrade.mq5 EA lagata hai; EA license code se
-   mt5Licenses/{code} parh kar paid expiry check karta hai aur
+   mt5Licenses/{code} parh kar MT5 add-on expiry check karta hai aur
    mt5Feed/current se signal le kar member ke apne account mein market
    order lagata hai (TP sirf TP1, member TP modify kar sakta hai, EA TP
    nahi chhedta; SL modify/break-even aur close feed se follow hota
@@ -2877,17 +3190,16 @@ const MT5_BROKERS=['Exness','XM','FBS','Octa','IC Markets','Pepperstone','FP Mar
 let mt5FormUid='';
 function mt5PaidAccess(){
   if(isAdmin)return true;
-  if(!currentUser||!isApproved)return false;
-  const info=membershipInfo(currentMembership);
-  return info.expiryMs>Date.now()&&(info.planKey==='monthly'||info.planKey==='quarterly');
+  if(!currentUser||!currentMembership||currentMembership.blocked===true)return false;
+  return mt5AddonInfo(currentMembership).active;
 }
 function mt5LockReason(){
   if(!currentUser)return 'Pehle login karein.';
-  if(membershipExpired)return 'Aap ki membership expire ho chuki hai — renew karein, phir MT5 khulega.';
-  const info=membershipInfo(currentMembership);
-  if(info.planKey==='trial'&&info.expiryMs>Date.now())return 'Aap abhi Free Trial par hain — MT5 sirf paid (Monthly / 3 Months) members ke liye hai. Payment karke paid membership lein to MT5 khul jayega.';
-  if(!info.expiryMs)return 'Aap ki paid membership expiry abhi set nahi hai — MT5 ke liye Monthly ya 3 Months paid membership active hona zaroori hai. Payment screenshot bhejein, admin approve kare to MT5 khul jayega.';
-  return 'MT5 sirf paid (Monthly / 3 Months) members ke liye hai. Payment karke membership active karein.';
+  if(currentMembership&&currentMembership.blocked===true)
+    return 'Aap ka account blocked hai — MT5 band hai. Admin se rabta karein.';
+  const a=mt5AddonInfo(currentMembership);
+  if(a.expired)return 'Aap ka MT5 Auto Trade add-on expire ho chuka hai ('+fmtPkTime(a.expiryMs)+'). MT5 membership mein shamil nahi — neeche '+fmtRs(mt5PriceValue())+' / '+mt5DurationValue()+' din ki alag payment karke renew karein, admin approve karega to MT5 dobara khul jayega.';
+  return 'MT5 Auto Trade Monthly membership mein shamil nahi hai — chahe aap paid member hon ya Free Trial par, MT5 ke liye alag add-on lena hoga: '+fmtRs(mt5PriceValue())+' / '+mt5DurationValue()+' din. Neeche Easypaisa payment karke screenshot bhejein, admin approve karega to MT5 panel, license code aur EA file download khul jayegi.';
 }
 function mt5Key(){return 'stp_mt5_v1_'+(currentUser?currentUser.uid:'guest');}
 function mt5State(){
@@ -2947,8 +3259,7 @@ function mt5LivePrice(market){
 /* ----- MT5 license code + signal feed (EA ke liye) ----- */
 function mt5LicenseExpiry(){
   if(isAdmin)return Date.now()+365*24*60*60*1000;
-  const info=membershipInfo(currentMembership);
-  return info.expiryMs||0;
+  return mt5AddonInfo(currentMembership).expiryMs||0;
 }
 async function mt5MakeLicense(){
   const msg=$('mt5LicenseMsg');
@@ -2961,8 +3272,7 @@ async function mt5MakeLicense(){
     for(let i=0;i<20;i++)rand+=chars[buf[i]%chars.length];
     code='STP-'+rand;
   }
-  const info=membershipInfo(currentMembership);
-  const plan=isAdmin?'admin':info.planKey;
+  const plan=isAdmin?'admin':'mt5';
   try{
     const licDoc={uid:currentUser.uid,plan:plan,expiryMs:mt5LicenseExpiry(),active:true,updatedAtMs:Date.now()};
     if(!st.licenseCode)licDoc.createdAtMs=Date.now();
@@ -3001,7 +3311,8 @@ function mt5SyncFeed(docs){
   clearTimeout(mt5FeedTimer);
   mt5FeedTimer=setTimeout(async()=>{
     try{
-      await setDoc(doc(db,'mt5Feed','current'),{data:data,updatedAtMs:Date.now()});
+      let lastSignalAtMs=0;data.split('\n').forEach(r=>{const v=Number((r.split('|')[11])||0);if(v>lastSignalAtMs)lastSignalAtMs=v;});
+      await setDoc(doc(db,'mt5Feed','current'),{data:data,updatedAtMs:Date.now(),lastSignalAtMs:lastSignalAtMs||null,feedSignalCount:data?data.split('\n').length:0,feedSource:'admin-app'},{merge:true});
       mt5FeedLast=data;
     }catch(e){console.warn('MT5 feed update nahi hui',e);}
   },1500);
@@ -3010,13 +3321,29 @@ function renderMt5Panel(){
   const lock=$('mt5Lock'),content=$('mt5Content');if(!lock||!content)return;
   const paid=mt5PaidAccess();
   const dashBadge=$('mt5DashBadge'),dashText=$('mt5DashText');
-  if(dashBadge)dashBadge.textContent=isAdmin?'ADMIN':paid?'PAID · KHULA HAI':'PAID MEMBERS';
+  const addon=mt5AddonInfo(currentMembership);
+  if(dashBadge)dashBadge.textContent=isAdmin?'ADMIN':paid?'MT5 ACTIVE':fmtRs(mt5PriceValue())+' ADD-ON';
   if(dashText)dashText.textContent=paid
-    ?'MT5 auto trade khula hai — license code bana kar EA apne MT5 mein lagayein, signal par trade khud lagegi (Entry, SL, sirf TP1).'
-    :'Paid members ke liye MT5 panel — Monthly ya 3 Months membership active ho to khulega. Free Trial par locked rahega.';
+    ?(isAdmin?'MT5 auto trade khula hai (admin) — license code bana kar EA apne MT5 mein lagayein, signal par trade khud lagegi (Entry, SL, sirf TP1).'
+      :'MT5 Auto Trade add-on active hai — expiry '+fmtPkTime(addon.expiryMs)+' ('+addon.daysLeft+' din baqi). License code bana kar EA apne MT5 mein lagayein, signal par trade khud lagegi (Entry, SL, sirf TP1).')
+    :'MT5 Auto Trade alag paid add-on hai: '+fmtRs(mt5PriceValue())+' / '+mt5DurationValue()+' din. Monthly membership mein shamil nahi — alag se lena hoga.';
   lock.classList.toggle('hidden',paid);
   content.classList.toggle('hidden',!paid);
+  const lockPrice=$('mt5LockPrice');
+  if(lockPrice)lockPrice.textContent='MT5 Auto Trade: '+fmtRs(mt5PriceValue())+' / '+mt5DurationValue()
+    +' din — ye Monthly membership se alag hai, alag se lena hoga.';
+  const payDetails=$('mt5PayDetails');
+  if(payDetails)payDetails.innerHTML='<strong>💳 MT5 fees yahan bhejein</strong>'
+    +'<br>'+esc(PAYMENT_DETAILS.method)+' — Account name: <strong>'+esc(PAYMENT_DETAILS.accountName)+'</strong>'
+    +'<br>Number: <strong>'+esc(PAYMENT_DETAILS.number)+'</strong> '
+    +'<button type="button" class="btn secondary small" data-copy-payment style="margin-top:0">Copy number</button>'
+    +'<br><span class="muted">'+esc(fmtRs(mt5PriceValue()))+' bhejne ke baad neeche screenshot upload karke "MT5 payment bhej di hai" dabayein — admin approve karega to '+mt5DurationValue()+' din ka MT5 access mil jayega.</span>';
+  if(currentUser&&!isAdmin)startMyPaymentRequestsSync();
   if(!paid){const lt=$('mt5LockText');if(lt)lt.textContent=mt5LockReason();return;}
+  const addonStatus=$('mt5AddonStatus');
+  if(addonStatus)addonStatus.textContent=isAdmin
+    ?'Admin access — MT5 panel hamesha khula hai. Member ke liye qeemat: '+fmtRs(mt5PriceValue())+' / '+mt5DurationValue()+' din (Members hisse se badal sakte hain).'
+    :'MT5 add-on active hai — expiry: '+fmtPkTime(addon.expiryMs)+' ('+addon.daysLeft+' din baqi). Renewal payment approve hone par expiry aage barh jayegi; phir License Code Refresh dabayein.';
   const st=mt5State();
   const sel=$('mt5Broker');
   if(sel&&!sel.options.length)sel.innerHTML=MT5_BROKERS.map(b=>'<option value="'+esc(b)+'">'+esc(b)+'</option>').join('');
@@ -3081,7 +3408,6 @@ if($('mt5LicenseCopyBtn'))$('mt5LicenseCopyBtn').addEventListener('click',async(
   try{await navigator.clipboard.writeText(code);$('mt5LicenseCopyBtn').textContent='✓ Copy ho gaya';}
   catch(e){prompt('Ye license code copy kar lein:',code);}
 });
-$('mt5PayBtn').addEventListener('click',()=>{switchTab('overview');const c=$('paymentUploadCard');if(c&&!c.classList.contains('hidden'))c.scrollIntoView({behavior:'smooth'});});
 $('mt5OpenBtn').addEventListener('click',()=>{mt5SaveForm();mt5OpenTerminal();});
 $('mt5AutoBtn').addEventListener('click',()=>{
   if(!mt5PaidAccess()){renderMt5Panel();return;}
@@ -3898,7 +4224,7 @@ function maybeResumeSmcAnalysis(){
 }
 function smcFmt(v,dec){return Number(v).toLocaleString(undefined,{minimumFractionDigits:dec,maximumFractionDigits:dec});}
 function isSmcTrade(t){
-  if(t&&(t.source==='smc'||t.source==='server-auto'||t.source==='guardeer'||t.source==='strategy'))return true;
+  if(t&&(t.source==='smc'||t.source==='server-auto'||t.source==='guardeer'||t.source==='guardeer-auto'||t.source==='strategy'))return true;
   const n=String((t&&t.notes)||'');
   return n.startsWith('Auto SMC:')||n.startsWith('SMC')||n.includes('SMC setup');
 }
@@ -4913,7 +5239,7 @@ function timeframeAnalysis(data,price){
    NO TRADE. News block fundamental layer pehle se lagata hai. */
 function guardeerTfCheck(candles,dir,price){
   const out={arrow:false,breakout:false,retest:false,confirm:false,obFvg:false,
-    sideways:false,swingLevel:null,zoneLo:null,zoneHi:null,retestExtreme:null,bias:null};
+    sideways:false,swingLevel:null,zoneLo:null,zoneHi:null,retestExtreme:null,bias:null,confirmTimeMs:null};
   if(!candles||candles.length<40)return out;
   const buy=dir==='BUY',n=candles.length;
   out.bias=smcBias(candles);
@@ -4959,7 +5285,7 @@ function guardeerTfCheck(candles,dir,price){
         // Retest candle khud strong confirmation ho to arrow yahin ban jata hai.
         const prev=candles[i-1];
         const engulf=prev&&(buy?(k.c>k.o&&k.c>=prev.h):(k.c<k.o&&k.c<=prev.l));
-        if(dirCandle&&(body>=1.2*avgBody||engulf)){out.confirm=true;break;}
+        if(dirCandle&&(body>=1.2*avgBody||engulf)){out.confirm=true;out.confirmTimeMs=Number(k.t)||null;break;}
       }else if(buy?k.c<zoneLo:k.c>zoneHi){
         // Zone ke andar wapas band — breakout fail, sequence khatam.
         out.breakout=false;stage=0;
@@ -4968,7 +5294,7 @@ function guardeerTfCheck(candles,dir,price){
       const prev=candles[i-1];
       const engulf=prev&&(buy?(k.c>k.o&&k.c>=prev.h):(k.c<k.o&&k.c<=prev.l));
       const stillHeld=buy?k.c>zoneLo:k.c<zoneHi;
-      if(dirCandle&&(body>=1.1*avgBody||engulf)&&stillHeld){out.confirm=true;break;}
+      if(dirCandle&&(body>=1.1*avgBody||engulf)&&stillHeld){out.confirm=true;out.confirmTimeMs=Number(k.t)||null;break;}
       if(!stillHeld){out.retest=false;stage=0;out.breakout=false;}
     }
   }
@@ -5017,8 +5343,7 @@ function guardeerChipHtml(g){
 }
 /* Har timeframe ka ALAG Guardeer signal: direction/entry/SL/TP/time.
    Bara timeframe = bara SL (H4 ka SL M1 se bara hoga), TP 1R/2R/2.5R/3R.
-   Ye signal khud publish NAHI hota — admin Strategy Live Signal menu mein
-   dekh kar khud "Publish to members" dabata hai. */
+   Server LIVE + Guardeer Auto Publish ON (default) ho to confirmed arrow server khud website + MT5 feed par publish karta hai; OFF ho to admin khud Publish dabata hai. */
 const GUARDEER_TF_SL={
   M1:{goldMin:40,goldMax:90,pctMin:0.0011,pctMax:0.0040},
   M5:{goldMin:50,goldMax:110,pctMin:0.0014,pctMax:0.0048},
@@ -5057,6 +5382,10 @@ function guardeerScan(data,market,nowMs){
         base.reason=brk+' breakout ho gaya — retest + confirmation candle ka intezaar';}
       return base;
     }
+    if(base.sideways){
+      base.status='no-trade';base.direction=dir;
+      base.reason='NO TRADE — '+tf+' sideways market hai, Guardeer arrow par bhi auto/manual entry nahi (fake breakout ka khatra)';
+      return base;}
     const buy=dir==='BUY';
     const lim=GUARDEER_TF_SL[tf];
     const buffer=isGold?1.0:price*0.0003;
@@ -5079,8 +5408,10 @@ function guardeerScan(data,market,nowMs){
       tp1:round(price+sign*slDist*1),tp2:round(price+sign*slDist*2),
       tp3:round(price+sign*slDist*2.5),tp4:round(price+sign*slDist*3),
       slPips:isGold?Math.round(slDist/0.1):null,obFvg:!!r.obFvg,
+      score:Math.min(9.5,8.2+(r.obFvg?0.5:0)+({M1:0,M5:0.1,M15:0.2,H1:0.3,H4:0.4}[tf]||0)),
+      confirmTimeMs:Number(r.confirmTimeMs)||null,autoPublish:true,
       swingLevel:round(r.swingLevel),zoneLo:round(r.zoneLo),zoneHi:round(r.zoneHi),
-      timeMs:Number(lastT)>0?Number(lastT):nowMs,
+      timeMs:Number(r.confirmTimeMs)>0?Number(r.confirmTimeMs):(Number(lastT)>0?Number(lastT):nowMs),
       reason:'Guardeer style arrow '+dir+' ('+tf+'): swing '+(buy?'high':'low')
         +' conqueror zone breakout + retest + confirmation candle'
         +(r.obFvg?' · OB/FVG support bhi hai':'')
@@ -5094,13 +5425,12 @@ function guardeerScan(data,market,nowMs){
    Sab strategies ek jagah, har card par strategy ka naam + timeframe:
    1) Guardeer style — swing conqueror zone breakout + retest + confirmation
       (M1/M5/M15/H1/H4 alag, upar guardeerScan).
-   2) Forex Guide — RSI hidden divergence (M15) + EMA 5 confirmation candle.
+   2) Forex Guide — RSI hidden divergence (M5 aur M15 alag) + EMA 5 confirmation candle; direct publish NAHI, manual only.
    3) Trade with Pat — Opening Range Breakout flip zone (M5) aur
       Supply/Demand zone rejection (M5, HTF momentum ki direction mein).
    4) Stock Learners — Previous Day High/Low sweep + M1 confirmation.
    Ye sab apni likhi hui logic hai, kisi paid indicator/channel ki copy nahi.
-   Panel ka signal khud publish NAHI hota — admin dekh kar khud
-   "Publish to members" dabata hai. Sideways aur bari news par NO TRADE. */
+   Guardeer arrow Server LIVE + Guardeer Auto Publish ON ho to server khud publish karta hai (admin offline bhi); baqi sab strategies (Forex Guide M5/M15 samet) manual Publish only. Sideways aur bari news par NO TRADE. */
 function stratEmaSeries(closes,period){
   const out=new Array(closes.length).fill(null);
   if(closes.length<period)return out;
@@ -5167,18 +5497,21 @@ function stratLevels(card,price,dir,slLevel,market,reason,timeMs){
     reason:reason+' · SL invalidation ke paar'+(widened?' (minimum distance tak barhaya)':'')
       +' · TP 1R/2R/2.5R/3R (1:2 – 1:3)'};
 }
-/* 2) Forex Guide: M15 RSI hidden divergence + EMA5 confirmation.
+/* 2) Forex Guide: M5 aur M15 RSI hidden divergence + EMA5 confirmation.
+   Dono timeframe alag card; signal direct/auto publish NAHI hota, sirf manual Publish.
    SELL: downtrend mein price lower high, RSI higher high.
    BUY: uptrend mein price higher low, RSI lower low.
    RSI points 30–70 zone ke andar; entry sirf strong candle EMA5 ke
    paar close kare tab. Range/sideways mein NO TRADE. */
-function forexGuideCard(data,market,price,nowMs){
-  const card=stratCard('Forex Guide RSI Divergence','M15',market,nowMs);
-  const candles=data.m15||[];
-  if(candles.length<60||!(price>0)){card.reason='Scanning — M15 data adhoora hai';return card;}
+function forexGuideCard(data,market,price,nowMs,tf){
+  tf=(tf==='M5'?'M5':'M15');
+  const card=stratCard('Forex Guide RSI Divergence',tf,market,nowMs);
+  card.autoPublish=false;card.manualPublishOnly=true;
+  const candles=(tf==='M5'?data.m5:data.m15)||[];
+  if(candles.length<60||!(price>0)){card.reason='Scanning — '+tf+' data adhoora hai';return card;}
   card.sideways=stratSideways(candles);
   if(card.sideways){card.status='no-trade';
-    card.reason='NO TRADE — M15 sideways/range hai, RSI divergence range mein kaam nahi karti';return card;}
+    card.reason='NO TRADE — '+tf+' sideways/range hai, RSI divergence range mein kaam nahi karti';return card;}
   const closes=candles.map(k=>k.c);
   const rsi=stratRsiSeries(closes,14),ema5=stratEmaSeries(closes,5);
   const {highs,lows}=smcSwings(candles.slice(0,candles.length-2));
@@ -5194,7 +5527,7 @@ function forexGuideCard(data,market,price,nowMs){
     if(ra<30||ra>70||rb<27||rb>73)return null;
     const div=dir==='SELL'?(b.p<a.p&&rb>ra+1):(b.p>a.p&&rb<ra-1);
     if(!div)return null;
-    // Trend ki direction mein hi: M15 bias ulta ho to trade nahi
+    // Trend ki direction mein hi: usi timeframe ka bias ulta ho to trade nahi
     const bias=smcBias(candles);
     if(bias&&bias!==dir)return null;
     // Confirmation: aakhri 2 candles mein strong candle EMA5 ke paar close
@@ -5211,7 +5544,7 @@ function forexGuideCard(data,market,price,nowMs){
   }
   const sell=tryDir('SELL'),buy=tryDir('BUY');
   const hit=(sell&&sell.confirm)?sell:((buy&&buy.confirm)?buy:(sell||buy));
-  if(!hit){card.reason='Scanning — M15 par RSI hidden divergence abhi nahi bani';return card;}
+  if(!hit){card.reason='Scanning — '+tf+' par RSI hidden divergence abhi nahi bani';return card;}
   if(!hit.confirm){
     card.status='waiting';card.direction=hit.dir;
     card.reason=hit.dir+' RSI hidden divergence bani hai (price '
@@ -5221,7 +5554,7 @@ function forexGuideCard(data,market,price,nowMs){
   }
   const slLevel=hit.b.p; // SL doosre (aakhri) swing extreme ke paar
   return stratLevels(card,price,hit.dir,slLevel,market,
-    'Forex Guide RSI hidden divergence '+hit.dir+' (M15): price '
+    'Forex Guide RSI hidden divergence '+hit.dir+' ('+tf+'): price '
     +(hit.dir==='SELL'?'lower high':'higher low')+', RSI '+hit.ra.toFixed(0)+' → '+hit.rb.toFixed(0)
     +' (30–70 zone) + EMA 5 ke paar strong confirmation candle',
     hit.confirm.t);
@@ -5401,11 +5734,13 @@ function strategyScan(data,market,nowMs){
   const fundState=fundamentalState(market,nowMs,data.fundEvents||fundamentalCalendarEvents(nowMs));
   const guardeer=guardeerScan(data,market,nowMs).map(g=>({strategy:'Guardeer style',...g}));
   let cards=guardeer.concat([
-    forexGuideCard(data,market,price,nowMs),
+    forexGuideCard(data,market,price,nowMs,'M5'),
+    forexGuideCard(data,market,price,nowMs,'M15'),
     patOrbCard(data,market,price,nowMs),
     patSupplyDemandCard(data,market,price,nowMs),
     stockLearnersCard(data,market,price,nowMs)
   ]);
+  cards.forEach(c=>{if(c.strategy!=='Guardeer style'){c.autoPublish=false;c.manualPublishOnly=true;}});
   if(fundState.block){
     cards=cards.map(c=>c.status==='arrow'||c.status==='waiting'
       ?{...c,status:'no-trade',entry:null,sl:null,tp1:null,tp2:null,tp3:null,tp4:null,
@@ -6572,10 +6907,11 @@ function tradeTimeMs(t){
   const v=Number(t.created);return Number.isFinite(v)?v:0;
 }
 /* ---------- Strategy Live Signal (ADMIN ONLY) ----------
-   Har timeframe alag: M1, M5, M15, H1, H4. Arrow bane to saaf label:
-   "BUY NOW" / "SELL NOW" + system ke hisaab se Entry, SL, TP1-TP4, time.
-   Signal khud upload NAHI hota — admin dekh kar "Publish to members"
-   dabata hai. Members ko ye menu/panel nazar hi nahi aata. */
+   Har timeframe alag: Guardeer M1/M5/M15/H1/H4, Forex Guide M5+M15.
+   Guardeer Auto Publish ON (default) + Server LIVE ho to confirmed
+   Guardeer arrow server khud publish karta hai (admin offline bhi);
+   Forex Guide aur baqi strategies manual Publish only.
+   Members ko ye menu/panel nazar hi nahi aata. */
 let guardeerSignals=[],guardeerScanning=false,guardeerTimer=null;
 function guardeerCardHtml(g,i){
   const head='<div class="trade-top"><div><div class="trade-title">'+esc(g.strategy||'Guardeer style')
@@ -6593,6 +6929,9 @@ function guardeerCardHtml(g,i){
       +'<div><span>TP3 (2.5R)</span><strong>'+esc(fmt(g.tp3))+'</strong></div>'
       +'<div><span>TP4 (3R)</span><strong>'+esc(fmt(g.tp4))+'</strong></div></div>'
       +'<p class="muted" style="margin:6px 0">'+esc(g.reason)+'</p>'
+      +'<p class="muted" style="margin:6px 0">'+(g.strategy==='Guardeer style'
+        ?'🎯 <strong>Guardeer Auto Publish '+(guardeerAutoPublish?'ON':'OFF')+'</strong> — '+(guardeerAutoPublish?'Server LIVE ho to ye signal admin offline bhi website + MT5 par khud publish hoga.':'khud publish nahi hoga, neeche se Publish dabayein.')
+        :'✋ <strong>Manual Publish only</strong> — ye signal direct/auto publish nahi hoga, admin khud Publish dabayega.')+'</p>'
       +'<div class="actions"><button type="button" class="btn small" data-guardeer-publish="'+i+'">📤 Publish to members</button></div>'
       +'</article>';
   }
@@ -6606,7 +6945,7 @@ async function scanGuardeer(){
   guardeerScanning=true;
   const market=($('guardeerMarket')||{}).value||'XAUUSD';
   const status=$('guardeerStatus'),list=$('guardeerList');
-  if(status)status.textContent='🔍 Scanning '+market+' — sab strategies (Guardeer M1–H4, RSI Divergence M15, Pat ORB + Supply/Demand M5, PDH/PDL M1) check ho rahi hain…';
+  if(status)status.textContent='🔍 Scanning '+market+' — sab strategies (Guardeer M1–H4, Forex Guide RSI Divergence M5 + M15, Pat ORB + Supply/Demand M5, PDH/PDL M1) check ho rahi hain…';
   try{
     const data=await fetchSmcData(market);
     guardeerSignals=strategyScan(data,market,Date.now());
@@ -6614,7 +6953,7 @@ async function scanGuardeer(){
     const arrows=guardeerSignals.filter(g=>g.status==='arrow');
     if(status)status.textContent=arrows.length
       ?('✅ '+arrows.map(g=>(g.strategy||'')+' '+g.tf+' '+(g.direction==='BUY'?'BUY NOW':'SELL NOW')).join(' · ')
-        +' — dekh kar Publish to members dabayein. Signal khud upload nahi hoga.')
+        +' — Guardeer arrow Server LIVE + Auto Publish ON ho to khud publish hoga; Forex Guide/baqi par khud Publish dabayein.')
       :'🔍 Scanning — abhi kisi strategy par signal nahi bana. Har minute khud dobara check hoga jab ye page khula hai.';
     loadGuardeerServerNote();
   }catch(e){
@@ -6674,7 +7013,7 @@ async function publishGuardeerSignal(idx){
       entryAnchorSource:anchored.entryAnchorSource,analysisPrice:anchored.analysisPrice,
       score:(g.score!=null?Number(g.score):null),
       notes:('Strategy Live Signal — '+(g.strategy||'Guardeer style')+' ('+g.tf+'): '+(g.direction==='BUY'?'BUY NOW':'SELL NOW')
-        +' — '+g.reason+' Admin ne dekh kar publish kiya.').trim(),
+        +' — '+g.reason+' Admin ne dekh kar manual publish kiya.').trim(),
       status:'OPEN',outcome:null,tpHits:[],image:null,expiresAtMs:null,
       created:serverTimestamp(),createdAtMs:Date.now(),createdBy:currentUser.uid};
     // NOTE: Firestore transaction tx.get() sirf DocumentReference leta hai,
@@ -6716,10 +7055,11 @@ document.addEventListener('click',e=>{
 })();
 async function publishSmcTrade(sig,auto){
   if(!isAdmin||!currentUser)throw new Error('Admin only — sirf admin signal publish kar sakta hai.');
-  // Guardeer arrow wala signal auto upload NAHI hota — admin Guardeer
-  // Indicator menu mein dekh kar khud publish karega.
+  // Browser Auto SMC Guardeer arrow ko khud publish nahi karta taake duplicate
+  // na ho — Guardeer Auto Publish ON + Server LIVE ho to server khud publish
+  // karta hai (admin offline bhi); OFF ho to admin Strategy panel se Publish kare.
   if(auto&&sig.guardeer&&sig.guardeer.arrow)
-    throw new Error('Guardeer arrow mila hai ('+(sig.guardeer.arrowTfs||[]).join(', ')+') — auto upload roka gaya. Strategy Live Signal menu mein dekh kar khud Publish karein.');
+    throw new Error('Guardeer arrow mila hai ('+(sig.guardeer.arrowTfs||[]).join(', ')+') — Browser Auto ne duplicate rok diya. '+(guardeerAutoPublish?'Server LIVE ho to server khud website + MT5 par publish karega.':'Guardeer Auto Publish OFF hai — Strategy Live Signal menu mein dekh kar khud Publish karein.'));
   if(!SMC_ORDER.includes(sig.market))throw new Error('Trade sirf XAUUSD, XAGUSD, BTCUSD, ETHUSD aur EURUSD mein hota hai.');
   const preBlock=generatedPreBlock(sig.market);
   if(preBlock)throw new Error(preBlock);
