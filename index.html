@@ -452,6 +452,37 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
 <p id="authMessage" class="muted" aria-live="polite"></p>
 <div class="auth-points"><div class="auth-point"><b>Clear Plans</b><small>Entry, SL &amp; TP levels</small></div><div class="auth-point"><b>Honest Results</b><small>Wins &amp; losses recorded</small></div><div class="auth-point"><b>Member Access</b><small>Admin-approved signals</small></div></div>
 <div class="auth-points" style="text-align:left"><div class="auth-point" style="grid-column:1/-1"><h2 style="font-size:17px;margin:0 0 6px">Gold (XAUUSD) Trading Signals — SMC, ICT, CRT &amp; Price Action</h2><p class="muted" style="margin:0 0 6px">Suleman Trade Pro gives quality-first trading signals for Gold (XAUUSD), Silver, BTC, ETH and EURUSD. Every signal shows its entry, stop loss (SL) and take profit (TP) levels, the basis of the trade (SMC order block, FVG, ICT, CRT or Price Action), and honest results — wins and losses are both recorded, TP and SL hits are marked from live prices.</p><h2 style="font-size:15px;margin:8px 0 4px">Free Trial for New Members</h2><p class="muted" style="margin:0">Create a free account to start your free trial. After admin approval you can see live signals, live Gold prices and signal notifications. Trading involves risk — no signal can guarantee profit, so always use proper risk management.</p></div></div>
+<script>
+/* Login/Create Account form foran khule - ye chhota script Firebase
+   module se pehle chalta hai, taake module load mein dair/error ho
+   to bhi Login button murda na ho. Asal sign-in module karta hai. */
+(function(){
+  function el(id){return document.getElementById(id);}
+  function show(which){
+    var c=el('authChoices'),l=el('loginFields'),r=el('registrationForm'),m=el('authMessage');
+    if(c)c.classList.toggle('hidden',which!=='choices');
+    if(l)l.classList.toggle('hidden',which!=='login');
+    if(r)r.classList.toggle('hidden',which!=='register');
+    if(m)m.textContent='';
+    var f=which==='login'?el('authEmail'):(which==='register'?el('regName'):null);
+    if(f)setTimeout(function(){try{f.focus();}catch(e){}},50);
+  }
+  window.__stpShowAuth=show;
+  var b;
+  if(b=el('showLoginBtn'))b.addEventListener('click',function(){show('login');});
+  if(b=el('showRegistrationBtn'))b.addEventListener('click',function(){show('register');});
+  if(b=el('backToChoicesBtn'))b.addEventListener('click',function(){show('choices');});
+  if(b=el('cancelRegistrationBtn'))b.addEventListener('click',function(){show('choices');});
+  if(b=el('signInBtn'))b.addEventListener('click',function(){
+    if(!window.__stpAuthReady){var m=el('authMessage');if(m)m.textContent='Login system load ho raha hai, 2 second ruk kar dobara Login dabayein. Agar phir bhi na ho to page refresh karein.';}
+  });
+  ['authEmail','authPassword'].forEach(function(id){
+    var i=el(id);if(i)i.addEventListener('keydown',function(e){
+      if(e.key==='Enter'){e.preventDefault();var x=el('signInBtn');if(x)x.click();}
+    });
+  });
+})();
+</script>
 </section>
 
 <div id="appShell" class="hidden"><main>
@@ -820,7 +851,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
 <div class="notice"><strong>Important:</strong> This website automatically activates Buy Limit / Sell Limit orders when live price reaches the limit entry, and detects TP1, TP2, TP3, TP4 and SL hits from live market prices while the admin or any approved member page is open — jo bhi online hoga, usi ke mobile se TP/SL mark ho jayega. Agar sab offline hon aur us doran TP/SL hit ho jaye, to admin ya koi approved member ke wapas online aate hi website pichli M1 candles check karke woh hit khud mark kar deti hai (hit ka asal time bhi likha hota hai) — koi SL/TP chhupaya nahi jata. Pending limit signals wait for entry (SMC limits expire after 12 hours if entry is not hit). TP1 hit ho jaye to woh trade WINNING trade hai — baad mein SL ya break-even par close ho jaye to bhi Winning Trades mein rahegi, Losing Trades mein kabhi nahi jayegi. Live prices may differ slightly from your broker, so always confirm on your own chart before trading. <span id="dataNotice">Your account view is protected by Firestore rules.</span></div>
 <div class="notice"><button class="btn secondary small" id="signOutBtn">Sign Out</button> <span id="roleLabel" class="muted"></span></div>
 </main></div>
-<footer>© Suleman Trade Pro · Version 1.09 · Trade journal with live prices and automatic TP/SL tracking</footer>
+<footer>© Suleman Trade Pro · Version 1.10 · Trade journal with live prices and automatic TP/SL tracking</footer>
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
@@ -2309,10 +2340,10 @@ const countryData=[
 // No separate Country field: the country code is written inside the WhatsApp
 // number itself, pre-filled with +92 (Pakistan) and editable for other countries.
 $('regNationality').value='Pakistani';
-$('showLoginBtn').addEventListener('click',()=>{$('authChoices').classList.add('hidden');$('loginFields').classList.remove('hidden');msg('');});
-$('backToChoicesBtn').addEventListener('click',()=>{$('loginFields').classList.add('hidden');$('authChoices').classList.remove('hidden');msg('');});
-$('showRegistrationBtn').addEventListener('click',()=>{$('authChoices').classList.add('hidden');$('registrationForm').classList.remove('hidden');msg('');});
-$('cancelRegistrationBtn').addEventListener('click',()=>{$('registrationForm').classList.add('hidden');$('authChoices').classList.remove('hidden');msg('');});
+$('showLoginBtn').addEventListener('click',()=>{if(window.__stpShowAuth)window.__stpShowAuth('login');});
+$('backToChoicesBtn').addEventListener('click',()=>{if(window.__stpShowAuth)window.__stpShowAuth('choices');});
+$('showRegistrationBtn').addEventListener('click',()=>{if(window.__stpShowAuth)window.__stpShowAuth('register');});
+$('cancelRegistrationBtn').addEventListener('click',()=>{if(window.__stpShowAuth)window.__stpShowAuth('choices');});
 function regPhoneInfo(){
  // WhatsApp number is written with its country code, e.g. +92 3xx-xxxxxxx.
  let raw=$('regWhatsapp').value.trim();
@@ -2415,6 +2446,7 @@ $('signInBtn').addEventListener('click',async()=>{
     else{saveLoginGuard(g);msg('Login nahi hua. Email/password check karein. ('+g.fails+'/5 ghalat koshish — 5 par login 5 minute band ho jayega)');}
   }finally{if(loginLockRemainingSec()<=0)btn.disabled=false;}
 });
+window.__stpAuthReady=true;
 $('signOutBtn').addEventListener('click',()=>signOutWithPresence());
 if($('settingsSignOutBtn'))$('settingsSignOutBtn').addEventListener('click',()=>signOutWithPresence());
 
