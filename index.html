@@ -398,6 +398,66 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
 .mt5-levels{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}
 .mt5-lock{border:1px solid rgba(251,122,134,.55);border-radius:14px;padding:14px;background:rgba(251,122,134,.07)}
 .mt5-note{border:1px solid rgba(240,199,94,.45);border-radius:12px;padding:10px 12px;background:rgba(240,199,94,.07)}
+
+/* ===== Premium trading design (Version 1.00) — visual only, layout/functions unchanged ===== */
+body{background:
+ radial-gradient(1000px 520px at 12% -10%,rgba(240,199,94,.18),transparent 60%),
+ radial-gradient(950px 620px at 95% -5%,rgba(47,214,154,.13),transparent 62%),
+ radial-gradient(900px 600px at 50% 115%,rgba(64,120,210,.16),transparent 60%),
+ linear-gradient(180deg,#0b1628,#050b14 72%)}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;
+ background:
+  linear-gradient(rgba(111,176,255,.045) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(111,176,255,.045) 1px,transparent 1px);
+ background-size:44px 44px;
+ -webkit-mask-image:radial-gradient(ellipse 90% 70% at 50% 0%,#000 30%,transparent 78%);
+ mask-image:radial-gradient(ellipse 90% 70% at 50% 0%,#000 30%,transparent 78%)}
+.candles{opacity:.2}
+.candle{box-shadow:0 0 14px currentColor}
+header{background:linear-gradient(90deg,rgba(7,13,24,.96),rgba(18,32,54,.92) 55%,rgba(7,13,24,.96));
+ box-shadow:0 16px 42px rgba(0,0,0,.5),inset 0 -1px 0 rgba(255,233,168,.14)}
+.intro{position:relative;padding:22px 22px 20px;border:1px solid rgba(240,199,94,.28);border-radius:20px;overflow:hidden;
+ background:linear-gradient(150deg,rgba(28,44,70,.88),rgba(10,18,32,.94));
+ box-shadow:0 22px 55px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.06)}
+.intro::before{content:"";position:absolute;inset:auto 0 0 0;height:64px;pointer-events:none;opacity:.55;
+ background:
+  linear-gradient(175deg,transparent 62%,rgba(47,214,154,.22) 63%,transparent 66%),
+  repeating-linear-gradient(90deg,transparent 0 26px,rgba(47,214,154,.35) 26px 34px,transparent 34px 52px,rgba(251,122,134,.32) 52px 60px,transparent 60px 78px);
+ -webkit-mask-image:linear-gradient(180deg,transparent,#000 55%);
+ mask-image:linear-gradient(180deg,transparent,#000 55%)}
+.intro::after{content:"";position:absolute;top:0;left:0;right:0;height:3px;
+ background:linear-gradient(90deg,transparent,#2fd69a 25%,#f0c75e 55%,#fb7a86 82%,transparent)}
+.intro h2{font-size:34px}
+.card,.stat{border-color:rgba(90,120,165,.55);
+ background:linear-gradient(155deg,rgba(32,50,80,.94),rgba(12,21,38,.97));
+ box-shadow:0 22px 52px rgba(0,0,0,.44),inset 0 1px 0 rgba(255,255,255,.07)}
+.card{position:relative}
+.card::before{content:"";position:absolute;top:0;left:18px;right:18px;height:2px;border-radius:2px;
+ background:linear-gradient(90deg,transparent,rgba(240,199,94,.75),rgba(47,214,154,.55),transparent)}
+.stat strong{font-variant-numeric:tabular-nums;text-shadow:0 2px 18px rgba(240,199,94,.18)}
+.livecard{position:relative;overflow:hidden;border-color:rgba(90,120,165,.55);
+ background:linear-gradient(150deg,#1a2d4a,#0c1626);box-shadow:0 14px 34px rgba(0,0,0,.36),inset 0 1px 0 rgba(255,255,255,.06)}
+.livecard::after{content:"";position:absolute;left:0;right:0;bottom:0;height:22px;opacity:.5;pointer-events:none;
+ background:repeating-linear-gradient(90deg,transparent 0 14px,rgba(47,214,154,.4) 14px 19px,transparent 19px 30px,rgba(251,122,134,.35) 30px 35px,transparent 35px 46px);
+ -webkit-mask-image:linear-gradient(180deg,transparent,#000);mask-image:linear-gradient(180deg,transparent,#000)}
+.livecard.gold{border-color:rgba(240,199,94,.7);box-shadow:0 14px 38px rgba(240,199,94,.16),inset 0 1px 0 rgba(255,233,168,.16)}
+.liveprice{font-variant-numeric:tabular-nums}
+.trade{border-left:3px solid rgba(240,199,94,.55);background:linear-gradient(150deg,rgba(20,34,56,.9),rgba(8,15,27,.92));
+ box-shadow:0 12px 30px rgba(0,0,0,.3)}
+.trade:hover{border-color:rgba(240,199,94,.55);transform:translateY(-1px)}
+.level,.trade-live,.result-line,.smc-grid div,.mem-sum-box{font-variant-numeric:tabular-nums}
+.btn{box-shadow:0 12px 28px rgba(240,199,94,.32),inset 0 1px 0 rgba(255,255,255,.65)}
+.tab.active,.chartbtn.active,.choice-btn.active,.drawer .tab.active{box-shadow:0 10px 26px rgba(240,199,94,.34)}
+#authGate{overflow:hidden;border-color:rgba(240,199,94,.45);
+ background:linear-gradient(160deg,rgba(34,54,86,.97),rgba(10,18,32,.98));
+ box-shadow:0 36px 84px rgba(0,0,0,.58),0 0 0 1px rgba(240,199,94,.08),inset 0 1px 0 rgba(255,255,255,.08)}
+#authGate::after{content:"";position:absolute;left:0;right:0;bottom:0;height:56px;pointer-events:none;opacity:.4;
+ background:repeating-linear-gradient(90deg,transparent 0 22px,rgba(47,214,154,.38) 22px 30px,transparent 30px 46px,rgba(251,122,134,.34) 46px 54px,transparent 54px 68px);
+ -webkit-mask-image:linear-gradient(180deg,transparent,#000 60%);mask-image:linear-gradient(180deg,transparent,#000 60%)}
+.drawer{background:linear-gradient(165deg,#182c4a,#081222 72%)}
+footer{letter-spacing:.04em}
+@media(max-width:640px){.intro{padding:18px 16px}.intro h2{font-size:26px}}
+@media(prefers-reduced-motion:reduce){.trade:hover{transform:none}}
 </style></head>
 <body><div class="candles" aria-hidden="true"><div class="candle-group cg1"><i class="candle up" style="height:55px"></i><i class="candle up" style="height:82px"></i><i class="candle down" style="height:105px"></i><i class="candle up" style="height:70px"></i><i class="candle up" style="height:92px"></i></div><div class="candle-group cg2"><i class="candle up" style="height:75px"></i><i class="candle up" style="height:110px"></i><i class="candle down" style="height:58px"></i><i class="candle up" style="height:88px"></i><i class="candle up" style="height:120px"></i></div><div class="candle-group cg3"><i class="candle up" style="height:62px"></i><i class="candle up" style="height:96px"></i><i class="candle down" style="height:78px"></i></div></div>
 <header><div style="display:flex;align-items:center;gap:12px;min-width:0"><button type="button" class="menu-btn hidden" id="menuBtn" aria-label="Open menu" aria-expanded="false">☰</button><div class="brand"><div class="logo"><span class="logo-s">SK</span><span class="logo-candles" aria-hidden="true"><i></i><i></i><i></i></span></div><div><h1>Suleman <span>Trade&nbsp;Pro</span></h1><small>Plan • Track • Review</small></div></div></div><div style="display:flex;gap:9px;align-items:center"><button type="button" class="install-btn" id="installAppBtn">⬇ Download App</button><div class="status hidden" id="accountStatus" style="display:none"></div></div></header>
@@ -644,7 +704,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
  <p class="muted" id="mt5PaySubmitMsg" aria-live="polite" style="margin:8px 0 0"></p>
  <p class="muted" id="mt5PayRequestStatus" style="margin:8px 0 0"></p>
  <p class="muted" style="margin:8px 0"><strong>⚠ Payment se pehle zaroor parhein:</strong> Auto trade sirf <strong>computer ya VPS par khule MT5</strong> mein chalega. <strong>MetaTrader Web aur mobile par EA nahi chalta</strong> — wahan auto trade nahi lagegi. Computer/VPS par MT5 khula aur Algo Trading ON rehna lazmi hai.</p>
- <p class="muted" style="margin:8px 0"><strong>MT5 Server ka exact naam:</strong> Demo account par masalan <strong>XtreamMarkets-Demo</strong>, Real account par <strong>XtreamMarkets-Real</strong> ya <strong>XtreamMarkets-Real2</strong>. Sirf <strong>XtreamMarkets</strong> akela likhne se loading par ruk sakta hai. Broker search mein <strong>Xtream</strong> likh kar list se wohi server chunein jo aap ke account wali email mein likha hai.</p>
+ <p class="muted" style="margin:8px 0"><strong>MT5 Server ka exact naam zaroori hai:</strong> wohi server likhein jo aap ke broker ki account wali email mein hai, masalan <strong>BrokerName-Demo</strong> ya <strong>BrokerName-Real</strong>. Sirf broker ka naam akela likhne se account nahi khulega.</p>
  <p class="muted" style="margin:8px 0 0">Admin approve karega to MT5 panel, license code aur EA file download khul jayegi. EA file download karke computer/VPS ke MT5 mein <strong>File → Open Data Folder → MQL5 → Experts</strong> mein rakhni hogi (poore steps panel khulne par nazar aayenge).</p>
 </div>
 <div id="mt5Content" class="hidden">
@@ -672,6 +732,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
    <li><strong>Tools → Options → Expert Advisors</strong> mein <strong>“Allow WebRequest for listed URL”</strong> ON karein aur ye URL add karein: <code>https://firestore.googleapis.com</code></li>
    <li>Upar wala <strong>Algo Trading</strong> button ON karein.</li>
    <li>Gold (XAUUSD) chart par EA drag karein → settings mein apna <strong>License Code</strong>, <strong>Lot Size</strong> aur broker ke symbol naam (masalan XAUUSD, kuch brokers par GOLD ya XAUUSDm) likh kar OK karein.</li>
+   <li>EA chalte hi neeche <strong>🟢 Mera MT5 Account — Connected Status</strong> mein aap ka account number, server, balance aur connected time nazar aana chahiye.</li>
    <li><strong>Pehle DEMO account par test karein.</strong> MT5 computer/VPS par <strong>khula rehna chahiye</strong> — MT5 band ho to auto trade nahi lagegi.</li>
   </ol>
   <p class="muted" style="margin:6px 0 0">⚠ Auto trade mein bhi loss ho sakta hai, koi signal 100% confirm nahi hota. Lot size apne risk ke mutabiq rakhein.</p>
@@ -679,19 +740,24 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
  <div class="mem-form" style="margin-top:12px">
   <div><label>Broker chunein</label><select id="mt5Broker"></select></div>
   <div><label>Doosra broker (agar list mein na ho)</label><input id="mt5CustomBroker" type="text" placeholder="Broker ka naam likhein" autocomplete="off"></div>
-  <div><label>MT5 Server ka exact naam</label><input id="mt5Server" type="text" placeholder="Masalan: XtreamMarkets-Real / XtreamMarkets-Demo" autocomplete="off"></div>
+  <div><label>MT5 Server ka exact naam</label><input id="mt5Server" type="text" placeholder="Masalan: BrokerName-Real / BrokerName-Demo" autocomplete="off"></div>
   <div><label>MT5 Account Number (sirf number, password nahi)</label><input id="mt5Account" type="text" inputmode="numeric" placeholder="Account number" autocomplete="off"></div>
   <div><label>Default Lot Size</label><input id="mt5Lot" type="number" min="0.01" max="100" step="0.01" value="0.01"></div>
  </div>
- <p class="muted" style="margin:8px 0"><strong>Server ka exact naam Demo/Real ke saath likhein.</strong> Xtream Markets ki misal: Demo = <strong>XtreamMarkets-Demo</strong>, Real = <strong>XtreamMarkets-Real</strong> ya <strong>XtreamMarkets-Real2</strong>. Sirf <strong>XtreamMarkets</strong> akela likhne se MetaTrader loading par ruk sakta hai. MT5 mein broker search mein <strong>Xtream</strong> likhein aur list se wohi exact server chunein jo aap ke account wali email mein likha hai. Har broker ka server naam usi ki email/app mein hota hai.</p>
+ <p class="muted" style="margin:8px 0"><strong>Server ka exact naam Demo/Real ke saath likhein</strong>, masalan <strong>BrokerName-Demo</strong> ya <strong>BrokerName-Real</strong>. Wohi exact server chunein jo aap ke broker ki account wali email mein likha hai — sirf broker ka naam akela likhne se account nahi khulega.</p>
  <p class="muted" style="margin:8px 0"><strong>⚠ Auto trade sirf computer/VPS ke MT5 par chalega.</strong> MetaTrader <strong>Web aur mobile par EA nahi chalta</strong>, is liye wahan auto trade nahi lagegi. Computer/VPS par MT5 khula aur Algo Trading ON rehna lazmi hai.</p>
  <div class="mem-box" style="margin-top:12px"><strong>👤 MT5 Account Kholein</strong>
-  <p class="muted" style="margin:8px 0">Yahan <strong>poori Xtream website nahi khulti</strong> — sirf <strong>MT5 account kholne</strong> wala hissa hai. Upar broker, exact server naam aur account number likhein, phir button dabayein. Broker ka <strong>MT5 WebTrader nayi tab</strong> mein khulega, wahan account number, password aur exact server (masalan <strong>XtreamMarkets-Demo</strong> ya <strong>XtreamMarkets-Real</strong>) likh kar account kholein. Password sirf wahan likhein, is website par password ka koi box nahi hai.</p>
-  <p class="muted" style="margin:8px 0">Doosre brokers ke liye galat MT4 wala page nahi khulega — un ka account mobile <strong>MetaTrader 5</strong> app mein broker search karke kholein.</p>
+  <p class="muted" style="margin:8px 0">Yahan kisi broker ki website nahi khulti — sirf <strong>official MetaTrader 5</strong> khulta hai. Upar apna broker, <strong>exact server naam</strong> (account wali email wala, masalan <strong>BrokerName-Demo</strong> ya <strong>BrokerName-Real</strong>) aur account number likhein, phir button dabayein. <strong>MT5 Web nayi tab</strong> mein khulega, wahan account number, password aur wohi exact server likh kar apna MT5 account kholein. Password sirf wahan likhein, is website par password ka koi box nahi hai.</p>
+  <p class="muted" style="margin:8px 0"><strong>Note:</strong> Har broker ka server MT5 Web par supported nahi hota. Agar wahan server na mile ya account na khule, to <strong>MetaTrader 5 app</strong> (mobile/computer) download karke us mein broker search karein aur email wala exact server chun kar account kholein.</p>
   <div class="actions">
-   <button type="button" class="btn" id="mt5OpenBtn">🌐 MT5 Account Kholein</button>
+   <button type="button" class="btn" id="mt5OpenBtn">🌐 MT5 Web Mein Account Kholein</button>
+   <a class="btn secondary" href="https://www.metatrader5.com/en/terminal" target="_blank" rel="noopener">⬇ MT5 App Download Karein</a>
   </div>
   <p class="muted" id="mt5WebStatus" aria-live="polite" style="margin:8px 0 0"></p>
+ </div>
+ <div class="mem-box" style="margin-top:12px"><strong>🟢 Mera MT5 Account — Connected Status</strong>
+  <p class="muted" id="mt5ConnectedStatus" style="margin:8px 0">EA ka connected status load ho raha hai…</p>
+  <p class="muted" style="margin:8px 0">Jab computer/VPS ke MT5 mein EA chalega, woh har <strong>30 second</strong> mein yahan apna <strong>account number, server, balance aur connected time</strong> bhejega. <strong>🟢 Connected</strong> nazar aaye aur Algo Trading ON ho to signal aane par <strong>isi account par trade lagegi</strong>. Sirf MT5 Web/mobile par account kholne se ye Connected nahi hoga — EA computer/VPS wale MT5 mein lagana zaroori hai.</p>
  </div>
  <div class="mem-box" style="margin-top:12px"><strong>🤖 Auto Signal / Auto Entry Status</strong>
   <p class="muted" id="mt5AutoEntryStatus" style="margin:8px 0">Auto signal ki halat load ho rahi hai…</p>
@@ -819,7 +885,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:28px 16px}
 <div class="notice"><strong>Important:</strong> This website automatically activates Buy Limit / Sell Limit orders when live price reaches the limit entry, and detects TP1, TP2, TP3, TP4 and SL hits from live market prices while the admin or any approved member page is open — jo bhi online hoga, usi ke mobile se TP/SL mark ho jayega. Agar sab offline hon aur us doran TP/SL hit ho jaye, to admin ya koi approved member ke wapas online aate hi website pichli M1 candles check karke woh hit khud mark kar deti hai (hit ka asal time bhi likha hota hai) — koi SL/TP chhupaya nahi jata. Pending limit signals wait for entry (SMC limits expire after 12 hours if entry is not hit). TP1 hit ho jaye to woh trade WINNING trade hai — baad mein SL ya break-even par close ho jaye to bhi Winning Trades mein rahegi, Losing Trades mein kabhi nahi jayegi. Live prices may differ slightly from your broker, so always confirm on your own chart before trading. <span id="dataNotice">Your account view is protected by Firestore rules.</span></div>
 <div class="notice"><button class="btn secondary small" id="signOutBtn">Sign Out</button> <span id="roleLabel" class="muted"></span></div>
 </main></div>
-<footer>© Suleman Trade Pro · Version 1.16 · Trade journal with live prices and automatic TP/SL tracking</footer>
+<footer>© Suleman Trade Pro · Version 1.00 · Trade journal with live prices and automatic TP/SL tracking</footer>
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
@@ -1802,6 +1868,43 @@ function firestoreRulesText(){
 "        || (isSignedIn() && resource.data.uid == request.auth.uid);",
 "    }",
 "",
+"    // MT5 connected status: EA har 30 second mein apne license code",
+"    // wale doc mein account/server/balance/heartbeat likhta hai taake",
+"    // member ko website par apna account Connected nazar aaye. Code",
+"    // secret hai, list band hai. Likhna sirf tab jab usi code ka",
+"    // license active aur expiry baqi ho; fields bhi bandhe hue hain.",
+"    match /mt5Status/{code} {",
+"      allow get: if true;",
+"      allow list: if false;",
+"      allow create, update: if exists(/databases/$(database)/documents/mt5Licenses/$(code))",
+"        && get(/databases/$(database)/documents/mt5Licenses/$(code)).data.active == true",
+"        && get(/databases/$(database)/documents/mt5Licenses/$(code)).data.expiryMs > request.time.toMillis()",
+"        && request.resource.data.account is string",
+"        && request.resource.data.account.size() > 0",
+"        && request.resource.data.account.size() < 30",
+"        && request.resource.data.server is string",
+"        && request.resource.data.server.size() < 80",
+"        && request.resource.data.balance is number",
+"        && request.resource.data.equity is number",
+"        && request.resource.data.currency is string",
+"        && request.resource.data.currency.size() < 10",
+"        && request.resource.data.connectedSinceMs is number",
+"        && request.resource.data.heartbeatAtMs is number",
+"        && request.resource.data.heartbeatAtMs > request.time.toMillis() - 600000",
+"        && request.resource.data.heartbeatAtMs < request.time.toMillis() + 600000",
+"        && request.resource.data.connectedSinceMs <= request.resource.data.heartbeatAtMs",
+"        && request.resource.data.algoTrading is bool",
+"        && request.resource.data.tradeAllowed is bool",
+"        && request.resource.data.licenseValid is bool",
+"        && request.resource.data.openPositions is number",
+"        && request.resource.data.eaVersion is string",
+"        && request.resource.data.eaVersion.size() < 20",
+"        && request.resource.data.keys().hasOnly(",
+"             ['account','server','balance','equity','currency',",
+"              'connectedSinceMs','heartbeatAtMs','algoTrading',",
+"              'tradeAllowed','licenseValid','openPositions','eaVersion']);",
+"      allow delete: if isAdmin();",
+"    }",
 "    // Baqi sab band.",
 "    match /{document=**} { allow read, write: if false; }",
 "  }",
@@ -3193,12 +3296,11 @@ document.addEventListener('click',async e=>{
    to panel/license/EA khulta hai. Admin ko hamesha access hai.
    Yahan MT5 password kabhi nahi liya
    jata — sirf broker/server/account number, woh bhi sirf is device ke
-   localStorage mein. MT5 account: Xtream/Xtreme Markets ke liye broker
-   ka apna official MT5 WebTrader
-   https://xtrememarkets.com/mt5-webtrader khulta hai; purana generic
-   MetaTrader Web (sirf MT4/MetaQuotes-Demo) istemal nahi hota.
-   Doosre brokers ke liye koi galat MT4 page nahi khulta — mobile
-   MetaTrader 5 app ya broker ka apna WebTrader istemal hota hai. AUTO TRADE: member apne MT5 (desktop/VPS) mein
+   localStorage mein. MT5 account: official MetaTrader 5 Web
+   (trade.mql5.com, startup_version=5) khulta hai aur MT5 app
+   download ka official link bhi hai. Broker ka exact server naam
+   (account email wala) zaroori hai; har broker server Web par
+   supported nahi hota, tab mobile/computer MT5 app istemal hota hai. AUTO TRADE: member apne MT5 (desktop/VPS) mein
    SulemanTradeProAutoTrade.mq5 EA lagata hai; EA license code se
    mt5Licenses/{code} parh kar MT5 add-on expiry check karta hai aur
    mt5Feed/current se signal le kar member ke apne account mein market
@@ -3210,7 +3312,7 @@ document.addEventListener('click',async e=>{
    sirf score >= 9.5 (bohat mazboot) par — 100% confirm koi nahi hota.
    Ticket mein sirf TP1 default; member TP2/TP3/TP4 modify kar sakta hai.
    SL app trade ke SL (modify/break-even/auto-improve) ko follow karta hai. */
-const MT5_BROKERS=['Exness','Xtream Markets','XM','FBS','Octa','IC Markets','Pepperstone','FP Markets','RoboForex','FXTM','HFM (HotForex)','AvaTrade','IG','OANDA','FXPro','ThinkMarkets','Tickmill','Vantage','Axi','BlackBull Markets','Deriv','Weltrade','JustMarkets','Headway','InstaForex','LiteFinance','NordFX','AMarkets','GTCFX','VT Markets','PU Prime','Doosra broker (neeche naam likhein)'];
+const MT5_BROKERS=['Exness','XM','FBS','Octa','IC Markets','Pepperstone','FP Markets','RoboForex','FXTM','HFM (HotForex)','AvaTrade','IG','OANDA','FXPro','ThinkMarkets','Tickmill','Vantage','Axi','BlackBull Markets','Deriv','Weltrade','JustMarkets','Headway','InstaForex','LiteFinance','NordFX','AMarkets','GTCFX','VT Markets','PU Prime','Doosra broker (neeche naam likhein)'];
 let mt5FormUid='';
 function mt5PaidAccess(){
   if(isAdmin)return true;
@@ -3233,27 +3335,19 @@ function mt5State(){
 }
 function mt5Save(st){try{localStorage.setItem(mt5Key(),JSON.stringify(st));}catch(e){}}
 function mt5BrokerName(st){return (st.customBroker&&st.customBroker.trim())?st.customBroker.trim():st.broker;}
-function mt5IsXtream(st){
-  const hay=((st.broker||'')+' '+(st.customBroker||'')+' '+(st.server||'')).toLowerCase();
-  return hay.includes('xtream')||hay.includes('xtreme');
-}
 function mt5TerminalUrl(st){
-  /* Sirf broker ka apna MT5 WebTrader. Generic MetaTrader Web
-     MT4/MetaQuotes-Demo dikhata tha, is liye woh band kar diya. */
-  if(mt5IsXtream(st))return 'https://xtrememarkets.com/mt5-webtrader';
-  return '';
-}
-function mt5WebUnavailableText(st){
-  return mt5BrokerName(st)+' ka MT5 WebTrader yahan set nahi hai, is liye galat MT4 wala page nahi khola gaya. '
-    +'Mobile MetaTrader 5 app kholein, upar + dabayein, broker search mein “'+mt5BrokerName(st)+'” likhein, '
-    +'list se apni account email wala exact server chunein, phir account number aur password laga kar Sign in karein. '
-    +'Ya broker ki apni website se us ka MT5 WebTrader kholein.';
+  /* Official MetaTrader 5 Web. Broker ka exact server naam
+     (account email wala) zaroori hai; har broker server Web par
+     supported nahi hota — tab MT5 app istemal karein. */
+  const q=new URLSearchParams({startup_version:'5',version:'5',startup_mode:'no_autologin'});
+  if(st.server&&st.server.trim()){q.set('servers',st.server.trim());q.set('trade_server',st.server.trim());}
+  if(st.account&&String(st.account).trim())q.set('login',String(st.account).trim());
+  return 'https://trade.mql5.com/trade?'+q.toString();
 }
 function mt5OpenTerminal(){
   if(!mt5PaidAccess()){renderMt5Panel();return;}
   const st=mt5State(),url=mt5TerminalUrl(st),status=$('mt5WebStatus');
-  if(!url){if(status)status.textContent=mt5WebUnavailableText(st);return;}
-  if(status)status.textContent='MT5 account kholne wala page nayi tab mein khul raha hai — wahan account number, password aur exact server likhein.'+(st.server?' Server: '+st.server+'.':'')+(st.account?' Account: '+st.account+'.':'');
+  if(status)status.textContent='Official MT5 Web nayi tab mein khul raha hai — wahan account number, password aur broker ka exact server likhein.'+(st.server?' Server: '+st.server+'.':' Server upar likhein (account email wala exact naam).')+(st.account?' Account: '+st.account+'.':'')+' Agar server Web par supported na ho to MT5 app download karke wahan account kholein.';
   window.open(url,'_blank','noopener');
 }
 function mt5TicketOpen(tk){return tk&&tk.status!=='CLOSED';}
@@ -3319,6 +3413,66 @@ async function mt5MakeLicense(){
   }
   renderMt5Panel();
 }
+/* ----- MT5 connected account status (EA heartbeat) -----
+   EA har 30 second mein mt5Status/{licenseCode} mein account, server,
+   balance, currency, connectedSinceMs, heartbeatAtMs, algoTrading,
+   tradeAllowed, licenseValid aur openPositions likhta hai. Website
+   sirf apne license code wala doc parhti hai. Heartbeat 90 second se
+   purana ho to account disconnected mana jata hai. */
+let mt5StatusData=null,mt5StatusCode='',mt5StatusUnsub=null,mt5StatusError=false;
+function mt5StatusAgeText(ms){
+  const sec=Math.max(0,Math.round((Date.now()-ms)/1000));
+  if(sec<60)return sec+' second pehle';
+  const min=Math.round(sec/60);
+  return min<60?min+' minute pehle':Math.round(min/60)+' ghante pehle';
+}
+function renderMt5ConnectedStatus(){
+  const el=$('mt5ConnectedStatus');if(!el)return;
+  const code=((mt5State().licenseCode)||'').trim();
+  if(!code){
+    el.innerHTML='⚪ <strong>Abhi Connected nahi</strong> — pehle upar <strong>License Code Banayein</strong> dabayein, phir wohi code computer/VPS ke MT5 mein EA ki settings mein dalen. EA chalte hi aap ka MT5 account yahan Connected nazar aayega.';
+    return;
+  }
+  if(mt5StatusError){
+    el.innerHTML='🟡 <strong>Connected status parha nahi ja saka</strong> — admin ko nayi Firestore Rules Publish karni hongi (Settings &gt; Security), phir EA dobara heartbeat bhejega aur account yahan nazar aayega.';
+    return;
+  }
+  const d=mt5StatusData;
+  if(!d||!Number(d.heartbeatAtMs)){
+    el.innerHTML='⚪ <strong>Abhi Connected nahi</strong> — EA ki taraf se abhi koi heartbeat nahi mila. Computer/VPS par MT5 kholein, EA lagayein, License Code dalen aur <strong>Algo Trading ON</strong> karein. EA chalte hi account number, server, balance aur connected time yahan nazar aayega.';
+    return;
+  }
+  const hb=Number(d.heartbeatAtMs),fresh=(Date.now()-hb)<=90000;
+  const bal=Number(d.balance),eq=Number(d.equity);
+  const money=v=>Number.isFinite(v)?v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):'—';
+  const ready=fresh&&d.algoTrading===true&&d.tradeAllowed!==false&&d.licenseValid!==false;
+  el.innerHTML=(fresh?'🟢 <strong>Connected hai</strong> — ye MT5 account website se jud gaya hai.':'🔴 <strong>Disconnected hai</strong> — EA ka heartbeat ruk gaya hai, MT5 computer/VPS par khula hai ya nahi check karein.')
+    +'<br>👤 <strong>Account:</strong> '+esc(d.account||'—')
+    +' · 🖥 <strong>Server:</strong> '+esc(d.server||'—')
+    +'<br>💰 <strong>Balance:</strong> '+esc(money(bal))+' '+esc(d.currency||'')
+    +(Number.isFinite(eq)?' · <strong>Equity:</strong> '+esc(money(eq))+' '+esc(d.currency||''):'')
+    +'<br>🕐 <strong>Connected time:</strong> '+(Number(d.connectedSinceMs)?esc(fmtPkTime(Number(d.connectedSinceMs)))+' Pakistan':'—')
+    +' · <strong>Aakhri heartbeat:</strong> '+esc(fmtPkTime(hb))+' Pakistan ('+esc(mt5StatusAgeText(hb))+')'
+    +'<br>🤖 <strong>Algo Trading:</strong> '+(d.algoTrading===true?'ON ✅':'OFF ⚠ — MT5 mein Algo Trading ON karein')
+    +' · <strong>License:</strong> '+(d.licenseValid===false?'expire/ghalat ⚠':'theek ✅')
+    +(Number.isFinite(Number(d.openPositions))?' · <strong>EA open trades:</strong> '+esc(d.openPositions):'')
+    +'<br>'+(ready?'✅ <strong>Signal aane par isi account par trade lagegi</strong> (Entry, SL, sirf TP1).':'⚠ <strong>Abhi trade nahi lagegi</strong> — upar wali cheez theek karein: MT5 khula + EA + Algo Trading ON + license theek.');
+}
+function startMt5StatusSync(){
+  const code=((mt5State().licenseCode)||'').trim();
+  if(code===mt5StatusCode){renderMt5ConnectedStatus();return;}
+  if(mt5StatusUnsub){try{mt5StatusUnsub();}catch(e){}mt5StatusUnsub=null;}
+  mt5StatusCode=code;mt5StatusData=null;mt5StatusError=false;
+  if(!code||!currentUser){renderMt5ConnectedStatus();return;}
+  try{
+    mt5StatusUnsub=onSnapshot(doc(db,'mt5Status',code),snap=>{
+      mt5StatusData=snap.exists()?snap.data():null;mt5StatusError=false;
+      renderMt5ConnectedStatus();
+    },()=>{mt5StatusError=true;renderMt5ConnectedStatus();});
+  }catch(e){mt5StatusError=true;}
+  renderMt5ConnectedStatus();
+}
+setInterval(renderMt5ConnectedStatus,15000);
 /* Feed format (EA isi ko parhta hai), har line:
    tradeId|pair|direction|entry|sl|tp1|tp2|tp3|tp4|score|status|createdAtMs|updatedAtMs
    Sirf admin page se likhi jati hai; server (GitHub) bhi yahi doc
@@ -3393,6 +3547,7 @@ function renderMt5Panel(){
   }
   const licEl=$('mt5LicenseCode');
   if(licEl)licEl.textContent=st.licenseCode?st.licenseCode:'— abhi code nahi bana —';
+  startMt5StatusSync();
   const autoBtn=$('mt5AutoBtn');
   if(autoBtn)autoBtn.textContent='Auto Ticket: '+(st.autoTicket?'ON ✓':'OFF');
   const status=$('mt5Status');
