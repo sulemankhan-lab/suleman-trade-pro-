@@ -700,6 +700,19 @@ footer{letter-spacing:.04em}
 
 <section id="mt5" class="panel hidden"><div class="card mt5-card">
 <div class="sectionhead"><h3>🖥 MT5 Panel</h3><span class="chip">ALAG PAID ADD-ON</span></div>
+<div class="mem-box" id="mt5EasyConnect" style="margin-bottom:12px;border-color:rgba(46,204,113,.55)">
+ <strong>⚡ MT5 EA Connect — Asaan 5 Steps (password nahi chahiye)</strong>
+ <p class="muted" style="margin:8px 0"><strong>MT5 password is website par kabhi na likhein.</strong> Password sirf aap ke apne MT5 app mein rehta hai. Connect sirf <strong>EA file + License Code</strong> se hota hai. Har step ho jaye to tick kar dein — tick save ho jayega.</p>
+ <ol class="muted" style="margin:8px 0;padding-left:20px;line-height:1.9">
+  <li><label><input type="checkbox" class="mt5EasyCheck" data-step="1"> Neeche se <strong>License Code banayein</strong> aur <strong>EA File Download</strong> karein.</label></li>
+  <li><label><input type="checkbox" class="mt5EasyCheck" data-step="2"> Computer/VPS par MT5 kholein → <strong>File → Open Data Folder → MQL5 → Experts</strong> mein EA file paste karein, phir MT5 restart karein.</label></li>
+  <li><label><input type="checkbox" class="mt5EasyCheck" data-step="3"> MT5 mein <strong>Tools → Options → Expert Advisors</strong> → “Allow WebRequest for listed URL” ON karke <code>https://firestore.googleapis.com</code> add karein. <button type="button" class="btn secondary small" id="mt5CopyUrlBtn">📋 URL Copy</button></label></li>
+  <li><label><input type="checkbox" class="mt5EasyCheck" data-step="4"> Upar <strong>Algo Trading ON</strong> karein, Gold chart par EA drag karein, settings mein <strong>License Code</strong> aur <strong>Lot Size (default 0.01)</strong> likh kar OK karein.</label></li>
+  <li><label><input type="checkbox" class="mt5EasyCheck" data-step="5"> Neeche <strong>🟢 Connected Status</strong> check karein. Connected + Algo ON ho to signal par trade khud lagegi — admin online ho ya offline, lekin aap ka MT5 computer/VPS par khula rehna zaroori hai.</label></li>
+ </ol>
+ <p class="muted" id="mt5EasyProgress" aria-live="polite" style="margin:6px 0 0;font-weight:700">0/5 steps ho gaye</p>
+ <p class="muted" style="margin:6px 0 0">Trade na lage to MT5 ke neeche <strong>Experts</strong> tab dekhein — wajah wahan likhi hogi. Pehle <strong>DEMO</strong> par test karein. Mobile/Web par EA nahi chalta.</p>
+</div>
 <div class="mem-box" style="margin-bottom:12px"><strong>📡 Offline Auto Trade Status</strong>
  <p class="muted" id="mt5OfflineStatus" style="margin:8px 0">Server aur MT5 feed ki halat load ho rahi hai…</p>
  <p class="muted" style="margin:0">✅ Admin offline ho aur <strong>Server Auto Signal LIVE</strong> ho to signal <strong>website par bhi</strong> aayega aur <strong>MT5 feed</strong> mein bhi jayega. Member ka <strong>phone/website band</strong> ho tab bhi trade lag jayegi — lekin member ka <strong>MT5 computer/VPS par khula</strong> rehna aur EA + Algo Trading ON hona zaroori hai. MT5 band ho to auto trade nahi lagegi.</p>
@@ -899,7 +912,7 @@ footer{letter-spacing:.04em}
 <div class="notice"><strong>Important:</strong> This website automatically activates Buy Limit / Sell Limit orders when live price reaches the limit entry, and detects TP1, TP2, TP3, TP4 and SL hits from live market prices while the admin or any approved member page is open — jo bhi online hoga, usi ke mobile se TP/SL mark ho jayega. Agar sab offline hon aur us doran TP/SL hit ho jaye, to admin ya koi approved member ke wapas online aate hi website pichli M1 candles check karke woh hit khud mark kar deti hai (hit ka asal time bhi likha hota hai) — koi SL/TP chhupaya nahi jata. Pending limit signals wait for entry (SMC limits expire after 12 hours if entry is not hit). TP1 hit ho jaye to woh trade WINNING trade hai — baad mein SL ya break-even par close ho jaye to bhi Winning Trades mein rahegi, Losing Trades mein kabhi nahi jayegi. Live prices may differ slightly from your broker, so always confirm on your own chart before trading. <span id="dataNotice">Your account view is protected by Firestore rules.</span></div>
 <div class="notice"><button class="btn secondary small" id="signOutBtn">Sign Out</button> <span id="roleLabel" class="muted"></span></div>
 </main></div>
-<footer>© Suleman Trade Pro · Version 1.00 · Sirf Gold (XAUUSD) aur Silver (XAGUSD) · EMA 9/15 Auto Publish · TV Indicators + Analysis Save · Notification Fix · Trade journal with live prices and automatic TP/SL tracking</footer>
+<footer>© Suleman Trade Pro · Version 1.00 · Sirf Gold (XAUUSD) aur Silver (XAGUSD) · EMA 9/15 Auto Publish · TV Indicators + Analysis Save · Notification Fix · MT5 Easy Connect · Trade journal with live prices and automatic TP/SL tracking</footer>
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
@@ -3646,6 +3659,31 @@ function mt5SaveForm(){
   const el=$(id);if(el){el.addEventListener('change',mt5SaveForm);el.addEventListener('input',mt5SaveForm);}
 });
 $('mt5DashBtn').addEventListener('click',()=>switchTab('mt5'));
+/* MT5 Easy Connect checklist — sirf tick save hota hai, koi password nahi */
+(function(){
+  const KEY='stp_mt5_easy_steps';
+  const boxes=[...document.querySelectorAll('.mt5EasyCheck')];
+  let saved=[];try{saved=JSON.parse(localStorage.getItem(KEY)||'[]');}catch(e){}
+  function render(){
+    const done=boxes.filter(b=>b.checked).length;
+    const el=$('mt5EasyProgress');
+    if(el)el.textContent=done+'/5 steps ho gaye'+(done===5?' — ✅ Ab neeche Connected Status check karein.':'');
+  }
+  boxes.forEach(b=>{
+    b.checked=saved.includes(b.dataset.step);
+    b.addEventListener('change',()=>{
+      const vals=boxes.filter(x=>x.checked).map(x=>x.dataset.step);
+      try{localStorage.setItem(KEY,JSON.stringify(vals));}catch(e){}
+      render();
+    });
+  });
+  render();
+  const copyBtn=$('mt5CopyUrlBtn');
+  if(copyBtn)copyBtn.addEventListener('click',async()=>{
+    try{await navigator.clipboard.writeText('https://firestore.googleapis.com');copyBtn.textContent='✓ URL Copy ho gaya';}
+    catch(e){prompt('Ye URL copy kar lein:','https://firestore.googleapis.com');}
+  });
+})();
 if($('mt5LicenseBtn'))$('mt5LicenseBtn').addEventListener('click',mt5MakeLicense);
 if($('mt5LicenseCopyBtn'))$('mt5LicenseCopyBtn').addEventListener('click',async()=>{
   const code=(mt5State().licenseCode||'').trim();
