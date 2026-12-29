@@ -2317,17 +2317,31 @@ jobs:
           // usi Firestore transaction mein likhi jati hai: admin offline ho to
           // website trade aur MT5 signal dono ek saath jate hain, push listener
           // ke intezaar par nahi rukte.
-          function mt5FeedData(docs,now){
+          // Close/Delete: band wali line close time se 48 ghante feed mein
+          // rehti hai; delete wala signal closeTombstones se merge hota hai
+          // (7 din) taake EA MT5 trade band kar de — warna delete hotay hi
+          // line gayab aur MT5 trade khuli reh jati thi.
+          function mt5CloseMs(t){return Math.max(Number(t.hitAtMs)||0,Number(t.closedAtMs)||0,Number(t.cancelledAtMs)||0);}
+          function mt5MergeTombstoneLines(lines,have,tombstones,now){
+            for(const line of String(tombstones||"").split("\n")){
+              const f=line.split("|");if(f.length<13||!f[0]||have.has(f[0]))continue;
+              if(now-(Number(f[12])||0)>7*24*60*60*1000)continue;
+              have.add(f[0]);lines.push(line);
+            }
+            return lines;
+          }
+          function mt5FeedData(docs,now,tombstones){
             const rows=(docs||[]).filter(t=>t&&t.id&&t.market&&t.direction&&
                 Number.isFinite(Number(t.entry))&&Number.isFinite(Number(t.sl)))
               .filter(t=>t.status==="OPEN"||t.status==="PENDING"||
-                now-(Number(t.hitAtMs)||Number(t.createdAtMs)||0)<48*60*60*1000)
-              .sort((a,b)=>((b.status==="OPEN"||b.status==="PENDING")-(a.status==="OPEN"||a.status==="PENDING"))||(Number(b.createdAtMs)||0)-(Number(a.createdAtMs)||0)).slice(0,20);
-            return rows.map(t=>[t.id,t.market,t.direction,Number(t.entry),Number(t.sl),
+                now-(mt5CloseMs(t)||Number(t.createdAtMs)||0)<48*60*60*1000)
+              .sort((a,b)=>((b.status==="OPEN"||b.status==="PENDING")-(a.status==="OPEN"||a.status==="PENDING"))||(Number(b.createdAtMs)||0)-(Number(a.createdAtMs)||0)).slice(0,50);
+            const lines=rows.map(t=>[t.id,t.market,t.direction,Number(t.entry),Number(t.sl),
               t.tp1??"",t.tp2??"",t.tp3??"",t.tp4??"",
               (t.score!=null&&Number.isFinite(Number(t.score)))?Number(t.score):"",
               t.status||"OPEN",Number(t.createdAtMs)||now,
-              Math.max(Number(t.createdAtMs)||0,Number(t.slImprovedAtMs)||0,Number(t.hitAtMs)||0)||now].join("|")).join("\n");
+              Math.max(Number(t.createdAtMs)||0,Number(t.slImprovedAtMs)||0,mt5CloseMs(t))||now].join("|"));
+            return mt5MergeTombstoneLines(lines,new Set(rows.map(t=>t.id)),tombstones,now).join("\n");
           }
 
           // Guardeer auto candidate: sirf confirmed Guardeer arrow, score>=8, fresh
@@ -2431,12 +2445,14 @@ jobs:
                   &&nowMs-tradeCreatedMs(t)<4*3600*1000);
                 if(sameEma)return{published:false,reason:anchored.market+" EMA 9/15 signal pehle ja chuka hai — dedupe, dobara nahi"};
               }
+              const feedSnap=await tx.get(db.collection("mt5Feed").doc("current"));
+              const tombstones=feedSnap.exists?(feedSnap.data().closeTombstones||""):"";
               const tradeDoc=buildTradeDoc(anchored,nowMs);
               tx.create(ref,tradeDoc);
               // Website trade + MT5 feed atomic: dono ek saath publish hote hain.
               const feedDoc={...tradeDoc,id:docId,createdAtMs:nowMs};
               tx.set(db.collection("mt5Feed").doc("current"),{
-                data:mt5FeedData([...trades,feedDoc],nowMs),updatedAtMs:nowMs,
+                data:mt5FeedData([...trades,feedDoc],nowMs,tombstones),updatedAtMs:nowMs,
                 lastSignalAtMs:nowMs,lastSignalId:docId,
                 lastSignalMarket:anchored.market,lastSignalDirection:anchored.direction,
                 feedSource:isGuardeer?"guardeer-auto":isEma?"ema-auto":"server-auto"},{merge:true});
@@ -3071,29 +3087,49 @@ jobs:
           // TP/SL hit, close) par feed dobara likhi jati hai — admin offline ho
           // tab bhi server signal EA tak pohanchta hai. Format app wali hi hai:
           // tradeId|pair|direction|entry|sl|tp1|tp2|tp3|tp4|score|status|createdAtMs|updatedAtMs
-          function mt5FeedData(docs, now) {
+          // Close/Delete: band wali line close time se 48 ghante feed mein
+          // rehti hai; delete wala signal closeTombstones se merge hota hai
+          // (7 din) taake EA MT5 trade band kar de.
+          function mt5CloseMs(t) {
+            return Math.max(Number(t.hitAtMs) || 0, Number(t.closedAtMs) || 0,
+              Number(t.cancelledAtMs) || 0);
+          }
+          function mt5FeedData(docs, now, tombstones) {
             const rows = (docs || [])
               .filter((t) => t && t.id && t.market && t.direction &&
                 Number.isFinite(Number(t.entry)) && Number.isFinite(Number(t.sl)))
               .filter((t) => t.status === "OPEN" || t.status === "PENDING" ||
-                now - (Number(t.hitAtMs) || Number(t.createdAtMs) || 0) < 48 * 60 * 60 * 1000)
+                now - (mt5CloseMs(t) || Number(t.createdAtMs) || 0) < 48 * 60 * 60 * 1000)
               .sort((a, b) => ((b.status === "OPEN" || b.status === "PENDING") - (a.status === "OPEN" || a.status === "PENDING")) || (Number(b.createdAtMs) || 0) - (Number(a.createdAtMs) || 0))
-              .slice(0, 20);
-            return rows.map((t) => [t.id, t.market, t.direction, Number(t.entry), Number(t.sl),
+              .slice(0, 50);
+            const lines = rows.map((t) => [t.id, t.market, t.direction, Number(t.entry), Number(t.sl),
               t.tp1 ?? "", t.tp2 ?? "", t.tp3 ?? "", t.tp4 ?? "",
               (t.score != null && Number.isFinite(Number(t.score))) ? Number(t.score) : "",
               t.status || "OPEN", Number(t.createdAtMs) || now,
               Math.max(Number(t.createdAtMs) || 0, Number(t.slImprovedAtMs) || 0,
-                Number(t.hitAtMs) || 0) || now].join("|")).join("\n");
+                mt5CloseMs(t)) || now].join("|"));
+            const have = new Set(rows.map((t) => t.id));
+            for (const line of String(tombstones || "").split("\n")) {
+              const f = line.split("|");
+              if (f.length < 13 || !f[0] || have.has(f[0])) continue;
+              if (now - (Number(f[12]) || 0) > 7 * 24 * 60 * 60 * 1000) continue;
+              have.add(f[0]); lines.push(line);
+            }
+            return lines.join("\n");
           }
           let mt5FeedTimer = null, mt5FeedLast = null;
           function scheduleMt5Feed(db, docs) {
             if (DRY_RUN) return;
-            const data = mt5FeedData(docs, Date.now());
-            if (data === mt5FeedLast) return;
             clearTimeout(mt5FeedTimer);
             mt5FeedTimer = setTimeout(async () => {
               try {
+                // Delete walay close-tombstones merge karo — warna server
+                // feed dobara likh kar band wali line mita deta aur MT5
+                // trade khuli reh jati.
+                const cur = await db.collection("mt5Feed").doc("current").get();
+                const tombstones = cur.exists ? (cur.data().closeTombstones || "") : "";
+                const data = mt5FeedData(docs, Date.now(), tombstones);
+                if (data === mt5FeedLast) return;
                 const rows = data ? data.split("\n") : [];
                 const lastSignalAtMs = rows.reduce((m, r) =>
                   Math.max(m, Number((r.split("|")[11]) || 0)), 0) || null;
