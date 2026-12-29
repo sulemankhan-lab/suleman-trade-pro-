@@ -5,12 +5,16 @@
 # Secret chahiye: FIREBASE_SERVICE_ACCOUNT (pehle se bana hua hai).
 # Kaam: (1) band website par signal/member/payment push ~1 second mein,
 # (2) Server Auto Signal: website/data band ho tab bhi subah 5:00 – raat
-# 11:00 PKT Gold har minute, baqi 4 pairs har 5 minute check; mode app se
+# 11:00 PKT sirf Gold (XAUUSD) har minute, Silver (XAGUSD) har 5 minute
+# check; Hafta/Itwaar Gold/Silver market band, koi generated signal nahi.
+# Mode app se
 # Off/Test/Live (Test mein publish nahi, sirf result/heartbeat app mein).
 # Guardeer Auto Publish (default ON, app se OFF ho sakta hai): Server LIVE ho
 # to confirmed Guardeer arrow (M1/M5/M15/H1/H4 sab check) admin offline bhi
-# khud website trade + MT5 feed publish hota hai. Forex Guide RSI M5+M15 aur
-# baqi strategies direct publish NAHI — admin khud Publish dabata hai.
+# khud website trade + MT5 feed publish hota hai. EMA 9/15 Auto Publish
+# (default ON) bhi Guardeer ki tarah direct publish hoti hai (H1 trend +
+# M15 zone + M5 confirmation). Forex Guide RSI M5+M15 aur baqi strategies
+# direct publish NAHI — admin khud Publish dabata hai.
 # Repo PUBLIC ho to Actions minutes muft hain.
 name: Push Notifications + Server Auto Signal
 
@@ -50,8 +54,9 @@ jobs:
           cat > analysis.js <<'EOF_ANALYSIS_JS'
           // Suleman Trade Pro — SERVER analysis module.
           // Ye browser wale analyseSmc ka port hai: score, confluences, quality gate
-          // aur rules wahi hain jo app (current rules: 5 pairs, Gold priority, 05:00-23:00 PKT) mein hain. Data fetchers server
-          // ke liye hain (biquote MT5 feed Gold ke liye, Binance BTC/ETH ke liye).
+          // aur rules wahi hain jo app (current rules: sirf Gold XAUUSD aur
+          // Silver XAGUSD, Gold priority, 05:00-23:00 PKT) mein hain. Data
+          // fetchers server ke liye hain (biquote MT5 feed Gold/Silver ke liye).
           // Server browser se kamzor nahi: jo data honestly na mile (news calendar,
           // pressure, fundamental inputs, fresh quote) wahan signal ruk jata hai.
           "use strict";
@@ -74,20 +79,14 @@ jobs:
           }
 
 
-          const SMC_ORDER=['XAUUSD','XAGUSD','BTCUSD','ETHUSD','EURUSD']; // trading only in these 5 pairs
+          const SMC_ORDER=['XAUUSD','XAGUSD']; // trading sirf Gold aur Silver mein
           const TRADING_PAIRS=SMC_ORDER;
           const SMC_MARKETS={
-           XAUUSD:{label:'Gold',binance:'PAXGUSDT',corr:'BTCUSD',dec:2,pip:0.1,ls:['XAUUSDT','PAXGUSDT']},
-           XAGUSD:{label:'Silver',yahoo:'SI=F',derivedFrom:'XAUUSD',corr:'XAUUSD',dec:3,pip:0.01,ls:['XAGUSDT']},
-           BTCUSD:{label:'BTC',binance:'BTCUSDT',corr:'ETHUSD',dec:0,ls:['BTCUSDT']},
-           ETHUSD:{label:'Ethereum',binance:'ETHUSDT',corr:'BTCUSD',dec:2,ls:['ETHUSDT']},
-           SOLUSD:{label:'Solana',binance:'SOLUSDT',corr:'BTCUSD',dec:2,ls:['SOLUSDT']},
-           XRPUSD:{label:'XRP',binance:'XRPUSDT',corr:'BTCUSD',dec:4,ls:['XRPUSDT']},
-           EURUSD:{label:'Euro',binance:'EURUSDT',corr:'GBPUSD',dec:5,ls:[]},
-           GBPUSD:{label:'Pound',yahoo:'GBPUSD=X',derivedFrom:'EURUSD',corr:'EURUSD',dec:5,ls:[]}
+           XAUUSD:{label:'Gold',binance:'PAXGUSDT',corr:'XAGUSD',dec:2,pip:0.1,ls:['XAUUSDT','PAXGUSDT']},
+           XAGUSD:{label:'Silver',yahoo:'SI=F',derivedFrom:'XAUUSD',corr:'XAUUSD',dec:3,pip:0.01,ls:['XAGUSDT']}
           };
 
-          const WEEKEND_CLOSED_MARKETS=['XAUUSD','XAGUSD','EURUSD','GBPUSD'];
+          const WEEKEND_CLOSED_MARKETS=['XAUUSD','XAGUSD'];
           function karachiWeekday(date){
             try{return new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Karachi',weekday:'short'}).format(date||new Date());}
             catch(e){return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][(date||new Date()).getDay()];}
@@ -96,7 +95,7 @@ jobs:
           function isWeekendClosedMarket(market,date){
             return WEEKEND_CLOSED_MARKETS.includes(market)&&isWeekendKarachi(date);
           }
-          const WEEKEND_CLOSED_REASON='Weekend — Gold/Silver/Forex market is closed Saturday & Sunday. Signal will resume Monday.';
+          const WEEKEND_CLOSED_REASON='Weekend — Gold/Silver market is closed Saturday & Sunday. Signal will resume Monday.';
           function marketClosedReason(market,data){
             if(isWeekendClosedMarket(market))return WEEKEND_CLOSED_REASON;
             // Stale-data guard (Friday-night close / holidays): latest M1 candle older than 30 minutes.
@@ -112,7 +111,7 @@ jobs:
 
           /* ---------- GOLD FOCUS + quality sakhti (Version 1.02) ----------
              Suleman: SL zyada lagte hain, log trust nahi karenge. Generated system
-             sakht hai: weekday sirf Gold, weekend sirf BTC/ETH (kam), score 8.0+,
+             sakht hai: sirf Gold/Silver, weekend market band, score 8.0+,
              roz ki had, 3 SL par band, SL ke baad cooldown. Manual Add Trade band
              nahi hai. TP ki koi guarantee nahi — sirf kamzor setup roke jate hain. */
           const GENERATED_MIN_SCORE=8.0;
@@ -130,13 +129,11 @@ jobs:
           function pkMinutesOfDay(ms){try{const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Karachi',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date(ms));const g=t=>Number(p.find(x=>x.type===t).value);return (g('hour')%24)*60+g('minute');}catch(e){const d=new Date(ms+5*3600*1000);return d.getUTCHours()*60+d.getUTCMinutes();}}
           function autoWindowOpen(nowMs){const m=pkMinutesOfDay(nowMs||Date.now());return m>=5*60&&m<23*60;}
           function generatedAllowedMarkets(nowMs){
-            return isWeekendKarachi(new Date(nowMs||Date.now()))?['BTCUSD','ETHUSD']:SMC_ORDER.slice();
+            return isWeekendKarachi(new Date(nowMs||Date.now()))?[]:SMC_ORDER.slice();
           }
           function generatedMarketBlock(market,nowMs){
-            const weekend=isWeekendKarachi(new Date(nowMs||Date.now()));
-            if(weekend&&!['BTCUSD','ETHUSD'].includes(market))
-              return market==='XAUUSD'?WEEKEND_CLOSED_REASON
-                :'Weekend mode - generated signal sirf BTC/ETH mein hai; '+market+' ka market band hai.';
+            if(!SMC_ORDER.includes(market))return 'NO TRADE — sirf Gold (XAUUSD) aur Silver (XAGUSD) mein trade hota hai.';
+            if(isWeekendKarachi(new Date(nowMs||Date.now())))return WEEKEND_CLOSED_REASON;
             return null;
           }
           function isGeneratedTrade(t){return !!t&&(t.source==='smc'||t.source==='server-auto'||(t.source!=='manual'&&isSmcTrade(t)));}
@@ -203,7 +200,7 @@ jobs:
           /* Publish ke lamhe ki fresh live price: Gold/Silver spot (gold-api,
              no-store, koi cache-buster nahi) primary; spot 20s se purana ho to
              Gold calibrated PAXG/XAUT tick anchor banta hai (label ke saath).
-             BTC/ETH/EUR fresh Binance ticker tick. TradingView widget ki price
+             TradingView widget ki price
              code parh nahi sakta — ye usi live satah ka sab se qareebi anchor hai. */
 
           function priceMismatchReason(market,direction,orderType,entry,sl,tp1,live){
@@ -542,7 +539,7 @@ jobs:
             return lows.some(x=>Math.abs(price-x.p)<=tol&&price<=x.p+tol);
           }
           function roundNumber(price,market){
-            const step={XAUUSD:10,XAGUSD:1,BTCUSD:1000,ETHUSD:100,SOLUSD:10,XRPUSD:0.1,EURUSD:0.01,GBPUSD:0.01}[market]||0;
+            const step={XAUUSD:10,XAGUSD:1}[market]||0;
             if(!step)return false;
             const nearest=Math.round(price/step)*step;
             return Math.abs(price-nearest)<=step*0.06;
@@ -1079,6 +1076,52 @@ jobs:
             }
             return out;
           }
+          /* 5) EMA 9/15 Gold Strategy: H1 EMA9/15 trend, M15 supply/demand zone,
+             M5 candle dono EMA ke paar close = confirmation. Guardeer ki tarah direct Auto Publish (EMA Auto Publish ON + Server LIVE, offline bhi). */
+          function ema915Card(data,market,price,nowMs){
+            const card=stratCard('EMA 9/15 Gold Strategy','M5',market,nowMs);
+            card.autoPublish=true;card.manualPublishOnly=false; // Guardeer ki tarah direct publish
+            const h1=data.h1||[],m15=data.m15||[],m5=data.m5||[];
+            if(h1.length<30||m15.length<40||m5.length<30||!(price>0)){card.reason='Scanning — H1/M15/M5 data adhoora hai';return card;}
+            if(stratSideways(m15)){card.status='no-trade';card.sideways=true;card.reason='NO TRADE — M15 sideways hai, EMA 9/15 strategy sideways mein nahi';return card;}
+            const hE9=stratEmaSeries(h1.map(k=>k.c),9),hE15=stratEmaSeries(h1.map(k=>k.c),15);
+            const hi=h1.length-1;
+            if(hE9[hi]===null||hE15[hi]===null){card.reason='Scanning — H1 EMA tayyar nahi';return card;}
+            const dir=(hE9[hi]>hE15[hi]&&h1[hi].c>hE15[hi])?'BUY':((hE9[hi]<hE15[hi]&&h1[hi].c<hE15[hi])?'SELL':null);
+            if(!dir){card.reason='Scanning — H1 EMA 9/15 trend wazeh nahi (EMA9 '+hE9[hi].toFixed(2)+' · EMA15 '+hE15[hi].toFixed(2)+')';return card;}
+            const buy=dir==='BUY';
+            // M15 zone: aggressive push se pehle ki aakhri opposite candle
+            const avg15=smcAvgBody(m15.slice(-60))||price*0.0006;let zone=null;
+            for(let i=m15.length-4;i>=Math.max(1,m15.length-70);i--){
+              const k=m15[i],push=m15[i+1];
+              if((buy?k.c<k.o:k.c>k.o)&&(buy?push.c>push.o:push.c<push.o)&&Math.abs(push.c-push.o)>=1.4*avg15&&(buy?push.c>k.h:push.c<k.l)){
+                zone={lo:Math.min(k.o,k.c),hi:Math.max(k.o,k.c),extreme:buy?k.l:k.h,i};break;
+              }
+            }
+            if(!zone){card.direction=dir;card.reason='Scanning — H1 '+dir+' trend hai lekin M15 '+(buy?'demand':'supply')+' zone wazeh nahi bani';return card;}
+            const pad=(zone.hi-zone.lo)*0.6+price*0.0006;
+            const near=price>=zone.lo-pad&&price<=zone.hi+pad;
+            // M5 EMA9/15 confirmation: aakhri 3 candles mein strong candle dono EMA paar
+            const mE9=stratEmaSeries(m5.map(k=>k.c),9),mE15=stratEmaSeries(m5.map(k=>k.c),15);
+            const avg5=smcAvgBody(m5.slice(-40))||price*0.0004;let confirm=null;
+            for(let i=m5.length-1;i>=Math.max(15,m5.length-3);i--){
+              const k=m5[i],body=Math.abs(k.c-k.o);
+              const ok=buy?(k.c>k.o&&mE9[i]!==null&&k.c>mE9[i]&&k.c>mE15[i]&&mE9[i]>mE15[i])
+                          :(k.c<k.o&&mE9[i]!==null&&k.c<mE9[i]&&k.c<mE15[i]&&mE9[i]<mE15[i]);
+              const touched=buy?k.l<=zone.hi+pad:k.h>=zone.lo-pad;
+              if(ok&&touched&&body>=1.1*avg5){confirm=k;break;}
+            }
+            if(!confirm){
+              card.status=near?'waiting':'scanning';card.direction=dir;
+              card.reason='H1 EMA 9/15 '+dir+' trend — M15 '+(buy?'demand':'supply')+' zone '+zone.lo+' – '+zone.hi+(near?' par price hai, M5 EMA 9/15 confirmation candle ka intezaar':' bani hai, price ke zone par wapas aane ka intezaar');
+              return card;
+            }
+            const out=stratLevels(card,price,dir,zone.extreme,market,
+              'EMA 9/15 Gold Strategy '+dir+': H1 EMA9 '+(buy?'EMA15 ke upar':'EMA15 ke neeche')+' trend, M15 '+(buy?'demand':'supply')+' zone '+zone.lo+' – '+zone.hi+' par rejection, M5 candle EMA 9 aur EMA 15 dono ke '+(buy?'upar':'neeche')+' close',
+              confirm.t);
+            if(out.status==='arrow'){out.score=8.4;out.confirmTimeMs=Number(confirm.t)||nowMs;out.autoPublish=true;out.manualPublishOnly=false;}
+            return out;
+          }
           /* Sab strategies ka ek scan: Guardeer 5 TF + Forex Guide + Pat ORB +
              Pat Supply/Demand + Stock Learners. News block sab par. */
           function strategyScan(data,market,nowMs){
@@ -1093,9 +1136,10 @@ jobs:
               forexGuideCard(data,market,price,nowMs,'M15'),
               patOrbCard(data,market,price,nowMs),
               patSupplyDemandCard(data,market,price,nowMs),
-              stockLearnersCard(data,market,price,nowMs)
+              stockLearnersCard(data,market,price,nowMs),
+              ema915Card(data,market,price,nowMs)
             ]);
-            cards.forEach(c=>{if(c.strategy!=='Guardeer style'){c.autoPublish=false;c.manualPublishOnly=true;}});
+            cards.forEach(c=>{if(c.strategy!=='Guardeer style'&&c.strategy!=='EMA 9/15 Gold Strategy'){c.autoPublish=false;c.manualPublishOnly=true;}});
             if(fundState.block){
               cards=cards.map(c=>c.status==='arrow'||c.status==='waiting'
                 ?{...c,status:'no-trade',entry:null,sl:null,tp1:null,tp2:null,tp3:null,tp4:null,
@@ -1107,7 +1151,7 @@ jobs:
 
           /* ---------- Signal basis: kis base par signal di hai (SMC / ICT / CRT / Price Action) ---------- */
           function basisFromReasons(reasons){
-            const schools={'Guardeer style':[],'Forex Guide RSI Divergence':[],'Trade with Pat ORB Flip Zone':[],'Trade with Pat Supply/Demand':[],'Stock Learners PDH/PDL Sweep':[],'SMC':[],'CRT':[],'ICT':[],'Price Action':[],'Fundamental':[],'Big Player / Pressure':[]};
+            const schools={'Guardeer style':[],'Forex Guide RSI Divergence':[],'Trade with Pat ORB Flip Zone':[],'Trade with Pat Supply/Demand':[],'Stock Learners PDH/PDL Sweep':[],'EMA 9/15 Gold Strategy':[],'SMC':[],'CRT':[],'ICT':[],'Price Action':[],'Fundamental':[],'Big Player / Pressure':[]};
             const rules=[
               ['Guardeer style',/guardeer style arrow/i,'Guardeer arrow (breakout + retest + confirmation)'],
               ['Guardeer style',/conqueror zone/i,'Conqueror zone'],
@@ -1227,8 +1271,7 @@ jobs:
             return computedNewsEvents(nowMs);
           }
           function fundamentalState(market,nowMs,events){
-            const crypto=(market==='BTCUSD'||market==='ETHUSD');
-            const countries=market==='EURUSD'?['USD','EUR']:['USD'];
+            const countries=['USD']; // sirf Gold/Silver: USD news hi asar karti hai
             const rel=(events||[]).map(ev=>({ev,ms:Date.parse(ev.date),kind:fundamentalKind(ev),high:isFundamentalHigh(ev)}))
               .filter(x=>Number.isFinite(x.ms)&&countries.includes(x.ev.country))
               .sort((a,b)=>a.ms-b.ms);
@@ -1241,16 +1284,9 @@ jobs:
             if(blockEv){
               const m=Math.round(mins(blockEv));
               const when=m>=0?('takreeban '+m+' minute mein'):(Math.abs(m)+' minute pehle release hui hai');
-              const cryptoHard=crypto&&(blockEv.kind==='fomc'||blockEv.kind==='cpi')&&Math.abs(m)<=30;
-              if(!crypto||cryptoHard){
-                out.block=true;out.event=blockEv.ev;out.eventMs=blockEv.ms;out.minutesTo=m;
-                out.blockReason='Fundamental news qareeb hai: '+blockEv.ev.title+' ('+when+', Pakistan: '+pkTime(blockEv.ms)
-                  +') — news ke baad confirmation par trade hoga, pehle entry nahi (NO TRADE)';
-                return out;
-              }
-              out.cautionPts=-1;out.event=blockEv.ev;out.eventMs=blockEv.ms;out.minutesTo=m;
-              out.cautionReason='Fundamental news qareeb hai: '+blockEv.ev.title+' ('+when+', Pakistan: '+pkTime(blockEv.ms)
-                +') — crypto par spike aa sakta hai, score -1, lot chhota rakhein';
+              out.block=true;out.event=blockEv.ev;out.eventMs=blockEv.ms;out.minutesTo=m;
+              out.blockReason='Fundamental news qareeb hai: '+blockEv.ev.title+' ('+when+', Pakistan: '+pkTime(blockEv.ms)
+                +') — news ke baad confirmation par trade hoga, pehle entry nahi (NO TRADE)';
               return out;
             }
             const afterEv=rel.find(x=>x.high&&mins(x)<-30&&mins(x)>=-120);
@@ -1271,16 +1307,102 @@ jobs:
             }
             return out;
           }
+
+          async function fetchYahooKlines(symbol,interval,limit){
+            const map={'1m':['1m','1d'],'5m':['5m','5d'],'15m':['15m','5d'],'30m':['30m','1mo'],'1h':['60m','3mo'],'4h':['60m','6mo'],'1d':['1d','1y'],'1w':['1wk','5y']};
+            const m=map[interval];if(!m)return null;
+            try{
+              const d=await fetchJson('https://query1.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(symbol)+'?interval='+m[0]+'&range='+m[1],12000);
+              const res=d&&d.chart&&d.chart.result&&d.chart.result[0];
+              if(!res||!res.timestamp||!res.indicators||!res.indicators.quote||!res.indicators.quote[0])return null;
+              const q=res.indicators.quote[0];let out=[];
+              for(let i=0;i<res.timestamp.length;i++){
+                if([q.open[i],q.high[i],q.low[i],q.close[i]].some(v=>v===null||v===undefined))continue;
+                out.push({t:res.timestamp[i]*1000,o:+q.open[i],h:+q.high[i],l:+q.low[i],c:+q.close[i],v:+(q.volume&&q.volume[i])||0,tb:0});
+              }
+              if(interval==='4h'){
+                const agg=[];for(let i=0;i+3<out.length;i+=4){const g=out.slice(i,i+4);
+                  agg.push({t:g[0].t,o:g[0].o,h:Math.max(...g.map(k=>k.h)),l:Math.min(...g.map(k=>k.l)),c:g[3].c,v:g.reduce((x,k)=>x+k.v,0),tb:0});}
+                out=agg;
+              }
+              out=out.slice(-limit);
+              return out.length>20?out:null;
+            }catch(e){return null;}
+          }
+
+          /* ---------- DXY (Dollar Index) trend — har timeframe ----------
+             Suleman ka rule: DXY trend upar (har timeframe par) = Gold aur Silver dono
+             SELL bias; DXY trend neeche = dono BUY bias. DXY asal index hai
+             (Yahoo DX-Y.NYB), EUR/GBP proxy nahi. Har timeframe M1/M5/M15/M30/H1/
+             H4/D1/W1 alag check hota hai: price EMA20 ke upar/neeche + EMA20 ki
+             direction + swing structure. Sab timeframe ek hi taraf hon to bias
+             mazboot (strong), mile-jule hon to bias kamzor/mixed likha aata hai —
+             zabardasti side nahi di jati. */
+          const DXY_TIMEFRAMES=[['M1','1m',1],['M5','5m',1],['M15','15m',1.5],['M30','30m',1.5],['H1','1h',2],['H4','4h',2.5],['D1','1d',3],['W1','1w',3]];
+          function dxyEma(values,period){
+            if(!values||values.length<period)return null;
+            const k=2/(period+1);let ema=values.slice(0,period).reduce((a,b)=>a+b,0)/period;
+            const out=[ema];
+            for(let i=period;i<values.length;i++){ema=values[i]*k+ema*(1-k);out.push(ema);}
+            return out;
+          }
+          function dxyTrendOf(candles){
+            if(!candles||candles.length<30)return null;
+            const closes=candles.map(k=>k.c),last=closes[closes.length-1];
+            const emas=dxyEma(closes,20);if(!emas||emas.length<6)return null;
+            const emaNow=emas[emas.length-1],emaPrev=emas[emas.length-6];
+            const swing=smcBias(candles);
+            let score=0;
+            if(last>emaNow)score+=1;else if(last<emaNow)score-=1;
+            if(emaNow>emaPrev)score+=1;else if(emaNow<emaPrev)score-=1;
+            if(swing==='BUY')score+=1;else if(swing==='SELL')score-=1;
+            const chg20=closes.length>21?(last-closes[closes.length-21])/closes[closes.length-21]*100:0;
+            const trend=Math.abs(chg20)<0.03?'FLAT':score>=2?'UP':score<=-2?'DOWN':'FLAT';
+            return {trend,score,price:last};
+          }
+          function dxySummarize(perTf){
+            const rows=(perTf||[]).filter(r=>r&&r.trend);
+            if(!rows.length)return null;
+            let upW=0,downW=0,totalW=0;
+            for(const r of rows){totalW+=r.weight;if(r.trend==='UP')upW+=r.weight;else if(r.trend==='DOWN')downW+=r.weight;}
+            const net=totalW?Math.round(((upW-downW)/totalW)*100)/100:0;
+            const allUp=rows.length>=6&&rows.every(r=>r.trend==='UP');
+            const allDown=rows.length>=6&&rows.every(r=>r.trend==='DOWN');
+            const direction=allUp?'UP':allDown?'DOWN':net>=0.35?'UP':net<=-0.35?'DOWN':'MIXED';
+            const strength=allUp||allDown?'strong':Math.abs(net)>=0.6?'medium':direction==='MIXED'?'mixed':'weak';
+            // DXY upar = Gold/Silver SELL bias; DXY neeche = BUY bias; mixed = WAIT.
+            const bias=direction==='UP'?'SELL':direction==='DOWN'?'BUY':'WAIT';
+            const priceRow=[...rows].reverse().find(r=>r.price>0);
+            return {perTf:rows,net,allUp,allDown,direction,strength,bias,
+              goldBias:bias,silverBias:bias,price:priceRow?priceRow.price:null,
+              text:rows.map(r=>r.tf+' '+(r.trend==='UP'?'upar':r.trend==='DOWN'?'neeche':'flat')).join(', ')};
+          }
+          let dxyCache={at:0,data:null},dxyPromise=null;
+          async function fetchDxyTrend(force){
+            if(!force&&dxyCache.data&&Date.now()-dxyCache.at<5*60*1000)return dxyCache.data;
+            if(dxyPromise)return dxyPromise;
+            dxyPromise=(async()=>{
+              const safe=p=>p.catch(()=>null);
+              const fetched=await Promise.all(DXY_TIMEFRAMES.map(([tf,interval])=>safe(fetchYahooKlines('DX-Y.NYB',interval,80))));
+              const perTf=DXY_TIMEFRAMES.map(([tf,,weight],i)=>{
+                const t=dxyTrendOf(fetched[i]);
+                return t?{tf,weight,trend:t.trend,score:t.score,price:t.price}:null;
+              }).filter(Boolean);
+              const data=dxySummarize(perTf);
+              if(data){data.atMs=Date.now();data.source='DXY (DX-Y.NYB, Yahoo Finance)';dxyCache={at:Date.now(),data};}
+              return data;
+            })();
+            try{return await dxyPromise;}finally{dxyPromise=null;}
+          }
+
           function fundamentalInputs(data,fundState){
             const fund=(data&&data.fund)||{};
-            const eurChg=newsPctChange(fund.eurH4,6),gbpChg=newsPctChange(fund.gbpH4,6);
-            const moves=[eurChg,gbpChg].filter(v=>v!==null&&v!==undefined);
-            // EUR/GBP upar = dollar kamzor, is liye dollarScore ka sign ulta.
-            const dollarScore=moves.length?-(moves.reduce((a,b)=>a+b,0)/moves.length):null;
+            const dxy=fund.dxy||null;
+            const dollarScore=dxy?Math.round(dxy.net*15)/100:null;
             const fc=fundState&&fundState.nextEvent?newsForecastSignal(fundState.nextEvent):{usd:0,note:''};
-            return {dollarScore,eurChg,gbpChg,forecastUsd:fc.usd,forecastNote:fc.note,
+            return {dollarScore,dxy,forecastUsd:fc.usd,forecastNote:fc.note,
               nextEvent:fundState?fundState.nextEvent:null,
-              btcBias:fund.btcH4?smcBias(fund.btcH4):null,
+              silverBias:fund.silverH4?smcBias(fund.silverH4):null,
               goldBias:fund.goldH4?smcBias(fund.goldH4):null};
           }
           function fundamentalBiasScore(market,dir,inp){
@@ -1291,16 +1413,15 @@ jobs:
               buyPts+=-clamp(inp.forecastUsd,-1.5,1.5)*0.4;
               notes.push(inp.forecastUsd>0?'next news forecast dollar ko mazboot karta hai':'next news forecast dollar ko kamzor karta hai');
             }
-            if(inp.dollarScore!==null&&inp.dollarScore!==undefined&&Math.abs(inp.dollarScore)>0.03){
-              buyPts+=-clamp(inp.dollarScore/0.15,-1,1)*0.5;
-              notes.push(inp.dollarScore>0?'dollar mazboot ho raha hai (EURUSD/GBPUSD H4 neeche)':'dollar kamzor ho raha hai (EURUSD/GBPUSD H4 upar)');
+            if(inp.dxy){
+              // Suleman ka DXY rule: DXY upar = Gold/Silver SELL bias, neeche = BUY bias.
+              const d=inp.dxy;
+              buyPts+=-clamp(d.net,-1,1)*((d.allUp||d.allDown)?0.75:0.5);
+              notes.push(d.direction==='MIXED'
+                ?'DXY trend mile-jule hain ('+d.text+') — Gold/Silver par koi wazeh DXY bias nahi'
+                :'DXY trend '+(d.direction==='UP'?'upar':'neeche')+' hai ('+d.text+') — is liye Gold aur Silver dono ka bias '+d.bias+' hai');
             }
-            // Risk sentiment: BTC upar = risk-on, Gold/Silver/EURUSD ko aam tor par support.
-            if(!['BTCUSD','ETHUSD'].includes(market)&&inp.btcBias){
-              buyPts+=inp.btcBias==='BUY'?0.25:-0.25;
-              notes.push('BTC trend '+(inp.btcBias==='BUY'?'upar hai (risk-on)':'neeche hai (risk-off)'));
-            }
-            buyPts=clamp(Math.round(buyPts*10)/10,-1,1);
+            buyPts=clamp(Math.sign(buyPts)*Math.round(Math.abs(buyPts)*10)/10,-1,1);
             const pts=dir==='BUY'?buyPts:-buyPts;
             const stance=pts>0.25?'haq mein hai':pts<-0.25?'khilaf hai':'neutral hai';
             const reason='Fundamental: '+(notes.length?notes.join(', '):'dollar flat hai aur qareeb koi bari news nahi')
@@ -1646,7 +1767,7 @@ jobs:
               missing.push('Fundamental news aa chuki hai ('+(fundState.afterEvent?fundState.afterEvent.title:'bari news')
                 +') — M15 candle close + MSS/structure confirmation ke baghair entry nahi, confirmation ka intezaar karein');
             const basis=basisEarly;
-            const fundName={XAUUSD:'Gold',XAGUSD:'Silver',BTCUSD:'BTC',ETHUSD:'Ethereum',EURUSD:'EURUSD'}[market]||market;
+            const fundName={XAUUSD:'Gold',XAGUSD:'Silver'}[market]||market;
             const fundamental={block:fundState.block,
               label:fundState.block?('News qareeb hai — NO TRADE'):(fundName+' ke '+(best.fundPts>0.25?'haq mein':best.fundPts<-0.25?'khilaf':'neutral')),
               reason:fundState.block?fundState.blockReason:(best.fundReason+(fundState.cautionReason?' · '+fundState.cautionReason:'')
@@ -1813,7 +1934,7 @@ jobs:
           function newsDirWord(v){return v===null?'data nahi':v>0.03?'upar':v<-0.03?'neeche':'flat';}
           /* --- Pre-news direction prediction (BUY side / SELL side / WAIT) ---
              Actual result news se pehle koi nahi jaan sakta. Prediction sirf forecast
-             vs previous + dollar trend + Gold/BTC trend/pressure/big-player par mabni
+             vs previous + dollar trend + Gold/Silver trend/pressure/big-player par mabni
              hai; inputs conflict karein to WAIT, zabardasti side nahi. Confidence
              hamesha 75% se zyada nahi. */
           function parseNewsNumber(v){
@@ -1847,14 +1968,14 @@ jobs:
           }
           /* ================= Server data fetchers =================
              Wahi endpoints jo app use karti hai:
-             - Gold/EUR candles + live quote: biquote.io MT5 feed
-             - BTC/ETH candles, order book, long/short: Binance public API
+             - Gold/Silver candles + live quote: biquote.io MT5 feed
+             - Gold/Silver order book, long/short: Binance public API (PAXG/XAG proxy)
              - Gold cross-check spot: gold-api.com
              - News calendar: ForexFactory weekly JSON (faireconomy mirror),
                server par CORS ka masla nahi, is liye direct fetch.
              Har fetch par timeout hai; data stale/mismatch/missing ho to
              fetchSmcData error deta hai aur signal nahi banta. */
-          const MT5_MARKETS=['XAUUSD','XAGUSD','EURUSD'];
+          const MT5_MARKETS=['XAUUSD','XAGUSD'];
           async function fetchJson(url,timeoutMs){
             const ctrl=new AbortController();
             const timer=setTimeout(()=>ctrl.abort(),timeoutMs||9000);
@@ -1911,7 +2032,7 @@ jobs:
               ageSec:Number.isFinite(ageSec)?ageSec:null,stale:raw.stale===true||(Number.isFinite(ageSec)&&ageSec>30)};
           }
           async function fetchBiquoteLatest(){
-            const d=await fetchJson('https://biquote.io/api/latest?symbols=XAUUSD&symbols=XAGUSD&symbols=EURUSD');
+            const d=await fetchJson('https://biquote.io/api/latest?symbols=XAUUSD&symbols=XAGUSD');
             const now=Date.now(),out={};
             for(const key of MT5_MARKETS){const q=parseBiquoteQuote(d&&d[key],now);if(q)out[key]=q;}
             return out;
@@ -1942,13 +2063,7 @@ jobs:
               if(px>0)return px;
               throw new Error('gold-api spot nahi mila');
             }
-            if(market==='EURUSD'||market==='GBPUSD'){
-              const d=await fetchJson('https://open.er-api.com/v6/latest/USD');
-              const rate=d&&d.rates&&d.rates[market.slice(0,3)];
-              if(rate>0)return 1/rate;
-              throw new Error('forex rate nahi mila');
-            }
-            return null;
+            return null; // sirf Gold/Silver
           }
           function shiftCandles(candles,offset){
             if(!candles||!offset)return candles;
@@ -1973,9 +2088,8 @@ jobs:
                 calibrationInfo[market]={spot:mt5[mt5.length-1].c,offset:0,at:Date.now(),source:'MT5 feed (biquote)'};
                 return mt5;
               }
-              // MT5 fail: Gold ke liye calibrated PAXG fallback (app jaisa hi).
-              // EURUSD ka koi doosra candle source app mein bhi nahi — null.
-              if(market==='EURUSD')return null;
+              // MT5 fail: Gold ke liye calibrated PAXG fallback (app jaisa hi);
+              // Silver Gold-derived proxy par jata hai (neeche derivedFrom).
             }
             if(cfg.binance){
               const raw=await fetchKlines(cfg.binance,interval,limit);
@@ -1999,10 +2113,10 @@ jobs:
             if(fundDataPromise)return fundDataPromise;
             fundDataPromise=(async()=>{
               const safe=p=>p.catch(()=>null);
-              const [eurH4,gbpH4,btcH4,goldH4]=await Promise.all([
-                safe(fetchMarketKlines('EURUSD','4h',60)),safe(fetchMarketKlines('GBPUSD','4h',60)),
-                safe(fetchMarketKlines('BTCUSD','4h',60)),safe(fetchMarketKlines('XAUUSD','4h',60))]);
-              const data={eurH4,gbpH4,btcH4,goldH4};
+              const [silverH4,goldH4,dxy]=await Promise.all([
+                safe(fetchMarketKlines('XAGUSD','4h',60)),safe(fetchMarketKlines('XAUUSD','4h',60)),
+                safe(fetchDxyTrend(false))]);
+              const data={silverH4,goldH4,dxy};
               fundDataCache={at:Date.now(),data};
               return data;
             })();
@@ -2022,7 +2136,7 @@ jobs:
               const raw=await fetchJson('https://nfs.faireconomy.media/ff_calendar_thisweek.json',12000);
               if(!Array.isArray(raw)||!raw.length||!raw[0].title)throw new Error('calendar khali hai');
               const cutoff=nowMs-2*60*60*1000;
-              const live=raw.filter(ev=>['USD','EUR','GBP'].includes(ev.country)
+              const live=raw.filter(ev=>ev.country==='USD' // sirf Gold/Silver: USD news
                   &&(ev.impact==='High'||ev.impact==='Medium')
                   &&Date.parse(ev.date)>=cutoff)
                 .sort((a,b)=>Date.parse(a.date)-Date.parse(b.date));
@@ -2037,7 +2151,7 @@ jobs:
             }
           }
           async function freshLiveForPublish(market){
-            if(market==='XAGUSD'||market==='EURUSD'){
+            if(market==='XAGUSD'){
               const quotes=await fetchBiquoteLatest().catch(()=>({}));
               const q=quotes[market];
               if(!q||q.stale)throw new Error(market+' MT5 live price fresh nahi mili - signal roka gaya.');
@@ -2061,13 +2175,7 @@ jobs:
                 throw new Error('Price mismatch — MT5 price '+q.mid+' aur spot '+spot+' mein farq zyada hai, signal roka gaya.');
               return {price:q.mid,source:'Server MT5 live feed (biquote bid '+q.bid+' / ask '+q.ask+')'};
             }
-            const binSym={BTCUSD:'BTCUSDT',ETHUSD:'ETHUSDT',EURUSD:'EURUSDT'}[market];
-            if(binSym){
-              const d=await fetchJson('https://data-api.binance.vision/api/v3/ticker/price?symbol='+binSym);
-              const px=Number(d&&d.price);
-              if(px>0)return {price:px,source:'Server live tick (Binance '+binSym+')'};
-            }
-            throw new Error('Live price confirm nahi hui — signal roka gaya.');
+            throw new Error('Live price confirm nahi hui — sirf Gold (XAUUSD) aur Silver (XAGUSD) mein trade hota hai, signal roka gaya.');
           }
           async function fetchSmcData(market,nowMs){
             nowMs=nowMs||Date.now();
@@ -2099,8 +2207,8 @@ jobs:
             // pressure ke liye order book ya long/short lazmi hai.
             if(market==='XAUUSD'&&pressure.bidPct===null&&pressure.longPct===null)
               throw new Error('Buyer/seller pressure data nahi mila — signal roka gaya.');
-            if(!fund||(!fund.eurH4&&!fund.gbpH4)||!fund.btcH4)
-              throw new Error('Fundamental data (dollar/BTC trend) adhoora hai — signal roka gaya.');
+            if(!fund||!fund.goldH4||!fund.silverH4)
+              throw new Error('Fundamental data (Gold/Silver trend) adhoora hai — signal roka gaya.');
             const calib=calibrationInfo[market]||null;
             let spotPrice=null;
             if(MT5_MARKETS.includes(market)){
@@ -2140,8 +2248,10 @@ jobs:
           // Push listener ke saath chalta hai. Mode app se: settings/app.serverAutoMode
           //   off=test/live. Test: check + heartbeat, publish NAHI. Live: sakht gate
           //   pass ho to publish (push listener khud notification bhejega).
-          // Rules: 05:00-23:00 PKT, 5 pairs, Gold har minute / baqi har 5 minute,
-          // Gold near-qualifying (score>=6.5) ho to baqi us cycle rukte hain,
+          // Rules: 05:00-23:00 PKT, sirf Gold (XAUUSD) har minute / Silver
+          // (XAGUSD) har 5 minute, weekend Gold/Silver band (koi generated
+          // signal nahi), Gold near-qualifying (score>=6.5) ho to Silver us
+          // cycle rukta hai,
           // score>=8 + 3 confluences + trigger, per-pair ek active signal, dedupe.
           // Guardeer-style confirmed arrow: Server LIVE + settings/app.guardeerAutoPublish
           // ON (default ON) ho to admin offline bhi server khud website trade + mt5Feed
@@ -2198,7 +2308,7 @@ jobs:
               entryAnchorPrice:a.entryAnchorPrice,entryAnchorAtMs:a.entryAnchorAtMs,
               entryAnchorSource:a.entryAnchorSource,analysisPrice:a.analysisPrice,
               score:a.score,confluenceCount:a.confluenceCount||null,
-              notes:((a.source==="guardeer-auto"?"Guardeer Auto Publish (server, admin offline bhi): ":"Auto SMC: ")+a.reason+" "+note).trim(),
+              notes:((a.source==="guardeer-auto"?"Guardeer Auto Publish (server, admin offline bhi): ":a.source==="ema-auto"?"EMA 9/15 Auto Publish (server, admin offline bhi): ":"Auto SMC: ")+a.reason+" "+note).trim(),
               status:a.orderType==="Limit"?"PENDING":"OPEN",outcome:null,tpHits:[],image:null,
               expiresAtMs:a.orderType==="Limit"?nowMs+12*3600*1000:null,
               created:FieldValue.serverTimestamp(),createdAtMs:nowMs,createdBy:"server-auto"};
@@ -2212,7 +2322,7 @@ jobs:
                 Number.isFinite(Number(t.entry))&&Number.isFinite(Number(t.sl)))
               .filter(t=>t.status==="OPEN"||t.status==="PENDING"||
                 now-(Number(t.hitAtMs)||Number(t.createdAtMs)||0)<48*60*60*1000)
-              .sort((a,b)=>(Number(b.createdAtMs)||0)-(Number(a.createdAtMs)||0)).slice(0,20);
+              .sort((a,b)=>((b.status==="OPEN"||b.status==="PENDING")-(a.status==="OPEN"||a.status==="PENDING"))||(Number(b.createdAtMs)||0)-(Number(a.createdAtMs)||0)).slice(0,20);
             return rows.map(t=>[t.id,t.market,t.direction,Number(t.entry),Number(t.sl),
               t.tp1??"",t.tp2??"",t.tp3??"",t.tp4??"",
               (t.score!=null&&Number.isFinite(Number(t.score)))?Number(t.score):"",
@@ -2252,7 +2362,29 @@ jobs:
               currentPrice:g.entry,entry:g.entry,sl:g.sl,tp1:g.tp1,tp2:g.tp2,tp3:g.tp3,tp4:g.tp4,
               score:Number(g.score),confluenceCount:g.obFvg?3:2,reason:g.reason,
               confirmTimeMs:Number(g.confirmTimeMs||g.timeMs)||nowMs,
-              dec:market==="EURUSD"?5:(market==="XAGUSD"?3:(market==="BTCUSD"?0:2))};
+              dec:market==="XAGUSD"?3:2};
+          }
+
+          // EMA 9/15 auto candidate: Guardeer ki tarah direct publish.
+          // Sirf fresh M5 confirmation (12 minute ke andar), score>=8,
+          // sideways/news card mein pehle hi NO TRADE.
+          function emaAutoCandidate(scan,market,nowMs){
+            const g=(scan||[]).find(x=>x&&x.strategy==="EMA 9/15 Gold Strategy"&&x.status==="arrow"
+              &&x.direction&&Number(x.score)>=8&&!x.sideways
+              &&Number.isFinite(Number(x.entry))&&Number.isFinite(Number(x.sl))
+              &&Number.isFinite(Number(x.tp1)));
+            if(!g)return null;
+            const ct=Number(g.confirmTimeMs||g.timeMs)||0;
+            if(!(ct>0&&nowMs-ct>=-60*1000&&nowMs-ct<=12*60*1000))
+              return {stale:true,market,reason:"EMA 9/15 confirmation purani hai — fresh confirmation ka intezaar, late entry nahi"};
+            return {market,direction:g.direction,orderType:"Market",
+              setupType:g.direction==="SELL"?"Sell Setup":"Buy Setup",
+              source:"ema-auto",strategy:"EMA 9/15 Gold Strategy",strategyTf:g.tf,
+              basisPrimary:"EMA 9/15 Gold Strategy",
+              basisBreakdown:"EMA 9/15 Gold Strategy: "+g.reason+" · H1 trend + M15 Supply/Demand zone + M5 confirmation",
+              currentPrice:g.entry,entry:g.entry,sl:g.sl,tp1:g.tp1,tp2:g.tp2,tp3:g.tp3,tp4:g.tp4,
+              score:Number(g.score),confluenceCount:3,reason:g.reason,
+              confirmTimeMs:ct,dec:market==="XAGUSD"?3:2};
           }
 
           async function publishCandidate(db,sig,nowMs,deps){
@@ -2263,8 +2395,10 @@ jobs:
             const pk=new Date(nowMs+5*3600*1000);
             const hhmm=String(pk.getUTCHours()).padStart(2,"0")+String(pk.getUTCMinutes()).padStart(2,"0");
             const isGuardeer=anchored.source==="guardeer-auto";
+            const isEma=anchored.source==="ema-auto";
             const docId=isGuardeer
               ?"guardeer-"+anchored.market+"-"+anchored.strategyTf+"-"+anchored.direction+"-"+(Number(anchored.confirmTimeMs)||nowMs)
+              :isEma?"ema-"+anchored.market+"-"+anchored.direction+"-"+(Number(anchored.confirmTimeMs)||nowMs)
               :"server-"+deps.pkDateKey(nowMs)+"-"+hhmm+"-"+anchored.market+"-"+anchored.direction;
             const ref=db.collection("trades").doc(docId);
             const outcome=await db.runTransaction(async tx=>{
@@ -2273,6 +2407,8 @@ jobs:
               if(mode!=="live")return{published:false,reason:"mode Live nahi raha ("+mode+")"};
               if(isGuardeer&&ss.exists&&ss.data().guardeerAutoPublish===false)
                 return{published:false,reason:"Guardeer Auto Publish OFF hai — admin khud Publish karega"};
+              if(isEma&&ss.exists&&ss.data().emaAutoPublish===false)
+                return{published:false,reason:"EMA 9/15 Auto Publish OFF hai — admin khud Publish karega"};
               const ex=await tx.get(ref);
               if(ex.exists)return{published:false,reason:"duplicate signal pehle se hai"};
               const trades=await loadTrades(db,nowMs,tx);deps.setGuardTrades(trades);
@@ -2289,6 +2425,12 @@ jobs:
                   &&nowMs-tradeCreatedMs(t)<4*3600*1000);
                 if(sameTf)return{published:false,reason:anchored.market+" "+anchored.strategyTf+" Guardeer signal pehle ja chuka hai — dedupe, dobara nahi"};
               }
+              if(isEma){
+                const sameEma=trades.some(t=>t.market===anchored.market
+                  &&(t.source==="ema-auto"||t.strategy==="EMA 9/15 Gold Strategy")
+                  &&nowMs-tradeCreatedMs(t)<4*3600*1000);
+                if(sameEma)return{published:false,reason:anchored.market+" EMA 9/15 signal pehle ja chuka hai — dedupe, dobara nahi"};
+              }
               const tradeDoc=buildTradeDoc(anchored,nowMs);
               tx.create(ref,tradeDoc);
               // Website trade + MT5 feed atomic: dono ek saath publish hote hain.
@@ -2297,18 +2439,19 @@ jobs:
                 data:mt5FeedData([...trades,feedDoc],nowMs),updatedAtMs:nowMs,
                 lastSignalAtMs:nowMs,lastSignalId:docId,
                 lastSignalMarket:anchored.market,lastSignalDirection:anchored.direction,
-                feedSource:isGuardeer?"guardeer-auto":"server-auto"},{merge:true});
+                feedSource:isGuardeer?"guardeer-auto":isEma?"ema-auto":"server-auto"},{merge:true});
               return{published:true,id:docId};
             });
             return{...outcome,anchored};
           }
 
-          // Ek check cycle. opts.othersDue=false ho to sirf Gold (ya weekend BTC/ETH).
+          // Ek check cycle. opts.othersDue=false ho to sirf Gold; weekend koi pair nahi.
           async function runServerAuto(db,nowMs,depsOverride,opts){
             const deps=depsOverride||A;nowMs=nowMs||Date.now();opts=opts||{};
             const ss=await db.collection("settings").doc("app").get();
             const mode=ss.exists?String(ss.data().serverAutoMode||"off"):"off";
             const guardeerAutoPublish=!(ss.exists&&ss.data().guardeerAutoPublish===false); // default ON
+            const emaAutoPublish=!(ss.exists&&ss.data().emaAutoPublish===false); // default ON, Guardeer ki tarah direct
             if(mode!=="test"&&mode!=="live"){
               const result="Server Auto Signal OFF hai — server zinda hai (heartbeat), lekin Live karne par hi offline signal publish hoga.";
               await writeStatus(db,"off",result,{});return{mode:"off",result};
@@ -2323,10 +2466,15 @@ jobs:
             try{
               const trades=await loadTrades(db,nowMs);deps.setGuardTrades(trades);
               const allowed=deps.generatedAllowedMarkets(nowMs);
-              const weekend=!allowed.includes("XAUUSD");
-              const primary=weekend?allowed:["XAUUSD"];
-              const others=weekend?[]:allowed.filter(m=>m!=="XAUUSD");
-              const checked=[];const candidates=[];const guardeerCandidates=[];
+              if(!allowed.length){
+                const result="NO TRADE — Weekend: Gold/Silver market band hai (Hafta/Itwaar), koi generated signal nahi. Signal Monday se resume hoga.";
+                await writeStatus(db,mode,result,{serverAutoLastMarket:"",guardeerAutoPublish});
+                return{mode,result,guardeerAutoPublish};
+              }
+              const weekend=false;
+              const primary=["XAUUSD"];
+              const others=allowed.filter(m=>m!=="XAUUSD");
+              const checked=[];const candidates=[];const guardeerCandidates=[];const emaCandidates=[];
               async function checkMarket(market){
                 const active=activeForPair(trades,market);
                 if(active){checked.push(market+" intezaar (pehla signal open "+active.direction+")");return null;}
@@ -2357,7 +2505,16 @@ jobs:
                     }else if(gCand&&(gCand.conflict||gCand.stale)){
                       checked.push(market+" "+gCand.reason);
                     }
-                    const manualArrows=arrows.filter(g=>g.strategy!=="Guardeer style");
+                    const eCand=emaAutoCandidate(scan,market,nowMs);
+                    if(eCand&&eCand.direction){
+                      if(emaAutoPublish)emaCandidates.push(eCand);
+                      checked.push(market+" EMA 9/15 "+eCand.direction+" score "+eCand.score+"/10 — "
+                        +(emaAutoPublish?(mode==="live"?"direct auto publish hoga (website + MT5)":"Test mode: direct publish hota, abhi publish NAHI")
+                                         :"EMA Auto Publish OFF hai, admin khud Publish karega"));
+                    }else if(eCand&&eCand.stale){
+                      checked.push(market+" "+eCand.reason);
+                    }
+                    const manualArrows=arrows.filter(g=>g.strategy!=="Guardeer style"&&g.strategy!=="EMA 9/15 Gold Strategy");
                     if(manualArrows.length)checked.push(market+" Manual strategy signal "+manualArrows.map(g=>(g.strategy||"")+" "+g.tf+" "+g.direction).join(", ")
                       +" — direct publish NAHI, admin khud Publish dabayega");
                   }catch(e){console.warn("Strategy heartbeat fail:",e.message);}
@@ -2368,17 +2525,18 @@ jobs:
               let goldSig=null;
               for(const m of primary){const sig=await checkMarket(m);if(m==="XAUUSD")goldSig=sig;
                 if(sig&&deps.smcQualifies(sig)&&!(sig.guardeer&&sig.guardeer.arrow))candidates.push(sig);}
-              // Gold priority SMC ke liye: Gold qualify/near-qualify ho to baqi SMC
-              // rukte hain, lekin Guardeer sab pairs/timeframes par phir bhi check hota hai.
+              // Gold priority SMC ke liye: Gold qualify/near-qualify ho to Silver SMC
+              // rukta hai, lekin Guardeer dono pairs/timeframes par phir bhi check hota hai.
               const goldNear=goldSig&&Number(goldSig.score)>=6.5;
               if(!weekend&&opts.othersDue){
                 for(const m of others){const sig=await checkMarket(m);
                   if(!candidates.length&&!goldNear&&sig&&deps.smcQualifies(sig)&&!(sig.guardeer&&sig.guardeer.arrow))candidates.push(sig);}
                 if(goldNear&&!candidates.length)
-                  checked.push("Gold setup ban raha hai (score "+goldSig.score+"/10) — Gold priority, baqi SMC is cycle ruke (Guardeer phir bhi check hua)");
+                  checked.push("Gold setup ban raha hai (score "+goldSig.score+"/10) — Gold priority, Silver SMC is cycle ruka (Guardeer phir bhi check hua)");
               }
-              const guardeerPairs=new Set(guardeerCandidates.map(x=>x.market));
-              const allCandidates=[...guardeerCandidates,...candidates.filter(x=>!guardeerPairs.has(x.market))];
+              const directPairs=new Set([...guardeerCandidates,...emaCandidates].map(x=>x.market));
+              const emaOnly=emaCandidates.filter(x=>!guardeerCandidates.some(g=>g.market===x.market));
+              const allCandidates=[...guardeerCandidates,...emaOnly,...candidates.filter(x=>!directPairs.has(x.market))];
               if(!allCandidates.length){
                 const result="NO TRADE — "+checked.join(" · ");
                 await writeStatus(db,mode,result,{serverAutoLastMarket:allowed.join(","),guardeerAutoPublish});
@@ -2386,7 +2544,7 @@ jobs:
               }
               if(mode==="test"){
                 const c=allCandidates[0];
-                const result="TEST — signal banta tha: "+allCandidates.map(x=>(x.source==="guardeer-auto"?"Guardeer "+x.strategyTf+" ":"")+x.market+" "+x.direction+" score "+x.score+"/10 Entry "+x.entry+" SL "+x.sl+" TP1 "+x.tp1).join(" · ")+". Test mode hai, publish NAHI kiya.";
+                const result="TEST — signal banta tha: "+allCandidates.map(x=>(x.source==="guardeer-auto"?"Guardeer "+x.strategyTf+" ":x.source==="ema-auto"?"EMA 9/15 ":"")+x.market+" "+x.direction+" score "+x.score+"/10 Entry "+x.entry+" SL "+x.sl+" TP1 "+x.tp1).join(" · ")+". Test mode hai, publish NAHI kiya.";
                 await writeStatus(db,mode,result,{serverAutoLastMarket:c.market,serverAutoLastScore:c.score,guardeerAutoPublish});
                 return{mode,result,candidates:allCandidates,guardeerAutoPublish};
               }
@@ -2407,7 +2565,7 @@ jobs:
             }finally{await releaseLock(db,owner);}
           }
 
-          // Push listener ke saath loop: Gold har 60s, baqi har 5 minute.
+          // Push listener ke saath loop: Gold har 60s, Silver har 5 minute.
           function startServerSignalLoop(db,state,log){
             log=log||console.log;
             let lastOthers=0,busy=false;
@@ -2425,10 +2583,10 @@ jobs:
             tick();
             const timer=setInterval(tick,60*1000);
             state.serverTimer=timer;
-            log("Server Auto Signal loop shuru — Gold har minute, baqi pairs har 5 minute (05:00–23:00 PKT, mode app se Off/Test/Live).");
+            log("Server Auto Signal loop shuru — sirf Gold har minute, Silver har 5 minute (05:00–23:00 PKT, weekend band, mode app se Off/Test/Live).");
             return timer;
           }
-          module.exports={runServerAuto,startServerSignalLoop,buildTradeDoc,activeForPair,mt5FeedData,publishCandidate,guardeerAutoCandidate};
+          module.exports={runServerAuto,startServerSignalLoop,buildTradeDoc,activeForPair,mt5FeedData,publishCandidate,guardeerAutoCandidate,emaAutoCandidate};
           EOF_SERVER_JS
           cat > push-notify.js <<'EOF_PUSH_JS'
           // Suleman Trade Pro — closed-site push notifications WITHOUT Firebase Blaze/card.
@@ -2507,9 +2665,6 @@ jobs:
           const MARKET_NAMES = {
             XAUUSD: "🥇 Gold",
             XAGUSD: "Silver",
-            BTCUSD: "BTC",
-            ETHUSD: "ETH",
-            EURUSD: "EURUSD",
           };
 
           function pushTitle(trade) {
@@ -2577,7 +2732,9 @@ jobs:
             if (!trade || trade.pushNotifiedAtMs) return false;
             if (!["OPEN", "PENDING"].includes(String(trade.status || ""))) return false;
             if (!["BUY", "SELL"].includes(String(trade.direction || "").toUpperCase())) return false;
-            if (!trade.market) return false;
+            // Sirf Gold/Silver: doosri pair ka trade website par hidden hota
+            // hai, us ki notification aaye to lagta hai trade save nahi hua.
+            if (!["XAUUSD", "XAGUSD"].includes(String(trade.market || ""))) return false;
             return tradeCreatedMs(trade) >= sinceMs;
           }
 
@@ -2920,7 +3077,7 @@ jobs:
                 Number.isFinite(Number(t.entry)) && Number.isFinite(Number(t.sl)))
               .filter((t) => t.status === "OPEN" || t.status === "PENDING" ||
                 now - (Number(t.hitAtMs) || Number(t.createdAtMs) || 0) < 48 * 60 * 60 * 1000)
-              .sort((a, b) => (Number(b.createdAtMs) || 0) - (Number(a.createdAtMs) || 0))
+              .sort((a, b) => ((b.status === "OPEN" || b.status === "PENDING") - (a.status === "OPEN" || a.status === "PENDING")) || (Number(b.createdAtMs) || 0) - (Number(a.createdAtMs) || 0))
               .slice(0, 20);
             return rows.map((t) => [t.id, t.market, t.direction, Number(t.entry), Number(t.sl),
               t.tp1 ?? "", t.tp2 ?? "", t.tp3 ?? "", t.tp4 ?? "",
@@ -3153,7 +3310,7 @@ jobs:
             listenAdminEvents(db, state);
             listenTestPush(db, state);
             // Server Auto Signal (bina card): website band ho tab bhi Gold har
-            // minute / baqi har 5 minute check. DRY RUN mein publish wala loop band.
+            // minute / Silver har 5 minute check (weekend band). DRY RUN mein publish wala loop band.
             if (!DRY_RUN) startServerSignalLoop(db, state);
             else console.log("DRY RUN: Server Auto Signal loop band hai.");
 
