@@ -89,12 +89,17 @@ h1,h2,h3{font-family:Manrope,Inter,"Segoe UI",system-ui,sans-serif;letter-spacin
 .chartbtn.active{background:linear-gradient(92deg,#ffe9a8,#f0c75e 60%,#c9932f);color:#17202c;border-color:#f0c75e}
 .chartwrap{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#0b1524}
 .chartwrap iframe{display:block;width:100%;height:480px;border:0}
+#tvChartBox{width:100%;height:480px}
+#tvChartBox iframe{height:100%}
+.chart-analysis{margin-top:11px;border:1px solid var(--line);border-radius:12px;padding:11px}
+.chart-analysis textarea{width:100%;min-height:64px}
 .chartwrap:fullscreen{background:#0b1524}
 .chartwrap:fullscreen iframe{height:100%}
+.chartwrap:fullscreen #tvChartBox{height:100%}
 .smc-concepts{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
 .smc-concepts span{border:1px solid rgba(240,199,94,.35);color:var(--gold);background:var(--gold-soft);
   border-radius:8px;padding:4px 9px;font-size:10.5px;font-weight:800;letter-spacing:.06em;white-space:nowrap}
-@media(max-width:720px){.chartwrap iframe{height:420px}}
+@media(max-width:720px){.chartwrap iframe{height:420px}#tvChartBox{height:420px}}
 .btn-blurred{filter:blur(1px);opacity:.45;cursor:not-allowed!important}
 .smc-progress{height:10px;border-radius:999px;background:#0b1524;border:1px solid var(--line);overflow:hidden;margin:10px 0 4px}
 .smc-progress-fill{height:100%;background:linear-gradient(90deg,#c9932f,#f0c75e,#ffe9a8);border-radius:999px;transition:width 1s linear}
@@ -563,8 +568,18 @@ footer{letter-spacing:.04em}
   <button type="button" class="chartbtn" data-interval="5">5m</button>
   <button type="button" class="chartbtn active" data-interval="15">15m</button>
   <button type="button" class="chartbtn" data-interval="60">H1</button>
+  <button type="button" class="chartbtn" data-interval="240">H4</button>
+  <button type="button" class="chartbtn" data-interval="D">D1</button>
  </div>
- <div class="chartwrap" id="chartWrap"><iframe id="tvChart" title="Live chart" loading="lazy" allowfullscreen></iframe></div></div>
+ <p class="muted" style="margin:0 0 11px">📊 Indicators chart par lage hain: <strong>EMA 9, EMA 15, RSI, Volume</strong>. Left side drawing tools se line/zone banayein — <strong>timeframe badalne par drawing wahi rahegi</strong> (chart dobara load nahi hota). Apna analysis neeche save kar dein, wo har timeframe par nazar aayega aur page dobara kholne par bhi save rahega.</p>
+ <div class="chartwrap" id="chartWrap"><div id="tvChartBox"></div></div>
+ <div class="chart-analysis">
+  <strong>💾 Mera Analysis Save (Gold/Silver alag alag)</strong>
+  <p class="muted" id="chartAnalysisSymbol" style="margin:6px 0">Gold (XAUUSD) ka analysis</p>
+  <textarea id="chartAnalysisNote" placeholder="Masalan: H1 trend BUY, M15 demand zone 2650–2660, entry zone par, SL zone ke neeche..."></textarea>
+  <div class="actions"><button type="button" class="btn small" id="chartAnalysisSaveBtn">Analysis Save karein</button><button type="button" class="btn secondary small" id="chartAnalysisClearBtn">Clear</button></div>
+  <p class="muted" id="chartAnalysisMsg" aria-live="polite" style="margin:6px 0 0"></p>
+ </div></div>
  <div class="card smcbar hidden" id="smcCard"><div class="livehead"><h3 style="margin:0;font-size:16px">Auto SMC Signal</h3></div>
  <div class="smc-result" id="combinedControlCard" style="margin:0 0 12px;border:1px solid rgba(240,199,94,.5)">
   <div class="livehead"><h3 style="margin:0;font-size:16px">⚡ Auto Signal + Push Notification</h3><span class="chip">EK JAGAH · ADMIN</span></div>
@@ -661,11 +676,15 @@ footer{letter-spacing:.04em}
 
 <section id="guardeer" class="panel hidden"><div class="card">
 <div class="sectionhead"><h3>📈 Strategy Live Signal</h3><span class="chip">ADMIN ONLY</span></div>
-<p class="muted">Ye sirf admin ko nazar aata hai — members ko nahi. <strong>Sab strategies ek jagah:</strong> Guardeer style (M1, M5, M15, H1, H4 sab alag check), Forex Guide RSI hidden divergence (<strong>M5 aur M15 dono</strong> alag), Trade with Pat ORB flip zone + Supply/Demand (M5), Stock Learners PDH/PDL sweep (M1). Card par <strong>BUY NOW / SELL NOW</strong> ke saath Entry, SL, TP1–TP4 aur time aayega. <strong>🎯 Guardeer Auto Publish ON (default) + Server Auto Signal LIVE</strong> ho to confirmed Guardeer arrow <strong>aap offline hon tab bhi server khud website par publish karega aur MT5 feed mein bhejega</strong> taake EA trade laga de. <strong>Forex Guide M5/M15 aur baqi strategies direct publish NAHI hoti</strong> — un par aap khud <strong>Publish to members</strong> dabayein ge. Bara timeframe = bara SL. Sideways market aur bari news ke qareeb NO TRADE.</p>
+<p class="muted">Ye sirf admin ko nazar aata hai — members ko nahi. <strong>Sab strategies ek jagah:</strong> Guardeer style (M1, M5, M15, H1, H4 sab alag check), Forex Guide RSI hidden divergence (<strong>M5 aur M15 dono</strong> alag), Trade with Pat ORB flip zone + Supply/Demand (M5), Stock Learners PDH/PDL sweep (M1), <strong>EMA 9/15 Gold Strategy (H1 trend + M15 Supply/Demand zone + M5 confirmation, direct Auto Publish)</strong>. Card par <strong>BUY NOW / SELL NOW</strong> ke saath Entry, SL, TP1–TP4 aur time aayega. <strong>🎯 Guardeer Auto Publish ON (default) + Server Auto Signal LIVE</strong> ho to confirmed Guardeer arrow <strong>aap offline hon tab bhi server khud website par publish karega aur MT5 feed mein bhejega</strong> taake EA trade laga de. <strong>EMA 9/15 bhi Guardeer ki tarah direct publish hogi</strong> (EMA Auto Publish ON + Server LIVE ho to offline bhi website + MT5). <strong>Forex Guide M5/M15 aur baqi strategies direct publish NAHI hoti</strong> — un par aap khud <strong>Publish to members</strong> dabayein ge. Bara timeframe = bara SL. Sideways market aur bari news ke qareeb NO TRADE.</p>
 <div class="mem-box" style="margin:10px 0"><strong>🎯 Guardeer Auto Publish</strong>
 <p class="muted" id="guardeerAutoStatus" style="margin:8px 0">Guardeer Auto Publish: ON (default) — Server Auto Signal LIVE ho to admin offline bhi Guardeer signal website + MT5 par khud publish hoga.</p>
 <div class="actions"><button type="button" class="btn small" id="guardeerAutoBtn">Guardeer Auto Publish: ON</button></div>
 <p class="muted" style="margin:8px 0 0">OFF kar dein to Guardeer signal bhi khud publish nahi hoga — aap dekh kar khud Publish dabayein ge. Forex Guide (M5/M15) hamesha manual hi rahegi.</p></div>
+<div class="mem-box" style="margin:10px 0"><strong>🎯 EMA 9/15 Auto Publish (Guardeer ki tarah direct)</strong>
+<p class="muted" id="emaAutoStatus" style="margin:8px 0">EMA 9/15 Auto Publish: ON (default) — Server Auto Signal LIVE ho to confirmed EMA entry admin online ho ya offline, website + MT5 par khud publish hogi.</p>
+<div class="actions"><button type="button" class="btn small" id="emaAutoBtn">EMA 9/15 Auto Publish: ON</button></div>
+<p class="muted" style="margin:8px 0 0">OFF kar dein to EMA signal direct publish nahi hoga — aap dekh kar khud Publish dabayein ge. Sideways aur bari news par phir bhi NO TRADE. Agar strategy acha kaam na kare to yahan se OFF kar dein.</p></div>
 <div class="mem-form"><div><label>Pair</label><select id="guardeerMarket">
 <option value="XAUUSD" selected>XAUUSD Gold</option><option value="XAGUSD">XAGUSD Silver</option>
 
@@ -755,7 +774,7 @@ footer{letter-spacing:.04em}
  </div>
  <div class="mem-box" style="margin-top:12px"><strong>🤖 Auto Signal / Auto Entry Status</strong>
   <p class="muted" id="mt5AutoEntryStatus" style="margin:8px 0">Auto signal ki halat load ho rahi hai…</p>
-  <p class="muted" style="margin:8px 0">Auto entry tab lagegi jab ye sab ON hon: <strong>1)</strong> Server Auto Signal <strong>LIVE</strong>, <strong>2)</strong> Guardeer Auto Publish <strong>ON</strong> (Guardeer signal ke liye), <strong>3)</strong> member ke <strong>computer/VPS par MT5 khula</strong> ho, <strong>4)</strong> EA laga ho aur <strong>Algo Trading ON</strong> ho, <strong>5)</strong> license code EA mein dala ho. Signal aane par EA khud Entry, SL aur sirf <strong>TP1</strong> ke saath trade lagayega — ek waqt mein sirf <strong>1 trade</strong>, doosri sirf score 9.5/10 par. MT5 Web/mobile par auto entry nahi lagegi.</p>
+  <p class="muted" style="margin:8px 0">Auto entry tab lagegi jab ye sab ON hon: <strong>1)</strong> Server Auto Signal <strong>LIVE</strong>, <strong>2)</strong> Guardeer / EMA 9/15 Auto Publish <strong>ON</strong> (un signals ke liye), <strong>3)</strong> member ke <strong>computer/VPS par MT5 khula</strong> ho, <strong>4)</strong> EA laga ho aur <strong>Algo Trading ON</strong> ho, <strong>5)</strong> license code EA mein dala ho. Signal aane par EA khud Entry, SL aur sirf <strong>TP1</strong> ke saath trade lagayega — ek waqt mein sirf <strong>1 trade</strong>, doosri sirf score 9.5/10 par. MT5 Web/mobile par auto entry nahi lagegi.</p>
   <div class="actions">
    <button type="button" class="btn secondary" id="mt5AutoBtn">Auto Ticket: OFF</button>
   </div>
@@ -880,7 +899,7 @@ footer{letter-spacing:.04em}
 <div class="notice"><strong>Important:</strong> This website automatically activates Buy Limit / Sell Limit orders when live price reaches the limit entry, and detects TP1, TP2, TP3, TP4 and SL hits from live market prices while the admin or any approved member page is open — jo bhi online hoga, usi ke mobile se TP/SL mark ho jayega. Agar sab offline hon aur us doran TP/SL hit ho jaye, to admin ya koi approved member ke wapas online aate hi website pichli M1 candles check karke woh hit khud mark kar deti hai (hit ka asal time bhi likha hota hai) — koi SL/TP chhupaya nahi jata. Pending limit signals wait for entry (SMC limits expire after 12 hours if entry is not hit). TP1 hit ho jaye to woh trade WINNING trade hai — baad mein SL ya break-even par close ho jaye to bhi Winning Trades mein rahegi, Losing Trades mein kabhi nahi jayegi. Live prices may differ slightly from your broker, so always confirm on your own chart before trading. <span id="dataNotice">Your account view is protected by Firestore rules.</span></div>
 <div class="notice"><button class="btn secondary small" id="signOutBtn">Sign Out</button> <span id="roleLabel" class="muted"></span></div>
 </main></div>
-<footer>© Suleman Trade Pro · Version 1.00 · Sirf Gold (XAUUSD) aur Silver (XAGUSD) · Trade journal with live prices and automatic TP/SL tracking</footer>
+<footer>© Suleman Trade Pro · Version 1.00 · Sirf Gold (XAUUSD) aur Silver (XAGUSD) · EMA 9/15 Auto Publish · TV Indicators + Analysis Save · Notification Fix · Trade journal with live prices and automatic TP/SL tracking</footer>
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
@@ -910,6 +929,7 @@ const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestor
 setPersistence(auth, browserLocalPersistence).catch(()=>{});
 const $ = id => document.getElementById(id);
 let trades = [], members = [], currentUser = null, isAdmin = false, isApproved = false, currentUserName = '', lastLoginText = '';
+let hiddenOtherRecentTrades = []; // Gold/Silver ke ilawa recent trades (admin note ke liye)
 let currentMembership = null, membershipExpired = false;
 const weakeningIds = new Set();
 /* ---------- Presence (online) + Seen tracking ----------
@@ -1068,6 +1088,7 @@ async function loadWhatsAppChannel(){
    check se rukta hai (publishSmcTrade transaction), button band nahi hota. */
 let serverAutoMode='off',serverAutoSyncStarted=false;
 let guardeerAutoPublish=true; // default ON — settings/app.guardeerAutoPublish===false ho tab hi OFF
+let emaAutoPublish=true; // default ON — EMA 9/15 direct publish (Guardeer ki tarah), settings/app.emaAutoPublish===false ho tab hi OFF
 let serverStatusData=null,mt5FeedStatusData=null,mt5FeedSyncStarted=false;
 function renderMt5OfflineStatus(){
   const el=$('mt5OfflineStatus');if(!el)return;
@@ -1125,6 +1146,8 @@ function applyServerAutoSettings(data){
   const mode=String(data.serverAutoMode||'off');
   serverAutoMode=['off','test','live'].includes(mode)?mode:'off';
   guardeerAutoPublish=data.guardeerAutoPublish!==false;
+  emaAutoPublish=data.emaAutoPublish!==false;
+  if(typeof renderEmaAuto==='function')renderEmaAuto();
   const st=$('serverAutoStatus');
   if(st&&data.serverAutoLastResult){
     const when=Number(data.serverAutoLastCheckAtMs)?fmtPkTime(Number(data.serverAutoLastCheckAtMs))+' (Pakistan)':'';
@@ -1169,6 +1192,27 @@ document.querySelectorAll('[data-server-auto]').forEach(b=>{
   });
 });
 
+function renderEmaAuto(){
+  const btn=$('emaAutoBtn'),st=$('emaAutoStatus');
+  if(btn){btn.textContent='EMA 9/15 Auto Publish: '+(emaAutoPublish?'ON':'OFF');
+    btn.className='btn small'+(emaAutoPublish?'':' secondary');}
+  if(st)st.textContent=emaAutoPublish
+    ?'EMA 9/15 Auto Publish: ON — Server Auto Signal LIVE ho to confirmed EMA entry (H1 trend + M15 zone + M5 confirmation) admin online ho ya offline, website par publish hogi aur MT5 feed mein jayegi.'
+    :'EMA 9/15 Auto Publish: OFF — EMA signal direct publish nahi hoga, admin dekh kar khud Publish dabayega.';
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest?e.target.closest('#emaAutoBtn'):null;
+  if(!b)return;
+  if(!isAdmin||!currentUser){alert('Admin only');return;}
+  const next=!emaAutoPublish;
+  if(next&&!confirm('EMA 9/15 Auto Publish ON kar dein? Server Auto Signal LIVE ho to confirmed EMA entry aap online hon ya offline, website + MT5 par khud publish hogi.'))return;
+  try{
+    await setDoc(doc(db,'settings','app'),
+      {emaAutoPublish:next,emaAutoPublishUpdatedAtMs:Date.now(),updatedBy:currentUser.uid},{merge:true});
+    emaAutoPublish=next;renderEmaAuto();
+    if(typeof scanGuardeer==='function'&&guardeerSignals.length)scanGuardeer();
+  }catch(err){alert('EMA Auto Publish setting save nahi ho saki: '+err.message+' — Firestore Rules check karein (Settings > Security).');}
+});
 document.addEventListener('click',async e=>{
   const b=e.target.closest?e.target.closest('#guardeerAutoBtn'):null;
   if(!b)return;
@@ -2118,9 +2162,12 @@ function render(){
   $('goldPipsBox').classList.toggle('hidden',!isAdmin&&!isApproved);
   $('otherPipsBox').classList.toggle('hidden',!isAdmin&&!isApproved);
   const liveOpen=trades.filter(t=>t.status==='OPEN'||t.status==='PENDING');
-  $('liveSignalList').innerHTML=liveOpen.length
+  const hiddenNote=(isAdmin&&hiddenOtherRecentTrades.length)
+    ? '<div class="empty" style="border:1px solid #b7791f;margin-bottom:10px">⚠ Admin note: pichhle 48 ghante mein '+hiddenOtherRecentTrades.length+' trade save hue lekin Gold/Silver-only website par hidden hain ('+esc(hiddenOtherRecentTrades.map(t=>t.market+' '+t.direction).join(', '))+'). Ye purane server workflow (BTC/ETH/EURUSD wala) se bane hain — GitHub par naya workflow file replace karein, warna aise signal bante rahenge. Naye workflow ke baad notification sirf Gold/Silver trade par jayegi.</div>'
+    : '';
+  $('liveSignalList').innerHTML=hiddenNote+(liveOpen.length
     ? liveOpen.slice().reverse().map(tradeMarkup).join('')
-    : '<div class="empty">No live signal right now.</div>';
+    : '<div class="empty">No live signal right now.</div>');
   renderMembershipCard();
   if(typeof renderMt5Panel==='function')renderMt5Panel();
   updateMenuAccount();
@@ -2139,10 +2186,18 @@ function render(){
   if(typeof maybeResumeSmcAnalysis==='function')maybeResumeSmcAnalysis();
   observeSeenCards();
 }
+function noteHiddenOtherTrades(allDocs){
+  const since=Date.now()-48*3600*1000;
+  hiddenOtherRecentTrades=(allDocs||[]).filter(t=>t&&!['XAUUSD','XAGUSD'].includes(t.market)
+    &&(Number(t.createdAtMs)||tsMs(t.created))>=since)
+    .map(t=>({market:String(t.market||'?'),direction:String(t.direction||'').toUpperCase()}));
+}
 async function loadTrades(){
-  if(!isAdmin && !isApproved){ trades=[]; return; }
+  if(!isAdmin && !isApproved){ trades=[]; hiddenOtherRecentTrades=[]; return; }
   const snap=await getDocs(query(collection(db,'trades'),orderBy('created','asc')));
-  trades=snap.docs.map(d=>({id:d.id,...d.data()})).filter(t=>['XAUUSD','XAGUSD'].includes(t.market)); // sirf Gold/Silver
+  const allDocs=snap.docs.map(d=>({id:d.id,...d.data()}));
+  noteHiddenOtherTrades(allDocs);
+  trades=allDocs.filter(t=>['XAUUSD','XAGUSD'].includes(t.market)); // sirf Gold/Silver
   render();
   startTradeListener();
   startAdminActivityListener();
@@ -2259,7 +2314,9 @@ function startTradeListener(){
   if(tradeListenerUnsub||(!isAdmin&&!isApproved))return;
   tradeListenerInitial=true;knownTradeIds=new Set();knownTradeStatus=new Map();
   tradeListenerUnsub=onSnapshot(query(collection(db,'trades'),orderBy('created','asc')),snap=>{
-    const docs=snap.docs.map(d=>({id:d.id,...d.data()})).filter(t=>['XAUUSD','XAGUSD'].includes(t.market)); // sirf Gold/Silver
+    const allDocs=snap.docs.map(d=>({id:d.id,...d.data()}));
+    noteHiddenOtherTrades(allDocs);
+    const docs=allDocs.filter(t=>['XAUUSD','XAGUSD'].includes(t.market)); // sirf Gold/Silver
     if(tradeListenerInitial){
       docs.forEach(t=>{knownTradeIds.add(t.id);knownTradeStatus.set(t.id,t.status);});
       tradeListenerInitial=false;
@@ -2276,6 +2333,7 @@ function startTradeListener(){
         if(typeof mt5OnSignal==='function')mt5OnSignal(docData);
         changed=true;
       }
+      if(change.type==='added'&&!['XAUUSD','XAGUSD'].includes(docData.market))changed=true; // hidden trade ka admin note refresh
       if(change.type==='modified'&&knownTradeStatus.get(change.doc.id)==='PENDING'&&docData.status==='OPEN'&&!isAdmin){
         notifyNewTrade({...docData,toastTitle:'Limit order activated: '+docData.market+' '+orderLabel(docData)});
       }
@@ -4182,20 +4240,98 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
    directly from TradingView, while signal/TP-SL marking keeps using our
    calibrated signal price (labelled as such in the UI). No scraping. */
 let chartSymbol='OANDA:XAUUSD', chartInterval='15';
+let tvWidget=null,tvWidgetReady=false,tvWidgetFailed=false;
+function chartAnalysisKey(){return 'stp-chart-analysis-'+chartSymbol;}
+function loadChartAnalysis(){
+  const ta=$('chartAnalysisNote'),lab=$('chartAnalysisSymbol'),msg=$('chartAnalysisMsg');
+  if(lab)lab.textContent=(chartSymbol==='OANDA:XAGUSD'?'Silver (XAGUSD)':'Gold (XAUUSD)')+' ka analysis — har timeframe par yahi nazar aayega';
+  if(ta){try{ta.value=localStorage.getItem(chartAnalysisKey())||'';}catch(e){ta.value='';}}
+  if(msg)msg.textContent=ta&&ta.value?'💾 Save shuda analysis load ho gaya.':'';
+}
+function saveChartAnalysis(){
+  const ta=$('chartAnalysisNote'),msg=$('chartAnalysisMsg');if(!ta)return;
+  try{localStorage.setItem(chartAnalysisKey(),ta.value);
+    if(msg)msg.textContent='✅ Analysis save ho gaya — timeframe badlein, phir bhi yahi nazar aayega.';
+  }catch(e){if(msg)msg.textContent='Save nahi ho saka: '+e.message;}
+}
+if($('chartAnalysisSaveBtn'))$('chartAnalysisSaveBtn').addEventListener('click',saveChartAnalysis);
+if($('chartAnalysisClearBtn'))$('chartAnalysisClearBtn').addEventListener('click',()=>{
+  const ta=$('chartAnalysisNote');if(ta)ta.value='';
+  try{localStorage.removeItem(chartAnalysisKey());}catch(e){}
+  const msg=$('chartAnalysisMsg');if(msg)msg.textContent='Analysis clear ho gaya.';
+});
+/* TradingView Advanced Chart widget EK dafa banta hai. Timeframe/symbol
+   badalne par iframe dobara load NAHI hota — widget ke andar hi resolution
+   badalti hai, is liye admin ki banayi hui drawings (line/zone) timeframe
+   change par bhi chart par rehti hain. Indicators: EMA 9, EMA 15, RSI,
+   Volume chart par pehle se lage aate hain. */
+function tvChartFallback(){
+  if(tvWidgetFailed)return;tvWidgetFailed=true;
+  const box=$('tvChartBox');if(!box)return;
+  box.innerHTML='<iframe id="tvChart" title="Live chart" loading="lazy" allowfullscreen style="width:100%;height:100%;border:0"></iframe>';
+  const f=$('tvChart');
+  if(f)f.src='https://s.tradingview.com/widgetembed/?symbol='+encodeURIComponent(chartSymbol)
+    +'&interval='+encodeURIComponent(chartInterval)+'&theme=dark&style=1&locale=en&timezone=Asia%2FKarachi'
+    +'&hide_side_toolbar=0&allow_symbol_change=0&save_image=1&withdateranges=1'
+    +'&studies='+encodeURIComponent(JSON.stringify(['STD;EMA','STD;RSI','STD;Volume']));
+}
+function initTvChart(){
+  const box=$('tvChartBox');if(!box||tvWidget)return;
+  const start=()=>{
+    try{
+      tvWidget=new TradingView.widget({
+        container_id:'tvChartBox',autosize:true,symbol:chartSymbol,interval:chartInterval,
+        timezone:'Asia/Karachi',theme:'dark',style:'1',locale:'en',
+        toolbar_bg:'#0b1524',enable_publishing:false,allow_symbol_change:false,
+        hide_side_toolbar:false,hide_top_toolbar:false,save_image:true,
+        withdateranges:true,details:false,hotlist:false,calendar:false,
+        studies:[
+          {id:'STD;EMA',inputs:{length:9}},
+          {id:'STD;EMA',inputs:{length:15}},
+          'STD;RSI','STD;Volume'
+        ]
+      });
+      tvWidget.onChartReady(()=>{
+        tvWidgetReady=true;
+        try{
+          const ch=tvWidget.chart();
+          if(ch.symbol&&ch.symbol()!==chartSymbol)ch.setSymbol(chartSymbol);
+          if(ch.resolution&&String(ch.resolution())!==String(chartInterval))ch.setResolution(String(chartInterval));
+        }catch(e){}
+      });
+      setTimeout(()=>{if(!tvWidgetReady&&box.querySelector('iframe')===null)tvChartFallback();},12000);
+    }catch(e){tvChartFallback();}
+  };
+  if(window.TradingView&&TradingView.widget){start();return;}
+  const sc=document.createElement('script');
+  sc.src='https://s3.tradingview.com/tv.js';sc.async=true;
+  sc.onload=start;sc.onerror=tvChartFallback;
+  document.head.appendChild(sc);
+  setTimeout(()=>{if(!tvWidget&&!tvWidgetFailed)tvChartFallback();},12000);
+}
 function setChartSymbol(symbol,interval){
+  const symbolChanged=!!symbol&&symbol!==chartSymbol;
   if(symbol)chartSymbol=symbol;
   if(interval)chartInterval=String(interval);
-  $('tvChart').src='https://s.tradingview.com/widgetembed/?symbol='+encodeURIComponent(chartSymbol)
-    +'&interval='+encodeURIComponent(chartInterval)+'&theme=dark&style=1&locale=en&timezone=Asia%2FKarachi'
-    +'&hide_side_toolbar=0&allow_symbol_change=0&save_image=0&withdateranges=1';
   document.querySelectorAll('#chartBtns .chartbtn').forEach(b=>b.classList.toggle('active',b.dataset.symbol===chartSymbol));
   document.querySelectorAll('#chartTfBtns .chartbtn').forEach(b=>b.classList.toggle('active',b.dataset.interval===chartInterval));
   const chip=$('chartTfChip');
-  if(chip)chip.textContent=chartInterval==='60'?'H1':chartInterval+' MIN';
+  if(chip)chip.textContent=chartInterval==='60'?'H1':chartInterval==='240'?'H4':chartInterval==='D'?'D1':chartInterval+' MIN';
+  if(tvWidgetReady&&tvWidget){
+    try{
+      const ch=tvWidget.chart();
+      if(symbolChanged)ch.setSymbol(chartSymbol);
+      if(interval)ch.setResolution(String(chartInterval));
+    }catch(e){}
+  }else if(tvWidgetFailed){
+    tvWidgetFailed=false;tvChartFallback();
+  }
+  if(symbolChanged)loadChartAnalysis();
 }
 document.querySelectorAll('#chartBtns .chartbtn').forEach(b=>b.addEventListener('click',()=>setChartSymbol(b.dataset.symbol)));
 document.querySelectorAll('#chartTfBtns .chartbtn').forEach(b=>b.addEventListener('click',()=>setChartSymbol(null,b.dataset.interval)));
-setChartSymbol('OANDA:XAUUSD','15');
+loadChartAnalysis();
+initTvChart();
 let tvTapeStarted=false;
 function initTvTape(){
   if(tvTapeStarted)return;
@@ -5848,6 +5984,53 @@ function stockLearnersCard(data,market,price,nowMs){
   }
   return out;
 }
+
+/* 5) EMA 9/15 Gold Strategy: H1 EMA9/15 trend, M15 supply/demand zone,
+   M5 candle dono EMA ke paar close = confirmation. Guardeer ki tarah direct Auto Publish (EMA Auto Publish ON + Server LIVE, offline bhi). */
+function ema915Card(data,market,price,nowMs){
+  const card=stratCard('EMA 9/15 Gold Strategy','M5',market,nowMs);
+  card.autoPublish=true;card.manualPublishOnly=false; // Guardeer ki tarah direct publish
+  const h1=data.h1||[],m15=data.m15||[],m5=data.m5||[];
+  if(h1.length<30||m15.length<40||m5.length<30||!(price>0)){card.reason='Scanning — H1/M15/M5 data adhoora hai';return card;}
+  if(stratSideways(m15)){card.status='no-trade';card.sideways=true;card.reason='NO TRADE — M15 sideways hai, EMA 9/15 strategy sideways mein nahi';return card;}
+  const hE9=stratEmaSeries(h1.map(k=>k.c),9),hE15=stratEmaSeries(h1.map(k=>k.c),15);
+  const hi=h1.length-1;
+  if(hE9[hi]===null||hE15[hi]===null){card.reason='Scanning — H1 EMA tayyar nahi';return card;}
+  const dir=(hE9[hi]>hE15[hi]&&h1[hi].c>hE15[hi])?'BUY':((hE9[hi]<hE15[hi]&&h1[hi].c<hE15[hi])?'SELL':null);
+  if(!dir){card.reason='Scanning — H1 EMA 9/15 trend wazeh nahi (EMA9 '+hE9[hi].toFixed(2)+' · EMA15 '+hE15[hi].toFixed(2)+')';return card;}
+  const buy=dir==='BUY';
+  // M15 zone: aggressive push se pehle ki aakhri opposite candle
+  const avg15=smcAvgBody(m15.slice(-60))||price*0.0006;let zone=null;
+  for(let i=m15.length-4;i>=Math.max(1,m15.length-70);i--){
+    const k=m15[i],push=m15[i+1];
+    if((buy?k.c<k.o:k.c>k.o)&&(buy?push.c>push.o:push.c<push.o)&&Math.abs(push.c-push.o)>=1.4*avg15&&(buy?push.c>k.h:push.c<k.l)){
+      zone={lo:Math.min(k.o,k.c),hi:Math.max(k.o,k.c),extreme:buy?k.l:k.h,i};break;
+    }
+  }
+  if(!zone){card.direction=dir;card.reason='Scanning — H1 '+dir+' trend hai lekin M15 '+(buy?'demand':'supply')+' zone wazeh nahi bani';return card;}
+  const pad=(zone.hi-zone.lo)*0.6+price*0.0006;
+  const near=price>=zone.lo-pad&&price<=zone.hi+pad;
+  // M5 EMA9/15 confirmation: aakhri 3 candles mein strong candle dono EMA paar
+  const mE9=stratEmaSeries(m5.map(k=>k.c),9),mE15=stratEmaSeries(m5.map(k=>k.c),15);
+  const avg5=smcAvgBody(m5.slice(-40))||price*0.0004;let confirm=null;
+  for(let i=m5.length-1;i>=Math.max(15,m5.length-3);i--){
+    const k=m5[i],body=Math.abs(k.c-k.o);
+    const ok=buy?(k.c>k.o&&mE9[i]!==null&&k.c>mE9[i]&&k.c>mE15[i]&&mE9[i]>mE15[i])
+                :(k.c<k.o&&mE9[i]!==null&&k.c<mE9[i]&&k.c<mE15[i]&&mE9[i]<mE15[i]);
+    const touched=buy?k.l<=zone.hi+pad:k.h>=zone.lo-pad;
+    if(ok&&touched&&body>=1.1*avg5){confirm=k;break;}
+  }
+  if(!confirm){
+    card.status=near?'waiting':'scanning';card.direction=dir;
+    card.reason='H1 EMA 9/15 '+dir+' trend — M15 '+(buy?'demand':'supply')+' zone '+zone.lo+' – '+zone.hi+(near?' par price hai, M5 EMA 9/15 confirmation candle ka intezaar':' bani hai, price ke zone par wapas aane ka intezaar');
+    return card;
+  }
+  const out=stratLevels(card,price,dir,zone.extreme,market,
+    'EMA 9/15 Gold Strategy '+dir+': H1 EMA9 '+(buy?'EMA15 ke upar':'EMA15 ke neeche')+' trend, M15 '+(buy?'demand':'supply')+' zone '+zone.lo+' – '+zone.hi+' par rejection, M5 candle EMA 9 aur EMA 15 dono ke '+(buy?'upar':'neeche')+' close',
+    confirm.t);
+  if(out.status==='arrow'){out.score=8.4;out.confirmTimeMs=Number(confirm.t)||nowMs;out.autoPublish=true;out.manualPublishOnly=false;}
+  return out;
+}
 /* Sab strategies ka ek scan: Guardeer 5 TF + Forex Guide + Pat ORB +
    Pat Supply/Demand + Stock Learners. News block sab par. */
 function strategyScan(data,market,nowMs){
@@ -5862,9 +6045,10 @@ function strategyScan(data,market,nowMs){
     forexGuideCard(data,market,price,nowMs,'M15'),
     patOrbCard(data,market,price,nowMs),
     patSupplyDemandCard(data,market,price,nowMs),
-    stockLearnersCard(data,market,price,nowMs)
+    stockLearnersCard(data,market,price,nowMs),
+    ema915Card(data,market,price,nowMs)
   ]);
-  cards.forEach(c=>{if(c.strategy!=='Guardeer style'){c.autoPublish=false;c.manualPublishOnly=true;}});
+  cards.forEach(c=>{if(c.strategy!=='Guardeer style'&&c.strategy!=='EMA 9/15 Gold Strategy'){c.autoPublish=false;c.manualPublishOnly=true;}});
   if(fundState.block){
     cards=cards.map(c=>c.status==='arrow'||c.status==='waiting'
       ?{...c,status:'no-trade',entry:null,sl:null,tp1:null,tp2:null,tp3:null,tp4:null,
@@ -5876,7 +6060,7 @@ function strategyScan(data,market,nowMs){
 
 /* ---------- Signal basis: kis base par signal di hai (SMC / ICT / CRT / Price Action) ---------- */
 function basisFromReasons(reasons){
-  const schools={'Guardeer style':[],'Forex Guide RSI Divergence':[],'Trade with Pat ORB Flip Zone':[],'Trade with Pat Supply/Demand':[],'Stock Learners PDH/PDL Sweep':[],'SMC':[],'CRT':[],'ICT':[],'Price Action':[],'Fundamental':[],'Big Player / Pressure':[]};
+  const schools={'Guardeer style':[],'Forex Guide RSI Divergence':[],'Trade with Pat ORB Flip Zone':[],'Trade with Pat Supply/Demand':[],'Stock Learners PDH/PDL Sweep':[],'EMA 9/15 Gold Strategy':[],'SMC':[],'CRT':[],'ICT':[],'Price Action':[],'Fundamental':[],'Big Player / Pressure':[]};
   const rules=[
     ['Guardeer style',/guardeer style arrow/i,'Guardeer arrow (breakout + retest + confirmation)'],
     ['Guardeer style',/conqueror zone/i,'Conqueror zone'],
@@ -5884,6 +6068,7 @@ function basisFromReasons(reasons){
     ['Trade with Pat ORB Flip Zone',/orb flip zone/i,'Opening range flip zone retest'],
     ['Trade with Pat Supply/Demand',/(supply|demand) zone/i,'Supply/Demand zone rejection'],
     ['Stock Learners PDH/PDL Sweep',/pdh\/pdl sweep/i,'Previous day high/low sweep + M1 confirmation'],
+    ['EMA 9/15 Gold Strategy',/ema 9\/15 gold strategy/i,'H1 EMA 9/15 trend + M15 Supply/Demand zone + M5 confirmation'],
     ['CRT',/crt/i,'CRT range sweep + reversal'],
     ['ICT',/ote zone/i,'OTE'],
     ['ICT',/judas/i,'Judas swing'],
@@ -5929,14 +6114,14 @@ function basisFromReasons(reasons){
       if(re.test(text)&&!schools[school].includes(label))schools[school].push(label);
     }
   }
-  const order=['Guardeer style','Forex Guide RSI Divergence','Trade with Pat ORB Flip Zone','Trade with Pat Supply/Demand','Stock Learners PDH/PDL Sweep','SMC','CRT','ICT','Price Action','Fundamental','Big Player / Pressure'];
+  const order=['Guardeer style','Forex Guide RSI Divergence','Trade with Pat ORB Flip Zone','Trade with Pat Supply/Demand','Stock Learners PDH/PDL Sweep','EMA 9/15 Gold Strategy','SMC','CRT','ICT','Price Action','Fundamental','Big Player / Pressure'];
   const found=order.filter(k=>schools[k].length).sort((a,b)=>schools[b].length-schools[a].length||order.indexOf(a)-order.indexOf(b));
   const primarySchools=found.slice(0,2); // sab se mazboot 2 bases, masalan Base: SMC + CRT
   return {
     primary:primarySchools.length?primarySchools.join(' + '):'',
     breakdown:found.map(k=>k+': '+schools[k].join(', ')).join(' · '),
     counts:Object.fromEntries(order.map(k=>[k,schools[k].length])),
-    missing:['Guardeer style','Forex Guide RSI Divergence','Trade with Pat ORB Flip Zone','Trade with Pat Supply/Demand','Stock Learners PDH/PDL Sweep','SMC','CRT','ICT','Price Action'].filter(k=>!schools[k].length)
+    missing:['Guardeer style','Forex Guide RSI Divergence','Trade with Pat ORB Flip Zone','Trade with Pat Supply/Demand','Stock Learners PDH/PDL Sweep','EMA 9/15 Gold Strategy','SMC','CRT','ICT','Price Action'].filter(k=>!schools[k].length)
   };
 }
 function seeMoreHtml(shortHtml,fullHtml){
@@ -7111,6 +7296,8 @@ function guardeerCardHtml(g,i){
       +'<p class="muted" style="margin:6px 0">'+esc(g.reason)+'</p>'
       +'<p class="muted" style="margin:6px 0">'+(g.strategy==='Guardeer style'
         ?'🎯 <strong>Guardeer Auto Publish '+(guardeerAutoPublish?'ON':'OFF')+'</strong> — '+(guardeerAutoPublish?'Server LIVE ho to ye signal admin offline bhi website + MT5 par khud publish hoga.':'khud publish nahi hoga, neeche se Publish dabayein.')
+        :g.strategy==='EMA 9/15 Gold Strategy'
+        ?'🎯 <strong>EMA 9/15 Auto Publish '+(emaAutoPublish?'ON':'OFF')+'</strong> — '+(emaAutoPublish?'ye entry direct publish hogi: admin online ho to yahin se, offline ho to Server LIVE par website + MT5 par khud.':'direct publish nahi hogi, neeche se Publish dabayein.')
         :'✋ <strong>Manual Publish only</strong> — ye signal direct/auto publish nahi hoga, admin khud Publish dabayega.')+'</p>'
       +'<div class="actions"><button type="button" class="btn small" data-guardeer-publish="'+i+'">📤 Publish to members</button></div>'
       +'</article>';
@@ -7125,7 +7312,7 @@ async function scanGuardeer(){
   guardeerScanning=true;
   const market=($('guardeerMarket')||{}).value||'XAUUSD';
   const status=$('guardeerStatus'),list=$('guardeerList');
-  if(status)status.textContent='🔍 Scanning '+market+' — sab strategies (Guardeer M1–H4, Forex Guide RSI Divergence M5 + M15, Pat ORB + Supply/Demand M5, PDH/PDL M1) check ho rahi hain…';
+  if(status)status.textContent='🔍 Scanning '+market+' — sab strategies (Guardeer M1–H4, Forex Guide RSI Divergence M5 + M15, Pat ORB + Supply/Demand M5, PDH/PDL M1, EMA 9/15 (H1+M15+M5)) check ho rahi hain…';
   try{
     const data=await fetchSmcData(market);
     guardeerSignals=strategyScan(data,market,Date.now());
@@ -7133,8 +7320,23 @@ async function scanGuardeer(){
     const arrows=guardeerSignals.filter(g=>g.status==='arrow');
     if(status)status.textContent=arrows.length
       ?('✅ '+arrows.map(g=>(g.strategy||'')+' '+g.tf+' '+(g.direction==='BUY'?'BUY NOW':'SELL NOW')).join(' · ')
-        +' — Guardeer arrow Server LIVE + Auto Publish ON ho to khud publish hoga; Forex Guide/baqi par khud Publish dabayein.')
+        +' — Guardeer/EMA arrow Auto Publish ON ho to direct publish hoga; Forex Guide/baqi par khud Publish dabayein.')
       :'🔍 Scanning — abhi kisi strategy par signal nahi bana. Har minute khud dobara check hoga jab ye page khula hai.';
+    // EMA 9/15 direct publish (admin online): confirmed arrow milte hi
+    // khud publish, confirm dabane ki zaroorat nahi. Duplicate/active
+    // check publishGuardeerSignal ke andar hai; ek hi confirmation par
+    // dobara try nahi hota. Offline wala hissa server workflow karta hai.
+    if(emaAutoPublish&&!emaAutoPublishing){
+      const ei=guardeerSignals.findIndex(g=>g.strategy==='EMA 9/15 Gold Strategy'&&g.status==='arrow');
+      if(ei>=0){
+        const g=guardeerSignals[ei];
+        const key=g.market+'-'+g.direction+'-'+(Number(g.confirmTimeMs||g.timeMs)||0);
+        if(!emaAutoTried.has(key)){
+          emaAutoTried.add(key);emaAutoPublishing=true;
+          try{await publishGuardeerSignal(ei,{auto:true});}finally{emaAutoPublishing=false;}
+        }
+      }
+    }
     loadGuardeerServerNote();
   }catch(e){
     if(status)status.textContent='Scan nahi ho saka: '+e.message;
@@ -7155,11 +7357,13 @@ async function loadGuardeerServerNote(){
     }
   }catch(e){/* rules update ke baad nazar aayega */}
 }
-async function publishGuardeerSignal(idx){
+let emaAutoPublishing=false;const emaAutoTried=new Set();
+async function publishGuardeerSignal(idx,opts){
+  opts=opts||{};
   if(!isAdmin||!currentUser){alert('Admin only');return;}
   const g=guardeerSignals[idx];
   if(!g||g.status!=='arrow'){alert('Is timeframe par abhi signal nahi hai.');return;}
-  if(!confirm((g.strategy||'Guardeer style')+' · '+g.market+' '+g.tf+' — '+(g.direction==='BUY'?'BUY NOW':'SELL NOW')
+  if(!opts.auto&&!confirm((g.strategy||'Guardeer style')+' · '+g.market+' '+g.tf+' — '+(g.direction==='BUY'?'BUY NOW':'SELL NOW')
     +'\nEntry '+g.entry+' · SL '+g.sl+' · TP1 '+g.tp1+' · TP2 '+g.tp2
     +'\nMembers ko publish kar dein?'))return;
   const btn=document.querySelector('[data-guardeer-publish="'+idx+'"]');
@@ -7193,7 +7397,7 @@ async function publishGuardeerSignal(idx){
       entryAnchorSource:anchored.entryAnchorSource,analysisPrice:anchored.analysisPrice,
       score:(g.score!=null?Number(g.score):null),
       notes:('Strategy Live Signal — '+(g.strategy||'Guardeer style')+' ('+g.tf+'): '+(g.direction==='BUY'?'BUY NOW':'SELL NOW')
-        +' — '+g.reason+' Admin ne dekh kar manual publish kiya.').trim(),
+        +' — '+g.reason+(opts.auto?' Direct Auto Publish (admin online).':' Admin ne dekh kar manual publish kiya.')).trim(),
       status:'OPEN',outcome:null,tpHits:[],image:null,expiresAtMs:null,
       created:serverTimestamp(),createdAtMs:Date.now(),createdBy:currentUser.uid};
     // NOTE: Firestore transaction tx.get() sirf DocumentReference leta hai,
@@ -7212,11 +7416,13 @@ async function publishGuardeerSignal(idx){
     if(recentDup)throw new Error(g.market+' duplicate signal roka gaya — pichle 1 ghante mein aisa hi signal gaya tha.');
     await addDoc(collection(db,'trades'),tradeData);
     if(btn)btn.textContent='✅ Published to members';
-    alert('✅ '+(g.strategy||'')+' '+g.market+' '+g.tf+' '+(g.direction==='BUY'?'BUY':'SELL')
+    if(!opts.auto)alert('✅ '+(g.strategy||'')+' '+g.market+' '+g.tf+' '+(g.direction==='BUY'?'BUY':'SELL')
       +' signal members ko publish ho gaya. Entry '+anchored.entry+' · SL '+anchored.sl+' · TP1 '+anchored.tp1);
+    else{const st=$('guardeerStatus');if(st)st.textContent='✅ EMA 9/15 '+g.market+' '+(g.direction==='BUY'?'BUY':'SELL')+' direct publish ho gaya. Entry '+anchored.entry+' · SL '+anchored.sl+' · TP1 '+anchored.tp1;}
   }catch(e){
     if(btn){btn.disabled=false;btn.textContent='📤 Publish to members';}
-    alert('Publish nahi hua: '+e.message);
+    if(!opts.auto)alert('Publish nahi hua: '+e.message);
+    else{const st=$('guardeerStatus');if(st)st.textContent='EMA direct publish roka gaya: '+e.message;}
   }
 }
 document.addEventListener('click',e=>{
