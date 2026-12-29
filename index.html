@@ -707,11 +707,11 @@ footer{letter-spacing:.04em}
   <li><label><input type="checkbox" class="mt5EasyCheck" data-step="1"> Neeche se <strong>License Code banayein</strong> aur <strong>EA File Download</strong> karein.</label></li>
   <li><label><input type="checkbox" class="mt5EasyCheck" data-step="2"> Computer/VPS par MT5 kholein → <strong>File → Open Data Folder → MQL5 → Experts</strong> mein EA file paste karein, phir MT5 restart karein.</label></li>
   <li><label><input type="checkbox" class="mt5EasyCheck" data-step="3"> MT5 mein <strong>Tools → Options → Expert Advisors</strong> → “Allow WebRequest for listed URL” ON karke <code>https://firestore.googleapis.com</code> add karein. <button type="button" class="btn secondary small" id="mt5CopyUrlBtn">📋 URL Copy</button></label></li>
-  <li><label><input type="checkbox" class="mt5EasyCheck" data-step="4"> Upar <strong>Algo Trading ON</strong> karein, Gold chart par EA drag karein, settings mein <strong>License Code</strong> aur <strong>Lot Size (default 0.01)</strong> likh kar OK karein.</label></li>
+  <li><label><input type="checkbox" class="mt5EasyCheck" data-step="4"> Upar <strong>Algo Trading ON</strong> karein, Gold chart par EA drag karein, settings mein <strong>License Code sirf pehli bar</strong> likhein (EA use aap ke computer mein save kar lega, agli bar khali chhor dein) aur <strong>Lot Size (default 0.01)</strong> rakh kar OK karein. Gold symbol (XAUUSDm waghera) EA khud dhoond lega.</label></li>
   <li><label><input type="checkbox" class="mt5EasyCheck" data-step="5"> Neeche <strong>🟢 Connected Status</strong> check karein. Connected + Algo ON ho to signal par trade khud lagegi — admin online ho ya offline, lekin aap ka MT5 computer/VPS par khula rehna zaroori hai.</label></li>
  </ol>
  <p class="muted" id="mt5EasyProgress" aria-live="polite" style="margin:6px 0 0;font-weight:700">0/5 steps ho gaye</p>
- <p class="muted" style="margin:6px 0 0">Trade na lage to MT5 ke neeche <strong>Experts</strong> tab dekhein — wajah wahan likhi hogi. Pehle <strong>DEMO</strong> par test karein. Mobile/Web par EA nahi chalta.</p>
+ <p class="muted" style="margin:6px 0 0">Admin website par signal <strong>Close</strong> kare ya <strong>Delete</strong> kare to MT5 wali trade bhi <strong>khud band</strong> ho jayegi (EA v1.09, MT5 khula + Algo Trading ON ho). Trade na lage to MT5 ke neeche <strong>Experts</strong> tab dekhein — wajah wahan likhi hogi. Pehle <strong>DEMO</strong> par test karein. Mobile/Web par EA nahi chalta.</p>
 </div>
 <div class="mem-box" style="margin-bottom:12px"><strong>📡 Offline Auto Trade Status</strong>
  <p class="muted" id="mt5OfflineStatus" style="margin:8px 0">Server aur MT5 feed ki halat load ho rahi hai…</p>
@@ -757,7 +757,7 @@ footer{letter-spacing:.04em}
    <li>MT5 band karke dobara kholein (ya Navigator mein right-click → Refresh). EA <strong>Navigator → Expert Advisors</strong> mein nazar aayega.</li>
    <li><strong>Tools → Options → Expert Advisors</strong> mein <strong>“Allow WebRequest for listed URL”</strong> ON karein aur ye URL add karein: <code>https://firestore.googleapis.com</code></li>
    <li>Upar wala <strong>Algo Trading</strong> button ON karein.</li>
-   <li>Gold chart par EA drag karein → settings mein apna <strong>License Code</strong> aur <strong>Lot Size</strong> likh kar OK karein. Broker ka symbol naam (masalan XAUUSD247m, XAUUSDm ya GOLD) EA khud dhoond lega — symbol naam badalna zaroori nahi. Trade na lage to MT5 ke neeche <strong>Experts</strong> tab mein wajah likhi nazar aayegi.</li>
+   <li>Gold chart par EA drag karein → settings mein apna <strong>License Code sirf pehli bar</strong> aur <strong>Lot Size</strong> likh kar OK karein. License Code aap ke apne computer mein save ho jayega — agli bar EA lagate waqt khali chhor dein, saved wala khud chalega. Broker ka symbol naam (masalan XAUUSDm, XAUUSD247m ya GOLD) EA khud dhoond lega — symbol naam likhna zaroori nahi. Trade na lage to MT5 ke neeche <strong>Experts</strong> tab mein wajah likhi nazar aayegi.</li>
    <li>EA chalte hi neeche <strong>🟢 Mera MT5 Account — Connected Status</strong> mein aap ka account number, server, balance aur connected time nazar aana chahiye.</li>
    <li><strong>Pehle DEMO account par test karein.</strong> MT5 computer/VPS par <strong>khula rehna chahiye</strong> — MT5 band ho to auto trade nahi lagegi.</li>
   </ol>
@@ -912,7 +912,7 @@ footer{letter-spacing:.04em}
 <div class="notice"><strong>Important:</strong> This website automatically activates Buy Limit / Sell Limit orders when live price reaches the limit entry, and detects TP1, TP2, TP3, TP4 and SL hits from live market prices while the admin or any approved member page is open — jo bhi online hoga, usi ke mobile se TP/SL mark ho jayega. Agar sab offline hon aur us doran TP/SL hit ho jaye, to admin ya koi approved member ke wapas online aate hi website pichli M1 candles check karke woh hit khud mark kar deti hai (hit ka asal time bhi likha hota hai) — koi SL/TP chhupaya nahi jata. Pending limit signals wait for entry (SMC limits expire after 12 hours if entry is not hit). TP1 hit ho jaye to woh trade WINNING trade hai — baad mein SL ya break-even par close ho jaye to bhi Winning Trades mein rahegi, Losing Trades mein kabhi nahi jayegi. Live prices may differ slightly from your broker, so always confirm on your own chart before trading. <span id="dataNotice">Your account view is protected by Firestore rules.</span></div>
 <div class="notice"><button class="btn secondary small" id="signOutBtn">Sign Out</button> <span id="roleLabel" class="muted"></span></div>
 </main></div>
-<footer>© Suleman Trade Pro · Version 1.00 · Sirf Gold (XAUUSD) aur Silver (XAGUSD) · EMA 9/15 Auto Publish · TV Indicators + Analysis Save · Notification Fix · MT5 Easy Connect · Trade journal with live prices and automatic TP/SL tracking</footer>
+<footer>© Suleman Trade Pro · Version 1.00 · Sirf Gold (XAUUSD) aur Silver (XAGUSD) · EMA 9/15 Auto Publish · TV Indicators + Analysis Save · Notification Fix · MT5 Easy Connect · EA v1.09 Close/Delete = MT5 Close · Trade journal with live prices and automatic TP/SL tracking</footer>
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
@@ -1182,7 +1182,12 @@ function startServerAutoSync(){
   if(!mt5FeedSyncStarted){
     mt5FeedSyncStarted=true;
     try{onSnapshot(doc(db,'mt5Feed','current'),snap=>{
+      const prevTomb=(mt5FeedStatusData&&mt5FeedStatusData.closeTombstones)||'';
       mt5FeedStatusData=snap.exists()?snap.data():null;renderMt5OfflineStatus();
+      /* Delete wala close-tombstone aaya/badla to feed dobara likho taake
+         EA ko band wala signal lazmi mile (server feed bhi yahi merge karta hai). */
+      if(isAdmin&&((mt5FeedStatusData&&mt5FeedStatusData.closeTombstones)||'')!==prevTomb
+         &&typeof mt5SyncFeed==='function'&&Array.isArray(trades))mt5SyncFeed(trades);
     },()=>{});}catch(e){}
   }
   renderServerAuto();renderMt5OfflineStatus();
@@ -3300,15 +3305,27 @@ document.addEventListener('click',async e=>{
   const t=trades.find(x=>x.id===b.dataset.id);if(!t)return;
   try{
     if(b.dataset.action==='delete'){
-      if(!confirm('Delete this trade permanently?'))return;
-      await deleteDoc(doc(db,'trades',t.id));
+      if(!confirm('Delete this trade permanently? MT5 mein is signal ki trade lagi hai to woh bhi khud band ho jayegi.'))return;
+      /* Delete + MT5 close-tombstone ek hi batch mein: trade gayab honay ke
+         baad bhi feed mein CANCELLED line 7 din rehti hai, EA MT5 trade
+         band kar deta hai. Sirf delete karne se EA ko pata nahi chalta tha. */
+      const tomb=mt5CloseTombstoneLine(t);
+      const tombstones=mt5MergeTombstones(mt5StoredTombstones(),tomb);
+      const feedData=mt5FeedData(trades.filter(x=>x.id!==t.id),tomb);
+      const batch=writeBatch(db);
+      batch.delete(doc(db,'trades',t.id));
+      batch.set(doc(db,'mt5Feed','current'),{data:feedData,closeTombstones:tombstones,
+        updatedAtMs:Date.now(),feedSignalCount:feedData?feedData.split('\n').length:0,
+        feedSource:'admin-app-delete'},{merge:true});
+      await batch.commit();
+      mt5FeedLast=feedData;
     }else if(b.dataset.action==='modify'){
       if(t.status!=='OPEN'&&t.status!=='PENDING'){alert('Only a running (OPEN) or pending limit trade can be modified.');return;}
       openEditTrade(t);return;
     }else if(b.dataset.action==='cancelLimit'){
       if(t.status!=='PENDING')return;
       if(!confirm('Cancel this pending '+orderLabel(t)+' limit signal? It will not count as win or loss.'))return;
-      await updateDoc(doc(db,'trades',t.id),{status:'CANCELLED',outcome:'Cancelled',cancelledAt:serverTimestamp()});
+      await updateDoc(doc(db,'trades',t.id),{status:'CANCELLED',outcome:'Cancelled',cancelledAt:serverTimestamp(),cancelledAtMs:Date.now(),closedAtMs:Date.now()});
     }else{
       if(t.status!=='OPEN')return;
       const patch={};
@@ -3340,14 +3357,14 @@ document.addEventListener('click',async e=>{
         if(!confirm('Close this signal now at '+fmt(px)+'? It will be marked '+(tp1Win||inProfit?'WIN':'LOSS')+(tp1Win?' (TP1 already hit — winning trade)':' (Closed early)')+'.'))return;
         patch.status=(tp1Win||inProfit)?'WIN':'LOSS';
         patch.outcome=tp1Win?'TP'+Math.max(...tpHitsOf(t)):'Closed early';
-        patch.closedPrice=px;
+        patch.closedPrice=px;patch.hitAtMs=Date.now();patch.closedAtMs=Date.now();
         weakeningIds.delete(t.id);
       }
       if(b.dataset.action==='close'){
         const r=prompt('Enter final result: WIN or LOSS');if(!r)return;
         let v=r.trim().toUpperCase();if(!['WIN','LOSS'].includes(v)){alert('Enter WIN or LOSS');return;}
         if(v==='LOSS'&&hasTp1(t)){v='WIN';alert('TP1 already hit — ye winning trade hai, LOSS mein nahi jayegi. WIN mark kar diya hai.');}
-        patch.status=v;patch.outcome=(v==='WIN'&&tpHitsOf(t).length)?'TP'+Math.max(...tpHitsOf(t)):'Manual close';
+        patch.status=v;patch.outcome=(v==='WIN'&&tpHitsOf(t).length)?'TP'+Math.max(...tpHitsOf(t)):'Manual close';patch.hitAtMs=Date.now();patch.closedAtMs=Date.now();
       }
       await updateDoc(doc(db,'trades',t.id),patch);
     }
@@ -3439,11 +3456,15 @@ function mt5SyncTickets(docs){
   if(!currentUser||!Array.isArray(docs))return;
   const st=mt5State();let changed=false;
   for(const tk of st.tickets){
-    const t=docs.find(x=>x.id===tk.tradeId);if(!t)continue;
+    const t=docs.find(x=>x.id===tk.tradeId);
+    if(!t){ /* signal delete ho gaya — ticket bhi band, MT5 trade EA band karega */
+      if(tk.status!=='CLOSED'){tk.status='CLOSED';tk.closedNote='Signal delete ho gaya — MT5 wali trade bhi EA khud band kar dega (MT5 khula + Algo ON ho).';changed=true;}
+      continue;
+    }
     if(Number(t.sl)!==Number(tk.sl)){tk.sl=Number(t.sl);changed=true;}
     for(const k of ['tp1','tp2','tp3','tp4'])if((t[k]??null)!==(tk[k]??null)){tk[k]=t[k]??null;changed=true;}
     if(t.status==='WIN'||t.status==='LOSS'||t.status==='CANCELLED'){
-      if(tk.status!=='CLOSED'){tk.status='CLOSED';tk.closedNote='App trade band ho gayi ('+t.status+') — MT5 mein bhi apni trade check kar lein.';changed=true;}
+      if(tk.status!=='CLOSED'){tk.status='CLOSED';tk.closedNote='App trade band ho gayi ('+t.status+') — MT5 wali trade bhi EA khud band kar dega (MT5 khula + Algo ON ho).';changed=true;}
     }else if(t.status==='OPEN'&&tk.status==='PREPARED'){/* prepared hi rahega jab tak member khud band na kare */}
   }
   if(changed){mt5Save(st);renderMt5Panel();}
@@ -3545,21 +3566,58 @@ setInterval(renderMt5ConnectedStatus,15000);
    Sirf admin page se likhi jati hai; server (GitHub) bhi yahi doc
    update karta hai taake admin offline ho tab bhi EA ko signal mile. */
 let mt5FeedTimer=null,mt5FeedLast='';
-function mt5FeedData(docs){
+/* Close/Delete tombstone: signal delete ho jaye to trade doc gayab ho jata
+   hai aur EA ko band honay ka pata nahi chalta tha. Is liye delete ke saath
+   CANCELLED wali line mt5Feed/current ke closeTombstones mein 7 din rehti
+   hai aur har feed (app + server) mein merge hoti hai — EA MT5 trade band
+   kar deta hai. Close signal par bhi band wali line close time se 48 ghante
+   feed mein rehti hai (pehle created time se ginay jane par purani trade
+   close hotay hi feed se gir jati thi aur MT5 trade khuli reh jati thi). */
+function mt5CloseMs(t){return Math.max(Number(t.hitAtMs)||0,Number(t.closedAtMs)||0,Number(t.cancelledAtMs)||0);}
+function mt5FeedLine(t,now){
+  return [t.id,t.market,t.direction,Number(t.entry),Number(t.sl),
+    t.tp1??'',t.tp2??'',t.tp3??'',t.tp4??'',
+    (t.score!=null&&Number.isFinite(Number(t.score)))?Number(t.score):'',
+    t.status||'OPEN',Number(t.createdAtMs)||now,
+    Math.max(Number(t.createdAtMs)||0,Number(t.slImprovedAtMs)||0,mt5CloseMs(t))||now
+  ].join('|');
+}
+function mt5CloseTombstoneLine(t){
+  const now=Date.now();
+  return [t.id,t.market,t.direction,Number(t.entry)||0,Number(t.sl)||0,
+    t.tp1??'',t.tp2??'',t.tp3??'',t.tp4??'',
+    (t.score!=null&&Number.isFinite(Number(t.score)))?Number(t.score):'',
+    'CANCELLED',Number(t.createdAtMs)||now,now].join('|');
+}
+function mt5StoredTombstones(){
+  return (mt5FeedStatusData&&typeof mt5FeedStatusData.closeTombstones==='string')
+    ?mt5FeedStatusData.closeTombstones:'';
+}
+function mt5MergeTombstones(stored,extraLine){
+  const now=Date.now(),byId=new Map();
+  for(const line of String(stored||'').split('\n').concat(extraLine?[extraLine]:[])){
+    const f=line.split('|');if(f.length<13||!f[0])continue;
+    if(now-(Number(f[12])||0)>7*24*60*60*1000)continue; /* 7 din baad saaf */
+    byId.set(f[0],line);
+  }
+  return [...byId.values()].slice(-50).join('\n');
+}
+function mt5FeedData(docs,extraTombstone){
   const now=Date.now();
   const rows=(docs||[]).filter(t=>t&&t.id&&t.market&&t.direction
       &&Number.isFinite(Number(t.entry))&&Number.isFinite(Number(t.sl)))
     .filter(t=>t.status==='OPEN'||t.status==='PENDING'
-      ||now-(Number(t.hitAtMs)||Number(t.createdAtMs)||0)<48*60*60*1000)
+      ||now-(mt5CloseMs(t)||Number(t.createdAtMs)||0)<48*60*60*1000)
     .sort((a,b)=>((b.status==='OPEN'||b.status==='PENDING')-(a.status==='OPEN'||a.status==='PENDING'))
       ||(Number(b.createdAtMs)||0)-(Number(a.createdAtMs)||0))
-    .slice(0,20);
-  return rows.map(t=>[t.id,t.market,t.direction,Number(t.entry),Number(t.sl),
-    t.tp1??'',t.tp2??'',t.tp3??'',t.tp4??'',
-    (t.score!=null&&Number.isFinite(Number(t.score)))?Number(t.score):'',
-    t.status||'OPEN',Number(t.createdAtMs)||now,
-    Math.max(Number(t.createdAtMs)||0,Number(t.slImprovedAtMs)||0,Number(t.hitAtMs)||0)||now
-  ].join('|')).join('\n');
+    .slice(0,50);
+  const lines=rows.map(t=>mt5FeedLine(t,now));
+  const have=new Set(rows.map(t=>t.id));
+  for(const line of mt5MergeTombstones(mt5StoredTombstones(),extraTombstone).split('\n')){
+    if(!line)continue;
+    if(!have.has(line.split('|')[0]))lines.push(line); /* delete wala band signal */
+  }
+  return lines.join('\n');
 }
 function mt5SyncFeed(docs){
   if(!isAdmin||!currentUser)return;
@@ -3978,7 +4036,7 @@ async function expirePendingLimits(){
     try{
       const applied=await markTradeResult(t.id,fresh=>{
         if(fresh.status!=='PENDING'||!limitExpired(fresh))return null;
-        return {patch:{status:'CANCELLED',outcome:'Expired (12h, entry not hit)',cancelledAt:serverTimestamp(),
+        return {patch:{status:'CANCELLED',outcome:'Expired (12h, entry not hit)',cancelledAt:serverTimestamp(),cancelledAtMs:Date.now(),closedAtMs:Date.now(),
           notes:appendNote(fresh,'[Limit expired — auto-marked]')},meta:{type:'EXPIRED'}};
       });
       if(applied)showTradeToast({...applied.fresh,status:'CANCELLED',toastTitle:'Limit signal expired: '+applied.fresh.market+' '+orderLabel(applied.fresh)});
