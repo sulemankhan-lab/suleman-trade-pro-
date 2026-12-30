@@ -550,6 +550,38 @@ footer{letter-spacing:.04em}
  .auth-brand-name{font-size:26px}.auth-chip.c1{left:10px;top:14px}.auth-chip.c2{right:10px;top:46px}
  .auth-skyline{gap:9px}.auth-skyline i{width:19px}}
 @media(prefers-reduced-motion:reduce){.auth-trend polyline,.auth-trend circle,.auth-skyline i,.auth-chip,.auth-rider,#loginFields,#registrationForm{animation:none}.auth-trend polyline{stroke-dashoffset:0}}
+/* ===== Animated sliding Login / Register (visual only, auth flow + IDs unchanged) ===== */
+#authGate{box-shadow:0 0 0 1px rgba(56,189,248,.55),0 0 34px rgba(56,189,248,.35),0 24px 60px rgba(0,0,0,.5);animation:authRise .85s cubic-bezier(.2,.85,.25,1) both,authGlow 3.6s ease-in-out infinite alternate}
+@keyframes authGlow{from{box-shadow:0 0 0 1px rgba(56,189,248,.45),0 0 24px rgba(56,189,248,.28),0 24px 60px rgba(0,0,0,.5)}to{box-shadow:0 0 0 1px rgba(45,212,191,.75),0 0 44px rgba(45,212,191,.45),0 24px 60px rgba(0,0,0,.5)}}
+.auth-slide-panel{position:relative;overflow:hidden;border-radius:18px;margin:18px 0 16px;padding:20px 20px 18px;text-align:center;color:#ecfeff;
+ background:linear-gradient(135deg,#0f766e,#14b8a6 45%,#0ea5e9);box-shadow:0 16px 36px rgba(20,184,166,.35),inset 0 1px 0 rgba(255,255,255,.45)}
+.auth-slide-panel:before{content:"";position:absolute;inset:-40%;pointer-events:none;opacity:.5;
+ background:repeating-linear-gradient(45deg,rgba(255,255,255,.16) 0 2px,transparent 2px 26px),repeating-linear-gradient(-45deg,rgba(255,255,255,.10) 0 2px,transparent 2px 26px);
+ animation:geoMove 9s linear infinite}
+.auth-slide-panel:after{content:"";position:absolute;width:190px;height:190px;border-radius:50%;right:-70px;top:-90px;background:rgba(255,255,255,.22);pointer-events:none}
+@keyframes geoMove{from{transform:translateX(-26px)}to{transform:translateX(26px)}}
+.auth-slide-panel b{position:relative;z-index:1;display:block;font-family:Manrope,Inter,sans-serif;font-size:26px;font-weight:900;letter-spacing:.06em;text-shadow:0 3px 16px rgba(0,0,0,.35)}
+.auth-slide-panel small{position:relative;z-index:1;display:block;margin-top:5px;font-size:13px;font-weight:700;opacity:.94}
+#authChoices:not(.hidden){animation:slideChoices .55s cubic-bezier(.2,.85,.25,1) both}
+@keyframes slideChoices{from{opacity:0;transform:translateX(-46px)}to{opacity:1;transform:none}}
+#loginFields:not(.hidden){animation:slideLogin .65s cubic-bezier(.2,.85,.25,1) both}
+@keyframes slideLogin{from{opacity:0;transform:translateX(-110%)}60%{opacity:1}to{opacity:1;transform:none}}
+#loginFields .auth-slide-panel{animation:panelFromRight .75s .08s cubic-bezier(.2,.85,.25,1) both}
+#registrationForm:not(.hidden){animation:slideRegister .65s cubic-bezier(.2,.85,.25,1) both}
+@keyframes slideRegister{from{opacity:0;transform:translateX(110%)}60%{opacity:1}to{opacity:1;transform:none}}
+#registrationForm .auth-slide-panel{animation:panelFromLeft .75s .08s cubic-bezier(.2,.85,.25,1) both}
+@keyframes panelFromRight{from{opacity:0;transform:translateX(70%) skewX(-4deg)}to{opacity:1;transform:none}}
+@keyframes panelFromLeft{from{opacity:0;transform:translateX(-70%) skewX(4deg)}to{opacity:1;transform:none}}
+#loginFields input,#registrationForm input{transition:border-color .25s,box-shadow .25s,transform .25s}
+#loginFields input:focus,#registrationForm input:focus{border-color:#2dd4bf;box-shadow:0 0 0 3px rgba(45,212,191,.28),0 0 18px rgba(45,212,191,.35);transform:translateY(-1px);outline:none}
+@media(prefers-reduced-motion:reduce){#authGate,#authChoices:not(.hidden),#loginFields:not(.hidden),#registrationForm:not(.hidden),.auth-slide-panel,.auth-slide-panel:before{animation:none}}
+/* ===== Runaway Login button: dodges until Email + Password are filled ===== */
+.login-actions{position:relative;min-height:122px;margin-top:4px}
+#signInBtn{position:absolute;left:0;top:0;margin-top:0;z-index:3;transition:transform .28s cubic-bezier(.2,.85,.25,1);touch-action:manipulation;will-change:transform}
+#backToChoicesBtn{position:absolute;right:0;top:0;margin-top:0;z-index:2}
+#runawayHint{position:absolute;left:0;bottom:0;margin:0;font-size:13px;font-weight:800;color:#f7d98a;opacity:0;transform:translateY(4px);transition:opacity .25s,transform .25s;pointer-events:none}
+#runawayHint.show{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){#signInBtn,#runawayHint{transition:none}}
 </style></head>
 <body><div class="market-bg" aria-hidden="true"><div class="market-glow gold"></div><div class="market-glow green"></div><div class="market-glow blue"></div><svg class="market-chart" viewBox="0 0 1400 600" preserveAspectRatio="none"><line class="gridline" x1="0" y1="60" x2="1400" y2="60"/><line class="gridline" x1="0" y1="140" x2="1400" y2="140"/><line class="gridline" x1="0" y1="220" x2="1400" y2="220"/><line class="gridline" x1="0" y1="300" x2="1400" y2="300"/><line class="gridline" x1="0" y1="380" x2="1400" y2="380"/><line class="gridline" x1="0" y1="460" x2="1400" y2="460"/><line class="gridline" x1="0" y1="540" x2="1400" y2="540"/><line class="gridline" x1="80" y1="0" x2="80" y2="600"/><line class="gridline" x1="200" y1="0" x2="200" y2="600"/><line class="gridline" x1="320" y1="0" x2="320" y2="600"/><line class="gridline" x1="440" y1="0" x2="440" y2="600"/><line class="gridline" x1="560" y1="0" x2="560" y2="600"/><line class="gridline" x1="680" y1="0" x2="680" y2="600"/><line class="gridline" x1="800" y1="0" x2="800" y2="600"/><line class="gridline" x1="920" y1="0" x2="920" y2="600"/><line class="gridline" x1="1040" y1="0" x2="1040" y2="600"/><line class="gridline" x1="1160" y1="0" x2="1160" y2="600"/><line class="gridline" x1="1280" y1="0" x2="1280" y2="600"/><polyline class="trend2" points="0,470 130,430 250,452 380,370 510,398 640,300 770,338 900,238 1030,282 1160,180 1290,214 1400,118"/><polyline class="trend" points="0,520 120,486 240,505 360,420 480,448 600,352 720,390 840,292 960,330 1080,228 1200,268 1320,164 1400,190"/><circle class="dot" cx="1320" cy="164" r="8"/><circle class="dot" cx="840" cy="292" r="6"/><circle class="dot" cx="360" cy="420" r="6"/></svg><div class="candle-strip"><i class="u" style="height:70px"></i><i class="u" style="height:105px"></i><i class="d" style="height:82px"></i><i class="u" style="height:138px"></i><i class="u" style="height:96px"></i><i class="u" style="height:160px"></i><i class="d" style="height:118px"></i><i class="u" style="height:88px"></i><i class="u" style="height:146px"></i><i class="u" style="height:112px"></i><i class="d" style="height:176px"></i><i class="u" style="height:128px"></i><i class="u" style="height:94px"></i><i class="u" style="height:154px"></i><i class="d" style="height:108px"></i><i class="u" style="height:84px"></i><i class="u" style="height:142px"></i><i class="u" style="height:120px"></i><i class="d" style="height:168px"></i><i class="u" style="height:102px"></i><i class="u" style="height:70px"></i><i class="u" style="height:105px"></i><i class="d" style="height:82px"></i><i class="u" style="height:138px"></i><i class="u" style="height:96px"></i><i class="u" style="height:160px"></i><i class="d" style="height:118px"></i><i class="u" style="height:88px"></i><i class="u" style="height:146px"></i><i class="u" style="height:112px"></i><i class="d" style="height:176px"></i><i class="u" style="height:128px"></i><i class="u" style="height:94px"></i><i class="u" style="height:154px"></i><i class="d" style="height:108px"></i><i class="u" style="height:84px"></i><i class="u" style="height:142px"></i><i class="u" style="height:120px"></i><i class="d" style="height:168px"></i><i class="u" style="height:102px"></i></div><div class="market-ticker"><span><b>XAUUSD</b> GOLD</span><span><b>XAGUSD</b> SILVER</span><span>EMA 9 / 15</span></div></div><div class="candles" aria-hidden="true"><div class="candle-group cg1"><i class="candle up" style="height:55px"></i><i class="candle up" style="height:82px"></i><i class="candle down" style="height:105px"></i><i class="candle up" style="height:70px"></i><i class="candle up" style="height:92px"></i></div><div class="candle-group cg2"><i class="candle up" style="height:75px"></i><i class="candle up" style="height:110px"></i><i class="candle down" style="height:58px"></i><i class="candle up" style="height:88px"></i><i class="candle up" style="height:120px"></i></div><div class="candle-group cg3"><i class="candle up" style="height:62px"></i><i class="candle up" style="height:96px"></i><i class="candle down" style="height:78px"></i></div></div>
 <header><div style="display:flex;align-items:center;gap:12px;min-width:0"><button type="button" class="menu-btn hidden" id="menuBtn" aria-label="Open menu" aria-expanded="false">☰</button><div class="brand"><div class="logo"><span class="logo-s">SK</span><span class="logo-candles" aria-hidden="true"><i></i><i></i><i></i></span></div><div><h1>Suleman <span>Trade&nbsp;Pro</span></h1><small>Plan • Track • Review</small></div></div></div><div style="display:flex;gap:9px;align-items:center"><button type="button" class="install-btn" id="installAppBtn">⬇ Download App</button><div class="status hidden" id="accountStatus" style="display:none"></div></div></header>
@@ -603,8 +635,8 @@ footer{letter-spacing:.04em}
 <div class="eyebrow">Gold • Silver • Live Signals</div>
 <h2>Welcome <span>back</span></h2><p class="muted" style="margin:0">Professional trade plans, clear targets and honest results — all in one place. Choose an option to continue.</p>
 <div id="authChoices"><button class="btn" id="showLoginBtn" type="button">Login</button><button class="btn secondary" id="showRegistrationBtn" type="button">Create Account</button></div>
-<div id="loginFields" class="hidden"><label>Email</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com"><label>Password</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Your password"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="signInBtn" type="button">Login</button><button class="btn secondary" id="backToChoicesBtn" type="button">Back</button></div></div>
-<form id="registrationForm" class="hidden"><div class="formgrid"><div><label>Full Name *</label><input id="regName" required maxlength="80" autocomplete="name"></div><div><label>Email *</label><input id="regEmail" type="email" required autocomplete="email"></div><div><label>Password *</label><input id="regPassword" type="password" minlength="8" required autocomplete="new-password"></div><div style="grid-column:1/-1"><label>WhatsApp Number with Country Code *</label><input id="regWhatsapp" type="tel" required inputmode="tel" autocomplete="tel" value="+92 " placeholder="+92 3xx-xxxxxxx (write country code + WhatsApp number)"></div><div style="grid-column:1/-1"><label>Nationality *</label><input id="regNationality" required maxlength="60" value="Pakistani" placeholder="e.g. Pakistani"></div></div><div id="otpBox" style="margin-top:6px;display:none"><label>WhatsApp Verification Code *</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="regOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" style="flex:1;min-width:140px"><button class="btn secondary" id="sendOtpBtn" type="button" style="margin-top:0">Send WhatsApp Code</button></div><p class="muted" id="otpStatus" aria-live="polite">First press “Send WhatsApp Code”. A 6-digit code will come on your WhatsApp. Write that code here, then press Create Account. If your number has no WhatsApp, the code will not come and the account will not be created.</p></div>
+<div id="loginFields" class="hidden"><div class="auth-slide-panel" aria-hidden="true"><b>WELCOME BACK!</b><small>Gold • Silver • Live Signals</small></div><label>Email</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com"><label>Password</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Your password"><div class="login-actions"><button class="btn" id="signInBtn" type="button">Login</button><button class="btn secondary" id="backToChoicesBtn" type="button">Back</button><p id="runawayHint" aria-live="polite">Pehle Email aur Password likho, phir Login milega!</p></div></div>
+<form id="registrationForm" class="hidden"><div class="auth-slide-panel" aria-hidden="true"><b>WELCOME!</b><small>Create your free account</small></div><div class="formgrid"><div><label>Full Name *</label><input id="regName" required maxlength="80" autocomplete="name"></div><div><label>Email *</label><input id="regEmail" type="email" required autocomplete="email"></div><div><label>Password *</label><input id="regPassword" type="password" minlength="8" required autocomplete="new-password"></div><div style="grid-column:1/-1"><label>WhatsApp Number with Country Code *</label><input id="regWhatsapp" type="tel" required inputmode="tel" autocomplete="tel" value="+92 " placeholder="+92 3xx-xxxxxxx (write country code + WhatsApp number)"></div><div style="grid-column:1/-1"><label>Nationality *</label><input id="regNationality" required maxlength="60" value="Pakistani" placeholder="e.g. Pakistani"></div></div><div id="otpBox" style="margin-top:6px;display:none"><label>WhatsApp Verification Code *</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="regOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" style="flex:1;min-width:140px"><button class="btn secondary" id="sendOtpBtn" type="button" style="margin-top:0">Send WhatsApp Code</button></div><p class="muted" id="otpStatus" aria-live="polite">First press “Send WhatsApp Code”. A 6-digit code will come on your WhatsApp. Write that code here, then press Create Account. If your number has no WhatsApp, the code will not come and the account will not be created.</p></div>
 <p class="muted">Your account will be created only after your WhatsApp number is verified and you submit this completed form. Admin approval is required before viewing trade signals.</p><button class="btn" type="submit">Continue / Create Account</button><button class="btn secondary" id="cancelRegistrationBtn" type="button">Back to Login</button></form>
 <p id="authMessage" class="muted" aria-live="polite"></p>
 <div class="auth-points"><div class="auth-point"><b>Clear Plans</b><small>Entry, SL &amp; TP levels</small></div><div class="auth-point"><b>Honest Results</b><small>Wins &amp; losses recorded</small></div><div class="auth-point"><b>Member Access</b><small>Admin-approved signals</small></div></div>
@@ -1004,7 +1036,7 @@ footer{letter-spacing:.04em}
 <div class="notice"><strong>Important:</strong> This website automatically activates Buy Limit / Sell Limit orders when live price reaches the limit entry, and detects TP1, TP2, TP3, TP4 and SL hits from live market prices while the admin or any approved member page is open — jo bhi online hoga, usi ke mobile se TP/SL mark ho jayega. Agar sab offline hon aur us doran TP/SL hit ho jaye, to admin ya koi approved member ke wapas online aate hi website pichli M1 candles check karke woh hit khud mark kar deti hai (hit ka asal time bhi likha hota hai) — koi SL/TP chhupaya nahi jata. Pending limit signals wait for entry (SMC limits expire after 12 hours if entry is not hit). TP1 hit ho jaye to woh trade WINNING trade hai — baad mein SL ya break-even par close ho jaye to bhi Winning Trades mein rahegi, Losing Trades mein kabhi nahi jayegi. Live prices may differ slightly from your broker, so always confirm on your own chart before trading. <span id="dataNotice">Your account view is protected by Firestore rules.</span></div>
 <div class="notice"><button class="btn secondary small" id="signOutBtn">Sign Out</button> <span id="roleLabel" class="muted"></span></div>
 </main></div>
-<footer>© Suleman Trade Pro · Version 1.00 · Sirf Gold (XAUUSD) aur Silver (XAGUSD) · EMA 9/15 Auto Publish · TV Indicators + Analysis Save · Notification Fix · MT5 Easy Connect · EA v1.09 Close/Delete = MT5 Close · Animated Candle Background · Smart Login Top · Trade journal with live prices and automatic TP/SL tracking</footer>
+<footer>© Suleman Trade Pro · Version 1.00 · Sirf Gold (XAUUSD) aur Silver (XAGUSD) · EMA 9/15 Auto Publish · TV Indicators + Analysis Save · Notification Fix · MT5 Easy Connect · EA v1.09 Close/Delete = MT5 Close · Animated Candle Background · Smart Login Top · Sliding Login/Register · Runaway Login Button · Trade journal with live prices and automatic TP/SL tracking</footer>
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
@@ -2672,6 +2704,62 @@ function refreshLoginLock(){
   }
   return left;
 }
+/* ---------- Runaway Login button: bhagta hai jab tak Email + Password na likho ---------- */
+(function(){
+  const btn=$('signInBtn'), emailEl=$('authEmail'), passEl=$('authPassword'), hint=$('runawayHint');
+  if(!btn||!emailEl||!passEl)return;
+  const wrap=btn.parentElement;
+  function loginReady(){
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailEl.value.trim()) && passEl.value.length>0;
+  }
+  function resetBtn(){
+    btn.style.transform='';
+    if(hint)hint.classList.remove('show');
+  }
+  function dodge(){
+    if(loginReady()||btn.disabled){resetBtn();return false;}
+    const wrapW=wrap.clientWidth, wrapH=wrap.clientHeight;
+    const bw=btn.offsetWidth, bh=btn.offsetHeight;
+    const maxX=Math.max(0,wrapW-bw), maxY=Math.max(0,wrapH-bh-22);
+    const back=$('backToChoicesBtn');
+    let x=0,y=0,tries=0;
+    do{
+      x=Math.round(Math.random()*maxX);
+      y=Math.round(Math.random()*maxY);
+      tries++;
+      // Back button wali jagah par na jaye
+      const hitsBack=back && y<back.offsetHeight+6 && x+bw>wrapW-back.offsetWidth-6;
+      if(!hitsBack)break;
+      if(tries>=12){y=Math.min(maxY,back.offsetHeight+10);break;}
+    }while(tries<12);
+    btn.style.transform='translate('+x+'px,'+y+'px)';
+    if(hint)hint.classList.add('show');
+    return true;
+  }
+  // Mouse qareeb aaye to bhago (desktop)
+  btn.addEventListener('pointerenter',function(e){ if(e.pointerType==='mouse')dodge(); });
+  // Mobile tap / click ki koshish par pehle bhago, login try na ho
+  btn.addEventListener('pointerdown',function(e){
+    if(dodge()){e.preventDefault();e.stopPropagation();}
+  });
+  btn.addEventListener('touchstart',function(e){
+    if(dodge()){e.preventDefault();e.stopPropagation();}
+  },{passive:false});
+  // Agar phir bhi click lag jaye aur fields khali hon, login roko
+  btn.addEventListener('click',function(e){
+    if(!loginReady()){e.preventDefault();e.stopImmediatePropagation();dodge();}
+  });
+  // Keyboard se focus aaye aur fields khali hon to bhi bhago
+  btn.addEventListener('focus',function(){ dodge(); });
+  // Email + Password likhte hi button wapas apni jagah, normal Login
+  [emailEl,passEl].forEach(function(el){
+    el.addEventListener('input',function(){ if(loginReady())resetBtn(); });
+    el.addEventListener('change',function(){ if(loginReady())resetBtn(); });
+  });
+  // Back dabane par button reset, dobara aane par saaf mile
+  const back=$('backToChoicesBtn');
+  if(back)back.addEventListener('click',resetBtn);
+})();
 refreshLoginLock();
 $('signInBtn').addEventListener('click',async()=>{
   if(refreshLoginLock()>0)return;
