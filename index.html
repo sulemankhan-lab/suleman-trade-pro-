@@ -602,10 +602,10 @@ footer{letter-spacing:.04em}
   <button class="tab" data-tab="losses">Losing Trades</button>
   <button class="tab" data-tab="all">All Trades</button>
   <button class="tab" data-tab="news" id="newsTab">📰 News</button>
-  <button class="tab" data-tab="mt5" id="mt5Tab">🖥 MT5 <span class="badge open" style="margin-left:5px">ADD-ON</span></button>
+  <button class="tab" data-tab="mt5" id="mt5Tab">🖥 MT5 <span class="badge open" style="margin-left:5px">ADD-ON</span> <span id="mt5PendingBadge" class="badge loss hidden" style="margin-left:5px">0</span></button>
   <a class="tab wa-tab hidden" id="waChannelMenuBtn" href="#" target="_blank" rel="noopener noreferrer">💬 WhatsApp Channel</a>
   <button class="tab hidden" data-tab="guardeer" id="guardeerTab">📈 Strategy Live Signal</button>
-  <button class="tab hidden" data-tab="members" id="membersTab">Members <span id="pendingBadge" class="badge open" style="margin-left:5px">0</span></button>
+  <button class="tab hidden" data-tab="members" id="membersTab">Members <span id="pendingBadge" class="badge open" style="margin-left:5px">0</span> <span id="paymentPendingBadge" class="badge loss hidden" style="margin-left:5px">💰 0</span></button>
  </nav>
  <div class="drawer-foot">
   <button class="tab" data-tab="settings" id="settingsTab">⚙ Settings</button>
@@ -744,6 +744,7 @@ footer{letter-spacing:.04em}
  <p class="muted" id="autoSlStatus" style="margin:10px 0 0">Auto SL Improve is ON: while the admin page stays open, every 2–3 minutes each running (OPEN) trade is re-checked. If a better/correct SL place is found (new swing, order block/FVG edge or liquidity sweep extreme), the SL is moved there automatically — only in the favourable direction, never widened, and never too close to the current price. After TP2 the SL locks at least at TP1, after TP3 at least at TP2. SL kabhi current price ke qareeb/through nahi rakha jata, agla TP qareeb ho to SL modify rok diya jata hai, aur SL modify hone ke foran baad purani price/candle par trade band nahi hota — band sirf tab hota hai jab modify ke baad fresh price asal mein SL cross kare. Pending limit trades are not touched.</p>
  <p class="muted" style="margin:10px 0 0">Gold/Silver analysis candles are calibrated to the live spot price (proxy structure shifted by the spot offset), so entry, SL and TP are in real spot terms — phir bhi levels apne broker chart par confirm karein. Publish ke lamhe fresh live price dobara li jati hai aur Market entry usi live price par set hoti hai (SL/TP distances waisi hi shift ho jati hain; Limit entry zone level par fixed rehti hai). Analysis ke baad price bohat move ho chuki ho (Gold 100 pips se zyada) to publish rok kar dobara analyse karne ko kaha jata hai. Agar entry live price se door ho ya TP/SL pehle hi cross ho chuka ho to signal rok diya jata hai (NO TRADE — price mismatch). This is analysis, not a guarantee — trading carries risk.</p></div>
  <div id="adminRegistrationAlert" class="card hidden" style="margin-bottom:14px;border-color:rgba(240,199,94,.45);background:linear-gradient(150deg,rgba(74,58,24,.55),rgba(18,27,44,.96))"><div class="sectionhead"><div><h3>New Registration Alerts</h3><p class="muted">New accounts waiting for your approval.</p></div><span id="pendingCount" class="badge open">0 pending</span></div><p id="pendingSummary" class="muted">No pending registrations.</p><button class="btn" id="reviewRegistrationsBtn" type="button">Review New Users</button><button class="btn secondary" id="refreshRegistrationsBtn" type="button">Refresh</button></div>
+ <div id="adminPaymentAlert" class="card hidden" style="margin-bottom:14px;border-color:rgba(255,92,92,.65);background:linear-gradient(150deg,rgba(92,28,28,.55),rgba(18,27,44,.96))"><div class="sectionhead"><div><h3>💰 Payment / MT5 Approval Requests</h3><p class="muted">Kisi member ne payment bhej kar approval manga hai — screenshot check karke Approve/Reject karein.</p></div><span id="paymentPendingCount" class="badge loss">0 pending</span></div><p id="paymentPendingSummary" class="muted">Koi pending payment request nahi.</p><button class="btn" id="reviewPaymentsBtn" type="button">Approval Requests Dekhein</button></div>
  <div class="stats">
   <div class="stat" id="totalStat"><small>Total Trades</small><strong id="total">0</strong><div class="sub">All recorded trades</div></div>
   <div class="stat"><small>Win Trades</small><strong id="winCount" class="buy">0</strong><div class="sub">Trades closed at a TP</div></div>
@@ -819,11 +820,12 @@ footer{letter-spacing:.04em}
 <p class="muted" id="guardeerServerNote"></p>
 </div></section>
 
-<section id="members" class="panel hidden"><div class="card"><div class="sectionhead"><h3>Member management</h3><span class="chip">ADMIN ONLY</span></div><p class="muted">New registrations appear here as PENDING. Approve members to show complete trade details. Blocked members cannot access trade data. Har member ki membership (plan, payment aur expiry) neeche usi ke card mein set hoti hai — <strong>Free Trial admin ki setting ke mutabiq (neeche Free Trial control se ON/OFF aur din tay karein), <span id="membershipPricesIntro">Monthly aur 3 Months ki qeemat neeche Qeemat control se tay karein</span></strong>. Expiry guzar jaye to us member ko full signals band ho jate hain (sirf public stats dikhte hain) aur notifications bhi nahi jati. Jin purane members ki expiry abhi set nahi, un ki access chalti rahegi — un par &quot;Expiry set nahi&quot; badge aayega, aap wahan se expiry set kar dein. Membership/payment fields sirf admin badal sakta hai; is ki asal hifazat ke liye Settings &gt; Security mein di gayi nayi Firestore Rules Firebase Console mein dobara Publish karna zaroori hai.</p><p class="muted">🟢 Online / last online aur signal-news "dekha" ki maloomat sirf admin ko nazar aati hai. Agar online/seen update na ho to Firebase Firestore Rules mein ijazat chahiye: member apni profile (users) mein online/lastOnlineAt update kar sake, aur approved member trades/newsAnalysis mein sirf seenBy/seenNames field update kar sake.</p><p class="muted">⚠ TP/SL marking ab admin ya kisi bhi online approved member ke mobile se ho sakti hai — jo online hoga, usi ke page se SL/TP/limit activation mark ho jayega. Is ke liye Firestore Rules mein approved members ko trades ke sirf result fields update karne ki ijazat chahiye, masalan: <code>allow update: if isApprovedMember() &amp;&amp; request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','outcome','tpHits','hitAtMs','slHitAtMs','tpHitAtMs','closedPrice','sl','breakEven','slAutoImproved','activatedAt','activatedAtMs','expiresAtMs','cancelledAt','notes','seenBy','seenNames']);</code> Agar ye rule na ho to member ke mobile se marking khamoshi se ruk jayegi (member ko error nahi aayega) aur marking sirf admin ke online hone par hogi.</p><button class="btn secondary small" id="refreshMembersBtn" type="button">Refresh registrations</button><div class="mem-box" id="freeTrialControl"><strong>🎁 Free Trial control</strong><div class="muted" id="trialControlState">Free Trial setting load ho rahi hai…</div><div class="actions"><button class="btn small" type="button" id="trialOnBtn">Free Trial ON</button><button class="btn secondary small" type="button" id="trialOffBtn">Free Trial OFF (rokein)</button></div><div class="mem-form"><div><label>Trial kitne din ka ho (1 se 90 din)</label><input id="trialDaysInput" type="number" min="1" max="90" step="1" value="7"></div></div><div class="actions"><button class="btn small" type="button" id="trialSaveBtn">Trial din save karein</button></div><p class="muted" id="trialControlMsg" aria-live="polite" style="margin:6px 0 0"></p><p class="muted" style="margin:6px 0 0">OFF karne se naya free trial nahi milega aur member ko trial ki peshkash nazar nahi aayegi. Jin ka trial pehle se chal raha hai, un ka trial band nahi hoga. Kisi ek member ka trial rokna ho to us ke card mein &quot;Trial rokein&quot; button hai.</p></div><div class="mem-box" id="membershipPriceControl"><strong>💰 Membership qeemat control</strong><div class="muted" id="priceControlState">Qeemat setting load ho rahi hai…</div><div class="mem-form"><div><label>Monthly qeemat (Rs)</label><input id="monthlyPriceInput" type="number" min="0" max="1000000" step="1"></div><div><label>3 Months qeemat (Rs)</label><input id="quarterlyPriceInput" type="number" min="0" max="1000000" step="1"></div></div><div class="actions"><button class="btn small" type="button" id="priceSaveBtn">Qeemat save karein</button></div><p class="muted" id="priceControlMsg" aria-live="polite" style="margin:6px 0 0"></p><p class="muted" style="margin:6px 0 0">Qeemat badalne se chal rahi memberships par asar nahi hoga — nayi qeemat nayi payment aur renewal par lagegi. Purani payment history bhi nahi badlegi.</p></div><div class="mem-box" id="mt5PriceControl"><strong>🖥 MT5 Auto Trade qeemat control (alag add-on)</strong><div class="muted" id="mt5PriceControlState">MT5 qeemat setting load ho rahi hai…</div><div class="mem-form"><div><label>MT5 Auto Trade qeemat (Rs)</label><input id="mt5PriceInput" type="number" min="0" max="1000000" step="1"></div><div><label>MT5 access kitne din ka ho (1 se 365 din)</label><input id="mt5DurationInput" type="number" min="1" max="365" step="1"></div></div><div class="actions"><button class="btn small" type="button" id="mt5PriceSaveBtn">MT5 qeemat save karein</button></div><p class="muted" id="mt5PriceControlMsg" aria-live="polite" style="margin:6px 0 0"></p><p class="muted" style="margin:6px 0 0">MT5 Auto Trade Monthly membership (masalan Rs 3,000) mein shamil nahi — member ko ye alag se lena hoga. Qeemat/din yahan se jab chahein badal dein; nayi qeemat nayi MT5 payment par lagegi, chal raha MT5 access nahi badlega.</p></div><div id="membershipSummary"></div><h3 style="margin:16px 0 8px">🧾 Payment Requests (sirf pending)</h3><div id="paymentRequestsList"><div class="empty">Payment requests load ho rahi hain…</div></div><div id="membersList"></div></div></section>
+<section id="members" class="panel hidden"><div class="card"><div class="sectionhead"><h3>Member management</h3><span class="chip">ADMIN ONLY</span></div><p class="muted">New registrations appear here as PENDING. Approve members to show complete trade details. Blocked members cannot access trade data. Har member ki membership (plan, payment aur expiry) neeche usi ke card mein set hoti hai — <strong>Free Trial admin ki setting ke mutabiq (neeche Free Trial control se ON/OFF aur din tay karein), <span id="membershipPricesIntro">Monthly aur 3 Months ki qeemat neeche Qeemat control se tay karein</span></strong>. Expiry guzar jaye to us member ko full signals band ho jate hain (sirf public stats dikhte hain) aur notifications bhi nahi jati. Jin purane members ki expiry abhi set nahi, un ki access chalti rahegi — un par &quot;Expiry set nahi&quot; badge aayega, aap wahan se expiry set kar dein. Membership/payment fields sirf admin badal sakta hai; is ki asal hifazat ke liye Settings &gt; Security mein di gayi nayi Firestore Rules Firebase Console mein dobara Publish karna zaroori hai.</p><p class="muted">🟢 Online / last online aur signal-news "dekha" ki maloomat sirf admin ko nazar aati hai. Agar online/seen update na ho to Firebase Firestore Rules mein ijazat chahiye: member apni profile (users) mein online/lastOnlineAt update kar sake, aur approved member trades/newsAnalysis mein sirf seenBy/seenNames field update kar sake.</p><p class="muted">⚠ TP/SL marking ab admin ya kisi bhi online approved member ke mobile se ho sakti hai — jo online hoga, usi ke page se SL/TP/limit activation mark ho jayega. Is ke liye Firestore Rules mein approved members ko trades ke sirf result fields update karne ki ijazat chahiye, masalan: <code>allow update: if isApprovedMember() &amp;&amp; request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','outcome','tpHits','hitAtMs','slHitAtMs','tpHitAtMs','closedPrice','sl','breakEven','slAutoImproved','activatedAt','activatedAtMs','expiresAtMs','cancelledAt','notes','seenBy','seenNames']);</code> Agar ye rule na ho to member ke mobile se marking khamoshi se ruk jayegi (member ko error nahi aayega) aur marking sirf admin ke online hone par hogi.</p><button class="btn secondary small" id="refreshMembersBtn" type="button">Refresh registrations</button><div class="mem-box" id="paymentRequestsBox" style="margin-top:12px;border-color:rgba(255,92,92,.65)"><h3 style="margin:0 0 8px">🧾 Payment / MT5 Approval Requests <span id="paymentRequestsCount" class="badge loss">0 pending</span></h3><p class="muted" style="margin:0 0 8px">Jo member MT5 panel ya membership ke liye apply karega, us ki request <strong>sab se upar yahan</strong> nazar aayegi. Screenshot check karke <strong>Approve</strong> dabayein.</p><div id="paymentRequestsList"><div class="empty">Payment requests load ho rahi hain…</div></div></div><div class="mem-box" id="freeTrialControl"><strong>🎁 Free Trial control</strong><div class="muted" id="trialControlState">Free Trial setting load ho rahi hai…</div><div class="actions"><button class="btn small" type="button" id="trialOnBtn">Free Trial ON</button><button class="btn secondary small" type="button" id="trialOffBtn">Free Trial OFF (rokein)</button></div><div class="mem-form"><div><label>Trial kitne din ka ho (1 se 90 din)</label><input id="trialDaysInput" type="number" min="1" max="90" step="1" value="7"></div></div><div class="actions"><button class="btn small" type="button" id="trialSaveBtn">Trial din save karein</button></div><p class="muted" id="trialControlMsg" aria-live="polite" style="margin:6px 0 0"></p><p class="muted" style="margin:6px 0 0">OFF karne se naya free trial nahi milega aur member ko trial ki peshkash nazar nahi aayegi. Jin ka trial pehle se chal raha hai, un ka trial band nahi hoga. Kisi ek member ka trial rokna ho to us ke card mein &quot;Trial rokein&quot; button hai.</p></div><div class="mem-box" id="membershipPriceControl"><strong>💰 Membership qeemat control</strong><div class="muted" id="priceControlState">Qeemat setting load ho rahi hai…</div><div class="mem-form"><div><label>Monthly qeemat (Rs)</label><input id="monthlyPriceInput" type="number" min="0" max="1000000" step="1"></div><div><label>3 Months qeemat (Rs)</label><input id="quarterlyPriceInput" type="number" min="0" max="1000000" step="1"></div></div><div class="actions"><button class="btn small" type="button" id="priceSaveBtn">Qeemat save karein</button></div><p class="muted" id="priceControlMsg" aria-live="polite" style="margin:6px 0 0"></p><p class="muted" style="margin:6px 0 0">Qeemat badalne se chal rahi memberships par asar nahi hoga — nayi qeemat nayi payment aur renewal par lagegi. Purani payment history bhi nahi badlegi.</p></div><div class="mem-box" id="mt5PriceControl"><strong>🖥 MT5 Auto Trade qeemat control (alag add-on)</strong><div class="muted" id="mt5PriceControlState">MT5 qeemat setting load ho rahi hai…</div><div class="mem-form"><div><label>MT5 Auto Trade qeemat (Rs)</label><input id="mt5PriceInput" type="number" min="0" max="1000000" step="1"></div><div><label>MT5 access kitne din ka ho (1 se 365 din)</label><input id="mt5DurationInput" type="number" min="1" max="365" step="1"></div></div><div class="actions"><button class="btn small" type="button" id="mt5PriceSaveBtn">MT5 qeemat save karein</button></div><p class="muted" id="mt5PriceControlMsg" aria-live="polite" style="margin:6px 0 0"></p><p class="muted" style="margin:6px 0 0">MT5 Auto Trade Monthly membership (masalan Rs 3,000) mein shamil nahi — member ko ye alag se lena hoga. Qeemat/din yahan se jab chahein badal dein; nayi qeemat nayi MT5 payment par lagegi, chal raha MT5 access nahi badlega.</p></div><div id="membershipSummary"></div><div id="membersList"></div></div></section>
 
 
 <section id="mt5" class="panel hidden"><div class="card mt5-card">
 <div class="sectionhead"><h3>🖥 MT5 Panel</h3><span class="chip">ALAG PAID ADD-ON</span></div>
+<div class="mem-box hidden" id="mt5AdminPendingBox" style="margin-bottom:12px;border-color:rgba(255,92,92,.65)"><strong>🔔 MT5 Approval Requests (sirf admin) <span id="mt5PendingCount" class="badge loss">0 pending</span></strong><p class="muted" style="margin:8px 0">Jo member MT5 ke liye apply karega, woh yahan bhi nazar aayega. Screenshot check karke Approve dabayein — approve hotay hi member ka MT5 panel khul jayega.</p><div id="mt5PaymentRequestsList"><div class="empty">MT5 requests load ho rahi hain…</div></div></div>
 <div class="mem-box" id="mt5EasyConnect" style="margin-bottom:12px;border-color:rgba(46,204,113,.55)">
  <strong>⚡ MT5 EA Connect — Asaan 5 Steps (password nahi chahiye)</strong>
  <p class="muted" style="margin:8px 0"><strong>MT5 password is website par kabhi na likhein.</strong> Password sirf aap ke apne MT5 app mein rehta hai. Connect sirf <strong>EA file + License Code</strong> se hota hai. Har step ho jaye to tick kar dein — tick save ho jayega.</p>
@@ -1036,7 +1038,7 @@ footer{letter-spacing:.04em}
 <div class="notice"><strong>Important:</strong> This website automatically activates Buy Limit / Sell Limit orders when live price reaches the limit entry, and detects TP1, TP2, TP3, TP4 and SL hits from live market prices while the admin or any approved member page is open — jo bhi online hoga, usi ke mobile se TP/SL mark ho jayega. Agar sab offline hon aur us doran TP/SL hit ho jaye, to admin ya koi approved member ke wapas online aate hi website pichli M1 candles check karke woh hit khud mark kar deti hai (hit ka asal time bhi likha hota hai) — koi SL/TP chhupaya nahi jata. Pending limit signals wait for entry (SMC limits expire after 12 hours if entry is not hit). TP1 hit ho jaye to woh trade WINNING trade hai — baad mein SL ya break-even par close ho jaye to bhi Winning Trades mein rahegi, Losing Trades mein kabhi nahi jayegi. Live prices may differ slightly from your broker, so always confirm on your own chart before trading. <span id="dataNotice">Your account view is protected by Firestore rules.</span></div>
 <div class="notice"><button class="btn secondary small" id="signOutBtn">Sign Out</button> <span id="roleLabel" class="muted"></span></div>
 </main></div>
-<footer>© Suleman Trade Pro · Version 1.00 · Sirf Gold (XAUUSD) aur Silver (XAGUSD) · EMA 9/15 Auto Publish · TV Indicators + Analysis Save · Notification Fix · MT5 Easy Connect · EA v1.09 Close/Delete = MT5 Close · Animated Candle Background · Smart Login Top · Sliding Login/Register · Runaway Login Button · Trade journal with live prices and automatic TP/SL tracking</footer>
+<footer>© Suleman Trade Pro · Version 1.00 · Sirf Gold (XAUUSD) aur Silver (XAGUSD) · EMA 9/15 Auto Publish · TV Indicators + Analysis Save · Notification Fix · MT5 Easy Connect · EA v1.09 Close/Delete = MT5 Close · Animated Candle Background · Smart Login Top · Sliding Login/Register · Runaway Login Button · MT5 Approval Alert · Trade journal with live prices and automatic TP/SL tracking</footer>
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
@@ -1801,6 +1803,7 @@ function switchTab(tab){
   closeDrawer();
   if(tab==='guardeer'&&typeof scanGuardeer==='function')scanGuardeer();
   if(tab==='mt5'&&typeof renderMt5Panel==='function')renderMt5Panel();
+  if((tab==='members'||tab==='mt5')&&isAdmin&&typeof loadPaymentRequests==='function')loadPaymentRequests();
 }
 function openDrawer(){
   $('sideDrawer').classList.add('open');$('drawerOverlay').classList.add('open');
@@ -2437,6 +2440,7 @@ function startAdminActivityListener(){
         adminActivityInitial.payments=false;
         snap.docs.forEach(d=>seenPayments.add(d.id));
         saveAdminSeenIds('stp_admin_seen_payment_ids_v1',seenPayments);
+        loadPaymentRequests().catch(()=>{});
         return;
       }
       snap.docChanges().forEach(ch=>{
@@ -2444,8 +2448,8 @@ function startAdminActivityListener(){
         seenPayments.add(ch.doc.id);
         saveAdminSeenIds('stp_admin_seen_payment_ids_v1',seenPayments);
         const r=ch.doc.data()||{};
-        if(r.status!=='pending')return;
-        showAdminToast('💰 Payment request aayi: '+(r.name||r.email||'Member'),
+        if(String(r.status||'pending').toLowerCase()!=='pending')return;
+        showAdminToast((String(r.plan||'').toLowerCase()==='mt5'?'🖥 MT5 approval request aayi: ':'💰 Payment request aayi: ')+(r.name||r.email||'Member'),
           planName(r.plan)+' · '+fmtRs(r.amount||0)+' — screenshot check karke approve karein.');
         loadPaymentRequests().catch(()=>{});
       });
@@ -2601,6 +2605,7 @@ async function refreshAdmin(){
   if((isAdmin||isApproved)&&typeof catchUpOfflineHits==='function')catchUpOfflineHits().catch(e=>console.warn('Offline catch-up failed',e));
 }
 $('reviewRegistrationsBtn').addEventListener('click',()=>switchTab('members'));
+if($('reviewPaymentsBtn'))$('reviewPaymentsBtn').addEventListener('click',()=>{switchTab('members');setTimeout(()=>{const b=$('paymentRequestsBox');if(b)b.scrollIntoView({behavior:'smooth',block:'start'});},80);});
 $('refreshRegistrationsBtn').addEventListener('click',async()=>{try{await loadMembers();}catch(e){alert('Could not refresh registrations: '+e.message);}});
 $('refreshMembersBtn').addEventListener('click',async()=>{try{await loadMembers();}catch(e){alert('Could not refresh registrations: '+e.message);}});
 
@@ -3164,7 +3169,7 @@ if($('mt5RenewSubmitBtn'))$('mt5RenewSubmitBtn').addEventListener('click',()=>{
 });
 function paymentRequestStatusText(req){
   if(!req)return '';
-  const plan=planName(req.plan);
+  const plan=planName(reqPlan);
   const when=Number(req.createdAtMs)?fmtPkTime(Number(req.createdAtMs)):'';
   if(req.status==='pending')return '⏳ Aap ki payment request pending hai ('+plan+' · '+fmtRs(req.amount)+(when?' · '+when:'')+') — admin check kar raha hai.';
   if(req.status==='approved')return '✅ Payment approve ho gayi hai ('+plan+' · '+fmtRs(req.amount)+') — '+(req.plan==='mt5'?'MT5 add-on chal gaya hai, MT5 panel khol lein.':'membership chal gayi hai.');
@@ -3187,37 +3192,64 @@ function startMyPaymentRequestsSync(){
     },()=>{});
   }catch(e){}
 }
-async function loadPaymentRequests(){
+let adminPaySyncStarted=false;
+function payReqPlan(req){return String((req&&req.plan)||'').trim().toLowerCase();}
+function payReqStatus(req){return String((req&&req.status)||'pending').trim().toLowerCase();}
+function payReqCardHtml(req){
+  const planKey=payReqPlan(req), plan=planName(planKey);
+  const badge='<span class="badge pending">PENDING — APPROVAL CHAHIYE</span>';
+  const shot=safeImageSrc(req.screenshot);
+  return '<article class="trade" style="border-color:rgba(255,92,92,.55)"><div class="trade-top"><div><strong>'+esc(req.name||'Member')+'</strong> '+badge
+    +'<div class="muted">'+esc(req.email||'')+(req.whatsapp?' · WhatsApp: '+esc(req.whatsapp):'')+'</div>'
+    +'<div class="muted"><strong>'+(planKey==='mt5'?'🖥 MT5 Panel ke liye apply kiya hai':'🎫 Membership ke liye apply kiya hai')+'</strong> · Plan: '+esc(plan)+(planKey==='mt5'?' · '+clampMt5DurationDays(req.durationDays)+' din ka access':'')+' · Fees: '+esc(fmtRs(req.amount||0))+' · '+esc(req.method||'Easypaisa')
+    +(Number(req.createdAtMs)?' · '+esc(fmtPkTime(Number(req.createdAtMs)))+' (Pakistan)':'')+'</div></div></div>'
+    +(shot?'<div style="margin-top:10px"><img src="'+esc(shot)+'" alt="Payment screenshot" loading="lazy" style="max-width:100%;max-height:360px;border-radius:12px;border:1px solid var(--line);cursor:pointer" onclick="window.open(this.src,\'_blank\',\'noopener\')"><div class="muted">Screenshot bara dekhne ke liye picture par tap karein.</div></div>'
+      :'<div class="muted">Screenshot picture nahi mili.</div>')
+    +'<div class="actions"><button class="btn small" type="button" data-pay-approve="'+esc(req.id)+'">'+(planKey==='mt5'?'✅ Approve — MT5 access dein':'✅ Approve — membership chala dein')+'</button>'
+    +'<button class="btn danger small" type="button" data-pay-reject="'+esc(req.id)+'">Reject</button></div>'
+    +'</article>';
+}
+function renderAdminPaymentRequests(){
+  const all=adminPayRequests||[];
+  const mt5Reqs=all.filter(r=>payReqPlan(r)==='mt5');
+  const setBadge=(id,n,label)=>{const el=$(id);if(!el)return;el.textContent=label;el.classList.toggle('hidden',!n);};
+  setBadge('paymentPendingBadge',all.length,'💰 '+all.length);
+  setBadge('mt5PendingBadge',mt5Reqs.length,String(mt5Reqs.length));
+  const pc=$('paymentPendingCount');if(pc)pc.textContent=all.length+' pending';
+  const rc=$('paymentRequestsCount');if(rc)rc.textContent=all.length+' pending';
+  const mc=$('mt5PendingCount');if(mc)mc.textContent=mt5Reqs.length+' pending';
+  const alertBox=$('adminPaymentAlert');
+  if(alertBox)alertBox.classList.toggle('hidden',!(isAdmin&&all.length));
+  const sum=$('paymentPendingSummary');
+  if(sum)sum.textContent=all.length
+    ?(mt5Reqs.length?('🖥 '+mt5Reqs.length+' MT5 approval request(s) pending hain. '):'')+all.slice(0,3).map(r=>(r.name||r.email||'Member')+' ('+planName(payReqPlan(r))+')').join(', ')+(all.length>3?' aur '+(all.length-3)+' mazeed':'')+' — Approve karne ke liye button dabayein.'
+    :'Koi pending payment request nahi.';
   const host=$('paymentRequestsList');
-  if(!host||!isAdmin)return;
+  if(host)host.innerHTML=all.length?all.map(payReqCardHtml).join('')
+    :'<div class="empty">Koi pending payment / MT5 approval request nahi hai. Jo member apply karega, woh foran yahan sab se upar nazar aayega.</div>';
+  const mbox=$('mt5AdminPendingBox');
+  if(mbox)mbox.classList.toggle('hidden',!isAdmin);
+  const mhost=$('mt5PaymentRequestsList');
+  if(mhost)mhost.innerHTML=mt5Reqs.length?mt5Reqs.map(payReqCardHtml).join('')
+    :'<div class="empty">Abhi koi MT5 approval request pending nahi hai.</div>';
+}
+async function loadPaymentRequests(){
+  if(!isAdmin)return;
+  if(adminPaySyncStarted){renderAdminPaymentRequests();return;}
+  adminPaySyncStarted=true;
   try{
-    const snap=await getDocs(collection(db,'paymentRequests'));
-    // Sirf pending requests dikhayein — approve/reject ke baad request list se hat jati hai.
-    adminPayRequests=snap.docs.map(d=>({id:d.id,...d.data()}))
-      .filter(r=>r.status==='pending')
-      .sort((a,b)=>(Number(b.createdAtMs)||0)-(Number(a.createdAtMs)||0));
-  }catch(e){
-    host.innerHTML='<div class="empty">Payment requests load nahi huin: '+esc(e.message)+' — Firestore Rules dobara Publish karein (Settings &gt; Security &gt; Copy Firestore Rules).</div>';
-    return;
-  }
-  if(!adminPayRequests.length){host.innerHTML='<div class="empty">Koi pending payment request nahi hai. Approve/reject ki hui requests yahan nahi dikhti.</div>';return;}
-  host.innerHTML=adminPayRequests.map(req=>{
-    const plan=planName(req.plan);
-    const badge=req.status==='pending'?'<span class="badge pending">PENDING</span>'
-      :req.status==='approved'?'<span class="badge win">APPROVED</span>':'<span class="badge loss">REJECTED</span>';
-    const shot=safeImageSrc(req.screenshot);
-    return '<article class="trade"><div class="trade-top"><div><strong>'+esc(req.name||'Member')+'</strong> '+badge
-      +'<div class="muted">'+esc(req.email||'')+(req.whatsapp?' · WhatsApp: '+esc(req.whatsapp):'')+'</div>'
-      +'<div class="muted">Plan: '+esc(plan)+(req.plan==='mt5'?' · '+clampMt5DurationDays(req.durationDays)+' din ka access':'')+' · Fees: '+esc(fmtRs(req.amount||0))+' · '+esc(req.method||'Easypaisa')
-      +(Number(req.createdAtMs)?' · '+esc(fmtPkTime(Number(req.createdAtMs)))+' (Pakistan)':'')+'</div></div></div>'
-      +(shot?'<div style="margin-top:10px"><img src="'+esc(shot)+'" alt="Payment screenshot" loading="lazy" style="max-width:100%;max-height:360px;border-radius:12px;border:1px solid var(--line);cursor:pointer" onclick="window.open(this.src,\'_blank\',\'noopener\')"><div class="muted">Screenshot bara dekhne ke liye picture par tap karein.</div></div>'
-        :'<div class="muted">Screenshot picture nahi mili.</div>')
-      +(req.status==='pending'
-        ?'<div class="actions"><button class="btn small" type="button" data-pay-approve="'+esc(req.id)+'">'+(req.plan==='mt5'?'Approve — MT5 access dein':'Approve — membership chala dein')+'</button>'
-          +'<button class="btn danger small" type="button" data-pay-reject="'+esc(req.id)+'">Reject</button></div>'
-        :'')
-      +'</article>';
-  }).join('');
+    onSnapshot(collection(db,'paymentRequests'),snap=>{
+      adminPayRequests=snap.docs.map(d=>({id:d.id,...d.data()}))
+        .filter(r=>payReqStatus(r)==='pending')
+        .sort((a,b)=>(Number(b.createdAtMs)||0)-(Number(a.createdAtMs)||0));
+      renderAdminPaymentRequests();
+    },e=>{
+      adminPaySyncStarted=false;
+      const msg='<div class="empty">Payment requests load nahi huin: '+esc(e.message)+' — Firestore Rules dobara Publish karein (Settings &gt; Security &gt; Copy Firestore Rules).</div>';
+      const host=$('paymentRequestsList');if(host)host.innerHTML=msg;
+      const mhost=$('mt5PaymentRequestsList');if(mhost)mhost.innerHTML=msg;
+    });
+  }catch(e){adminPaySyncStarted=false;}
 }
 document.addEventListener('click',async e=>{
   const approveBtn=e.target.closest('button[data-pay-approve]');
@@ -3228,10 +3260,11 @@ document.addEventListener('click',async e=>{
   const reqId=approveBtn?approveBtn.dataset.payApprove:rejectBtn.dataset.payReject;
   const req=adminPayRequests.find(x=>x.id===reqId);
   if(!req){alert('Payment request nahi mili — Refresh registrations dabayein.');return;}
-  const plan=MEMBERSHIP_PLANS[req.plan];
-  if(approveBtn&&!plan&&req.plan!=='mt5'){alert('Is request ka plan samajh nahi aaya.');return;}
+  const reqPlan=payReqPlan(req);
+  const plan=MEMBERSHIP_PLANS[reqPlan];
+  if(approveBtn&&!plan&&reqPlan!=='mt5'){alert('Is request ka plan samajh nahi aaya.');return;}
   if(!confirm(approveBtn
-    ?((req.name||req.email||'Member')+' ki payment approve kar dein?\nPlan: '+planName(req.plan)+' · '+fmtRs(req.amount)+'\n'+(req.plan==='mt5'?('Sirf MT5 add-on access milega ('+clampMt5DurationDays(req.durationDays)+' din) — membership is se nahi chalegi.'):'Membership isi plan se activate/renew ho jayegi.'))
+    ?((req.name||req.email||'Member')+' ki payment approve kar dein?\nPlan: '+planName(reqPlan)+' · '+fmtRs(req.amount)+'\n'+(reqPlan==='mt5'?('Sirf MT5 add-on access milega ('+clampMt5DurationDays(req.durationDays)+' din) — membership is se nahi chalegi.'):'Membership isi plan se activate/renew ho jayegi.'))
     :((req.name||req.email||'Member')+' ki payment request reject kar dein? '+(req.plan==='mt5'?'MT5 access nahi milega.':'Membership nahi chalegi.'))))return;
   btn.disabled=true;btn.textContent=approveBtn?'Approve ho raha hai…':'Reject ho raha hai…';
   try{
@@ -3242,7 +3275,7 @@ document.addEventListener('click',async e=>{
       const reqSnap=await tx.get(reqRef);
       if(!reqSnap.exists())throw new Error('Request nahi mili.');
       const freshReq=reqSnap.data();
-      if(freshReq.status!=='pending')throw new Error('Ye request pehle hi '+freshReq.status+' hai.');
+      if(payReqStatus(freshReq)!=='pending')throw new Error('Ye request pehle hi '+freshReq.status+' hai.');
       if(rejectBtn){
         tx.update(reqRef,{status:'rejected',reviewedAtMs:now,reviewedBy:currentUser.uid});
         return;
@@ -3251,7 +3284,7 @@ document.addEventListener('click',async e=>{
       const userSnap=await tx.get(userRef);
       if(!userSnap.exists())throw new Error('Member record nahi mila.');
       const member=userSnap.data();
-      if(freshReq.plan==='mt5'){
+      if(payReqPlan(freshReq)==='mt5'){
         // MT5 alag add-on: sirf MT5 expiry barhti hai, membership/approved
         // status ko haath nahi lagta.
         const durDays=clampMt5DurationDays(freshReq.durationDays);
@@ -3270,14 +3303,14 @@ document.addEventListener('click',async e=>{
         tx.update(reqRef,{status:'approved',reviewedAtMs:now,reviewedBy:currentUser.uid,expiryAfterMs:expiryMs});
         return;
       }
-      expiryMs=computeMembershipExpiry(membershipInfo(member,now).expiryMs,freshReq.plan,now);
-      const entry={plan:freshReq.plan,amount:Number(freshReq.amount)||planAmount(freshReq.plan),
+      expiryMs=computeMembershipExpiry(membershipInfo(member,now).expiryMs,payReqPlan(freshReq),now);
+      const entry={plan:payReqPlan(freshReq),amount:Number(freshReq.amount)||planAmount(payReqPlan(freshReq)),
         method:freshReq.method||PAYMENT_DETAILS.method,
         note:'App payment screenshot approve kiya (request '+reqId+')',
         paidAtMs:now,expiryAfterMs:expiryMs,recordedBy:currentUser.uid};
       tx.update(userRef,{
         approved:true,blocked:false,
-        membershipPlan:freshReq.plan,membershipAmount:entry.amount,
+        membershipPlan:payReqPlan(freshReq),membershipAmount:entry.amount,
         membershipMethod:entry.method,membershipNote:entry.note,
         membershipPaidAtMs:now,membershipExpiresAtMs:expiryMs,
         paymentHistory:arrayUnion(entry),
@@ -3287,12 +3320,12 @@ document.addEventListener('click',async e=>{
     });
     await loadMembers();
     alert(approveBtn
-      ?('Payment approve ho gayi hai aur '+(req.plan==='mt5'?'MT5 add-on chal gaya hai.':'membership chal gayi hai.')+'\nPlan: '+planName(req.plan)+'\nExpiry: '+fmtPkTime(expiryMs))
+      ?('Payment approve ho gayi hai aur '+(reqPlan==='mt5'?'MT5 add-on chal gaya hai.':'membership chal gayi hai.')+'\nPlan: '+planName(reqPlan)+'\nExpiry: '+fmtPkTime(expiryMs))
       :'Payment request reject kar di gayi hai. '+(req.plan==='mt5'?'MT5 access nahi mila.':'Membership nahi chali.'));
   }catch(err){
     alert('Kaam nahi hua: '+err.message+' — Agar "permission" error hai to Settings > Security wali Firestore Rules Firebase Console mein dobara Publish karein.');
     btn.disabled=false;
-    btn.textContent=approveBtn?(req.plan==='mt5'?'Approve — MT5 access dein':'Approve — membership chala dein'):'Reject';
+    btn.textContent=approveBtn?(reqPlan==='mt5'?'✅ Approve — MT5 access dein':'✅ Approve — membership chala dein'):'Reject';
   }
 });
 
