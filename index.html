@@ -592,6 +592,97 @@ footer{letter-spacing:.04em}
 .stp-img-viewer-scroll{flex:1;overflow:auto;display:grid;place-items:center;padding:0 12px 16px;-webkit-overflow-scrolling:touch}
 .stp-img-viewer-scroll img{max-width:100%;max-height:100%;border-radius:12px;cursor:zoom-in}
 .stp-img-viewer-scroll img.zoomed{max-width:none;max-height:none;width:200%;cursor:zoom-out}
+/* ===== Helicopter + Login/Sign Up — exactly like the reference video.
+   ONLY this scene changed: a small WHITE helicopter flies in from the
+   right, hovers in the centre, lowers a thin white platform/sheet on
+   cables, and that sheet expands/unfolds into the white Welcome Back
+   card carrying Login + Sign Up. No login is visible before the sheet
+   opens. Auth flow, IDs and all JavaScript unchanged. ===== */
+/* Plain blue stage like the video — no candles/chips/trend in this scene */
+#authGate{max-width:430px;padding:24px 18px 20px}
+.auth-hero{padding:0;min-height:178px;margin-bottom:0;overflow:visible;border-bottom:0;
+ background:linear-gradient(180deg,#1d6fd1,#155aab 62%,#0f4c92)}
+.auth-hero:before,.auth-hero:after{display:none}
+.auth-hero-scene{display:none}
+/* Small white helicopter, nose pointing left, flies in from the right */
+.heli-wrap{position:absolute;z-index:6;top:16px;left:50%;width:132px;height:104px;margin-left:-66px;pointer-events:none;
+ animation:heliFlyIn 2.2s cubic-bezier(.25,.75,.3,1) both}
+@keyframes heliFlyIn{0%{transform:translate(270px,-14px) rotate(5deg);opacity:1}
+ 55%{transform:translate(72px,2px) rotate(-2deg);opacity:1}82%{transform:translate(-7px,-3px) rotate(1deg)}
+ 100%{transform:translate(0,0) rotate(0);opacity:1}}
+.heli{position:relative;width:132px;height:104px;animation:heliHover 2.4s ease-in-out 2.2s infinite alternate}
+@keyframes heliHover{from{transform:translateY(0) rotate(-.5deg)}to{transform:translateY(-6px) rotate(.7deg)}}
+.heli i{position:absolute;display:block}
+.heli-rotor{top:1px;left:4px;width:124px;height:6px;border-radius:999px;transform-origin:50% 50%;
+ background:linear-gradient(90deg,transparent,#ffffff 16%,#dbeafe 50%,#ffffff 84%,transparent);
+ filter:drop-shadow(0 0 6px rgba(255,255,255,.75));animation:heliRotor .12s linear infinite alternate}
+@keyframes heliRotor{from{transform:scaleX(1);opacity:.95}to{transform:scaleX(.16);opacity:.5}}
+.heli-mast{top:6px;left:63px;width:6px;height:12px;border-radius:3px;background:#e5edf7}
+.heli-body{top:16px;left:18px;width:80px;height:39px;border-radius:48% 52% 46% 54%/74% 76% 56% 58%;
+ background:linear-gradient(165deg,#ffffff,#f1f6fc 55%,#d7e3f2);
+ box-shadow:0 12px 26px rgba(4,32,68,.45),inset 0 -8px 14px rgba(100,140,190,.28),inset 0 2px 0 #fff}
+.heli-window{top:22px;left:24px;width:31px;height:22px;border-radius:72% 40% 44% 64%/80% 64% 56% 66%;
+ background:linear-gradient(150deg,#cfeaff,#5aa7dd 75%);box-shadow:inset 0 2px 0 rgba(255,255,255,.85)}
+.heli-tail{top:28px;left:92px;width:38px;height:8px;border-radius:999px;transform:rotate(-7deg);transform-origin:0 50%;
+ background:linear-gradient(90deg,#f4f8fd,#d7e3f2)}
+.heli-tail:before{content:"";position:absolute;right:-3px;top:-12px;width:8px;height:27px;border-radius:6px 6px 3px 3px;
+ background:linear-gradient(180deg,#ffffff,#d7e3f2);box-shadow:0 5px 12px rgba(4,32,68,.3)}
+.heli-tail:after{content:"";position:absolute;right:1px;top:-7px;width:4px;height:18px;border-radius:999px;background:#ffffff;
+ animation:heliTailRotor .1s linear infinite alternate}
+@keyframes heliTailRotor{from{transform:scaleY(1);opacity:.95}to{transform:scaleY(.22);opacity:.45}}
+.heli-skid{top:60px;left:30px;width:60px;height:5px;border-radius:999px;background:#eef4fb;box-shadow:0 5px 10px rgba(4,32,68,.35)}
+.heli-skid:before,.heli-skid:after{content:"";position:absolute;top:-10px;width:4px;height:11px;border-radius:3px;background:#dbe6f4}
+.heli-skid:before{left:9px;transform:rotate(12deg)}.heli-skid:after{right:9px;transform:rotate(-12deg)}
+/* Two thin cables lower the sheet, then fade once it has opened */
+.heli-cable{top:62px;width:2px;height:0;border-radius:2px;transform-origin:50% 0;
+ background:rgba(255,255,255,.92);box-shadow:0 0 5px rgba(255,255,255,.55);
+ animation:heliCableDrop 2.1s cubic-bezier(.25,.8,.3,1) 2.1s both}
+.heli-cable.c-l{left:50px;transform:rotate(38deg)}
+.heli-cable.c-r{left:80px;transform:rotate(-38deg)}
+@keyframes heliCableDrop{0%{height:0;opacity:0}10%{opacity:1}42%{height:138px;opacity:1}
+ 84%{height:138px;opacity:1}100%{height:138px;opacity:0}}
+/* The sheet: first a THIN white platform up at the helicopter, lowered
+   down, then it expands vertically and unfolds into the login card —
+   Login + Sign Up are on this sheet, nothing shows before it opens. */
+.heli-sheet{position:relative;z-index:5;margin:-18px auto 0;max-width:268px;padding:13px 13px 11px;
+ border-radius:14px;color:#12304f;background:#ffffff;text-align:center;
+ box-shadow:0 26px 54px rgba(4,32,68,.5),inset 0 1px 0 #fff;
+ transform-origin:50% 0;animation:heliSheetDrop 2.1s cubic-bezier(.25,.8,.3,1) 2.1s both}
+@keyframes heliSheetDrop{
+ 0%{opacity:0;visibility:hidden;transform:translateY(-128px) scaleY(.035);pointer-events:none}
+ 8%{opacity:1;visibility:visible;transform:translateY(-124px) scaleY(.035);pointer-events:none}
+ 42%{opacity:1;visibility:visible;transform:translateY(-6px) scaleY(.05);pointer-events:none}
+ 52%{opacity:1;visibility:visible;transform:translateY(0) scaleY(.34);pointer-events:none}
+ 74%{opacity:1;visibility:visible;transform:translateY(0) scaleY(1.015);pointer-events:none}
+ 88%{opacity:1;visibility:visible;transform:translateY(0) scaleY(.995);pointer-events:none}
+ 100%{opacity:1;visibility:visible;transform:none;pointer-events:auto}}
+/* Card content exactly like the video card: Welcome Back + options only */
+.heli-sheet .sheet-brand,.heli-sheet .eyebrow,.heli-sheet>p.muted:not(#authMessage){display:none}
+.heli-sheet h2{color:#12304f;font-size:18px;margin:0 0 9px;text-align:center}
+.heli-sheet h2 span{color:#12304f}
+.heli-sheet label{color:#334e6e;text-align:left}
+.heli-sheet input{background:#ffffff;color:#12304f;border:1px solid #c3d4e8;border-radius:7px;padding:7px 9px;font-size:12.5px}
+.heli-sheet input::placeholder{color:#8aa2ba}
+.heli-sheet #authChoices{flex-direction:row;justify-content:center;gap:6px;margin-top:0;flex-wrap:nowrap}
+.heli-sheet #authChoices .btn{flex:0 0 auto;width:92px;min-height:28px;border-radius:6px;padding:4px 8px;font-size:12px;line-height:1.2;margin-top:0}
+.heli-sheet .btn{padding:7px 10px;font-size:12.5px;border-radius:7px}
+.heli-sheet #showLoginBtn{background:linear-gradient(180deg,#2b8aef,#1668c4);color:#fff;box-shadow:0 8px 18px rgba(22,104,196,.35)}
+.heli-sheet #showRegistrationBtn,.heli-sheet #backToChoicesBtn,.heli-sheet #cancelRegistrationBtn{
+ background:#ffffff;color:#1668c4;border:1.5px solid #1668c4;box-shadow:none}
+.heli-sheet #signInBtn{background:linear-gradient(180deg,#2b8aef,#1668c4);color:#fff;border-radius:9px}
+.heli-sheet #authMessage{color:#8a5f10;font-weight:700}
+.heli-sheet #runawayHint{color:#8a5f10}
+#authChoices:not(.hidden){animation:none}
+/* Points below the sheet arrive only after the sheet has opened */
+#authGate .auth-points{animation:authPointsIn .8s ease 4.3s both}
+@keyframes authPointsIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@media(max-width:640px){#authGate{margin:18px 12px;padding:20px 14px 18px}.auth-hero{min-height:168px;padding:0;margin:-20px -14px 0}
+ .heli-wrap{transform:scale(.92)}
+ .heli-sheet{margin:-16px auto 0;max-width:244px;padding:12px 12px 10px}
+ .heli-sheet h2{font-size:17px;margin-bottom:8px}}
+@media(prefers-reduced-motion:reduce){.heli-wrap,.heli,.heli-rotor,.heli-tail:after,.heli-cable,
+ .heli-sheet,#authGate .auth-points{animation:none}
+ .heli-cable{display:none}.heli-sheet{opacity:1;visibility:visible;transform:none}}
 </style></head>
 <body><div class="market-bg" aria-hidden="true"><div class="market-glow gold"></div><div class="market-glow green"></div><div class="market-glow blue"></div><svg class="market-chart" viewBox="0 0 1400 600" preserveAspectRatio="none"><line class="gridline" x1="0" y1="60" x2="1400" y2="60"/><line class="gridline" x1="0" y1="140" x2="1400" y2="140"/><line class="gridline" x1="0" y1="220" x2="1400" y2="220"/><line class="gridline" x1="0" y1="300" x2="1400" y2="300"/><line class="gridline" x1="0" y1="380" x2="1400" y2="380"/><line class="gridline" x1="0" y1="460" x2="1400" y2="460"/><line class="gridline" x1="0" y1="540" x2="1400" y2="540"/><line class="gridline" x1="80" y1="0" x2="80" y2="600"/><line class="gridline" x1="200" y1="0" x2="200" y2="600"/><line class="gridline" x1="320" y1="0" x2="320" y2="600"/><line class="gridline" x1="440" y1="0" x2="440" y2="600"/><line class="gridline" x1="560" y1="0" x2="560" y2="600"/><line class="gridline" x1="680" y1="0" x2="680" y2="600"/><line class="gridline" x1="800" y1="0" x2="800" y2="600"/><line class="gridline" x1="920" y1="0" x2="920" y2="600"/><line class="gridline" x1="1040" y1="0" x2="1040" y2="600"/><line class="gridline" x1="1160" y1="0" x2="1160" y2="600"/><line class="gridline" x1="1280" y1="0" x2="1280" y2="600"/><polyline class="trend2" points="0,470 130,430 250,452 380,370 510,398 640,300 770,338 900,238 1030,282 1160,180 1290,214 1400,118"/><polyline class="trend" points="0,520 120,486 240,505 360,420 480,448 600,352 720,390 840,292 960,330 1080,228 1200,268 1320,164 1400,190"/><circle class="dot" cx="1320" cy="164" r="8"/><circle class="dot" cx="840" cy="292" r="6"/><circle class="dot" cx="360" cy="420" r="6"/></svg><div class="candle-strip"><i class="u" style="height:70px"></i><i class="u" style="height:105px"></i><i class="d" style="height:82px"></i><i class="u" style="height:138px"></i><i class="u" style="height:96px"></i><i class="u" style="height:160px"></i><i class="d" style="height:118px"></i><i class="u" style="height:88px"></i><i class="u" style="height:146px"></i><i class="u" style="height:112px"></i><i class="d" style="height:176px"></i><i class="u" style="height:128px"></i><i class="u" style="height:94px"></i><i class="u" style="height:154px"></i><i class="d" style="height:108px"></i><i class="u" style="height:84px"></i><i class="u" style="height:142px"></i><i class="u" style="height:120px"></i><i class="d" style="height:168px"></i><i class="u" style="height:102px"></i><i class="u" style="height:70px"></i><i class="u" style="height:105px"></i><i class="d" style="height:82px"></i><i class="u" style="height:138px"></i><i class="u" style="height:96px"></i><i class="u" style="height:160px"></i><i class="d" style="height:118px"></i><i class="u" style="height:88px"></i><i class="u" style="height:146px"></i><i class="u" style="height:112px"></i><i class="d" style="height:176px"></i><i class="u" style="height:128px"></i><i class="u" style="height:94px"></i><i class="u" style="height:154px"></i><i class="d" style="height:108px"></i><i class="u" style="height:84px"></i><i class="u" style="height:142px"></i><i class="u" style="height:120px"></i><i class="d" style="height:168px"></i><i class="u" style="height:102px"></i></div><div class="market-ticker"><span><b>XAUUSD</b> GOLD</span><span><b>XAGUSD</b> SILVER</span><span>EMA 9 / 15</span></div></div><div class="candles" aria-hidden="true"><div class="candle-group cg1"><i class="candle up" style="height:55px"></i><i class="candle up" style="height:82px"></i><i class="candle down" style="height:105px"></i><i class="candle up" style="height:70px"></i><i class="candle up" style="height:92px"></i></div><div class="candle-group cg2"><i class="candle up" style="height:75px"></i><i class="candle up" style="height:110px"></i><i class="candle down" style="height:58px"></i><i class="candle up" style="height:88px"></i><i class="candle up" style="height:120px"></i></div><div class="candle-group cg3"><i class="candle up" style="height:62px"></i><i class="candle up" style="height:96px"></i><i class="candle down" style="height:78px"></i></div></div>
 <header><div style="display:flex;align-items:center;gap:12px;min-width:0"><button type="button" class="menu-btn hidden" id="menuBtn" aria-label="Open menu" aria-expanded="false">☰</button><div class="brand"><div class="logo"><span class="logo-s">SK</span><span class="logo-candles" aria-hidden="true"><i></i><i></i><i></i></span></div><div><h1>Suleman <span>Trade&nbsp;Pro</span></h1><small>Plan • Track • Review</small></div></div></div><div style="display:flex;gap:9px;align-items:center"><button type="button" class="install-btn" id="installAppBtn">⬇ Download App</button><div class="status hidden" id="accountStatus" style="display:none"></div></div></header>
@@ -637,18 +728,20 @@ footer{letter-spacing:.04em}
 
 <section id="authGate" aria-label="Suleman Trade Pro login and free trial">
 <div class="auth-hero">
-<div class="auth-hero-scene" aria-hidden="true"><svg class="auth-trend" viewBox="0 0 640 170" preserveAspectRatio="none"><polyline points="0,150 70,128 135,140 205,96 275,112 345,66 415,86 485,42 555,60 640,18"/><circle cx="485" cy="42" r="6"/><circle cx="205" cy="96" r="5"/></svg><div class="auth-skyline"><i class="u" style="height:52px"></i><i class="u" style="height:78px"></i><i class="d" style="height:62px"></i><i class="u" style="height:104px"></i><i class="u" style="height:72px"></i><i class="u" style="height:122px"></i><i class="d" style="height:88px"></i><i class="u" style="height:66px"></i><i class="u" style="height:110px"></i><i class="u" style="height:84px"></i><i class="d" style="height:128px"></i><i class="u" style="height:96px"></i></div><span class="auth-chip c1"><b>XAUUSD</b> GOLD <span class="up">▲</span></span><span class="auth-chip c2"><b>XAGUSD</b> SILVER <span class="up">▲</span></span><span class="auth-rider"></span></div>
-<div class="auth-logo logo"><span class="logo-s">SK</span><span class="logo-candles" aria-hidden="true"><i></i><i></i><i></i></span></div>
-<div class="auth-brand-name">Suleman <span>Trade Pro</span></div>
-<div class="auth-tagline">PLAN • TRACK • REVIEW</div>
+<div class="auth-hero-scene" aria-hidden="true"><svg class="auth-trend" viewBox="0 0 640 170" preserveAspectRatio="none"><polyline points="0,150 70,128 135,140 205,96 275,112 345,66 415,86 485,42 555,60 640,18"/><circle cx="485" cy="42" r="6"/><circle cx="205" cy="96" r="5"/></svg><div class="auth-skyline"><i class="u" style="height:52px"></i><i class="u" style="height:78px"></i><i class="d" style="height:62px"></i><i class="u" style="height:104px"></i><i class="u" style="height:72px"></i><i class="u" style="height:122px"></i><i class="d" style="height:88px"></i><i class="u" style="height:66px"></i><i class="u" style="height:110px"></i><i class="u" style="height:84px"></i><i class="d" style="height:128px"></i><i class="u" style="height:96px"></i></div><span class="auth-chip c1"><b>XAUUSD</b> GOLD <span class="up">▲</span></span><span class="auth-chip c2"><b>XAGUSD</b> SILVER <span class="up">▲</span></span><span class="auth-rider"></span></div><div class="heli-wrap" aria-hidden="true"><div class="heli"><i class="heli-rotor"></i><i class="heli-mast"></i><i class="heli-tail"></i><i class="heli-body"></i><i class="heli-window"></i><i class="heli-skid"></i><i class="heli-cable c-l"></i><i class="heli-cable c-r"></i></div></div>
 </div>
+<div class="heli-sheet">
+<div class="sheet-brand"><div class="auth-logo logo"><span class="logo-s">SK</span><span class="logo-candles" aria-hidden="true"><i></i><i></i><i></i></span></div>
+<div class="auth-brand-name">Suleman <span>Trade Pro</span></div>
+<div class="auth-tagline">PLAN • TRACK • REVIEW</div></div>
 <div class="eyebrow">Gold • Silver • Live Signals</div>
-<h2>Welcome <span>back</span></h2><p class="muted" style="margin:0">Professional trade plans, clear targets and honest results — all in one place. Choose an option to continue.</p>
-<div id="authChoices"><button class="btn" id="showLoginBtn" type="button">Login</button><button class="btn secondary" id="showRegistrationBtn" type="button">Create Account</button></div>
+<h2>Welcome Back</h2><p class="muted" style="margin:0">Professional trade plans, clear targets and honest results — all in one place. Choose an option to continue.</p>
+<div id="authChoices"><button class="btn" id="showLoginBtn" type="button">Login</button><button class="btn secondary" id="showRegistrationBtn" type="button">Sign Up</button></div>
 <div id="loginFields" class="hidden"><div class="auth-slide-panel" aria-hidden="true"><b>WELCOME BACK!</b><small>Gold • Silver • Live Signals</small></div><label>Email</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com"><label>Password</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Your password"><div class="login-actions"><button class="btn" id="signInBtn" type="button">Login</button><button class="btn secondary" id="backToChoicesBtn" type="button">Back</button><p id="runawayHint" aria-live="polite">Pehle Email aur Password likho, phir Login milega!</p></div></div>
 <form id="registrationForm" class="hidden"><div class="auth-slide-panel" aria-hidden="true"><b>WELCOME!</b><small>Create your free account</small></div><div class="formgrid"><div><label>Full Name *</label><input id="regName" required maxlength="80" autocomplete="name"></div><div><label>Email *</label><input id="regEmail" type="email" required autocomplete="email"></div><div><label>Password *</label><input id="regPassword" type="password" minlength="8" required autocomplete="new-password"></div><div style="grid-column:1/-1"><label>WhatsApp Number with Country Code *</label><input id="regWhatsapp" type="tel" required inputmode="tel" autocomplete="tel" value="+92 " placeholder="+92 3xx-xxxxxxx (write country code + WhatsApp number)"></div><div style="grid-column:1/-1"><label>Nationality *</label><input id="regNationality" required maxlength="60" value="Pakistani" placeholder="e.g. Pakistani"></div></div><div id="otpBox" style="margin-top:6px;display:none"><label>WhatsApp Verification Code *</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="regOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" style="flex:1;min-width:140px"><button class="btn secondary" id="sendOtpBtn" type="button" style="margin-top:0">Send WhatsApp Code</button></div><p class="muted" id="otpStatus" aria-live="polite">First press “Send WhatsApp Code”. A 6-digit code will come on your WhatsApp. Write that code here, then press Create Account. If your number has no WhatsApp, the code will not come and the account will not be created.</p></div>
 <p class="muted">Your account will be created only after your WhatsApp number is verified and you submit this completed form. Admin approval is required before viewing trade signals.</p><button class="btn" type="submit">Continue / Create Account</button><button class="btn secondary" id="cancelRegistrationBtn" type="button">Back to Login</button></form>
 <p id="authMessage" class="muted" aria-live="polite"></p>
+</div>
 <div class="auth-points"><div class="auth-point"><b>Clear Plans</b><small>Entry, SL &amp; TP levels</small></div><div class="auth-point"><b>Honest Results</b><small>Wins &amp; losses recorded</small></div><div class="auth-point"><b>Member Access</b><small>Admin-approved signals</small></div></div>
 <div class="auth-points" style="text-align:left"><div class="auth-point" style="grid-column:1/-1"><h2 style="font-size:17px;margin:0 0 6px">Gold (XAUUSD) Trading Signals — SMC, ICT, CRT &amp; Price Action</h2><p class="muted" style="margin:0 0 6px">Suleman Trade Pro gives quality-first trading signals for Gold (XAUUSD) and Silver (XAGUSD) only. Every signal shows its entry, stop loss (SL) and take profit (TP) levels, the basis of the trade (SMC order block, FVG, ICT, CRT or Price Action), and honest results — wins and losses are both recorded, TP and SL hits are marked from live prices.</p><h2 style="font-size:15px;margin:8px 0 4px">Free Trial for New Members</h2><p class="muted" style="margin:0">Create a free account to start your free trial. After admin approval you can see live signals, live Gold prices and signal notifications. Trading involves risk — no signal can guarantee profit, so always use proper risk management.</p></div></div>
 </section>
@@ -1048,7 +1141,7 @@ footer{letter-spacing:.04em}
 <div class="notice"><strong>Important:</strong> This website automatically activates Buy Limit / Sell Limit orders when live price reaches the limit entry, and detects TP1, TP2, TP3, TP4 and SL hits from live market prices while the admin or any approved member page is open — jo bhi online hoga, usi ke mobile se TP/SL mark ho jayega. Agar sab offline hon aur us doran TP/SL hit ho jaye, to admin ya koi approved member ke wapas online aate hi website pichli M1 candles check karke woh hit khud mark kar deti hai (hit ka asal time bhi likha hota hai) — koi SL/TP chhupaya nahi jata. Pending limit signals wait for entry (SMC limits expire after 12 hours if entry is not hit). TP1 hit ho jaye to woh trade WINNING trade hai — baad mein SL ya break-even par close ho jaye to bhi Winning Trades mein rahegi, Losing Trades mein kabhi nahi jayegi. Live prices may differ slightly from your broker, so always confirm on your own chart before trading. <span id="dataNotice">Your account view is protected by Firestore rules.</span></div>
 <div class="notice"><button class="btn secondary small" id="signOutBtn">Sign Out</button> <span id="roleLabel" class="muted"></span></div>
 </main></div>
-<footer>© Suleman Trade Pro · Version 1.00 · Sirf Gold (XAUUSD) aur Silver (XAGUSD) · EMA 9/15 Auto Publish · TV Indicators + Analysis Save · Notification Fix · MT5 Easy Connect · EA v1.09 Close/Delete = MT5 Close · Animated Candle Background · Smart Login Top · Sliding Login/Register · Runaway Login Button · MT5 Approval Alert · Payment Picture Fix · Trade journal with live prices and automatic TP/SL tracking</footer>
+<footer>© Suleman Trade Pro · Version 1.00 · Sirf Gold (XAUUSD) aur Silver (XAGUSD) · EMA 9/15 Auto Publish · TV Indicators + Analysis Save · Notification Fix · MT5 Easy Connect · EA v1.09 Close/Delete = MT5 Close · Animated Candle Background · Smart Login Top · Sliding Login/Register · Runaway Login Button · MT5 Approval Alert · Payment Picture Fix · Helicopter Exact Login · Small Login/Sign Up · Small Box + Heli Side Entry · Smaller Login/Sign Up Boxes · Compact Login/Sign Up Buttons · Trade journal with live prices and automatic TP/SL tracking</footer>
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
