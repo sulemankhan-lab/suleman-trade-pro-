@@ -719,12 +719,170 @@ body:has(#appShell:not(.hidden)) footer{margin-bottom:96px}
 .bottom-nav .tab.hidden{display:flex!important;visibility:hidden;pointer-events:none}
 @media(max-width:380px){.bottom-nav .tab{font-size:9.5px}.bottom-nav .tab svg{width:20px;height:20px}}
 @media(prefers-reduced-motion:reduce){.bottom-nav .tab,.bottom-nav .tab svg,.bottom-nav .tab .bn-label,.bottom-nav .tab::after,.bottom-nav .tab::before{transition:none;animation:none}}
+
+/* ===== Glassy purple sidebar (collapsed icons -> expand labels) + CRM views ===== */
+.drawer{visibility:hidden}
+body:has(#appShell:not(.hidden)) .drawer{visibility:visible;top:12px;bottom:12px;left:12px;width:74px;transform:none;
+ border-radius:24px;padding:14px 10px;overflow:hidden;
+ background:linear-gradient(165deg,rgba(124,58,237,.42),rgba(76,29,149,.34) 45%,rgba(15,23,42,.72));
+ -webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);
+ border:1px solid rgba(196,181,253,.45);box-shadow:0 24px 60px rgba(76,29,149,.5),inset 0 1px 0 rgba(255,255,255,.28);
+ transition:width .38s cubic-bezier(.22,.9,.28,1),box-shadow .3s ease}
+body:has(#appShell:not(.hidden)) .drawer.open{width:252px}
+@media(hover:hover) and (pointer:fine){body:has(#appShell:not(.hidden)) .drawer:hover{width:252px}}
+.drawer nav,.drawer-foot{overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.drawer nav::-webkit-scrollbar,.drawer-foot::-webkit-scrollbar{display:none}
+.drawer-head{align-items:center;border-bottom-color:rgba(196,181,253,.3);padding-bottom:12px;min-height:56px}
+.sb-avatar{flex:0 0 44px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;margin:0 auto;
+ font:900 18px Manrope,Inter,sans-serif;color:#fff;background:linear-gradient(145deg,#a855f7,#ec4899);
+ border:2px solid rgba(255,255,255,.65);box-shadow:0 10px 24px rgba(168,85,247,.55)}
+.drawer-account{opacity:0;width:0;overflow:hidden;transition:opacity .25s ease .05s}
+.drawer-close{opacity:0;pointer-events:none;transition:opacity .2s ease}
+.drawer.open .drawer-account,.drawer.open .drawer-close{opacity:1;width:auto;pointer-events:auto}
+@media(hover:hover) and (pointer:fine){.drawer:hover .drawer-account,.drawer:hover .drawer-close{opacity:1;width:auto;pointer-events:auto}}
+.drawer-account .acc-role{border-color:rgba(216,180,254,.65);color:#e9d5ff;background:rgba(168,85,247,.25)}
+.drawer .tab,.drawer-foot .tab{position:relative;display:flex;align-items:center;gap:12px;text-align:left;
+ border:1px solid transparent;background:transparent;color:#e7e2ff;border-radius:16px;padding:7px;min-height:54px;
+ transition:background .25s ease,transform .25s ease,color .25s ease}
+.drawer .tab:hover{background:rgba(255,255,255,.14);transform:translateX(2px);filter:none}
+.drawer .tab.active{background:linear-gradient(92deg,#a855f7,#ec4899);color:#fff;border-color:rgba(255,255,255,.4);
+ box-shadow:0 12px 28px rgba(168,85,247,.5)}
+.sb-icon{flex:0 0 40px;width:40px;height:40px;display:grid;place-items:center;font-size:19px;border-radius:13px;
+ background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.18)}
+.drawer .tab.active .sb-icon{background:rgba(255,255,255,.22)}
+.sb-label{opacity:0;transform:translateX(-8px);white-space:nowrap;overflow:hidden;transition:opacity .28s ease .06s,transform .28s ease .06s}
+.drawer.open .sb-label{opacity:1;transform:none}
+@media(hover:hover) and (pointer:fine){.drawer:hover .sb-label{opacity:1;transform:none}}
+.drawer .sb-badge{position:absolute;top:2px;right:2px;margin:0;transform:scale(.82);transform-origin:top right}
+.drawer.open .sb-badge{position:static;transform:none;margin-left:auto}
+@media(hover:hover) and (pointer:fine){.drawer:hover .sb-badge{position:static;transform:none;margin-left:auto}}
+.drawer .wa-tab{background:linear-gradient(92deg,rgba(37,211,102,.85),rgba(18,140,126,.85))!important}
+body:has(#appShell:not(.hidden)) header{padding-left:102px}
+body:has(#appShell:not(.hidden)) main{margin-left:86px;width:calc(100% - 86px)}
+body:has(#appShell:not(.hidden)) footer{margin-left:86px}
+body:has(#appShell:not(.hidden)) .bottom-nav{left:calc(50% + 43px);width:min(560px,calc(100vw - 112px))}
+/* CRM dashboard */
+.crm-dash{display:grid;gap:14px;margin-bottom:16px}
+.crm-profile{display:flex;align-items:center;gap:14px;padding:18px;border-radius:22px;color:#fff;
+ background:linear-gradient(120deg,rgba(124,58,237,.88),rgba(168,85,247,.72) 48%,rgba(236,72,153,.78));
+ border:1px solid rgba(216,180,254,.55);box-shadow:0 22px 50px rgba(124,58,237,.38);backdrop-filter:blur(14px)}
+.crm-avatar{flex:0 0 58px;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font:900 24px Manrope,Inter,sans-serif;
+ background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.75)}
+.crm-profile-main{min-width:0;display:grid;gap:1px}.crm-profile-main small{opacity:.85;font-weight:700}
+.crm-profile-main strong{font:900 21px Manrope,Inter,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crm-profile-main span{font-size:11px;font-weight:900;letter-spacing:.12em;opacity:.92}
+.crm-chip{margin-left:auto;flex:0 0 auto;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.5);
+ padding:6px 11px;border-radius:999px;font-size:10.5px;font-weight:900;letter-spacing:.08em}
+.crm-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.crm-metric{text-align:left;cursor:pointer;color:var(--txt);border-radius:19px;padding:16px;
+ background:linear-gradient(155deg,rgba(124,58,237,.28),rgba(16,28,47,.92));border:1px solid rgba(167,139,250,.4);
+ box-shadow:0 16px 36px rgba(0,0,0,.32);transition:transform .25s ease,border-color .25s ease}
+.crm-metric:hover{transform:translateY(-4px);border-color:#c4b5fd}
+.crm-metric small{color:var(--muted);font-weight:800}.crm-metric strong{display:block;font:900 32px Manrope,Inter,sans-serif;margin:4px 0}
+.crm-metric span{color:#c4b5fd;font-size:12px;font-weight:700}
+.crm-metric.win strong{color:#34d399}.crm-metric.loss strong{color:#fb7185}.crm-metric.open strong{color:#f0c75e}
+.crm-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:12px}
+.crm-card{border-radius:20px;padding:17px;background:linear-gradient(155deg,rgba(124,58,237,.2),rgba(16,28,47,.94));
+ border:1px solid rgba(167,139,250,.36);box-shadow:0 16px 36px rgba(0,0,0,.3)}
+.crm-card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:13px}
+.crm-card-head h3{margin:0;font-size:16px}.crm-card-head span{color:#c4b5fd;font-weight:900;font-size:12px}
+.crm-split{display:flex;height:15px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.1)}
+.crm-split i{display:block;height:100%;width:0;transition:width .7s cubic-bezier(.22,.9,.28,1)}
+#crmWinBar{background:linear-gradient(90deg,#059669,#34d399)}#crmLossBar{background:linear-gradient(90deg,#e11d48,#fb7185)}
+.crm-legend{display:flex;gap:18px;color:var(--muted);font-size:12.5px;margin:8px 0 14px}
+.crm-legend b{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.dot-win{background:#34d399}.dot-loss{background:#fb7185}
+.crm-bar-row{display:grid;grid-template-columns:104px 1fr 58px;align-items:center;gap:10px;margin-top:10px;font-size:12.5px;color:var(--muted)}
+.crm-bar-row strong{text-align:right;color:var(--txt)}
+.crm-bar{height:10px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}
+.crm-bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#f59e0b,#f0c75e);transition:width .7s ease}
+.crm-bar.silver i{background:linear-gradient(90deg,#94a3b8,#e2e8f0)}
+.crm-card p{color:var(--muted);line-height:1.55;margin:0 0 14px}
+.crm-actions{display:flex;gap:8px;flex-wrap:wrap}.crm-actions .btn{margin:0}
+.crm-view-head{display:flex;align-items:center;gap:13px;padding:16px 18px;margin-bottom:14px;border-radius:20px;color:#fff;
+ background:linear-gradient(120deg,rgba(124,58,237,.85),rgba(168,85,247,.66) 52%,rgba(236,72,153,.72));
+ border:1px solid rgba(216,180,254,.5);box-shadow:0 18px 42px rgba(124,58,237,.32)}
+.crm-view-head .crm-view-icon{flex:0 0 48px;width:48px;height:48px;display:grid;place-items:center;font-size:23px;border-radius:15px;
+ background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35)}
+.crm-view-head h3{margin:0;font:900 19px Manrope,Inter,sans-serif}.crm-view-head p{margin:2px 0 0;opacity:.9;font-size:12.5px}
+.crm-view-stats{margin-left:auto;text-align:right;font-size:12px;font-weight:800;line-height:1.5;white-space:nowrap}
+.panel.crm-enter{animation:crmEnter .48s cubic-bezier(.22,.9,.28,1)}
+@keyframes crmEnter{from{opacity:0;transform:translateY(16px) scale(.992)}to{opacity:1;transform:none}}
+@media(max-width:760px){
+ body:has(#appShell:not(.hidden)) .drawer{left:8px;top:86px;bottom:104px;width:62px;padding:12px 7px;border-radius:21px}
+ body:has(#appShell:not(.hidden)) .drawer.open{width:min(252px,82vw)}
+ .sb-avatar{flex-basis:40px;width:40px;height:40px}.sb-icon{flex-basis:38px;width:38px;height:38px}
+ body:has(#appShell:not(.hidden)) header{padding-left:14px}
+ body:has(#appShell:not(.hidden)) main{margin-left:70px;width:calc(100% - 70px);padding-left:10px;padding-right:10px}
+ body:has(#appShell:not(.hidden)) footer{margin-left:70px}
+ body:has(#appShell:not(.hidden)) .bottom-nav{left:calc(50% + 35px);width:calc(100vw - 88px)}
+ .crm-metrics{grid-template-columns:1fr 1fr}.crm-grid{grid-template-columns:1fr}
+ .crm-profile{padding:15px}.crm-avatar{flex-basis:50px;width:50px;height:50px}
+ .crm-profile-main strong{font-size:18px}.crm-chip{display:none}
+ .crm-view-stats{display:none}.crm-bar-row{grid-template-columns:92px 1fr 50px}
+ .bottom-nav{padding:9px 4px 7px}.bottom-nav .tab{font-size:8.5px}
+}
+@media(prefers-reduced-motion:reduce){.drawer,.sb-label,.crm-metric,.crm-split i,.crm-bar i{transition:none}.panel.crm-enter{animation:none}}
+
+/* ===== Buttons UI V2: animated black buttons (main actions only; auth untouched) ===== */
+body{overflow-x:clip}
+#appShell .btn:not(.danger),.install-btn{position:relative;isolation:isolate;overflow:visible;max-width:100%;
+ color:#fff;border:1px solid rgba(255,255,255,.28);background:#050505;
+ box-shadow:0 14px 30px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.22);
+ transition:transform .22s cubic-bezier(.34,1.56,.64,1),box-shadow .22s ease,border-color .22s ease,background .22s ease;
+ -webkit-tap-highlight-color:transparent;overflow-wrap:anywhere}
+#appShell .btn:not(.secondary):not(.danger):not(.small){border-radius:8px;letter-spacing:.035em;text-transform:uppercase;
+ background:
+  linear-gradient(rgba(255,255,255,.13) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(255,255,255,.13) 1px,transparent 1px),
+  linear-gradient(145deg,#262626,#050505 58%,#151515);
+ background-size:9px 9px,9px 9px,100% 100%}
+#appShell .btn:not(.secondary):not(.danger):not(.small)::before{content:"";position:absolute;left:9px;right:9px;bottom:5px;height:4px;z-index:-1;
+ background:radial-gradient(circle,#ff2438 0 2px,transparent 2.6px) 0 0/14px 4px repeat-x;opacity:0;filter:drop-shadow(0 0 5px #ff2438)}
+#appShell .btn:not(.secondary):not(.danger):not(.small):hover,#appShell .btn:not(.secondary):not(.danger):not(.small):focus-visible,
+#appShell .btn:not(.secondary):not(.danger):not(.small):active{transform:translateY(-2px) scale(1.015);border-color:rgba(255,80,95,.85);
+ box-shadow:0 16px 34px rgba(0,0,0,.5),0 0 0 1px rgba(255,36,56,.35),0 0 22px rgba(255,36,56,.5),inset 0 1px 0 rgba(255,255,255,.3)}
+#appShell .btn:not(.secondary):not(.danger):not(.small):hover::before,#appShell .btn:not(.secondary):not(.danger):not(.small):focus-visible::before,
+#appShell .btn:not(.secondary):not(.danger):not(.small):active::before{opacity:1;animation:btnV2RedFlash .42s steps(2,end) infinite}
+@keyframes btnV2RedFlash{0%,100%{filter:drop-shadow(0 0 2px #ff2438);opacity:.45}50%{filter:drop-shadow(0 0 8px #ff2438);opacity:1}}
+#appShell .btn.secondary,.install-btn{border-radius:999px;background:linear-gradient(145deg,#202020,#050505 62%,#111);
+ box-shadow:0 12px 28px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.24),inset 0 0 0 1px rgba(255,255,255,.06)}
+#appShell .btn.secondary:hover,#appShell .btn.secondary:focus-visible,#appShell .btn.secondary:active,
+.install-btn:hover,.install-btn:focus-visible,.install-btn:active{transform:translateY(-2px);border-color:rgba(255,255,255,.75);
+ box-shadow:0 16px 34px rgba(0,0,0,.5),0 0 20px rgba(255,255,255,.22),inset 0 1px 0 rgba(255,255,255,.32)}
+#appShell .btn.small:not(.secondary):not(.danger){border-radius:15px;background:linear-gradient(145deg,#1b1b1b,#050505 65%,#101820)}
+#appShell .btn.small:not(.secondary):not(.danger):hover,#appShell .btn.small:not(.secondary):not(.danger):focus-visible,
+#appShell .btn.small:not(.secondary):not(.danger):active{transform:translateY(-2px) scale(1.02);border-color:#57b6ff;
+ box-shadow:0 14px 30px rgba(0,0,0,.48),0 0 0 1px rgba(64,169,255,.45),0 0 24px rgba(43,140,255,.72),inset 0 1px 0 rgba(255,255,255,.3)}
+#appShell .btn:not(.danger)::after,.install-btn::after{content:"";position:absolute;top:50%;left:100%;width:0;height:1px;z-index:-1;pointer-events:none;
+ background:linear-gradient(90deg,rgba(255,255,255,.95),rgba(255,255,255,0));opacity:0;transform-origin:left center}
+#appShell .btn:not(.danger):hover::after,#appShell .btn:not(.danger):focus-visible::after,#appShell .btn:not(.danger):active::after,
+.install-btn:hover::after,.install-btn:focus-visible::after,.install-btn:active::after{opacity:.9;animation:btnV2Tendril .55s ease-out both}
+@keyframes btnV2Tendril{0%{width:0;transform:rotate(0)}55%{width:34px;transform:rotate(-7deg)}100%{width:46px;transform:rotate(4deg)}}
+#appShell .btn:not(.danger):focus-visible,.install-btn:focus-visible{outline:2px solid #fff;outline-offset:3px}
+#appShell .btn:disabled{transform:none!important;box-shadow:none}
+.btn-v2-tendrils{position:fixed;inset:0;width:100vw;height:100vh;z-index:64;pointer-events:none;overflow:visible}
+.btn-v2-tendrils path{fill:none;stroke:rgba(255,255,255,.92);stroke-width:1.2;stroke-linecap:round;
+ stroke-dasharray:5 7;filter:drop-shadow(0 0 4px rgba(255,255,255,.65));animation:btnV2Dash .7s linear infinite}
+.btn-v2-tendrils circle{fill:#fff;filter:drop-shadow(0 0 5px rgba(255,255,255,.9))}
+@keyframes btnV2Dash{to{stroke-dashoffset:-24}}
+@media(max-width:640px){
+ #appShell .btn:not(.small){min-height:46px;padding:12px 15px}
+ #appShell .btn.small{min-height:40px;padding:9px 12px}
+ .install-btn{max-width:42vw;white-space:normal;line-height:1.15}
+}
+@media(prefers-reduced-motion:reduce){
+ #appShell .btn:not(.danger),.install-btn{transition:none}
+ #appShell .btn:not(.danger):hover,#appShell .btn:not(.danger):active,.install-btn:hover,.install-btn:active{transform:none}
+ #appShell .btn::before,#appShell .btn::after,.install-btn::after,.btn-v2-tendrils path{animation:none}
+}
 </style></head>
-<body><div class="market-bg" aria-hidden="true"><div class="market-glow gold"></div><div class="market-glow green"></div><div class="market-glow blue"></div><svg class="market-chart" viewBox="0 0 1400 600" preserveAspectRatio="none"><line class="gridline" x1="0" y1="60" x2="1400" y2="60"/><line class="gridline" x1="0" y1="140" x2="1400" y2="140"/><line class="gridline" x1="0" y1="220" x2="1400" y2="220"/><line class="gridline" x1="0" y1="300" x2="1400" y2="300"/><line class="gridline" x1="0" y1="380" x2="1400" y2="380"/><line class="gridline" x1="0" y1="460" x2="1400" y2="460"/><line class="gridline" x1="0" y1="540" x2="1400" y2="540"/><line class="gridline" x1="80" y1="0" x2="80" y2="600"/><line class="gridline" x1="200" y1="0" x2="200" y2="600"/><line class="gridline" x1="320" y1="0" x2="320" y2="600"/><line class="gridline" x1="440" y1="0" x2="440" y2="600"/><line class="gridline" x1="560" y1="0" x2="560" y2="600"/><line class="gridline" x1="680" y1="0" x2="680" y2="600"/><line class="gridline" x1="800" y1="0" x2="800" y2="600"/><line class="gridline" x1="920" y1="0" x2="920" y2="600"/><line class="gridline" x1="1040" y1="0" x2="1040" y2="600"/><line class="gridline" x1="1160" y1="0" x2="1160" y2="600"/><line class="gridline" x1="1280" y1="0" x2="1280" y2="600"/><polyline class="trend2" points="0,470 130,430 250,452 380,370 510,398 640,300 770,338 900,238 1030,282 1160,180 1290,214 1400,118"/><polyline class="trend" points="0,520 120,486 240,505 360,420 480,448 600,352 720,390 840,292 960,330 1080,228 1200,268 1320,164 1400,190"/><circle class="dot" cx="1320" cy="164" r="8"/><circle class="dot" cx="840" cy="292" r="6"/><circle class="dot" cx="360" cy="420" r="6"/></svg><div class="candle-strip"><i class="u" style="height:70px"></i><i class="u" style="height:105px"></i><i class="d" style="height:82px"></i><i class="u" style="height:138px"></i><i class="u" style="height:96px"></i><i class="u" style="height:160px"></i><i class="d" style="height:118px"></i><i class="u" style="height:88px"></i><i class="u" style="height:146px"></i><i class="u" style="height:112px"></i><i class="d" style="height:176px"></i><i class="u" style="height:128px"></i><i class="u" style="height:94px"></i><i class="u" style="height:154px"></i><i class="d" style="height:108px"></i><i class="u" style="height:84px"></i><i class="u" style="height:142px"></i><i class="u" style="height:120px"></i><i class="d" style="height:168px"></i><i class="u" style="height:102px"></i><i class="u" style="height:70px"></i><i class="u" style="height:105px"></i><i class="d" style="height:82px"></i><i class="u" style="height:138px"></i><i class="u" style="height:96px"></i><i class="u" style="height:160px"></i><i class="d" style="height:118px"></i><i class="u" style="height:88px"></i><i class="u" style="height:146px"></i><i class="u" style="height:112px"></i><i class="d" style="height:176px"></i><i class="u" style="height:128px"></i><i class="u" style="height:94px"></i><i class="u" style="height:154px"></i><i class="d" style="height:108px"></i><i class="u" style="height:84px"></i><i class="u" style="height:142px"></i><i class="u" style="height:120px"></i><i class="d" style="height:168px"></i><i class="u" style="height:102px"></i></div><div class="market-ticker"><span><b>XAUUSD</b> GOLD</span><span><b>XAGUSD</b> SILVER</span><span>EMA 9 / 15</span></div></div><div class="candles" aria-hidden="true"><div class="candle-group cg1"><i class="candle up" style="height:55px"></i><i class="candle up" style="height:82px"></i><i class="candle down" style="height:105px"></i><i class="candle up" style="height:70px"></i><i class="candle up" style="height:92px"></i></div><div class="candle-group cg2"><i class="candle up" style="height:75px"></i><i class="candle up" style="height:110px"></i><i class="candle down" style="height:58px"></i><i class="candle up" style="height:88px"></i><i class="candle up" style="height:120px"></i></div><div class="candle-group cg3"><i class="candle up" style="height:62px"></i><i class="candle up" style="height:96px"></i><i class="candle down" style="height:78px"></i></div></div>
+<body><div class="market-bg" aria-hidden="true"><div class="market-glow gold"></div><div class="market-glow green"></div><div class="market-glow blue"></div><svg class="market-chart" viewBox="0 0 1400 600" preserveAspectRatio="none"><line class="gridline" x1="0" y1="60" x2="1400" y2="60"/><line class="gridline" x1="0" y1="140" x2="1400" y2="140"/><line class="gridline" x1="0" y1="220" x2="1400" y2="220"/><line class="gridline" x1="0" y1="300" x2="1400" y2="300"/><line class="gridline" x1="0" y1="380" x2="1400" y2="380"/><line class="gridline" x1="0" y1="460" x2="1400" y2="460"/><line class="gridline" x1="0" y1="540" x2="1400" y2="540"/><line class="gridline" x1="80" y1="0" x2="80" y2="600"/><line class="gridline" x1="200" y1="0" x2="200" y2="600"/><line class="gridline" x1="320" y1="0" x2="320" y2="600"/><line class="gridline" x1="440" y1="0" x2="440" y2="600"/><line class="gridline" x1="560" y1="0" x2="560" y2="600"/><line class="gridline" x1="680" y1="0" x2="680" y2="600"/><line class="gridline" x1="800" y1="0" x2="800" y2="600"/><line class="gridline" x1="920" y1="0" x2="920" y2="600"/><line class="gridline" x1="1040" y1="0" x2="1040" y2="600"/><line class="gridline" x1="1160" y1="0" x2="1160" y2="600"/><line class="gridline" x1="1280" y1="0" x2="1280" y2="600"/><polyline class="trend2" points="0,470 130,430 250,452 380,370 510,398 640,300 770,338 900,238 1030,282 1160,180 1290,214 1400,118"/><polyline class="trend" points="0,520 120,486 240,505 360,420 480,448 600,352 720,390 840,292 960,330 1080,228 1200,268 1320,164 1400,190"/><circle class="dot" cx="1320" cy="164" r="8"/><circle class="dot" cx="840" cy="292" r="6"/><circle class="dot" cx="360" cy="420" r="6"/></svg><div class="candle-strip"><i class="u" style="height:70px"></i><i class="u" style="height:105px"></i><i class="d" style="height:82px"></i><i class="u" style="height:138px"></i><i class="u" style="height:96px"></i><i class="u" style="height:160px"></i><i class="d" style="height:118px"></i><i class="u" style="height:88px"></i><i class="u" style="height:146px"></i><i class="u" style="height:112px"></i><i class="d" style="height:176px"></i><i class="u" style="height:128px"></i><i class="u" style="height:94px"></i><i class="u" style="height:154px"></i><i class="d" style="height:108px"></i><i class="u" style="height:84px"></i><i class="u" style="height:142px"></i><i class="u" style="height:120px"></i><i class="d" style="height:168px"></i><i class="u" style="height:102px"></i><i class="u" style="height:70px"></i><i class="u" style="height:105px"></i><i class="d" style="height:82px"></i><i class="u" style="height:138px"></i><i class="u" style="height:96px"></i><i class="u" style="height:160px"></i><i class="d" style="height:118px"></i><i class="u" style="height:88px"></i><i class="u" style="height:146px"></i><i class="u" style="height:112px"></i><i class="d" style="height:176px"></i><i class="u" style="height:128px"></i><i class="u" style="height:94px"></i><i class="u" style="height:154px"></i><i class="d" style="height:108px"></i><i class="u" style="height:84px"></i><i class="u" style="height:142px"></i><i class="u" style="height:120px"></i><i class="d" style="height:168px"></i><i class="u" style="height:102px"></i></div><div class="market-ticker"><span><b>XAUUSD</b> GOLD</span><span><b>XAGUSD</b> SILVER</span></div></div><div class="candles" aria-hidden="true"><div class="candle-group cg1"><i class="candle up" style="height:55px"></i><i class="candle up" style="height:82px"></i><i class="candle down" style="height:105px"></i><i class="candle up" style="height:70px"></i><i class="candle up" style="height:92px"></i></div><div class="candle-group cg2"><i class="candle up" style="height:75px"></i><i class="candle up" style="height:110px"></i><i class="candle down" style="height:58px"></i><i class="candle up" style="height:88px"></i><i class="candle up" style="height:120px"></i></div><div class="candle-group cg3"><i class="candle up" style="height:62px"></i><i class="candle up" style="height:96px"></i><i class="candle down" style="height:78px"></i></div></div>
 <header><div style="display:flex;align-items:center;gap:12px;min-width:0"><button type="button" class="menu-btn hidden" id="menuBtn" aria-label="Open menu" aria-expanded="false">☰</button><div class="brand"><div class="logo"><span class="logo-s">SK</span><span class="logo-candles" aria-hidden="true"><i></i><i></i><i></i></span></div><div><h1>Suleman <span>Trade&nbsp;Pro</span></h1><small>Plan • Track • Review</small></div></div></div><div style="display:flex;gap:9px;align-items:center"><button type="button" class="install-btn" id="installAppBtn">⬇ Download App</button><div class="status hidden" id="accountStatus" style="display:none"></div></div></header>
 <div class="drawer-overlay" id="drawerOverlay"></div>
 <aside class="drawer" id="sideDrawer" aria-hidden="true">
  <div class="drawer-head">
+  <div class="sb-avatar" id="sidebarAvatar" aria-hidden="true">S</div>
   <div class="drawer-account">
    <div class="acc-name" id="menuAccountName">Suleman Trade Pro</div>
    <div class="acc-email" id="menuAccountEmail"></div>
@@ -733,20 +891,20 @@ body:has(#appShell:not(.hidden)) footer{margin-bottom:96px}
   <button type="button" class="drawer-close" id="drawerCloseBtn" aria-label="Close menu">✕</button>
  </div>
  <nav>
-  <button class="tab active" data-tab="overview">Dashboard</button>
-  <button class="tab" data-tab="add" id="addTab">Add Trade</button>
-  <button class="tab" data-tab="wins">Winning Trades</button>
-  <button class="tab" data-tab="losses">Losing Trades</button>
-  <button class="tab" data-tab="all">All Trades</button>
-  <button class="tab" data-tab="news" id="newsTab">📰 News</button>
-  <button class="tab" data-tab="mt5" id="mt5Tab">🖥 MT5 <span class="badge open" style="margin-left:5px">ADD-ON</span> <span id="mt5PendingBadge" class="badge loss hidden" style="margin-left:5px">0</span></button>
-  <a class="tab wa-tab hidden" id="waChannelMenuBtn" href="#" target="_blank" rel="noopener noreferrer">💬 WhatsApp Channel</a>
-  <button class="tab hidden" data-tab="guardeer" id="guardeerTab">📈 Strategy Live Signal</button>
-  <button class="tab hidden" data-tab="members" id="membersTab">Members <span id="pendingBadge" class="badge open" style="margin-left:5px">0</span> <span id="paymentPendingBadge" class="badge loss hidden" style="margin-left:5px">💰 0</span></button>
+  <button class="tab active" data-tab="overview" title="Dashboard"><span class="sb-icon">🏠</span><span class="sb-label">Dashboard</span></button>
+  <button class="tab" data-tab="add" id="addTab" title="Add Trade"><span class="sb-icon">＋</span><span class="sb-label">Add Trade</span></button>
+  <button class="tab" data-tab="wins" title="Winning Trades"><span class="sb-icon">🏆</span><span class="sb-label">Winning Trades</span></button>
+  <button class="tab" data-tab="losses" title="Losing Trades"><span class="sb-icon">📉</span><span class="sb-label">Losing Trades</span></button>
+  <button class="tab" data-tab="all" title="All Trades"><span class="sb-icon">📋</span><span class="sb-label">All Trades</span></button>
+  <button class="tab" data-tab="news" id="newsTab" title="News"><span class="sb-icon">📰</span><span class="sb-label">News</span></button>
+  <button class="tab" data-tab="mt5" id="mt5Tab" title="MT5 Auto"><span class="sb-icon">🖥</span><span class="sb-label">MT5 Auto</span><span class="badge open sb-badge">ADD-ON</span><span id="mt5PendingBadge" class="badge loss hidden sb-badge">0</span></button>
+  <a class="tab wa-tab hidden" id="waChannelMenuBtn" href="#" target="_blank" rel="noopener noreferrer" title="WhatsApp Channel"><span class="sb-icon">💬</span><span class="sb-label">WhatsApp Channel</span></a>
+  <button class="tab hidden" data-tab="guardeer" id="guardeerTab" title="Strategy Live Signal"><span class="sb-icon">📈</span><span class="sb-label">Strategy Live Signal</span></button>
+  <button class="tab hidden" data-tab="members" id="membersTab" title="Members"><span class="sb-icon">👥</span><span class="sb-label">Members</span><span id="pendingBadge" class="badge open sb-badge">0</span><span id="paymentPendingBadge" class="badge loss hidden sb-badge">💰 0</span></button>
  </nav>
  <div class="drawer-foot">
-  <button class="tab" data-tab="settings" id="settingsTab">⚙ Settings</button>
-  <button class="tab" id="drawerSignOutBtn" type="button">Sign Out</button>
+  <button class="tab" data-tab="settings" id="settingsTab" title="Settings"><span class="sb-icon">⚙</span><span class="sb-label">Settings</span></button>
+  <button class="tab" id="drawerSignOutBtn" type="button" title="Sign Out"><span class="sb-icon">⎋</span><span class="sb-label">Sign Out</span></button>
  </div>
 </aside>
 
@@ -786,6 +944,31 @@ body:has(#appShell:not(.hidden)) footer{margin-bottom:96px}
 <section class="intro"><div><div class="eyebrow">Suleman Trade Pro</div><h2>Trading <span>Dashboard</span></h2><p>Manage your trade plans, targets and recorded outcomes.</p></div></section>
 
 <section id="overview" class="panel">
+ <div class="crm-dash" id="crmDash">
+  <div class="crm-profile">
+   <div class="crm-avatar" id="crmAvatar">S</div>
+   <div class="crm-profile-main"><small>Welcome back</small><strong id="crmName">Suleman Trade Pro</strong><span id="crmRole">ACCOUNT</span></div>
+   <span class="crm-chip" id="crmMembership">MEMBERSHIP</span>
+  </div>
+  <div class="crm-metrics">
+   <button type="button" class="crm-metric" data-crm-tab="all"><small>Total Trades</small><strong id="crmTotal">—</strong><span>All trades dekhein →</span></button>
+   <button type="button" class="crm-metric win" data-crm-tab="wins"><small>Winning</small><strong id="crmWins">—</strong><span>TP hit trades →</span></button>
+   <button type="button" class="crm-metric loss" data-crm-tab="losses"><small>Losing</small><strong id="crmLosses">—</strong><span>SL hit trades →</span></button>
+   <button type="button" class="crm-metric open" data-crm-tab="overview"><small>Open Trades</small><strong id="crmOpen">—</strong><span>Live signal neeche hai</span></button>
+  </div>
+  <div class="crm-grid">
+   <div class="crm-card"><div class="crm-card-head"><h3>📊 Analytics</h3><span id="crmWinRate">Win rate —</span></div>
+    <div class="crm-split"><i id="crmWinBar"></i><i id="crmLossBar"></i></div>
+    <div class="crm-legend"><span><b class="dot-win"></b>Winning</span><span><b class="dot-loss"></b>Losing</span></div>
+    <div class="crm-bar-row"><span>Gold net pips</span><div class="crm-bar"><i id="crmGoldBar"></i></div><strong id="crmGoldPips">—</strong></div>
+    <div class="crm-bar-row"><span>Silver net</span><div class="crm-bar silver"><i id="crmSilverBar"></i></div><strong id="crmSilverPips">—</strong></div>
+   </div>
+   <div class="crm-card"><div class="crm-card-head"><h3>⚡ Activity</h3><span>LIVE</span></div>
+    <p id="crmActivity">Activity load ho rahi hai…</p>
+    <div class="crm-actions"><button type="button" class="btn small" data-crm-tab="all">All Trades</button><button type="button" class="btn secondary small" data-crm-tab="news">📰 News</button><button type="button" class="btn secondary small" data-crm-tab="mt5">🖥 MT5 Auto</button></div>
+   </div>
+  </div>
+ </div>
  <div class="card livesignal"><div class="livehead"><h3 style="margin:0;font-size:17px">Live Signal</h3><span class="livedot">RUNNING</span></div>
  <p class="muted" style="margin:0 0 6px">Signal jo is waqt chal raha hai — live price, TP aur SL ke saath. Buy Limit / Sell Limit signals bhi yahin nazar aate hain, entry ka intezaar karte hue (PENDING).</p>
  <div id="liveSignalList"><div class="empty">No live signal right now.</div></div></div>
@@ -1186,7 +1369,7 @@ body:has(#appShell:not(.hidden)) footer{margin-bottom:96px}
 <div class="notice"><strong>Important:</strong> This website automatically activates Buy Limit / Sell Limit orders when live price reaches the limit entry, and detects TP1, TP2, TP3, TP4 and SL hits from live market prices while the admin or any approved member page is open — jo bhi online hoga, usi ke mobile se TP/SL mark ho jayega. Agar sab offline hon aur us doran TP/SL hit ho jaye, to admin ya koi approved member ke wapas online aate hi website pichli M1 candles check karke woh hit khud mark kar deti hai (hit ka asal time bhi likha hota hai) — koi SL/TP chhupaya nahi jata. Pending limit signals wait for entry (SMC limits expire after 12 hours if entry is not hit). TP1 hit ho jaye to woh trade WINNING trade hai — baad mein SL ya break-even par close ho jaye to bhi Winning Trades mein rahegi, Losing Trades mein kabhi nahi jayegi. Live prices may differ slightly from your broker, so always confirm on your own chart before trading. <span id="dataNotice">Your account view is protected by Firestore rules.</span></div>
 <div class="notice"><button class="btn secondary small" id="signOutBtn">Sign Out</button> <span id="roleLabel" class="muted"></span></div>
 </main></div>
-<footer>© Suleman Trade Pro · Version 1.00 · Sirf Gold (XAUUSD) aur Silver (XAGUSD) · EMA 9/15 Auto Publish · TV Indicators + Analysis Save · Notification Fix · MT5 Easy Connect · EA v1.09 Close/Delete = MT5 Close · Animated Candle Background · Smart Login Top · Sliding Login/Register · Runaway Login Button · MT5 Approval Alert · Payment Picture Fix · Helicopter Exact Login · Small Login/Sign Up · Small Box + Heli Side Entry · Smaller Login/Sign Up Boxes · Compact Login/Sign Up Buttons · Pink Bottom Navigation · Pink Frame + Jump · Strategy Bottom + MT5 Auto · Member Strategy Visible · Trade journal with live prices and automatic TP/SL tracking</footer>
+<footer>© Suleman Trade Pro · Version 1.00 · Sirf Gold (XAUUSD) aur Silver (XAGUSD) · EMA 9/15 Auto Publish · TV Indicators + Analysis Save · Notification Fix · MT5 Easy Connect · EA v1.09 Close/Delete = MT5 Close · Animated Candle Background · Smart Login Top · Sliding Login/Register · Runaway Login Button · MT5 Approval Alert · Payment Picture Fix · Helicopter Exact Login · Small Login/Sign Up · Small Box + Heli Side Entry · Smaller Login/Sign Up Boxes · Compact Login/Sign Up Buttons · Pink Bottom Navigation · Pink Frame + Jump · Strategy Bottom + MT5 Auto · Member Strategy Visible · Glass Sidebar + CRM Dashboard Views · Buttons UI V2 · Background Sirf Gold Silver · Trade journal with live prices and automatic TP/SL tracking</footer>
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
@@ -8985,6 +9168,131 @@ setInterval(()=>{
   var dst=document.getElementById('bottomStrategyTab');
   if(!dst)return;
   dst.classList.remove('hidden');dst.removeAttribute('aria-hidden');dst.removeAttribute('tabindex');
+})();
+</script>
+
+<script>
+/* Glass sidebar + CRM dashboard views: sirf maujooda asal data dikhata hai, fake numbers nahi. */
+(function(){
+  function el(id){return document.getElementById(id)}
+  function txt(id){var e=el(id);return e?(e.textContent||'').trim():''}
+  function num(id){var n=parseFloat(txt(id).replace(/[^0-9.\-]/g,''));return isNaN(n)?null:n}
+  function initials(name){var p=(name||'S').trim().split(/\s+/);return ((p[0]||'S')[0]+(p[1]?p[1][0]:'')).toUpperCase()}
+  var views={add:['＋','Add Trade','Naya trade plan yahan banayein'],wins:['🏆','Winning Trades','TP hit honay walay trades'],
+    losses:['📉','Losing Trades','SL hit honay walay trades'],all:['📋','All Trades','Tamam recorded trades'],
+    news:['📰','News','Gold aur Silver ki aham khabrein'],mt5:['🖥','MT5 Auto','Apna MT5 account lagayein, auto trade hoga'],
+    guardeer:['📈','Strategy Live Signal','Admin strategy panel'],strategy:['📈','Strategy','Strategy ki maloomat aur apply'],
+    members:['👥','Members','Registrations aur approvals'],settings:['⚙','Profile / Settings','Account aur app settings']};
+  Object.keys(views).forEach(function(id){
+    var panel=el(id);if(!panel||panel.querySelector('.crm-view-head'))return;
+    var head=document.createElement('div');head.className='crm-view-head';
+    head.innerHTML='<div class="crm-view-icon">'+views[id][0]+'</div><div><h3>'+views[id][1]+'</h3><p>'+views[id][2]+'</p></div>'+
+      '<div class="crm-view-stats"><span class="crm-banner-profile"></span><br><span class="crm-banner-stats"></span></div>';
+    panel.insertBefore(head,panel.firstChild);
+  });
+  function statsVisible(){var t=el('totalStat');return t&&!t.classList.contains('hidden')}
+  function sync(){
+    var shell=el('appShell'),dr=el('sideDrawer');
+    if(dr)dr.setAttribute('aria-hidden',(!shell||shell.classList.contains('hidden'))?'true':'false');
+    var name=txt('menuAccountName')||'Suleman Trade Pro',role=txt('menuAccountRole')||'ACCOUNT';
+    if(el('crmName'))el('crmName').textContent=name;
+    if(el('crmRole'))el('crmRole').textContent=role;
+    if(el('crmAvatar'))el('crmAvatar').textContent=initials(name);
+    if(el('sidebarAvatar'))el('sidebarAvatar').textContent=initials(name);
+    if(el('crmMembership'))el('crmMembership').textContent=txt('membershipBadge')||role;
+    var show=statsVisible();
+    var map={crmTotal:'total',crmWins:'winCount',crmLosses:'lossCount',crmOpen:'openCount',
+             crmGoldPips:'goldPips',crmSilverPips:'otherPips'};
+    Object.keys(map).forEach(function(k){if(el(k))el(k).textContent=show?(txt(map[k])||'—'):'—'});
+    var wins=show?num('winCount'):null,losses=show?num('lossCount'):null,open=show?num('openCount'):null;
+    var closed=(wins||0)+(losses||0);
+    if(el('crmWinBar'))el('crmWinBar').style.width=closed?((wins/closed)*100)+'%':'0%';
+    if(el('crmLossBar'))el('crmLossBar').style.width=closed?((losses/closed)*100)+'%':'0%';
+    if(el('crmWinRate'))el('crmWinRate').textContent='Win rate '+(show?(txt('winRate')||'—'):'—');
+    var gold=show?num('goldPips'):null,silver=show?num('otherPips'):null;
+    var max=Math.max(Math.abs(gold||0),Math.abs(silver||0),1);
+    if(el('crmGoldBar'))el('crmGoldBar').style.width=(Math.abs(gold||0)/max*100)+'%';
+    if(el('crmSilverBar'))el('crmSilverBar').style.width=(Math.abs(silver||0)/max*100)+'%';
+    if(el('crmActivity'))el('crmActivity').textContent=show?
+      ('Is waqt '+open+' open trade(s) chal rahe hain · '+wins+' winning · '+losses+' losing. Live signal aur recent trades neeche maujood hain.'):
+      'Membership approve honay ke baad aap ki trade activity yahan nazar aayegi. Live signal neeche maujood hai.';
+    document.querySelectorAll('.crm-banner-profile').forEach(function(e){e.textContent=name+' · '+role});
+    document.querySelectorAll('.crm-banner-stats').forEach(function(e){
+      e.textContent=show?('🏆 '+wins+'  📉 '+losses+'  ● Open '+open):'Gold · Silver';});
+  }
+  document.querySelectorAll('[data-crm-tab]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var tab=document.querySelector('.drawer .tab[data-tab="'+b.getAttribute('data-crm-tab')+'"]');
+      if(tab&&!tab.classList.contains('hidden'))tab.click();
+      else if(b.getAttribute('data-crm-tab')==='overview')window.scrollTo({top:0,behavior:'smooth'});
+    });
+  });
+  document.querySelectorAll('.tab[data-tab]').forEach(function(b){
+    b.addEventListener('click',function(){
+      setTimeout(function(){
+        var panel=document.querySelector('.panel:not(.hidden)');
+        if(panel){panel.classList.remove('crm-enter');void panel.offsetWidth;panel.classList.add('crm-enter');
+          setTimeout(function(){panel.classList.remove('crm-enter')},550);}
+        sync();
+      },30);
+    });
+  });
+  var drawer=el('sideDrawer');
+  if(drawer)drawer.addEventListener('click',function(e){
+    if(!drawer.classList.contains('open')&&!e.target.closest('.tab')&&!e.target.closest('.drawer-close')){
+      var mb=el('menuBtn');if(mb)mb.click();
+    }
+  });
+  ['menuAccountName','menuAccountRole','membershipBadge','total','winCount','lossCount','openCount','winRate','goldPips','otherPips','totalStat']
+    .forEach(function(id){var e=el(id);if(e&&window.MutationObserver)
+      new MutationObserver(sync).observe(e,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['class']});});
+  sync();setInterval(sync,2000);
+})();
+</script>
+<script>
+/* Buttons UI V2 tendrils: visual only, clicks/flows unchanged. */
+(function(){
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('class','btn-v2-tendrils');svg.setAttribute('aria-hidden','true');
+  document.body.appendChild(svg);
+  var timer=null;
+  function eligible(b){
+    return b&&b.matches&&b.matches('#appShell .btn:not(.danger),.install-btn')&&!b.disabled&&
+      b.offsetParent!==null&&b.getClientRects().length;
+  }
+  function clear(){svg.innerHTML='';}
+  function draw(source){
+    if(!eligible(source))return;
+    clear();clearTimeout(timer);
+    var sr=source.getBoundingClientRect(),sx=sr.left+sr.width/2,sy=sr.top+sr.height/2;
+    var all=Array.prototype.slice.call(document.querySelectorAll('#appShell .btn:not(.danger),.install-btn'))
+      .filter(function(b){return b!==source&&eligible(b)})
+      .map(function(b){var r=b.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+        return {b:b,r:r,x:x,y:y,d:Math.hypot(x-sx,y-sy)}})
+      .filter(function(o){return o.d>20&&o.d<460&&o.r.bottom>0&&o.r.top<window.innerHeight})
+      .sort(function(a,b){return a.d-b.d}).slice(0,3);
+    all.forEach(function(o,i){
+      var bend=(i%2? -1:1)*Math.min(54,o.d*.18),mx=(sx+o.x)/2,my=(sy+o.y)/2+bend;
+      var p=document.createElementNS('http://www.w3.org/2000/svg','path');
+      p.setAttribute('d','M '+sx+' '+sy+' Q '+mx+' '+my+' '+o.x+' '+o.y);
+      svg.appendChild(p);
+      [ [sx,sy],[o.x,o.y] ].forEach(function(pt){
+        var c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+        c.setAttribute('cx',pt[0]);c.setAttribute('cy',pt[1]);c.setAttribute('r','2.4');svg.appendChild(c);
+      });
+    });
+    if(reduce)timer=setTimeout(clear,900);
+  }
+  document.addEventListener('pointerover',function(e){var b=e.target.closest&&e.target.closest('#appShell .btn:not(.danger),.install-btn');if(b)draw(b);});
+  document.addEventListener('pointerout',function(e){var b=e.target.closest&&e.target.closest('#appShell .btn:not(.danger),.install-btn');
+    if(b&&!(e.relatedTarget&&b.contains(e.relatedTarget)))timer=setTimeout(clear,180);});
+  document.addEventListener('focusin',function(e){if(eligible(e.target))draw(e.target);});
+  document.addEventListener('focusout',function(){timer=setTimeout(clear,180);});
+  document.addEventListener('touchstart',function(e){var b=e.target.closest&&e.target.closest('#appShell .btn:not(.danger),.install-btn');if(b)draw(b);},{passive:true});
+  document.addEventListener('touchend',function(){timer=setTimeout(clear,650);},{passive:true});
+  window.addEventListener('scroll',clear,{passive:true});
+  window.addEventListener('resize',clear);
 })();
 </script>
 </body></html>
